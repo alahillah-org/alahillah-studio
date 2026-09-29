@@ -1,0 +1,17 @@
+{
+  "name": "@alahillah/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared tooling config: ESLint plugin (RTL rules) and TypeScript presets.",
+  "exports": {
+    "./eslint/plugin": "./eslint/plugin.js"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "eslint": "catalog:",
+    "vitest": "catalog:"
+  }
+}

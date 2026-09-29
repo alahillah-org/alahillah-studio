@@ -1,0 +1,16 @@
+node_modules
+pnpm-lock.yaml
+.next
+out
+dist
+.turbo
+.wrangler
+coverage
+playwright-report
+test-results
+supabase/.temp
+docs/research/notes
+**/worker-configuration.d.ts
+**/next-env.d.ts
+packages/data/src/database.types.ts
+AGENTS.md

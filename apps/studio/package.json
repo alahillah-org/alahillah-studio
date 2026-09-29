@@ -1,0 +1,27 @@
+{
+  "name": "@alahillah/studio",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-only studio (Next.js + Puck). Runs on localhost; never deployed.",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3100",
+    "build": "next build",
+    "typecheck": "next typegen && tsc --noEmit",
+    "clean": "rm -rf .next"
+  },
+  "dependencies": {
+    "@alahillah/i18n": "workspace:*",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:"
+  }
+}

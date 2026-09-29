@@ -1,0 +1,16 @@
+{
+  "name": "@alahillah/notifications",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Email templates (React Email, EN/AR), notification outbox dispatcher and Web Push.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

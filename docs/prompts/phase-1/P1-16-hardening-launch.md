@@ -1,0 +1,74 @@
+# P1-16 · Hardening and launch readiness
+
+| Field           | Value                                               |
+| --------------- | --------------------------------------------------- |
+| Phase           | 1                                                   |
+| Depends on      | P1-12, P1-14, P1-15                                 |
+| Suggested model | Opus                                                |
+| Size            | M                                                   |
+| Plan references | §23, §25, §26, §28                                  |
+| ADRs            | all                                                 |
+| Reviewers       | security-reviewer, code-reviewer, rtl-i18n-reviewer |
+
+## Goal
+
+The platform is safe to put in front of paying customers:
+
+- backups exist and restores are tested;
+- errors and outages alert someone;
+- privacy basics are in place;
+- a basic visual regression gate exists;
+- every Phase 1 completion criterion (plan §28) is proven.
+
+## Research first
+
+- [ ] Supabase Pro backups (daily, 7 days) and how to restore. `pg_dump` from GitHub Actions to R2 (connection string handling, encryption at rest, retention).
+- [ ] Error monitoring: Sentry for Workers and the Vite SPA (`@sentry/cloudflare`, `@sentry/react`), free tier limits, PII scrubbing. Alternatives if unsuitable.
+- [ ] Uptime monitoring options with a free tier and multi-location checks (one check per live hostname), with alerts to email or WhatsApp.
+- [ ] Minimum UAE PDPL practices for a processor: privacy notice content, consent text versioning, retention. Confirm the current status of the executive regulations with a lawyer (human task).
+
+## Requirements
+
+### Must
+
+- **Backups:**
+  - `backup.yml` runs a nightly `pg_dump` (dev and prod, separate) to R2 with 30-day retention and encryption;
+  - a restore runbook;
+  - **one restore test performed and documented**.
+- **Monitoring:**
+  - Sentry (or the chosen tool) in the api Worker, router and portal, with PII scrubbing;
+  - uptime checks for every live hostname, the portal and the api;
+  - alert routing documented.
+- **Basic visual regression:** `regression.yml` screenshots every live site's key pages (EN/AR, mobile/desktop) on PRs that change `packages/sections` or `packages/engine`, and compares them with the live release screenshots. The full matrix comes in P2-07.
+- **Privacy:**
+  - bilingual privacy notice text on every form;
+  - consent checkbox wording versioned (`consent_text_version`);
+  - retention purge job active (24 months, configurable);
+  - a DPA clause template for customer contracts in `docs/legal/` (marked "for lawyer review").
+- **Security pass:**
+  - security-reviewer over the whole codebase;
+  - dependency audit (`pnpm audit` + GitHub advisories);
+  - secret scan of the git history;
+  - rotate any secret that ever leaked.
+- **Launch checklist** `docs/runbooks/launch-checklist.md` from plan §25 (manual checks) with sign-off fields.
+- **Phase 1 completion:** a table proving each plan §28 criterion with evidence links.
+
+### Must not
+
+- No production data in dev. No personal data sent to monitoring tools.
+
+## Deliverables
+
+- Workflows, monitoring setup, runbooks (backup/restore, incident response, launch checklist), legal templates, completion report `docs/research/YYYY-MM-DD-P1-16-phase-1-completion.md`.
+
+## Acceptance criteria
+
+1. A restore from last night's backup into a scratch project succeeded. Time and steps are documented.
+2. A test error in each app appears in monitoring without personal data. Uptime alerts fire on a simulated outage.
+3. The regression workflow flags an intentional visual change to a section used by a live site.
+4. Every plan §28 criterion is ✅ with evidence. At least three paying customers are live (business milestone).
+5. Security review: no Critical or High findings open.
+
+## Out of scope
+
+- The full regression matrix and security rebuild automation (P2-07), Phase 2 modules.

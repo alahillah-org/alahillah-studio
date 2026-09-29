@@ -1,0 +1,16 @@
+{
+  "name": "@alahillah/data",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Supabase client factories, generated database types and data-access helpers.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

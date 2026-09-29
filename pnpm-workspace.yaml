@@ -1,0 +1,72 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Single source of truth for dependency versions.
+# Workspaces reference these with "catalog:". Versions were verified against
+# the npm registry on 2026-09-29 (see docs/research/2026-09-29-toolchain-versions.md).
+# Change a version here, never in an individual package.json.
+catalog:
+  # Language and tooling
+  typescript: 6.0.3 # typescript-eslint 8.71 supports TypeScript <6.1; do not move to 7.x yet
+  "@types/node": 24.19.0
+  turbo: 2.11.5
+  eslint: 10.11.0
+  "@eslint/js": 10.0.1
+  typescript-eslint: 8.71.0
+  eslint-plugin-react-hooks: 7.1.1
+  globals: 17.12.0
+  prettier: 3.9.9
+  prettier-plugin-tailwindcss: 0.8.1
+  lefthook: 2.1.14
+  vitest: 5.0.2
+  "@playwright/test": 1.63.0
+  # Web
+  next: 16.3.7
+  react: 19.3.0
+  react-dom: 19.3.0
+  "@types/react": 19.3.0
+  "@types/react-dom": 19.3.0
+  tailwindcss: 4.3.3
+  "@tailwindcss/postcss": 4.3.3
+  "@tailwindcss/vite": 4.3.3
+  vite: 8.3.1
+  "@vitejs/plugin-react": 6.1.1
+  zod: 4.6.5
+  # Cloudflare
+  wrangler: 4.143.0
+  hono: 4.13.11
+
+# Supply-chain safety: only these packages may run install scripts.
+# Add an entry only after checking why the package needs it (see pnpm "allowBuilds").
+allowBuilds:
+  esbuild: true # bundler binary used by wrangler/vite
+  lefthook: true # installs the git hooks binary
+  workerd: true # Cloudflare Workers runtime used by wrangler dev
+
+# pnpm 12 refuses versions published less than 1 day ago (minimumReleaseAge default: 1440 min).
+# pnpm added these exceptions on 2026-09-29 because the pinned versions were brand new.
+# Remove them once those versions are older than a day; don't add new ones without review.
+minimumReleaseAgeExclude:
+  - "@next/env@16.3.7"
+  - "@next/swc-darwin-arm64@16.3.7"
+  - "@next/swc-darwin-x64@16.3.7"
+  - "@next/swc-linux-arm64-gnu@16.3.7"
+  - "@next/swc-linux-arm64-musl@16.3.7"
+  - "@next/swc-linux-x64-gnu@16.3.7"
+  - "@next/swc-linux-x64-musl@16.3.7"
+  - "@next/swc-win32-arm64-msvc@16.3.7"
+  - "@next/swc-win32-x64-msvc@16.3.7"
+  - "@typescript-eslint/eslint-plugin@8.71.0"
+  - "@typescript-eslint/parser@8.71.0"
+  - "@typescript-eslint/project-service@8.71.0"
+  - "@typescript-eslint/scope-manager@8.71.0"
+  - "@typescript-eslint/tsconfig-utils@8.71.0"
+  - "@typescript-eslint/type-utils@8.71.0"
+  - "@typescript-eslint/types@8.71.0"
+  - "@typescript-eslint/typescript-estree@8.71.0"
+  - "@typescript-eslint/utils@8.71.0"
+  - "@typescript-eslint/visitor-keys@8.71.0"
+  - hono@4.13.11
+  - next@16.3.7
+  - typescript-eslint@8.71.0

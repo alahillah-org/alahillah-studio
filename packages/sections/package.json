@@ -1,0 +1,16 @@
+{
+  "name": "@alahillah/sections",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Versioned section components (React + Tailwind), Puck field configs and upgrade functions.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

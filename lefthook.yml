@@ -1,0 +1,21 @@
+# Git hooks (https://lefthook.dev). Installed automatically by `pnpm install`.
+# Never bypass with --no-verify: fix the failing check instead.
+#
+# Every command goes through scripts/with-node.sh so hooks also work when git
+# is run from GUI apps or editors that don't load nvm from ~/.zshrc.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: prettier
+      glob: "*.{js,mjs,cjs,ts,tsx,json,jsonc,md,css,yml,yaml,html}"
+      run: sh scripts/with-node.sh pnpm exec prettier --check {staged_files}
+    - name: eslint
+      glob: "*.{js,mjs,cjs,ts,tsx}"
+      run: sh scripts/with-node.sh pnpm exec eslint --no-warn-ignored {staged_files}
+    - name: secrets
+      run: sh scripts/with-node.sh node scripts/check-no-secrets.mjs {staged_files}
+
+pre-push:
+  jobs:
+    - name: verify
+      run: sh scripts/with-node.sh pnpm verify

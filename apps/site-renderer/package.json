@@ -1,0 +1,27 @@
+{
+  "name": "@alahillah/site-renderer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Renders one site snapshot to static HTML (Next.js static export). Built in CI, never run as a server.",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3200",
+    "build": "next build",
+    "typecheck": "next typegen && tsc --noEmit",
+    "clean": "rm -rf .next out"
+  },
+  "dependencies": {
+    "@alahillah/i18n": "workspace:*",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,1077 @@
+# Website Studio — Technical Project Plan (v2.1)
+
+**Date:** 29 September 2026
+**Replaces:** _Custom Website Platform — Technical Project Plan_ (v1) and earlier v2 drafts
+**Based on:** research report _Template website studio options_ (29 September 2026) and the decisions recorded in §5
+
+---
+
+## 1. Project Vision
+
+Build an internal **website studio** that works like Canva for business websites, and a simple **"My Business" portal** for the businesses we serve.
+
+**For our team.** We keep a **Template Library**: one Base template plus templates made from past customer projects, such as Clinic, Restaurant and Cleaning Services.
+
+- For a new customer, a developer picks the closest template and clicks **Use template**. That creates an independent copy of the design, content and enabled features.
+- The developer changes the branding, adds or removes sections, turns feature modules on or off, and delivers the site.
+- Any finished site can be **saved as a new template**, so the library grows with every project.
+
+**For business owners.** Each business gets a portal where it can:
+
+- manage the **requests** its website receives (enquiries, bookings, orders);
+- **add, update or remove its own services and products** without calling us.
+
+Owners manage their **data**; our team manages the **design**.
+
+**How it runs.**
+
+- The studio runs on each developer's laptop.
+- Designs and templates live in **GitHub**.
+- All business data lives in **Supabase**.
+- Websites are served by **Cloudflare**.
+- Customers receive a temporary demo before committing. After approval and payment, the site is connected to their domain and published.
+
+## 2. What Changed from v1
+
+| Topic                     | v1 (multi-tenant SaaS portal)              | v2.1 (website studio)                                              |
+| ------------------------- | ------------------------------------------ | ------------------------------------------------------------------ |
+| Unit of reuse             | Fixed themes shared live by every customer | **Templates**: whole sites saved as copyable designs               |
+| Starting a customer       | Choose type, theme and variants            | **Use template** copies a template into a new site                 |
+| Growth of the library     | Developers build new themes                | Any finished site can be **saved as template**                     |
+| Template changes          | A theme change affects every site          | **Frozen**: template edits never touch existing sites              |
+| Design editing            | Hosted form-based portal                   | **Local section-based visual editor**, used by our developers      |
+| Where designs live        | PostgreSQL database                        | **Git repository**, versioned by commits                           |
+| Where business data lives | PostgreSQL database                        | **Supabase** (managed PostgreSQL)                                  |
+| Customer sites            | Rendered live by one shared app            | **Static builds per published version**, served from Cloudflare    |
+| Business owner access     | Portal login                               | **My Business portal**: requests + their own services and products |
+| Rollback                  | Planned                                    | Built in: switch back to any earlier build in seconds              |
+
+Principles carried over from v1: English and Arabic from day one, structured content instead of raw HTML, controlled components instead of free-form layout, modules independent from pricing, one codebase, and no online payments.
+
+**We copy data, not code.** Every customer site is a design file set rendered by one shared set of section components. We never fork the codebase per customer. With two developers and frequent framework security releases, patching dozens of code copies is not possible.
+
+## 3. Primary Objectives
+
+- Win the first paying customers quickly, then grow the platform from real projects.
+- Create a customer demo in hours by cloning the closest template.
+- Grow a library of reusable templates from real customer projects.
+- Let business owners manage their own services, products and requests.
+- Support English, Arabic and right-to-left layouts everywhere, and make Arabic quality a selling point.
+- Publish approved sites to customer domains with automatic SSL.
+- Guarantee that a delivered site's design never changes unless we republish it.
+- Keep every published version and allow rollback in seconds.
+- Keep sites fast, secure and SEO-friendly, with no servers to manage and low running cost.
+
+## 4. Website Types as Module Bundles
+
+A website type is a preset list of modules. Developers can still add or remove individual modules per site.
+
+| Website type     | Modules                                                | Available from |
+| ---------------- | ------------------------------------------------------ | -------------- |
+| Business Display | Business Display                                       | Phase 1        |
+| Services         | Business Display + Services + Quote Requests           | Phase 1        |
+| Booking Request  | Business Display + Services + Booking Requests         | Phase 2        |
+| Product Catalog  | Business Display + Product Catalog + Product Enquiries | Phase 2        |
+| Order Request    | Business Display + Product Catalog + Order Requests    | Phase 3        |
+
+What each module contains:
+
+| Module                           | Contents                                                                                                                                       |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Business Display** (always on) | Business profile, contact details, hours, WhatsApp and call buttons, map and location, social links, contact form, gallery, testimonials, FAQs |
+| **Services**                     | Service categories, service pages, images, price labels                                                                                        |
+| **Quote Requests**               | Quote form linked to services                                                                                                                  |
+| **Booking Requests**             | Service selection, preferred date and time, contact details, notes. Manual confirmation; no real-time availability                             |
+| **Product Catalog**              | Categories, listings, product pages, displayed prices, search and filters                                                                      |
+| **Product Enquiries**            | Enquiry form linked to products                                                                                                                |
+| **Order Requests**               | Cart, quantities, delivery or collection, address, order submission. Manual confirmation; **no online payment**                                |
+
+## 5. Decision Log
+
+| Area                  | Decision                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Architecture          | Own studio built on an embeddable editor; site designs are JSON documents                                           |
+| Where the studio runs | **Locally on each developer's laptop**; not hosted                                                                  |
+| Designs and templates | **GitHub repository**, together with the code                                                                       |
+| Business data         | **Supabase Pro, Frankfurt (eu-central-1)**: companies, services, products, categories, requests, logins, photos     |
+| Websites and domains  | **Cloudflare**: Workers, KV, R2, Cloudflare for SaaS, Turnstile                                                     |
+| Build and publish     | **GitHub Actions**: validate, demo, publish, rollback, catalog update, rebuild                                      |
+| Visual editor         | Puck (`@puckeditor/core`, MIT), exact version pinned (0.23.x)                                                       |
+| Publishing            | Static build for every demo or production version; rollback by switching pointers                                   |
+| Login                 | **Supabase Auth**: owners use email one-time codes; staff use password + authenticator-app 2FA                      |
+| Owner access          | **My Business portal**: requests inbox + services, products and categories editing (data only, not design)          |
+| Owner changes         | Saved to Supabase, then the site **rebuilds automatically** with the same design version (live in minutes)          |
+| Forms                 | Cloudflare Worker (spam checks) → one Supabase database function (single transaction)                               |
+| Template model        | Folder copy in git + catalog seed copied into Supabase; template history = git history                              |
+| Component versioning  | Version number per section, upgrade functions, side-by-side redesigns, explicit per-site upgrade                    |
+| Regression gate       | Playwright screenshots of live sites × EN/AR × mobile/desktop                                                       |
+| Modules               | Code registry + per-site module list (no feature-flag service)                                                      |
+| Notifications         | Email first; Web Push in Phase 2; WhatsApp click-to-chat (`wa.me`) buttons throughout                               |
+| Arabic                | Logical Tailwind classes, next-intl, shared layout with `{en, ar}` text, missing Arabic hides the item or page      |
+| Roadmap               | **Sell first**: Phase 1 targets the first 3–5 paying customers; later modules are built when customers pay for them |
+
+## 6. System Architecture
+
+```mermaid
+flowchart LR
+    Dev(["Developer laptop<br/>local studio"]) -->|git push| Repo
+    Dev -->|staff login| DB
+
+    subgraph GitHub["GitHub"]
+        Repo[("Repository<br/>code + templates + site designs")]
+        Actions["Actions<br/>demo · publish · rollback · catalog update"]
+    end
+
+    subgraph Supabase["Supabase · Frankfurt"]
+        DB[("PostgreSQL<br/>companies, services, products, requests")]
+        Store[("Storage<br/>photos")]
+    end
+
+    subgraph Cloudflare["Cloudflare"]
+        Router["Site router Worker"]
+        KV[("KV<br/>hostname to live build")]
+        Sites[("R2<br/>site builds")]
+        Api["API Worker<br/>forms · translate · rebuild trigger"]
+        Portal["My Business portal"]
+    end
+
+    Repo --> Actions
+    DB -->|catalog data| Actions
+    Store -->|photos| Actions
+    Actions -->|upload build| Sites
+    Actions -->|switch live version| KV
+
+    Visitor(["Website visitor"]) --> Router
+    Router --> KV
+    Router --> Sites
+    Visitor -->|form submit| Api
+    Api --> DB
+    Api -->|owner changed data| Actions
+    Api -->|email| Email["Resend"]
+
+    Owner(["Business owner"]) --> Portal
+    Portal --> DB
+    Portal --> Store
+```
+
+The system has six parts:
+
+1. **Local studio** (each developer's laptop): templates, site designs in the visual editor, catalog data, photos. Designs are saved as files in the repository; catalog data and photos go to Supabase.
+2. **GitHub repository and Actions**: code, templates and designs. Branches get demo builds, and publishing, rollback and catalog updates are automated workflows.
+3. **Supabase**: all business data, logins and photos.
+4. **Site router** (Cloudflare Worker): maps each hostname to that site's live build in R2 and serves the files.
+5. **API Worker** (Cloudflare): receives form submissions, runs translation requests and scheduled jobs, and triggers site rebuilds after owner changes.
+6. **My Business portal** (Cloudflare static app): owners manage requests, services and products. It talks to Supabase directly, protected by row-level security.
+
+**There is no application server for us to maintain.** Customer sites are static files. The only public code is two small Workers and a static portal app. The studio never runs on the internet.
+
+## 7. Technology Stack
+
+Versions are as of 29 September 2026.
+
+| Area                 | Technology                                                                         | Notes                                                                    |
+| -------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Language             | TypeScript                                                                         | Whole codebase                                                           |
+| Monorepo             | pnpm + Turborepo                                                                   | Apps and shared packages                                                 |
+| Local studio         | Next.js 16.3.x, React 19.2, Node 24 LTS                                            | Runs only on `localhost`; never deployed                                 |
+| Visual editor        | Puck 0.23.x                                                                        | Pin exact version; upgrade quarterly behind the regression gate          |
+| Site renderer        | Next.js 16.3.x static export (`output: 'export'`)                                  | Built in GitHub Actions; produces plain HTML/CSS/JS                      |
+| Styling              | Tailwind CSS 4.3                                                                   | Logical utilities (`ms-`, `pe-`, `text-start`, `inset-s-`)               |
+| Portal and studio UI | shadcn/ui with `rtl: true`                                                         | Radix wrapped in `DirectionProvider`                                     |
+| My Business portal   | React + Vite single-page app (installable PWA)                                     | Hosted on Cloudflare; talks to Supabase with `supabase-js`               |
+| Database             | **Supabase Pro** (PostgreSQL), Frankfurt                                           | Row-level security on every exposed table                                |
+| Migrations and types | Supabase CLI (SQL migrations, including RLS policies) + generated TypeScript types | Migrations live in the repo and run from CI                              |
+| Login                | **Supabase Auth**                                                                  | Owners: email one-time code. Staff: password + TOTP 2FA, enforced in RLS |
+| Photos               | **Supabase Storage**                                                               | Per-company folders with storage policies                                |
+| Validation           | Zod 4                                                                              | Shared by studio, CI, renderer, API Worker and portal                    |
+| i18n                 | next-intl 4 (studio, renderer); `use-intl` (portal)                                | `/en` and `/ar` routes                                                   |
+| API Worker           | Hono on Cloudflare Workers                                                         | Forms, translate, cron jobs, rebuild trigger                             |
+| Edge                 | Cloudflare Workers + KV + R2 + Cloudflare for SaaS                                 | Hostname routing, SSL, headers, demo protection                          |
+| CI/CD                | GitHub Actions + Wrangler + Supabase CLI                                           | Validation, builds, publishing, migrations, backups                      |
+| Email                | Resend + React Email                                                               | EN/AR templates                                                          |
+| Machine translation  | DeepL API (Arabic supported since January 2024)                                    | "Translate" button in the studio and portal; drafts only                 |
+| Spam protection      | Cloudflare Turnstile + honeypot + rate limiting                                    | Server-side verification always                                          |
+| Testing              | Vitest + Playwright + RLS policy tests                                             | Unit, integration, E2E, screenshot comparison                            |
+| Git hooks            | lefthook                                                                           | Format JSON, validate files, block secrets before commit                 |
+| Monitoring           | Sentry + an uptime checker + Cloudflare analytics + Supabase logs                  | Errors, uptime per live hostname                                         |
+
+Keep it a modular monolith inside one monorepo. Do not introduce microservices.
+
+## 8. Hosting and Monthly Cost
+
+| Service                 | Used for                                                | Approx. cost                                                                              |
+| ----------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Supabase Pro            | Database, logins, photo storage, daily backups (7 days) | **$25**                                                                                   |
+| Cloudflare Workers Paid | Site router, API Worker, portal hosting, KV             | **$5**                                                                                    |
+| Cloudflare R2           | Site builds, backups                                    | ~$0–2 (10 GB free each month)                                                             |
+| Cloudflare for SaaS     | Custom hostnames + SSL                                  | $0 for the first 100 hostnames, then $0.10 each                                           |
+| Cloudflare Turnstile    | Spam protection                                         | $0                                                                                        |
+| Resend                  | Transactional email                                     | $0 up to 100 emails/day; $20 Pro when needed                                              |
+| DeepL API               | Translate button                                        | Check the free-tier limit; paid usage is per character                                    |
+| GitHub                  | Repository + Actions                                    | $0 on Free; Team ($4/user) or extra minutes if owner edits trigger many rebuilds          |
+| Domains                 | Agency domain + separate preview domain                 | ~$15–40 per year each                                                                     |
+| **Total**               |                                                         | **About $30/month at launch; about $50–60/month** with Resend Pro and extra build minutes |
+
+**During development** use the free plans:
+
+- **Supabase Free:** pauses after a week of inactivity and has no daily backups, so never use it for live customers.
+- **Cloudflare's free Workers plan:** enough for building and testing.
+
+Switch both to paid plans before the first site goes live.
+
+**Region and data.** Supabase has no Middle East region, so business data is stored in Frankfurt (see §20). Visitors are not affected: sites are served from Cloudflare's Dubai and Fujairah locations.
+
+**Portability.** Designs are plain JSON in git, builds are static files, and Supabase is standard PostgreSQL. Moving hosts later is a migration, not a rewrite.
+
+## 9. Business Model (recommended)
+
+- **Setup fee** per website, for design, content, Arabic and launch.
+- **Monthly fee** per website for hosting, the My Business portal, security, backups and small updates. It covers the platform costs many times over and builds recurring revenue.
+- **Add-ons** priced separately: extra modules (booking, catalog, orders), large catalog imports, WhatsApp notifications (Phase 3), extra languages or pages.
+- **Arabic quality is the selling point.** Proper right-to-left design and reviewed Arabic text set us apart from cheap builders.
+
+Exact prices are a business decision and were not researched.
+
+## 10. Where Data Lives
+
+| Data                                             | Where                        | Who edits it                                      |
+| ------------------------------------------------ | ---------------------------- | ------------------------------------------------- |
+| Code, section components, templates              | GitHub                       | Developers                                        |
+| Site designs: pages, sections, theme, texts, SEO | GitHub (JSON files per site) | Developers                                        |
+| Services, products, categories, prices           | Supabase                     | Developers **and** the business owner             |
+| Photos                                           | Supabase Storage             | Developers **and** the business owner             |
+| Enquiries, quotes, bookings, orders              | Supabase                     | Created by website visitors; managed by the owner |
+| Logins and roles                                 | Supabase Auth                | Developers invite owners                          |
+| Built websites (every release)                   | Cloudflare R2                | Written by GitHub Actions only                    |
+| Which release is live per domain                 | Cloudflare KV                | Written by GitHub Actions only                    |
+
+**Rule of thumb:** GitHub holds what the site **looks like**; Supabase holds what the business **owns**.
+
+## 11. Repository Structure
+
+```text
+apps/
+  studio/          Local-only studio: library, Puck editor, site settings,
+                   catalog editors, photo upload                      (localhost)
+  site-renderer/   Next.js static-export app that renders ONE site from a
+                   frozen snapshot                                     (GitHub Actions)
+  router/          Cloudflare Worker: hostname routing, headers, redirects,
+                   demo protection                                     (Cloudflare)
+  api/             Cloudflare Worker: forms, translate, cron jobs,
+                   rebuild trigger                                     (Cloudflare)
+  portal/          React + Vite PWA: My Business portal for owners
+                   and staff                                           (Cloudflare)
+
+packages/
+  sections/        Section components (React + Tailwind), Puck field configs,
+                   version numbers, upgrade functions
+  engine/          Design file formats (Zod), loader and upgrade pipeline,
+                   snapshot builder, theme tokens
+  modules/         Module registry: display, services, quotes, booking,
+                   catalog, enquiries, orders
+  data/            Supabase client, generated types, data-access helpers
+  i18n/            Messages, locale utilities, number/date formatters
+  ui/              shadcn/ui components (RTL-ready)
+  notifications/   Email templates (React Email), push, outbox dispatcher
+  config/          tsconfig, ESLint (incl. physical-class lint), Tailwind preset
+
+supabase/
+  migrations/      SQL migrations: tables, RLS policies, database functions
+  tests/           RLS policy tests
+
+templates/         Template library (one folder per template)
+sites/             Customer site designs (one folder per site)
+.github/workflows/ validate, demo, publish, rollback, catalog-update, rebuild,
+                   regression, migrate, backup
+```
+
+### Site and template folder layout
+
+```text
+sites/bright-clean/
+  site.json              company id, profile, theme, modules, locales, domains, status, provenance
+  pages/
+    home.json            one file per page: Puck section tree + SEO per language
+    services.json
+    contact.json
+
+templates/cleaning/
+  site.json              with placeholder business details
+  pages/…
+  catalog-seed.json      sample services/products copied into Supabase on "Use template"
+```
+
+Catalog data for live sites is **not** in git. It lives in Supabase so owners can edit it.
+
+## 12. Team Workflow
+
+**Day to day**
+
+1. Pull `main` and create a branch: `site/<slug>` for customer work, `template/<name>` for templates, `engine/<change>` for code.
+2. Run the studio locally with `pnpm studio`, sign in with your staff account, and edit.
+3. Commit and push. Every push that changes `sites/<slug>/` builds a **demo** automatically, and the link is posted on the pull request.
+4. Open a pull request. The other developer reviews it; this is the internal quality check.
+5. Send the demo link to the customer. Apply changes on the same branch; each push refreshes the demo.
+6. When the customer approves and pays, merge to `main` and run **Publish**. Invite the owner to the portal.
+
+**Rules**
+
+- `main` is protected. Merges go through pull requests, and CI must pass.
+- **One developer works on a given customer site at a time.** Assign the pull request to show who owns it.
+- **Engine changes** (`packages/*`) and **database migrations** (`supabase/*`) always need the other developer's review.
+- A pre-commit hook formats JSON with stable key order and validates changed files.
+- **Never commit secrets or personal data.** Staff sign in to Supabase with their own accounts, so laptops hold no secret keys. A secret scanner runs in CI.
+
+**Moving to a hosted studio later.** If you hire non-developers or offer design self-service, host the studio and move design files into Supabase. The file format stays the same.
+
+## 13. Site Designs and Section Components
+
+### 13.1 Design files
+
+`site.json` holds everything except pages:
+
+```json
+{
+  "schemaVersion": 1,
+  "slug": "bright-clean",
+  "companyId": "0b6f…",
+  "status": "demo",
+  "provenance": { "template": "cleaning", "commit": "a1b2c3d" },
+  "profile": {
+    "name": { "en": "Bright Clean", "ar": "برايت كلين" },
+    "phone": "+9715…",
+    "whatsapp": "+9715…",
+    "hours": [],
+    "location": {},
+    "social": {}
+  },
+  "theme": {
+    "tokenSchemaVersion": 1,
+    "preset": "fresh-blue",
+    "values": {
+      "primary": "#173B57",
+      "accent": "#D5A021",
+      "fontPair": "alexandria-noto-kufi",
+      "radius": "rounded"
+    }
+  },
+  "modules": { "services": { "enabled": true }, "quotes": { "enabled": true } },
+  "locales": {
+    "default": "en",
+    "en": { "status": "ready" },
+    "ar": { "status": "ready", "reviewed": true }
+  },
+  "domains": {
+    "production": ["brightclean.ae", "www.brightclean.ae"],
+    "canonical": "www.brightclean.ae"
+  }
+}
+```
+
+Each page file holds the Puck tree and SEO:
+
+```json
+{
+  "id": "home",
+  "slug": { "en": "", "ar": "" },
+  "seo": { "en": { "title": "…", "description": "…" }, "ar": { "title": "…", "description": "…" } },
+  "puck": {
+    "root": {},
+    "content": [
+      {
+        "type": "Hero",
+        "props": { "id": "…", "_v": 2, "variant": "split", "title": { "en": "…", "ar": "…" } }
+      },
+      {
+        "type": "ServicesGrid",
+        "props": { "id": "…", "_v": 1, "variant": "cards", "source": "featured" }
+      }
+    ]
+  }
+}
+```
+
+Catalog sections (such as `ServicesGrid`) don't store services themselves. They say **which** services to show (featured, a category, all), and the data comes from Supabase at build time.
+
+Site status values: `draft`, `demo`, `changes_requested`, `approved`, `live`, `suspended`, `archived`.
+
+### 13.2 Section contract
+
+Each section in `packages/sections` exports:
+
+- a React component (plain React + Tailwind; no Puck imports inside the render code);
+- its Puck field configuration, with variants as `select` or `radio` fields;
+- a Zod schema for its props;
+- its current version number `_v` and upgrade functions from older versions;
+- `requiresModules` (for example, `BookingForm` requires `booking`);
+- default props that reproduce its standard look.
+
+### 13.3 Versioning policy
+
+This is what keeps delivered sites frozen while the engine keeps improving.
+
+| Change                                         | Rule                                                                                     | Effect on delivered sites                                                               |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| **Patch**: bug or security fix                 | Edit the render code in place                                                            | Regression screenshots must show no difference, or an approved one                      |
+| **Minor**: new optional prop, variant or token | New props default to the old look                                                        | None                                                                                    |
+| **Major, structural**: rename or reshape props | Bump `_v`; add a pure upgrade function N → N+1                                           | Same look, proven by regression screenshots; stored files never rewritten automatically |
+| **Major, visual**: redesign                    | Register `HeroV2` next to `Hero`; hide v1 from the section palette but keep rendering it | Old sites keep v1 until a developer runs **Upgrade section** and republishes            |
+
+**Load pipeline** (studio, CI, renderer and tests all use it):
+
+1. Puck `migrate()`
+2. file-format upgrades
+3. per-section upgrades (including nested slots)
+4. Zod validation
+5. render
+
+Merging engine code into `main` never republishes live sites.
+
+## 14. Template Library and Cloning
+
+### 14.1 Use template
+
+A studio button (also a CLI command, `pnpm site:new --from cleaning --slug bright-clean`):
+
+1. Creates the company in Supabase.
+2. Copies `templates/cleaning/` to `sites/bright-clean/`, generating new section IDs.
+3. Inserts the template's `catalog-seed.json` into Supabase as that company's starting services and products.
+4. Records provenance: template name and current commit.
+5. Replaces placeholder business details with the customer's profile.
+6. Sets the module list from the chosen website type.
+
+### 14.2 Save as template
+
+1. Copies a **published** site's design folder to `templates/<name>/`.
+2. Exports its catalog from Supabase into `catalog-seed.json`, with prices and business-specific text replaced by placeholders.
+3. Replaces the business profile and contact details with placeholders.
+4. Removes customer-specific items: domains, company ID, requests.
+5. Records the source site and commit.
+
+### 14.3 Editing a template
+
+Edit the template folder on a `template/<name>` branch and merge it. Git history is the template's version history. Existing sites are separate folders and separate catalog rows, so they never change.
+
+### 14.4 Copy or reference
+
+| Item                           | On clone                                                             | Why                                                     |
+| ------------------------------ | -------------------------------------------------------------------- | ------------------------------------------------------- |
+| Pages and section tree         | Copied, new IDs                                                      | Independent sites                                       |
+| Theme values                   | Copied                                                               | A site's look must not follow template edits            |
+| Section code                   | Referenced by `type` + `_v`                                          | One shared engine; the version number freezes behaviour |
+| Business profile               | Placeholders, then replaced                                          | Content Library pattern (Duda)                          |
+| Services, products, categories | Copied into the company's own rows                                   | Each business owns and edits its own data               |
+| Template sample photos         | Referenced from a shared `templates/` storage folder, never modified | No wasted storage                                       |
+| Owner-uploaded photos          | Stored in the company's own storage folder                           | Isolation between companies                             |
+
+## 15. Local Studio and Editor
+
+### 15.1 Studio screens
+
+- **Library:** templates and sites with status, website type and last commit; buttons for **Use template** and **Save as template**.
+- **Editor:** Puck with the section palette on the left, live canvas in the centre, settings on the right.
+- **Catalog:** the same service and product editors the owner portal uses, for initial setup.
+- **Import:** load services or products from an Excel/CSV sheet plus a folder of photos, for large catalogs.
+- **Site settings:** profile, theme, modules, languages, domains, notification emails.
+- **Checks:** validation errors, missing Arabic, SEO gaps and module requirements, shown before you push.
+
+Git operations stay in the developer's normal git tools.
+
+### 15.2 Editor features (Puck)
+
+- Canvas in an iframe with preview widths of 360, 768 and 1280 px.
+- Drag-to-reorder outline with duplicate and delete.
+- Inline text editing on the canvas; rich text only where needed.
+- Theme panel with approved presets for colors, font pair, button style and spacing density. No free CSS.
+- Puck's permissions API locks sections such as header and footer where needed.
+- The palette hides sections whose module is off.
+- The canvas shows live catalog data from Supabase.
+
+### 15.3 Section library by phase
+
+| Phase 1 (Business Display + Services) | Variants           |
+| ------------------------------------- | ------------------ |
+| Header                                | 3                  |
+| Hero                                  | 3                  |
+| About / intro                         | 2                  |
+| Services grid                         | 2                  |
+| Service detail page                   | 1                  |
+| Gallery                               | 2                  |
+| Testimonials                          | 1                  |
+| FAQ                                   | 1                  |
+| Hours, contact and map                | 2                  |
+| Contact / quote form                  | 1                  |
+| Call-to-action band (WhatsApp, call)  | 2                  |
+| Footer                                | 2                  |
+| Floating WhatsApp/call button         | Site-level setting |
+
+Phase 2 adds booking, product grid, product detail, category and search sections. Phase 3 adds cart and order sections.
+
+### 15.4 Bilingual editing
+
+- The canvas renders the **active language** with the correct `lang` and `dir` on the iframe.
+- A language switch in the toolbar changes between EN and AR.
+- Arabic inputs show an **"EN: …" reference line** underneath, plus a **Translate** button that fills a draft.
+- Each page shows a completeness badge per language.
+- The studio interface itself stays in English.
+- Two ways to store bilingual text are prototyped in Phase 0; pick the better one:
+  - a custom `{en, ar}` field;
+  - a single-language "projection" of the page that merges edits back.
+
+## 16. My Business Portal
+
+One installable web app at `portal.<agency>.ae`, in English and Arabic, for phones and desktop.
+
+| Tab               | What owners can do                                                                                                              | Phase |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **Requests**      | See new enquiries and quote requests (later bookings and orders), change status, add notes, reply with one-tap WhatsApp or Call | 1     |
+| **Services**      | Add, edit, remove and reorder services; price label; photo; mark as featured                                                    | 1     |
+| **Categories**    | Organise services (later products) into categories                                                                              | 1     |
+| **Products**      | Add, edit, remove; price, photos, category; show or hide (out of stock)                                                         | 2     |
+| **Business info** | Update opening hours, phone and WhatsApp number                                                                                 | 2     |
+| **Export**        | Download requests to Excel/CSV                                                                                                  | 3     |
+
+**Rules**
+
+- **Owners edit data, not design.** Layout, colors and sections stay with our team.
+- Every item has **English and Arabic** fields. The **Translate** button fills Arabic as a draft for the owner to check. An item without an Arabic name is hidden on the Arabic site until it's filled.
+- **Photos:** checked for type and size, stored in the company's own folder, and resized automatically at build time.
+- **Removal:** removed items are hidden first and permanently deleted after 30 days, so mistakes can be undone.
+- Every change is recorded in an **activity log** (who, what, when).
+- **Saving updates the website automatically**; see §18.4.
+
+**Access**
+
+- Owners sign in with an **email one-time code**. Magic links are not used, because corporate email scanners click them and use them up.
+- Each company has members with roles `owner` and `staff`. Our team invites the first owner at go-live.
+- Agency staff can open any company's portal for support.
+- Row-level security guarantees that **an owner can only read and change their own company's data**, even if the portal code had a bug.
+
+## 17. Module System
+
+Each module is defined once in code:
+
+```ts
+export const bookingModule = defineModule({
+  key: "booking",
+  requires: ["services"],
+  sections: [BookingForm, BookingCta],
+  forms: { booking: bookingRequestSchema },          // Zod
+  statuses: ["new", "contacted", "confirmed", "completed", "cancelled"],
+  transitions: { new: ["contacted", "cancelled"], contacted: ["confirmed", "cancelled"], confirmed: ["completed", "cancelled"] },
+  portalTabs: ["requests"],
+  notifications: { onCreate: ["owner.email"] },
+  messages: { en: {...}, ar: {...} },
+});
+```
+
+- The studio, the site renderer, the API Worker and the portal all read the same registry.
+- Per-site enablement is the `modules` object in `site.json`, mirrored to Supabase at publish so the portal shows only relevant tabs.
+- **Disabling is not uninstalling.** Turning a module off hides its sections, forms and portal tabs but keeps its data.
+- No feature-flag service is used. A module is a permanent entitlement, not a rollout experiment.
+
+## 18. Publishing Pipeline (GitHub Actions)
+
+### 18.1 Workflows
+
+| Workflow           | Trigger                                                       | What it does                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **validate**       | Every push and pull request                                   | Type check, lint, unit tests, Zod validation of every design file, RLS policy tests                                                                      |
+| **demo**           | Push to a branch that changes `sites/<slug>/**`               | Builds a demo and publishes it to `<slug>.<preview-domain>` with an expiry; posts the link on the pull request                                           |
+| **publish**        | Manual, from `main` (inputs: site, approval note)             | Builds production, compares screenshots with the approved demo, checks domains, uploads, switches the live pointer, records the release, tags the commit |
+| **catalog-update** | Automatic, when an owner or staff member changes catalog data | Rebuilds the site with its **live design version** and the latest catalog; switches the live pointer                                                     |
+| **rollback**       | Manual (inputs: site, release)                                | Switches the live pointer to an earlier release in seconds                                                                                               |
+| **rebuild**        | Manual (inputs: sites or "all live")                          | Security rebuild with the current engine; promotes only if screenshots match or are approved                                                             |
+| **regression**     | Pull requests that change `packages/**`                       | Renders live sites with the new engine and compares them with their live screenshots                                                                     |
+| **migrate**        | Merge to `main` that changes `supabase/migrations/**`         | Applies database migrations to Supabase                                                                                                                  |
+| **backup**         | Nightly schedule                                              | `pg_dump` of Supabase to R2, on top of Supabase's daily backups                                                                                          |
+
+All site workflows use a concurrency group per site, so two builds of the same site never overlap.
+
+### 18.2 How a version is built
+
+1. **Freeze.** Load the design files at the chosen commit and read the company's catalog from Supabase. Resolve both into one snapshot:
+   - all pages in both languages;
+   - theme values and module settings;
+   - services and products;
+   - the engine version;
+   - the list of `section@_v` used.
+2. **Photos.** Download the referenced photos from Supabase Storage and resize them into several widths (WebP/AVIF). Resized files are cached in R2 by content hash, so each photo is only processed once.
+3. **Build.** Run `next build` of `apps/site-renderer`:
+   - `generateStaticParams` lists every page, service page and product page × published language;
+   - catalog search uses a per-site JSON index filtered in the browser.
+4. **Upload.** Write the build, photos and `_snapshot.json` to R2 at `sites/<slug>/<release>/`. That folder is write-once, so every release is self-contained.
+5. **Record.** Insert a `site_releases` row in Supabase and update the site's config (hostnames, mode, live release, price list).
+6. **Go live.** Write `hostname → { slug, release, mode }` to KV. Cache keys include the release, so no cache purge is needed.
+
+**Rollback** is the same KV switch pointing at an earlier release. It takes seconds and serves exactly the old files.
+
+### 18.3 Rules
+
+- Validation must pass before any build.
+- Arabic pages cannot be published until required fields are complete and `reviewed` is true.
+- The publish workflow records who ran it and the approval note.
+- Production forms are active only on production hostnames.
+- Engine updates reach live sites **only** through the rebuild workflow and its screenshot check.
+
+### 18.4 Owner changes → website
+
+1. The owner saves a change in the portal. Supabase marks the site as **changes pending**.
+2. Every minute, a scheduled job in the API Worker looks for sites whose last change was more than 2 minutes ago. The wait groups several quick edits into one rebuild.
+3. It triggers the **catalog-update** workflow for those sites.
+4. The site rebuilds with the **same design version** that is live, so only services and products change. Design work in progress on a branch is never published by accident.
+5. The portal shows "Website updated" when it's live, typically within a few minutes of the last edit (to be measured in Phase 0).
+
+## 19. Domains, SSL and Demo Links
+
+### 19.1 Customer domains
+
+There are two supported paths. Choose per customer.
+
+| Path                                                                                       | When                              | Setup                                                                                                        | Apex (`example.ae`)                                                                   |
+| ------------------------------------------------------------------------------------------ | --------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| **A. Domain DNS on our Cloudflare account** (recommended when we buy or manage the domain) | Most small businesses             | Nameservers point to Cloudflare; the router Worker gets a Custom Domain for apex and `www`                   | Works directly                                                                        |
+| **B. Customer keeps their DNS**                                                            | Customer or their IT controls DNS | Cloudflare for SaaS custom hostname: customer adds `www CNAME sites.<agency>.ae` + a TXT verification record | Apex redirect to `www` at the customer's registrar (apex proxying is Enterprise-only) |
+
+SSL certificates are issued and renewed automatically by Cloudflare. The publish workflow checks that the domains are set up and verified. If not, it stops and prints the DNS records the customer must add.
+
+### 19.2 Site router Worker
+
+For each request, the router:
+
+1. Looks up the hostname in KV → `{ slug, release, mode }`.
+2. Serves the file from R2 `sites/<slug>/<release>/…`, with caching.
+3. Adds security headers, canonical-host redirects and `/` → `/<default-language>/`.
+4. Serves a neutral "site unavailable" page for suspended sites.
+
+### 19.3 Demo links
+
+- Demos live on a **separate preview domain**, for example `bright-clean.agency-preview.com`, covered by Cloudflare's wildcard certificate.
+- Every demo response sends `X-Robots-Tag: noindex, nofollow`. Do **not** block demos in robots.txt, or search engines never see the noindex.
+- Expiry uses a KV entry with a time-to-live; an optional password is checked by the router.
+- A visible "Preview" notice appears on every demo page.
+- Forms on demos run in **test mode**: submissions are stored with `is_test = true`, and notifications go to our test inbox.
+
+## 20. Requests and Data Model (Supabase)
+
+### 20.1 Forms API
+
+Static sites post to `https://api.<agency>.ae/v1/forms/{type}`. The API Worker:
+
+1. Checks the `Origin` header against the site's registered hostnames. Demo hostnames are forced into test mode.
+2. Checks the honeypot field and a minimum fill time.
+3. Verifies the Cloudflare Turnstile token on the server. Tokens are single-use and valid for 300 seconds.
+4. Applies rate limits per IP and per site.
+5. Validates with the module's Zod schema.
+6. Calls the database function `submit_request(...)`, which in **one transaction**:
+   - checks order prices against the live release's price list;
+   - assigns the per-site number;
+   - inserts the request, its details and the first status event;
+   - queues notifications.
+7. Returns a confirmation number. The site shows a bilingual thank-you message with a WhatsApp follow-up link.
+
+The static sites never talk to Supabase directly. Only the Worker holds the server key, stored as a Cloudflare secret.
+
+Turnstile's free plan allows 20 widgets with 10 hostnames each, so group about 5 sites per widget.
+
+### 20.2 Main tables
+
+```sql
+-- Companies and access
+companies(id, name, slug, status, default_locale, created_at)
+memberships(user_id, company_id, role)            -- owner | staff
+staff_profiles(user_id, role)                     -- agency admin | developer
+
+-- Catalog (owner-editable), localized text as jsonb {en, ar}
+service_categories(id, company_id, name jsonb, slug jsonb, sort, deleted_at)
+services(id, company_id, category_id, name jsonb, short_desc jsonb, body jsonb,
+         photo_id, price_label jsonb, featured, sort, visible, deleted_at, updated_at)
+product_categories(id, company_id, name jsonb, slug jsonb, parent_id, sort, deleted_at)
+products(id, company_id, category_id, sku, name jsonb, description jsonb,
+         price, currency, photo_ids uuid[], visible, sort, deleted_at, updated_at)
+photos(id, company_id, storage_path, sha256, alt jsonb, width, height, created_at)
+
+-- Sites and releases
+sites(id, company_id, slug, mode, hostnames jsonb, modules jsonb,
+      live_release_id, price_list jsonb, changes_pending_since, updated_at)
+site_releases(id, site_id, version, kind,         -- demo | production | catalog_update | security_rebuild
+              commit_sha, storage_prefix, engine_version, component_manifest jsonb,
+              approval_note, published_by, published_at)
+
+-- Requests
+requests(id, company_id, site_id, release_id, type,   -- enquiry | quote | booking | order
+         number, status, is_test, locale,
+         customer_name, phone, email, message,
+         consent_at, consent_text_version, created_at)
+request_counters(company_id, type, next_value)
+booking_details(request_id, service_ref jsonb, preferred_date, preferred_time, notes)
+order_details(request_id, fulfilment, address jsonb, notes)
+order_items(request_id, product_ref, sku, name jsonb, unit_price, currency, quantity)
+request_events(id, request_id, actor_id, from_status, to_status, note, at)   -- append-only
+
+-- Operations
+activity_log(id, company_id, actor_id, action, entity_type, entity_id, data jsonb, at)
+notification_outbox(id, request_id, channel, recipient, template, payload jsonb,
+                    status, attempts, sent_at)
+push_subscriptions(id, user_id, endpoint, keys jsonb, created_at)          -- Phase 2
+```
+
+### 20.3 Rules
+
+- **Row-level security is on for every table**, and access is denied unless a policy allows it:
+  - owners and company staff can read and change rows of **their** companies only;
+  - agency staff need a 2FA session (`aal2`) to access all companies.
+- Operational tables (`site_releases`, `notification_outbox`, counters) are written only by database functions or CI, never directly by the portal.
+- Order items **copy** name, SKU, price and quantity. Later product edits never change past orders.
+- Request numbers per company and type (for example `BK-0042`) come from `request_counters`, inside `submit_request`. Sequences leave gaps.
+- Every status change adds a `request_events` row; every catalog change adds an `activity_log` row.
+- RLS policies are tested in CI: an owner of company A must never read or change company B.
+
+### 20.4 Status models (unchanged from v1)
+
+```text
+Booking:  New → Contacted → Confirmed → Completed
+                          └→ Cancelled
+Order:    Received → Confirmed → Preparing → Ready or Dispatched → Completed
+                        └→ Rejected or Cancelled
+Enquiry / Quote:  New → Contacted → Closed
+```
+
+### 20.5 Scheduled jobs (API Worker cron)
+
+- Trigger catalog-update builds for sites with pending changes (every minute).
+- Retry failed notifications (every 5 minutes).
+- Permanently delete catalog items removed more than 30 days ago (daily).
+- Purge personal data past the retention period (daily).
+
+## 21. Notifications
+
+| Channel                           | Use                                                                              | Phase               |
+| --------------------------------- | -------------------------------------------------------------------------------- | ------------------- |
+| Email (Resend, React Email EN/AR) | New request → owner; confirmation → customer (optional per site)                 | 1                   |
+| WhatsApp click-to-chat (`wa.me`)  | Owners reply to customers from their own WhatsApp; visitors contact the business | 1                   |
+| Web Push                          | New request → owner's installed portal                                           | 2                   |
+| WhatsApp Business Cloud API       | Automated confirmations (paid per message since July 2025)                       | 3, as a paid add-on |
+
+Rules:
+
+- **Sender:** one agency domain, with `Reply-To` set to the business, or to the customer for owner alerts.
+- **Delivery:** notifications are queued in `notification_outbox` inside the same transaction as the request, then sent by the API Worker, with retries.
+- **Demo mode:** in demo and test mode every recipient is rewritten to our test inbox. No module can bypass this.
+- **Avoid SMS:** it needs TDRA sender-ID registration in the UAE.
+
+## 22. English and Arabic
+
+**Rendering**
+
+- `<html lang dir>` is set per language. URLs follow `example.ae/en/...` and `example.ae/ar/...`.
+- Tailwind **logical classes only** (`ms-`, `me-`, `ps-`, `pe-`, `inset-s-`, `rounded-s-`, `border-e-`, `text-start`). A lint rule rejects physical classes such as `ml-` and `text-left`.
+- `rtl:` variants only for icons, transforms, gradients and background positions. Directional icons flip with `rtl:rotate-180`.
+- Carousels get an explicit direction (Embla `direction: 'rtl'`).
+- Phone numbers, prices, brand names and mixed-direction text are wrapped in `<bdi>` or `dir="ltr"`.
+- Numbers and dates use `ar-AE-u-nu-latn` for Western digits and Gregorian dates. Never use bare `ar` or `ar-SA`, which can switch to Arabic-Indic digits and the Hijri calendar.
+- Currency displays as "AED" or "د.إ". The new Dirham sign (U+20C3, Unicode 18.0) waits until fonts support it.
+
+**Content**
+
+- One shared section tree per page, with `{en, ar}` text fields. Layout is built once.
+- Each language has its own status, slugs and SEO fields.
+- **Missing Arabic hides the Arabic page or item. It never falls back to English.**
+- Machine translation (DeepL) is a **draft helper**. Our team marks site texts `reviewed` before Arabic publishes. Owners are responsible for the Arabic of their own services and products. Keep a glossary per customer.
+
+**Typography** (curated pairs; no free font choice)
+
+- Default: Alexandria (Arabic headings) + Noto Kufi Arabic (Arabic body) with Inter (Latin), following the UAE Design System 2.0.
+- Alternatives: IBM Plex Sans Arabic + IBM Plex Sans; Cairo or Readex Pro as single variable families.
+- Arabic text about 10–15% larger with line-height 1.6–1.8. Never letter-space Arabic.
+
+**SEO**
+
+- `hreflang="en"`, `hreflang="ar"` and `x-default`, for published languages only, reciprocal and with absolute URLs.
+- English slugs shared by both languages by default; an Arabic slug is optional.
+- `LocalBusiness` structured data in each language.
+
+**Portal**
+
+- Fully bilingual, with shadcn/ui in RTL mode for Arabic. The studio interface stays in English.
+
+## 23. Security and Privacy
+
+**Access**
+
+- **Studio:** runs on `localhost` only. Staff sign in to Supabase with password + 2FA. No secret keys on laptops.
+- **Publishing:** only through GitHub Actions. The Cloudflare token and Supabase server key live in GitHub's secret settings.
+- **GitHub:** both developers use 2FA. `main` is protected, and publish, rollback and rebuild are restricted to maintainers.
+- **Portal:** owners sign in with email one-time codes. Row-level security is the final guard on every table.
+- **API Worker:** holds the Supabase server key as a Cloudflare secret. It exposes only the form, translate and health endpoints.
+
+**Supabase checklist**
+
+- RLS enabled on every table in exposed schemas; deny by default.
+- The server key only in the Worker and CI. The public (publishable) key only in the portal.
+- Supabase's security advisor checked before each release.
+- Storage policies: owners can write only into `companies/<their id>/`.
+
+**Attack surface**
+
+- Customer sites are static files with no server and no secrets.
+- Public code is limited to two small Workers and a static portal app. No public Next.js server exists.
+
+**Forms and uploads**
+
+- Spam and abuse controls as in §20.1. No file uploads from website visitors in v1.
+- Owner and staff photo uploads: type allowlist, size limits, re-encoding at build time.
+
+**Owner-provided content**
+
+- Customer contracts state that owners are responsible for the text and photos they publish.
+
+**Payments**
+
+- The platform never requests or stores card details.
+
+**UAE PDPL (Federal Decree-Law 45/2021)**
+
+The agency acts as **processor** and the business owner as **controller**. Implement:
+
+- a DPA clause in customer contracts;
+- a bilingual privacy notice on every form;
+- `consent_at` and a consent-text version on each request;
+- an unticked, separate marketing opt-in;
+- a configurable personal-data purge (suggested 24 months);
+- export and delete tooling for data-subject requests (Phase 2);
+- a documented legal basis for storing data in the EU (Frankfurt).
+
+Sources disagree on whether the PDPL's executive regulations have been issued. Confirm with a lawyer before promising clients anything specific.
+
+## 24. Performance and SEO
+
+- Static HTML from Cloudflare's UAE locations; minimal JavaScript (only forms, gallery, filters and later the cart are interactive).
+- Mobile-first responsive sections.
+- Photos resized at build time in several widths (WebP/AVIF), with `srcset`, lazy loading and focal-point cropping. Visitors never download from Supabase.
+- Fonts self-hosted and subset, with `font-display: swap`.
+- Per-page titles and descriptions per language; Open Graph metadata.
+- XML sitemap with language alternates; `robots.txt`; canonical URLs.
+- `LocalBusiness` structured data.
+- Accessible headings, forms, focus states and colour contrast (theme presets are pre-checked).
+- Lighthouse checks in CI for the section gallery and one sample site per template.
+
+## 25. Testing Strategy
+
+### Automated
+
+| Type                  | Coverage                                                                                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| File validation       | Every template and site design file against Zod schemas, on every push                                                                                                          |
+| Unit (Vitest)         | Section upgrade functions, clone logic, snapshot builder, status transitions, formatters                                                                                        |
+| Database              | `submit_request` behaviour, numbering, price checks, and **RLS policy tests**: company A can never read or write company B                                                      |
+| Integration           | Forms API pipeline, catalog-update trigger, publish and rollback pointer logic                                                                                                  |
+| E2E (Playwright)      | Required workflows below                                                                                                                                                        |
+| **Visual regression** | Playwright `toHaveScreenshot()` in a pinned Docker image across live sites × pages × EN/AR × mobile/desktop, plus the section gallery. Basic in Phase 1; full matrix in Phase 2 |
+| RTL assertions        | `html[dir]` and `lang` correct, no horizontal overflow, directional icons flipped, physical-class lint                                                                          |
+
+### Required workflows
+
+- Create a site from a template; push; receive a demo link
+- Edit sections in EN and AR; reorder; change theme; push; the demo updates
+- Save a site as a template; create a new site from it
+- Verify noindex, expiry and test-mode forms on demos
+- Publish to a real domain; submit an enquiry; owner signs in and updates it
+- Owner adds a service with a photo in the portal; the live site shows it within minutes
+- Roll back to the previous release
+- (Phase 2) Booking request; product added by owner; spreadsheet import
+- (Phase 3) Order request with cart
+
+### Manual launch checklist
+
+- Mobile, tablet and desktop in both languages
+- WhatsApp and call links; map; hours
+- Forms, notifications and owner portal access
+- Domain, SSL, apex/`www` redirect
+- SEO metadata, sitemap, hreflang
+- Photo quality and page speed
+- Arabic reviewed by a fluent speaker
+
+## 26. Operations
+
+| Area            | Practice                                                                                                                                                                                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backups         | Supabase Pro daily backups (7 days) **plus** a nightly `pg_dump` to R2 via GitHub Actions. GitHub holds all designs with full history; keep a periodic mirror. Site releases in R2 are never deleted while referenced. Test a restore monthly |
+| Patching        | Watch advisories for Supabase client libraries, Hono, Next.js and Puck. Patch Workers and the portal promptly; Renovate or Dependabot for routine updates. Next.js updates affect live sites only through the rebuild workflow                |
+| Engine upgrades | Puck: quarterly, behind the regression gate. Next.js: one major upgrade per year                                                                                                                                                              |
+| Monitoring      | Sentry for Workers and portal; uptime checks per live hostname; Cloudflare analytics; Supabase logs; GitHub notifications for failed workflows                                                                                                |
+| Limits to watch | GitHub Actions minutes (owner edits trigger builds), Resend daily cap, Turnstile hostnames per widget, Cloudflare for SaaS 100 free hostnames, Supabase storage and egress                                                                    |
+
+## 27. Phased Roadmap
+
+**All durations are estimates for two developers.** No source benchmarks this scope. The guiding rule is **sell first**: each phase ends with paying customers, and later modules are built when customers ask and pay for them.
+
+### Phase 0: De-risking spikes (first 1–2 weeks)
+
+1. **Puck + Arabic:** RTL drag-and-drop, inline Arabic editing, and the bilingual field approach.
+2. **Static pipeline:** one sample site built in GitHub Actions from its design folder plus Supabase catalog data, uploaded to R2, served by the router Worker. Measure build time and Actions minutes.
+3. **Owner change loop:** portal edit → pending flag → cron → catalog-update build → live. Measure end-to-end time.
+4. **Supabase security:**
+   - RLS policies with owner and staff roles;
+   - email-code login for owners;
+   - 2FA enforcement for staff;
+   - storage folder policies;
+   - `submit_request` in one transaction.
+5. **Domains:**
+   - a Worker Custom Domain on a customer zone (path A);
+   - a Cloudflare for SaaS hostname with the Worker as origin (path B);
+   - a wildcard preview domain;
+   - `.ae` registrar support for nameserver changes and apex forwarding.
+
+### Phase 1: First paying customers — about 10–14 weeks
+
+**Goal:** launch 3–5 paying customers with Business Display and Services websites.
+
+| Workstream    | Scope                                                                                                |
+| ------------- | ---------------------------------------------------------------------------------------------------- |
+| Foundation    | Monorepo, CI, design file formats, Supabase schema + RLS, staff login with 2FA                       |
+| Studio        | Library, Puck editor, ~13 sections, theme presets, bilingual editing with Translate, catalog editors |
+| Templates     | Base + 2 industry templates; Use template; Save as template                                          |
+| Publishing    | Site renderer, demo/publish/rollback/catalog-update workflows, router Worker, domains                |
+| Forms         | API Worker with spam protection; enquiries and quote requests                                        |
+| Portal        | Requests inbox + Services and Categories editing + photo upload + automatic website update           |
+| Notifications | Email (EN/AR) + WhatsApp/call buttons                                                                |
+| Hardening     | Basic regression gate, backups, monitoring, privacy notice and consent, launch checklist             |
+
+**Deliberately left out of Phase 1:** push notifications, bookings, products, orders, spreadsheet import, PDPL export tooling, the full screenshot matrix.
+
+### Phase 2: Bookings and catalogs — about 6–10 weeks, when customers ask
+
+**Goal:** 10–15 paying customers.
+
+- Booking Requests module and portal view
+- Product Catalog + Product Enquiries, portal **Products** tab, Excel/CSV import with photos
+- Portal **Business info** tab (hours, phone, WhatsApp)
+- Web Push notifications
+- PDPL tooling: export and delete per customer request, retention purge
+- Full visual regression matrix
+- 3–4 more industry templates from real projects
+
+### Phase 3: Orders and add-ons — on demand
+
+- Order Requests (cart, delivery or collection)
+- Export requests to Excel from the portal
+- WhatsApp Business Cloud API notifications (paid add-on; 1.5–3 weeks plus Meta approval)
+- Search service for very large catalogs (thousands of products)
+- Hosted studio or design self-service, if non-developers or customers need it
+- UAE-region storage for requests data, if a customer requires it
+
+### Calendar (best case from early October 2026, excluding holidays and client work)
+
+| Milestone                          | Estimate                              |
+| ---------------------------------- | ------------------------------------- |
+| Phase 0 done                       | Mid-October 2026                      |
+| Phase 1 done, first customers live | Mid-December 2026 to mid-January 2027 |
+| Phase 2 done                       | February to March 2027                |
+| Phase 3                            | As customers request it               |
+
+**Run sales in parallel with the build.** Line up the first 3–5 customers during Phase 1, so demos can go out as soon as the studio works. Their projects become your first industry templates.
+
+## 28. Completion Criteria for Phase 1
+
+Phase 1 is complete when:
+
+1. A developer can create a site by cloning a template in the local studio.
+2. Sections, theme and content can be edited in English and Arabic, with previews at mobile, tablet and desktop widths.
+3. A finished site can be saved as a new template and reused.
+4. Pushing a branch produces a protected, non-indexed, expiring demo with test-mode forms.
+5. After approval, a versioned static site is published to a verified customer domain with automatic SSL.
+6. Website visitors can send enquiries and quote requests; the owner is notified by email and manages them in the portal.
+7. The owner can add, edit and remove services and photos in the portal, and the live site updates within minutes.
+8. Any release can be rolled back in seconds.
+9. RLS tests prove that no company can see another company's data.
+10. At least three paying customers are live.
+
+## 29. Risks and Mitigations
+
+| Risk                                           | Mitigation                                                                                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Building too much before selling               | Phase 1 scope is fixed and small; later modules only when a customer pays                                                            |
+| Puck is pre-1.0 with one lead maintainer       | Pin exact versions; keep sections plain React; own the file format; upgrade quarterly behind the regression gate                     |
+| Bilingual editing and RTL in Puck unproven     | Phase 0 spike; fall back to custom `{en, ar}` fields                                                                                 |
+| RLS mistakes leak data between companies       | Deny by default; RLS tests in CI; security advisor checks; server key never in browsers or laptops                                   |
+| Owners publish poor content or weak Arabic     | Owners edit data only, not design; Translate drafts; missing Arabic hides items; contract makes owners responsible for their content |
+| Many owner edits use many build minutes        | Two-minute grouping of edits; monitor minutes; budget for GitHub Team or extra minutes                                               |
+| Merge conflicts on design files                | One developer per site; one file per page; stable JSON formatting                                                                    |
+| An engine change silently alters a frozen site | Versioning policy, upgrade functions, regression gate; catalog updates use the live design version; previous release one click away  |
+| Supabase or Cloudflare dependence              | Standard Postgres (nightly dump to R2), JSON designs in git, static builds; documented move path                                     |
+| Domain setup friction (apex, `.ae` registrars) | Prefer path A; verify DNS before going live; apex → `www` fallback                                                                   |
+| Data stored outside the UAE (PDPL)             | DPA clause, privacy notices, retention and export/delete tooling; legal review; UAE option in Phase 3                                |
+| Orders scope creep (delivery zones, stock)     | Orders in Phase 3; request-based with manual confirmation                                                                            |
+
+## 30. Deferred Beyond Phase 2
+
+- Order Requests (Phase 3)
+- Design self-service for customers; hosted studio
+- Live-linked templates or shared libraries that auto-update sites
+- Free-form (Canva-style x/y) positioning and custom CSS
+- Online payment processing
+- Real-time availability and guaranteed booking; calendar sync
+- Real-time inventory
+- WhatsApp Business Cloud API and SMS
+- Native mobile app (the portal is an installable web app)
+- Advanced CRM and accounting integrations
+- Email hosting
+- AI chatbot and AI page generation
+- Public template marketplace
+- Microservices
+
+**Not planned:** separate codebases or deployments per customer.
+
+## 31. Key Technical Principles
+
+- **Sell first, then build.** Every phase ends with paying customers.
+- **GitHub holds the look; Supabase holds the business data.**
+- **Copy data, not code.** One engine renders every site.
+- **Templates are copied, never linked.** Delivered designs never change because a template changed.
+- **Owners edit data, not design.**
+- **Publish immutable builds.** Every release is a write-once folder, and rollback is a pointer switch.
+- **Version every section.** Old sections keep rendering; upgrades are explicit.
+- **No servers to maintain.** Static sites, two small Workers, a static portal and managed Supabase.
+- **English and Arabic from day one.** Logical CSS, shared layout, and missing Arabic hides content rather than showing English.
+- **Isolation is enforced in the database.** Row-level security on every table, tested in CI.
+- **Test visually in both directions.** Screenshots guard frozen sites and RTL.
+- **Expand complexity only after real customer demand.**
+
+---
+
+## Appendix A: Facts to re-verify during Phase 0
+
+| Item                                                                          | Why                                                                 |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Puck 0.23 RTL drag-and-drop and inline Arabic editing                         | RTL is undocumented; drag-and-drop was reworked in July–August 2026 |
+| End-to-end time from an owner edit to the live site                           | Depends on build time and Actions queueing                          |
+| GitHub Actions minute usage with frequent owner edits                         | Not benchmarked                                                     |
+| Supabase RLS + 2FA (`aal2`) enforcement + storage policies                    | Core of data isolation                                              |
+| Worker Custom Domains on customer zones; Worker as Cloudflare for SaaS origin | Core of the domain design                                           |
+| DeepL API free-tier limits                                                    | Not confirmed                                                       |
+| Turnstile free-plan hostname limit (10 vs 15)                                 | Sources disagree; plan on 10                                        |
+| `.ae` registrar support for nameserver changes and apex forwarding            | Affects domain paths A and B                                        |
+| PDPL executive regulations status                                             | Sources disagree                                                    |
+| Current Supabase, Cloudflare, Resend and GitHub plan limits                   | Pricing changes often                                               |
+
+## Appendix B: Key sources
+
+- Research report: _Template website studio options_ (29 September 2026), with full citations
+- Puck releases: https://github.com/puckeditor/puck/releases
+- Puck data migration: https://puckeditor.com/docs/integrating-puck/data-migration
+- Next.js static exports: https://nextjs.org/docs/app/guides/static-exports
+- Supabase pricing: https://supabase.com/pricing
+- Supabase regions: https://supabase.com/docs/guides/platform/regions
+- Supabase row-level security: https://supabase.com/docs/guides/database/postgres/row-level-security
+- Supabase MFA: https://supabase.com/docs/guides/auth/auth-mfa
+- Cloudflare Workers pricing: https://developers.cloudflare.com/workers/platform/pricing/
+- Cloudflare KV pricing: https://developers.cloudflare.com/kv/platform/pricing/
+- Cloudflare for SaaS plans: https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/plans/
+- Cloudflare Turnstile server-side validation: https://developers.cloudflare.com/turnstile/get-started/server-side-validation/
+- DeepL Arabic announcement: https://www.deepl.com/en/blog/deepl-welcomes-arabic
+- Tailwind CSS 4.3: https://tailwindcss.com/blog/tailwindcss-v4-3
+- next-intl: https://next-intl.dev/
+- Google hreflang guidance: https://developers.google.com/search/docs/specialty/international/localized-versions
+- Shopify theme updates: https://shopify.dev/themes/store/success/updates
+- WordPress block deprecation: https://developer.wordpress.org/block-editor/reference-guides/block-api/block-deprecation/

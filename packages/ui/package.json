@@ -1,0 +1,16 @@
+{
+  "name": "@alahillah/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared RTL-ready UI components (shadcn/ui) and catalog editors for studio and portal.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

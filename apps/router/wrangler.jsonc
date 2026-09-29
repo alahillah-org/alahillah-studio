@@ -1,0 +1,8 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Deployed only by GitHub Actions. KV and R2 bindings are added in P0-03 / P1-11.
+  "name": "alahillah-router",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-29",
+  "observability": { "enabled": true },
+}

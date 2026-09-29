@@ -1,0 +1,16 @@
+{
+  "name": "@alahillah/engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Design file formats (Zod schemas), loader and upgrade pipeline, snapshot builder, theme tokens.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

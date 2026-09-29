@@ -1,0 +1,27 @@
+{
+  "name": "@alahillah/portal",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "My Business portal for owners (React + Vite PWA). Talks to Supabase with the publishable key; RLS protects data.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 3300",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@alahillah/i18n": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}
