@@ -22,7 +22,7 @@ If demos and live sites share one Cloudflare account, the token the demo workflo
 
 ## Decision
 
-Option 2.
+Option 2. The existing Cloudflare account, where `alahillah.com` and `a-hillah.com` were registered, is the production account. `a-hillah.com` moves to the development account and becomes the preview domain.
 
 | Account          | Holds                                                                                                                                                                                       |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -32,7 +32,7 @@ Option 2.
 Rules:
 
 - Workflows that run on branches (`validate`, `demo`, spikes) only ever hold **development-account** tokens.
-- Production-account tokens exist only at or after the GitHub launch gate (ADR-0011). P0-04 runs in the development account by default, so it needs none. A production-account credential for a spike needs a recorded approval and the limits in the runbook (section 7): one named zone, no DNS Edit on the agency zone, no account-level Workers permissions, at most 7 days, entered by a human in a terminal that does not run Claude Code, and revoked at the end.
+- Production-account tokens exist only at or after the GitHub launch gate (ADR-0011). P0-04 runs in the development account by default, so it needs no production-account token. A production-account credential for a spike needs a recorded approval and the limits in the runbook (section 7): one named zone, no DNS Edit on the agency zone, no account-level Workers permissions, at most 7 days, entered by a human in a terminal that does not run Claude Code, and revoked at the end.
 - Laptops use a read-only Wrangler login (`account:read user:read`) and hold no token for either account, except an approved pre-gate spike credential (runbook section 7).
 - Both accounts are created in P0-00, with 2FA and the same members.
 
