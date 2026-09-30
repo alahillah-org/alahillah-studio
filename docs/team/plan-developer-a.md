@@ -4,7 +4,7 @@ Working agreement: [README.md](README.md). Dates are estimates from 2026-09-30.
 
 ## Starting branch
 
-`feat/p0-02-spike-supabase-security` (created from `main` at `866f9af`). Start coding on it only after P0-00 is ✅.
+`basith/p0-02` (created from `main` at `866f9af`). Start coding on it only after P0-00 is ✅.
 
 ## Now: close P0-00 with May (Oct 1–2)
 

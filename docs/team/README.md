@@ -46,7 +46,7 @@ These are the seams between the two tracks. The lead writes the first draft; bot
 
 ## 4. Avoiding collisions
 
-- One branch and one Claude session per prompt: `feat/<prompt-id>-<slug>`.
+- One branch and one Claude session per prompt, named `<developer>/<prompt-id>`: `may/p0-01`, `basith/p0-02`. Delete the branch after its PR merges.
 - Claim a prompt (🟨 + name) before starting; tell the other developer in the daily sync.
 - **Shared hot files:** `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `turbo.json`, `docs/prompts/README.md`, `packages/i18n`, `packages/config`. Say it in chat before changing them, keep those changes small, and rebase on `main` often.
 - Never push to `main`; until the launch gate this is a convention, not enforced (ADR-0011).

@@ -26,7 +26,7 @@ const changes = git(["status", "--porcelain"]).split("\n").filter(Boolean).lengt
 lines.push(`- Git branch: ${branch} (${changes} uncommitted change${changes === 1 ? "" : "s"})`);
 if (branch === "main" || branch === "master") {
   lines.push(
-    "- WARNING: you are on main. Create a feature branch (feat/<prompt-id>-<slug>) before editing code.",
+    "- WARNING: you are on main. Create a feature branch (<developer>/<prompt-id>, e.g. may/p0-01) before editing code.",
   );
 }
 

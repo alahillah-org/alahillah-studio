@@ -4,7 +4,7 @@ Working agreement: [README.md](README.md). Dates are estimates from 2026-09-30.
 
 ## Starting branch
 
-`feat/p0-01-spike-puck-arabic-editing` (created from `main` at `866f9af`).
+`may/p0-01` (created from `main` at `866f9af`).
 
 ## Now: finish P0-00 with Basith (Oct 1–2)
 

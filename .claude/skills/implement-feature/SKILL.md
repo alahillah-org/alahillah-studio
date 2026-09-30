@@ -14,7 +14,7 @@ Follow these steps in order. Don't skip or reorder them. If a step fails or some
 1. Read the prompt file `$ARGUMENTS` completely.
 2. Read `CLAUDE.md` rules again, and every plan section, ADR and research note the prompt references.
 3. Open `docs/prompts/README.md`. Check that every prompt listed under **Depends on** is ✅ Done. If not, stop and tell the user which ones are missing.
-4. Check the git state. If on `main`, propose a branch `feat/<prompt-id>-<short-slug>` and create it once the user agrees.
+4. Check the git state. If on `main`, propose a branch `<developer>/<prompt-id>` (`may` or `basith`, e.g. `may/p1-03`) and create it once the user agrees.
 5. Mark the prompt 🟨 In progress in `docs/prompts/README.md`.
 
 ## 1. Research (no code yet)
