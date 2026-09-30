@@ -62,7 +62,7 @@ if (/\bgit\s+commit\b/.test(command)) {
   if (branch === "main" || branch === "master") {
     decide(
       "deny",
-      `You are on "${branch}". Create a feature branch first (feat/<prompt-id>-<slug>).`,
+      `You are on "${branch}". Create a feature branch first (<developer>/<prompt-id>, e.g. may/p0-01).`,
     );
   }
 }

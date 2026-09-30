@@ -74,7 +74,7 @@ The full specification is `docs/plan/technical-plan.md`. Read the sections a tas
   - no silent `catch {}`.
 - **Record decisions.** If a decision changes, add an ADR (`/adr`) and update the plan section.
 - **Git:**
-  - work on a feature branch (`feat/<prompt-id>-<slug>`);
+  - work on a feature branch named `<developer>/<prompt-id>` (`may/p0-01`, `basith/p0-02`), one per prompt;
   - never commit, push, merge or force-push unless the user explicitly asks;
   - never use `--no-verify`.
 
