@@ -207,10 +207,10 @@ Keep it a modular monolith inside one monorepo. Do not introduce microservices.
 | Cloudflare for SaaS     | Custom hostnames + SSL                                  | $0 for the first 100 hostnames, then $0.10 each                                           |
 | Cloudflare Turnstile    | Spam protection                                         | $0                                                                                        |
 | Resend                  | Transactional email                                     | $0 up to 100 emails/day; $20 Pro when needed                                              |
-| DeepL API               | Translate button                                        | Check the free-tier limit; paid usage is per character                                    |
-| GitHub                  | Repository + Actions                                    | $0 on Free; Team ($4/user) or extra minutes if owner edits trigger many rebuilds          |
+| DeepL API               | Translate button                                        | $0 (Developer, tiny limit) or about $26 (Growth); see note below                          |
+| GitHub                  | Repository + Actions                                    | $0 on Free until launch (ADR-0011); then Team ($4/user), or extra Actions minutes         |
 | Domains                 | Agency domain + separate preview domain                 | ~$15–40 per year each                                                                     |
-| **Total**               |                                                         | **About $30/month at launch; about $50–60/month** with Resend Pro and extra build minutes |
+| **Total**               |                                                         | **About $38/month at launch; about $58–68/month** with Resend Pro and extra build minutes |
 
 **During development** use the free plans:
 
@@ -218,6 +218,12 @@ Keep it a modular monolith inside one monorepo. Do not introduce microservices.
 - **Cloudflare's free Workers plan:** enough for building and testing.
 
 Switch both to paid plans before the first site goes live.
+
+**DeepL (checked 2026-09-29).** The "API Free" plan can no longer be purchased. New accounts get "API Developer": 1,000,000 characters **in total** (never reset), no personal data allowed, and DeepL may store the text. "API Growth" is about $26/month (third-party price, unconfirmed) and deletes texts immediately. P1-05 chooses the plan, and the Translate button must only ever send catalog text, never form submissions.
+
+**GitHub.** Branch protection on a private repository needs GitHub Team, and required reviewers on environments need Enterprise Cloud (for a private repository). We stay on Free until launch and apply the ruleset at the launch gate (ADR-0011). Team adds about $8/month from the gate.
+
+**Launch total.** With GitHub Team the launch total is about $38/month, and about $64/month if DeepL Growth is needed. The second Cloudflare account (ADR-0012) is free.
 
 **Region and data.** Supabase has no Middle East region, so business data is stored in Frankfurt (see §20). Visitors are not affected: sites are served from Cloudflare's Dubai and Fujairah locations.
 
@@ -316,7 +322,7 @@ Catalog data for live sites is **not** in git. It lives in Supabase so owners ca
 
 **Rules**
 
-- `main` is protected. Merges go through pull requests, and CI must pass.
+- `main` is protected. Merges go through pull requests, and CI must pass. GitHub enforces this from launch; until then it is a convention, and the Claude Code hooks only catch accidental pushes (ADR-0011).
 - **One developer works on a given customer site at a time.** Assign the pull request to show who owns it.
 - **Engine changes** (`packages/*`) and **database migrations** (`supabase/*`) always need the other developer's review.
 - A pre-commit hook formats JSON with stable key order and validates changed files.
@@ -646,7 +652,8 @@ For each request, the router:
 
 ### 19.3 Demo links
 
-- Demos live on a **separate preview domain**, for example `bright-clean.agency-preview.com`, covered by Cloudflare's wildcard certificate.
+- Demos live on a **separate preview domain**, for example `bright-clean.agency-preview.com`, covered by Cloudflare's wildcard certificate. Keep demo hostnames one level deep: the free certificate does not cover `a.b.agency-preview.com`.
+- The preview zone, the demo KV and the demo R2 bucket live in the **development Cloudflare account** (ADR-0012), served by a second deployment of the same router code, so a branch-triggered demo build can never touch a live customer pointer.
 - Every demo response sends `X-Robots-Tag: noindex, nofollow`. Do **not** block demos in robots.txt, or search engines never see the noindex.
 - Expiry uses a KV entry with a time-to-live; an optional password is checked by the router.
 - A visible "Preview" notice appears on every demo page.
@@ -801,7 +808,7 @@ Rules:
 
 - **Studio:** runs on `localhost` only. Staff sign in to Supabase with password + 2FA. No secret keys on laptops.
 - **Publishing:** only through GitHub Actions. The Cloudflare token and Supabase server key live in GitHub's secret settings.
-- **GitHub:** both developers use 2FA. `main` is protected, and publish, rollback and rebuild are restricted to maintainers.
+- **GitHub:** both developers use 2FA. `main` is protected, and publish, rollback and rebuild are restricted to maintainers. Enforcement needs GitHub Team (or a public repository), so it starts at the launch gate in ADR-0011. No production secret is stored in GitHub before then.
 - **Portal:** owners sign in with email one-time codes. Row-level security is the final guard on every table.
 - **API Worker:** holds the Supabase server key as a Cloudflare secret. It exposes only the form, translate and health endpoints.
 
@@ -1049,8 +1056,8 @@ Phase 1 is complete when:
 | GitHub Actions minute usage with frequent owner edits                         | Not benchmarked                                                     |
 | Supabase RLS + 2FA (`aal2`) enforcement + storage policies                    | Core of data isolation                                              |
 | Worker Custom Domains on customer zones; Worker as Cloudflare for SaaS origin | Core of the domain design                                           |
-| DeepL API free-tier limits                                                    | Not confirmed                                                       |
-| Turnstile free-plan hostname limit (10 vs 15)                                 | Sources disagree; plan on 10                                        |
+| DeepL API free-tier limits                                                    | Checked 2026-09-29: API Free is discontinued; see §8                |
+| Turnstile free-plan hostname limit (10 vs 15)                                 | Checked 2026-09-29: 10 hostnames, 20 widgets per account (Free)     |
 | `.ae` registrar support for nameserver changes and apex forwarding            | Affects domain paths A and B                                        |
 | PDPL executive regulations status                                             | Sources disagree                                                    |
 | Current Supabase, Cloudflare, Resend and GitHub plan limits                   | Pricing changes often                                               |

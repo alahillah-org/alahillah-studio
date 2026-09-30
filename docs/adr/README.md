@@ -13,3 +13,6 @@ ADRs record **why** we decided something. Never rewrite an accepted ADR. To chan
 | [0007](0007-bilingual-content-model.md)             | Bilingual content model                        | Accepted (mechanics in P0-01) |
 | [0008](0008-toolchain-and-dependency-policy.md)     | Toolchain and dependency policy                | Accepted                      |
 | [0009](0009-section-versioning-policy.md)           | Section versioning policy                      | Accepted                      |
+| 0010                                                | Bilingual editing in Puck (written by P0-01)   | Reserved                      |
+| [0011](0011-github-free-until-launch.md)            | GitHub Free until launch; protection at launch | Accepted                      |
+| [0012](0012-cloudflare-prod-and-dev-accounts.md)    | Two Cloudflare accounts (prod, dev)            | Accepted                      |

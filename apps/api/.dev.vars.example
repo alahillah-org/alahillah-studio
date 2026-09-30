@@ -1,8 +1,13 @@
-# Copy to .dev.vars for `wrangler dev` (gitignored). Production values are Worker secrets
-# (`wrangler secret put NAME` or the Cloudflare dashboard), set by a human, never by Claude.
-SUPABASE_URL=https://<project-ref>.supabase.co
-SUPABASE_SECRET_KEY=sb_secret_...
-TURNSTILE_SECRET_KEY=0x...
-RESEND_API_KEY=re_...
-DEEPL_API_KEY=...
-GITHUB_DISPATCH_TOKEN=github_pat_...
+# Copy to .dev.vars for `wrangler dev` (gitignored). LOCAL values only, never a hosted project's keys
+# (CLAUDE.md rule 5; docs/runbooks/secrets-inventory.md section 5). Production values are Worker
+# secrets set by a human in the Cloudflare dashboard, never by Claude.
+#
+# The URL and secret key printed by `supabase start` (the local stack), never a hosted project:
+SUPABASE_URL=
+SUPABASE_SECRET_KEY=
+# Cloudflare's published always-pass test secret (developers.cloudflare.com/turnstile/troubleshooting/testing/):
+TURNSTILE_SECRET_KEY=
+# Leave empty locally. Email, translation and workflow dispatch are mocked in dev and tests.
+RESEND_API_KEY=
+DEEPL_API_KEY=
+GITHUB_DISPATCH_TOKEN=

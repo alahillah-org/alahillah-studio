@@ -12,3 +12,7 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Types must match the pinned Node major (.nvmrc). Move this with a Node upgrade (ADR-0008).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
