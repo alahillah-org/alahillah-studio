@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // Deployed only by GitHub Actions. Secrets are set with `wrangler secret put`, never in this file.
+  // Deployed only by GitHub Actions. Secrets are set by a human in the Cloudflare dashboard, never in this file.
   "name": "alahillah-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-09-29",

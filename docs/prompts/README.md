@@ -19,15 +19,15 @@ Roadmap: plan §27. **Sell first**: Phase 1 ends with 3–5 paying customers, an
 
 ## Phase 0: Accounts and de-risking spikes (≈2 weeks)
 
-| ID    | Prompt                                                                           | Depends on    | Model  | Size | Status | Owner | Research note |
-| ----- | -------------------------------------------------------------------------------- | ------------- | ------ | ---- | ------ | ----- | ------------- |
-| P0-00 | [Accounts and environments](phase-0/P0-00-accounts-and-environments.md)          | —             | Sonnet | S    | ⬜     |       |               |
-| P0-01 | [Spike: Puck + Arabic editing](phase-0/P0-01-spike-puck-arabic-editing.md)       | —             | Opus   | M    | ⬜     |       |               |
-| P0-02 | [Spike: Supabase security foundation](phase-0/P0-02-spike-supabase-security.md)  | P0-00         | Opus   | M    | ⬜     |       |               |
-| P0-03 | [Spike: static release pipeline](phase-0/P0-03-spike-static-release-pipeline.md) | P0-00         | Opus   | M    | ⬜     |       |               |
-| P0-04 | [Spike: domains, SSL and demo hosts](phase-0/P0-04-spike-domains-and-demos.md)   | P0-03         | Opus   | M    | ⬜     |       |               |
-| P0-05 | [Spike: owner change → live site loop](phase-0/P0-05-spike-owner-change-loop.md) | P0-02, P0-03  | Opus   | M    | ⬜     |       |               |
-| P0-06 | [Phase 0 findings and go/no-go](phase-0/P0-06-phase-0-findings.md)               | P0-01 … P0-05 | Opus   | S    | ⬜     |       |               |
+| ID    | Prompt                                                                           | Depends on    | Model  | Size | Status | Owner           | Research note                                                                                                                                                                 |
+| ----- | -------------------------------------------------------------------------------- | ------------- | ------ | ---- | ------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0-00 | [Accounts and environments](phase-0/P0-00-accounts-and-environments.md)          | —             | Sonnet | S    | 🟨     | Muhammad Basith | [GitHub](../research/2026-09-29-p0-00-github.md), [Supabase](../research/2026-09-29-p0-00-supabase-resend-deepl.md), [Cloudflare](../research/2026-09-29-p0-00-cloudflare.md) |
+| P0-01 | [Spike: Puck + Arabic editing](phase-0/P0-01-spike-puck-arabic-editing.md)       | —             | Opus   | M    | ⬜     |                 |                                                                                                                                                                               |
+| P0-02 | [Spike: Supabase security foundation](phase-0/P0-02-spike-supabase-security.md)  | P0-00         | Opus   | M    | ⬜     |                 |                                                                                                                                                                               |
+| P0-03 | [Spike: static release pipeline](phase-0/P0-03-spike-static-release-pipeline.md) | P0-00         | Opus   | M    | ⬜     |                 |                                                                                                                                                                               |
+| P0-04 | [Spike: domains, SSL and demo hosts](phase-0/P0-04-spike-domains-and-demos.md)   | P0-03         | Opus   | M    | ⬜     |                 |                                                                                                                                                                               |
+| P0-05 | [Spike: owner change → live site loop](phase-0/P0-05-spike-owner-change-loop.md) | P0-02, P0-03  | Opus   | M    | ⬜     |                 |                                                                                                                                                                               |
+| P0-06 | [Phase 0 findings and go/no-go](phase-0/P0-06-phase-0-findings.md)               | P0-01 … P0-05 | Opus   | S    | ⬜     |                 |                                                                                                                                                                               |
 
 ## Phase 1: First paying customers (≈10–14 weeks, two developers)
 

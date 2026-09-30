@@ -7,7 +7,7 @@
 | [research/](research/README.md) | Sourced research notes behind decisions and features               | Evidence                              |
 | [prompts/](prompts/README.md)   | Feature prompts, one per unit of work, with status                 | Work queue                            |
 | [ai/](ai/ai-workflow.md)        | How we build with Claude: workflow, models, guardrails, MCP        | Process                               |
-| `runbooks/`                     | Operational procedures (created during Phase 0/1)                  | Operations                            |
+| [runbooks/](runbooks/)          | Accounts, environments, secrets inventory, rotation, offboarding   | Operations                            |
 
 `plan/technical-plan-v1.md` is the superseded original plan (multi-tenant SaaS portal), kept for history only.
 
