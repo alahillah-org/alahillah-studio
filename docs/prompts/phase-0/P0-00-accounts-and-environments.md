@@ -124,6 +124,7 @@ Found during P0-00 and deliberately not done here. Each needs its own prompt or 
 - **At the gate:** `CODEOWNERS` for `/.github/`, `packages/*` and `supabase/*`; a tag ruleset for release tags (P1-11).
 - **Wrangler:** pin `account_id` per environment in `apps/api/wrangler.jsonc` and `apps/router/wrangler.jsonc` once the accounts exist (a non-secret failsafe against deploying to the wrong account).
 - **Plan wording:** §20.1 could say about 8 sites per Turnstile widget (one hostname each) with one secret per group. §8 could add that R2 needs a payment method even within the free allowance.
+- **Agency site on `alahillah.com`:** the apex serves a small placeholder page today. Developer A wants it to become the agency's own site; write a prompt for it (`/write-prompt`) rather than changing it ad hoc.
 - **Cloudflare tokens:** revisit the token split when granular Workers roles (announced 2026-09-15) reach KV and R2.
 - **Human steps still open:** criteria 3 (`wrangler whoami`), 4 (Supabase refs) and 6 (first pull request merged), plus the account setup in `docs/runbooks/environments.md` section 6.
 
