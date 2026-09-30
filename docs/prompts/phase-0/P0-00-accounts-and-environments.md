@@ -109,7 +109,7 @@ Found during P0-00 and deliberately not done here. Each needs its own prompt or 
 
 - **Secrets scanner** (`scripts/check-no-secrets.mjs`): also cover encrypted, DSA and PGP private keys, AWS secret keys, and scan staged content rather than the working tree; add patterns, with tests, for `github_pat_`, `cfat_`/`cfut_`/`cfk_`, `sbp_`, `whsec_`, Postgres URLs with a password, R2 keys, DeepL `:fx` and Turnstile secrets, and fix the `service_role` JWT pattern, which matches only one of three base64 alignments and misses a realistic legacy key. See `docs/runbooks/secrets-inventory.md` section 9.
 - **Later prompts still assume things ADR-0011/0012 rule out.** Add an "Inherited from P0-00" note to each:
-  - P0-03: environment secrets → repository-level `*_DEV_*` secrets and the development Cloudflare account.
+  - P0-03: environment secrets → repository-level `*_DEV_*` secrets and the development Cloudflare account; enable R2 in the dev account first (P0-00 enabled it in production only).
   - P0-04: the Cloudflare write token from the local environment → the pre-gate exception in the runbook; the preview zone is in the dev account.
   - P0-05: secret key in a GitHub environment → dev project and a repository-level `SUPABASE_DEV_*` secret.
   - P1-04: production migrations wait for the launch gate; apply to dev only until then.
