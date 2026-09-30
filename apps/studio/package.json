@@ -8,20 +8,25 @@
     "dev": "next dev --hostname 127.0.0.1 --port 3100",
     "build": "next build",
     "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
     "clean": "rm -rf .next"
   },
   "dependencies": {
     "@alahillah/i18n": "workspace:*",
+    "@puckeditor/core": "catalog:",
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@playwright/test": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "tailwindcss": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
