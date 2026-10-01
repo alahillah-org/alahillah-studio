@@ -37,7 +37,7 @@ These are the seams between the two tracks. The lead writes the first draft; bot
 | ------------------------------------------------------ | -------- | ----------- | ---------------- |
 | Bilingual text shape `{ en, ar }` and editing approach | B        | A           | P0-01 → ADR-0010 |
 | Tables, roles and RLS conventions                      | A        | B           | P0-02 → P1-04    |
-| Site snapshot format and R2/KV release layout          | B        | A           | P0-03 → P0-05    |
+| Site snapshot format and R2/KV release layout          | A        | B           | P0-03 → P0-04    |
 | Design-file schema and module registry (`engine`)      | B        | A           | P1-02            |
 | `@alahillah/data` package API and generated types      | A        | B           | P1-04            |
 | Forms/translate API (request and response shapes)      | A        | B           | P1-05 → P1-10    |
@@ -55,14 +55,14 @@ These are the seams between the two tracks. The lead writes the first draft; bot
 ## 5. Phase 0 at a glance (≈ 1–16 October 2026, estimate)
 
 ```text
-            Oct 1-2          Oct 5-9                       Oct 12-14            Oct 15-16
-Dev A   P0-00 close ─┬─ P0-02 Supabase security ─── pair P0-03 end ── P0-05 owner loop ──┐
-(Basith)  (together) │                                                                   ├─ P0-06 together
-Dev B   P0-00 close ─┴─ P0-01 Puck + Arabic ──── P0-03 release pipeline ── P0-04 domains ─┘
+            Sep 30-Oct 1             Oct 1-2        Oct 5-9                   Oct 12-14          Oct 15-16
+Dev A   P0-02 Supabase ✅ ──── P0-00 close ─┬─ P0-03 release pipeline ──── P0-05 owner loop ──┐
+(Basith)                       (together)   │      (May pairs)                                ├─ P0-06 together
+Dev B   P0-01 Puck + Arabic ── P0-00 close ─┴─ finish P0-01, pair P0-03 ── P0-04 domains ─────┘
 (May)
 ```
 
-P0-05 (A) needs P0-03 (B), and P0-02/P0-03 need P0-00, so the two tracks meet on purpose at those points.
+Split changed on 2026-10-01: Basith owns P0-03 and P0-05, May owns P0-01 and P0-04. P0-03 is the critical path (P0-04 and P0-05 both need it), and P0-03 needs P0-00 ✅.
 
 ## 6. Phase 1 handoffs
 
