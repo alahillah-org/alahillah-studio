@@ -14,10 +14,6 @@ on:
         description: Bundle only, do not deploy
         type: boolean
         default: true
-  # TEMPORARY (P0-03): lets the draft pull request register this workflow so it can be dispatched
-  # from the branch before it is on main. The job never runs on this event. Remove before merge.
-  pull_request:
-    paths: [.github/workflows/spike-deploy-router.yml]
 
 permissions:
   contents: read
@@ -32,7 +28,6 @@ env:
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

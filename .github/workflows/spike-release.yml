@@ -20,10 +20,6 @@ on:
         description: Also run the one-time R2 probes (If-None-Match, delete permission)
         type: boolean
         default: false
-  # TEMPORARY (P0-03): lets the draft pull request register this workflow so it can be dispatched
-  # from the branch before it is on main. The job never runs on this event. Remove before merge.
-  pull_request:
-    paths: [.github/workflows/spike-release.yml]
 
 permissions:
   contents: read
@@ -46,7 +42,6 @@ env:
 
 jobs:
   release:
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:

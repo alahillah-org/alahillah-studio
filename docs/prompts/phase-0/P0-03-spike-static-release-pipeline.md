@@ -98,3 +98,56 @@ ADR-0003: customer sites are write-once static releases (`sites/<slug>/<release>
 ## Handoff
 
 - Research note, README status, and a list of what P1-10/P1-11/P1-12 should reuse.
+
+## Results (2026-10-01)
+
+Done on branch `basith/p0-03` ([pull request #12](https://github.com/alahillah-org/alahillah-studio/pull/12)). P0-00 was still 🟨 (Developer B's steps only); the user approved starting, and Developer A took this prompt over from Developer B. Everything ran in the development Cloudflare account with repository `*_DEV_*` secrets, as P0-00 decided (ADR-0011, ADR-0012). Evidence, numbers and the reuse list: [research note](../../research/2026-10-01-P0-03-static-release-pipeline.md) sections 7 and 8.
+
+- **AC 1:** `https://alahillah-router-dev.alahillah-dev.workers.dev/en/` answers 200 with `<html lang="en" dir="ltr">`, and `/ar/` (and `/ar/about/`) 200 with `<html lang="ar" dir="rtl">`, over HTTPS.
+- **AC 2:** release 2 served 0.7 s after its KV write where the switch was made and 18 s at a remote location that kept reading the old pointer. The rollback to release 1 was served after 1.0–1.2 s and 5.3 s. Spike release runs 36893140849 and 36893468394, rollback run 36893718189.
+- **AC 3:** `apps/router/test/router.test.ts` covers: unknown host → 404; 14 raw-HTTP traversal cases with decoy objects in other releases, sites and the bucket root; content types; demo `noindex` on 200, 404, 302 and 308. `dev-deployment.test.ts` checks the dev deployment's forced `noindex`. Unit tests are in `test/units.test.ts`; release tooling tests are in `scripts/*.test.ts`.
+- **AC 4:**
+  - build 15 s;
+  - upload of 45 files (779 KB) in 3.1–3.3 s with `aws s3 cp`, the recommended method;
+  - 1–2 billed Actions minutes per release, and 1 per rollback.
+- **AC 5:** `pnpm verify` passes. Router 144 tests, site-renderer 52.
+- **Stop-and-ask:** not triggered. The upload is far below 3 minutes. Rollback takes seconds, with about a minute worst case at remote locations (KV cache), and plan §18.2 now says so.
+- **Probes:**
+  - R2 refuses a second `If-None-Match: *` write (412), so the completion marker is write-once;
+  - the bucket-scoped token can delete;
+  - the Cache API works on `workers.dev`.
+- **Reviews:**
+  - security-reviewer: no Critical or High. The Medium (after a rollback, browsers that hold the newer page got 304) was fixed with ETag-only revalidation and regression tests.
+  - code-reviewer and rtl-i18n-reviewer: no Blocker or Major. Their Minor findings were fixed or recorded as follow-ups.
+- **Approved deviations:**
+  - branch `basith/p0-03` instead of `spike/p0-03-static-release`;
+  - repository secrets instead of environment secrets (ADR-0011);
+  - router tests use wrangler's `createTestHarness`, because the Cloudflare Vitest plugin does not support Vitest 5;
+  - the KV pointer gained `defaultLocale` (plan §18.2 and §19.2 updated);
+  - the spike workflows stay on `main` for P0-04 and P0-05; their temporary `pull_request` triggers are removed.
+
+## Follow-ups
+
+Found during P0-03 and deliberately not done here. Details in the research note, "Follow-ups".
+
+- **P1-11:**
+  - separate build and publish jobs, so secrets never reach a runner that ran build code;
+  - a KV-only token for release and rollback;
+  - per-file hashes in the release marker;
+  - an R2 bucket-lock decision for production `sites/`;
+  - one concurrency group per hostname, with the hostname-to-site mapping taken from a trusted source.
+- **P1-12:**
+  - final CSP, HSTS scope and COOP;
+  - whether `X-Release` stays on live sites;
+  - Workers Logs and PDPL;
+  - keep the previous release's `_next/static` reachable after a switch;
+  - a 308 from `…/index.html`;
+  - repeat the switch timing from a network that lands in Dubai.
+- **P1-10:**
+  - the approved Arabic fonts;
+  - Playwright tests in EN and AR at 360px and 1280px;
+  - SEO;
+  - bump `next` to 16.3.8 (security release);
+  - ASCII page slugs until Arabic slugs are tested.
+- **P1-02:** don't bake the spike's ASCII-only slug rule into the engine schemas.
+- **Tokens:** rotate `gha-dev-router-kv` and `gha-dev-r2-sites` by 2027-04-01 (secrets inventory). Revisit the legacy Workers Scripts Edit group when the granular Workers roles can create a Worker without Admin.

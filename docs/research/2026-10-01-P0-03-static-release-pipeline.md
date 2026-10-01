@@ -11,7 +11,7 @@ Source tags: **[D]** `apps/site-renderer/node_modules/next/dist/docs/01-app/`; *
 1. **Renderer.** Root layout stays in `app/[locale]/layout.tsx` (no `app/layout.tsx`, no `app/page.tsx`); one route `app/[locale]/[[...slug]]/page.tsx` with top-down `generateStaticParams`. The snapshot is read at build time from `SITE_SNAPSHOT_PATH` with `node:fs` in a `server-only` module. No `out/index.html` is produced, so the router redirects `/`.
 2. **Upload.** `aws s3 cp --recursive` (preinstalled on the runner) against the R2 S3 endpoint with a bucket-scoped R2 token. Not `wrangler r2 object put` (one process per file, no conditional write, account-wide token).
 3. **Never overwrite.** A unique release id, an empty-prefix check, a completion marker written with `If-None-Match: *`, and a key and size diff after upload. R2 tokens cannot forbid overwrite or delete; bucket lock can, but is not used in the spike.
-4. **Pointer.** KV `host:<hostname>` → `{ slug, release, mode }`, written through the Cloudflare REST API (or `wrangler kv key put --remote`; **without `--remote` wrangler writes to the local simulator and still exits 0**). Other locations see the change within "up to 60 seconds or more"; the router reads with `cacheTtl: 30` (the minimum).
+4. **Pointer.** KV `host:<hostname>` → `{ slug, release, mode, defaultLocale }` (`defaultLocale` added by this spike so `/` redirects an Arabic-first site correctly; plan §18.2 updated), written through the Cloudflare REST API (or `wrangler kv key put --remote`; **without `--remote` wrangler writes to the local simulator and still exits 0**). Other locations see the change within "up to 60 seconds or more"; the router reads with `cacheTtl: 30` (the minimum).
 5. **Router.** R2 binding with `onlyIf`/`range` from the request, Cache API keyed on slug + release + path, an extension → content-type table, per-segment path validation, security headers, `X-Robots-Tag: noindex, nofollow` for demos.
 6. **Tests.** `@cloudflare/vitest-plugin` (formerly `vitest-pool-workers`) does **not** support Vitest 5. Use `createTestHarness` from the installed wrangler in plain Vitest 5 (no new dependency), plus unit tests of pure functions.
 7. **GitHub.** Repository secrets with `DEV` names (no environments on Free, ADR-0011); `workflow_dispatch` needs the file on the default branch (workaround below); each job is billed in whole minutes.
@@ -73,24 +73,66 @@ Source tags: **[D]** `apps/site-renderer/node_modules/next/dist/docs/01-app/`; *
 - **Versions.** `actions/checkout` v7.0.1, `pnpm/action-setup` v6.1.0, `actions/setup-node` v7.0.0, `actions/cache` v6.1.0 are current (`gh api …/releases/latest`). Workflows that hold deploy tokens pin by commit SHA. `ubuntu-latest` moves to Ubuntu 26.04 from 2026-10-19 (actions/runner-images#14748), so pin `ubuntu-24.04`. `cloudflare/wrangler-action` is not needed: the lockfile's wrangler runs with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - **Minutes.** Free organization, private repository: 2,000 minutes a month, blocked at the limit without a payment method; "GitHub rounds the minutes and partial minutes each job uses up to the nearest whole minute" (GitHub billing docs). `…/actions/runs/{id}/timing` returns `billable … total_ms: 0` on this org, so read job start and end times with `gh run view <id> --json jobs`. Baseline: the `validate` job takes 58–99 s.
 
-## 7. Spike results
+## 7. Spike results (2026-10-01)
 
-Filled in after the runs. Each number names the run it came from.
+Runs on branch `basith/p0-03` (commit `4b76a39`) in the development account. Router: `alahillah-router-dev` at `https://alahillah-router-dev.alahillah-dev.workers.dev`. Bucket `alahillah-sites-dev` (location hint `weur`), KV `alahillah-routes-dev`.
 
-| Measure                                                  | Value        | Source |
-| -------------------------------------------------------- | ------------ | ------ |
-| `next build` of the sample (2 pages × 2 locales)         | _to measure_ |        |
-| Files and bytes in `out/`                                | _to measure_ |        |
-| Upload to R2                                             | _to measure_ |        |
-| KV write → new release served (runner location)          | _to measure_ |        |
-| KV write → new release served (UAE, laptop)              | _to measure_ |        |
-| Rollback → old release served                            | _to measure_ |        |
-| Billed Actions minutes per release                       | _to measure_ |        |
-| Probe: second `If-None-Match: *` put returns 412         | _to measure_ |        |
-| Probe: Cache API works on `workers.dev` (`x-cache: HIT`) | _to measure_ |        |
+| Measure                                                                                       | Value                                                                                                                                                                      | Source                                    |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `pnpm install --frozen-lockfile` (pnpm store cached)                                          | 3.6–4.4 s                                                                                                                                                                  | release runs 36893140849, 36893468394     |
+| `next build` of the sample (2 pages × 2 locales + 2 404 pages, prune)                         | 15 s step (compile 6.1–8.1 s, 8 pages in 0.34 s); 15.7 s on a laptop                                                                                                       | same runs                                 |
+| Export                                                                                        | 45 files, 779,311 bytes; gate passed                                                                                                                                       | same runs                                 |
+| **Upload to R2** (`aws s3 cp --recursive`, 32 parallel requests)                              | **3.1–3.3 s**; whole upload step (empty-prefix check, upload, key/size diff, marker) 7 s                                                                                   | same runs                                 |
+| KV write → new release served, at the runner's location (which had just read the old pointer) | 0.67–0.90 s (EN), 0.73–0.78 s (AR)                                                                                                                                         | `wait-for-release`, release runs          |
+| KV write → new release served, at another location that read the old pointer every second     | **18.1 s** (HKG, ±1 s polling)                                                                                                                                             | laptop monitor during release 2           |
+| **Rollback** KV write → old release served                                                    | **1.0–1.15 s** at the runner's location; **5.3 s** at HKG                                                                                                                  | rollback run 36893718189 + laptop monitor |
+| Rollback job, dispatch to done                                                                | 26 s (marker check, install, switch, wait)                                                                                                                                 | run 36893718189                           |
+| Job time and **billed minutes per release**                                                   | release 54–64 s → **1–2 billed minutes** (whole-minute rounding per job); rollback 26 s → 1; router deploy 78 s → 2                                                        | `gh run view --json jobs`                 |
+| Probe: second `PutObject` with `If-None-Match: *`                                             | **refused, 412 `PreconditionFailed`**: the write-once marker works on R2                                                                                                   | release run 36893140849 (`probe=true`)    |
+| Probe: can the bucket-scoped Object Read & Write token delete?                                | **yes**: the token cannot protect releases against overwrite or delete                                                                                                     | same run                                  |
+| Cache API on `workers.dev`                                                                    | **works**: same location, first request `X-Cache: MISS`, then `HIT`                                                                                                        | laptop `curl`, MRS                        |
+| Acceptance criterion 1 over HTTPS                                                             | `/en/` 200 `<html lang="en" dir="ltr">`; `/ar/` and `/ar/about/` 200 `<html lang="ar" dir="rtl">`; correct content types; `/` → 302 `/en/`; `noindex` and security headers | laptop `curl`                             |
+| Dispatching a workflow that is not on `main`                                                  | **works** with a temporary `pull_request` trigger (path-filtered, job skipped): the draft pull request registered all three, then `gh workflow run --ref basith/p0-03`     | PR #12                                    |
+
+**Readings.**
+
+- **Upload is far below the 3-minute stop-and-ask limit.** A typical site of a few hundred files would take seconds, not minutes, with one aws-cli process. aws-cli is the recommended method; `wrangler r2 object put` stays out (one process per file, account-wide token).
+- **Rollback is seconds where the switch is made, and bounded by the KV cache elsewhere.** A location that read the old pointer keeps it for up to `cacheTtl` (30 s) plus propagation: 5–18 s measured, about 30–60 s worst case by design. Acceptable for a static site; it does not trigger the prompt's stop-and-ask. Plan §18.2 now says "seconds where the switch is made, up to about a minute everywhere".
+- **Actions minutes:** about 1–2 billed minutes per release or rollback; 2,000 free minutes ≈ 1,000+ releases a month before anything else. Keep build, upload and switch in one job (each job is rounded up separately). Most of the job is setup (checkout, pnpm, Node, install ≈ 20 s).
+- **Locations:** the developer's laptop in the UAE reached Cloudflare through LHR, CDG, MRS and HKG during the session, never DXB. The "UAE visitor" number above is therefore a remote-location number, not a Dubai one; P1-12 should repeat it from a UAE network that lands in DXB.
+
+## 8. What P1-10, P1-11 and P1-12 should reuse
+
+- **P1-10 (site renderer):** the `[locale]` root layout with `[[...slug]]` and top-down `generateStaticParams`; the build-time snapshot loader (`SITE_SNAPSHOT_PATH`, `server-only`, zod); `lib/site.ts` publishing rules (Arabic needs `reviewed`; missing text hides the item or page); per-locale `/<locale>/404/` pages and the prune of Next's English 404 files; `scripts/check-export.ts` as the pre-upload gate; the release `<meta name="release">`; the Arabic line-height rule; `turbo.json` with `cache: false` for site builds.
+- **P1-11 (release workflows):** `upload-release.sh` (empty prefix, key/size diff, `If-None-Match: *` completion marker, symlink refusal, default locale in the marker); `pointer.ts` (REST write with read-back and metadata); `wait-for-release.ts`; the release id format `YYYYMMDDTHHMMSSZ-<sha7>-<run_id>-<attempt>`; the `pull_request` registration trick only while a workflow is new; SHA-pinned actions, inputs via `env:`, secrets per step, `ubuntu-24.04`.
+- **P1-12 (router):** the whole `apps/router/src` design (route validation, `paths.ts`, content-type table, ETag-only revalidation, single byte ranges, named cache keyed by release, error pages, security headers, `FORCE_NOINDEX` for the dev deployment) and its test setup (`createTestHarness`, raw-HTTP traversal tests, `untilHit`).
+
+## Follow-ups
+
+- **P1-11:**
+  - split build and publish into two jobs, so secrets never reach a runner that ran third-party build code (security review M2);
+  - a KV-only token for release and rollback, separate from the Workers deploy token;
+  - per-file SHA-256 in the completion marker, verified by rollback;
+  - decide an R2 bucket-lock Age rule on `sites/` in production (the token can delete, see the probe);
+  - one concurrency group per hostname, and look up which hostnames belong to a site from a trusted source.
+- **P1-12:**
+  - finalise the CSP (forms, Turnstile, maps; hashes instead of `'unsafe-inline'`), HSTS scope and COOP;
+  - decide whether `X-Release` stays on live sites (it shows the commit SHA and run id);
+  - Workers Logs and PDPL: `invocation_logs` off or sampled;
+  - keep `_next/static` of the previous release reachable for a short time (version skew after a switch);
+  - 308 from `…/index.html` to `…/` (duplicate content);
+  - repeat the switch timing from a network that lands in DXB.
+- **P1-10:**
+  - the approved Arabic font pair, self-hosted in each release;
+  - Playwright in EN and AR at 360px and 1280px;
+  - SEO (canonical, `hreflang`, sitemap, robots, JSON-LD);
+  - bump `next` to 16.3.8 (security release);
+  - keep page slugs ASCII until Arabic slugs are tested end to end (the router already serves them).
+- **P1-02:** do not bake the spike's ASCII-only page slugs into the engine schemas.
+- **Granular Workers roles:** the deploy token uses the legacy **Workers Scripts Edit**; revisit when the new roles can create a Worker without `Admin`.
 
 ## Conflicts and unverified items
 
-- Plan §18.2 says rollback "takes seconds". KV documents up to 60 s or more at locations that recently read the old pointer; with `cacheTtl: 30` the expected worst case is about 30–60 s. The spike measures it (prompt: stop and ask if unacceptable).
+- Plan §18.2 said rollback "takes seconds". Measured: about 1 s where the switch is made, 5–18 s at other locations, about 30–60 s worst case (KV cache). Plan §18.2 updated; no decision changed.
 - The prompt mentions "Cloudflare credentials as environment secrets"; ADR-0011 rules environments out before the launch gate, so repository-level `*_DEV_*` secrets are used (P0-00 follow-up).
-- Unverified until the first runs: exact 404 files in `out/`; metadata placement in `<head>`; Cache API on `workers.dev`; R2 412 on `If-None-Match: *`; whether the R2 token can delete; dispatching a workflow that is not on `main`.
+- Still unverified: whether Cloudflare weakens the ETag (`W/"…"`) when it compresses a Worker response and R2 `onlyIf` then still answers 304; R2's own answer to unsatisfiable or multiple ranges in production (the router now ignores anything but one byte range); whether zone URL normalisation applies on `workers.dev` (the router is safe either way).
