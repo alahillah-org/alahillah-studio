@@ -1,6 +1,6 @@
 # P0-01 research: Puck 0.23 and Arabic (RTL) editing
 
-Date: 2026-09-30 · Prompt: [P0-01](../prompts/phase-0/P0-01-spike-puck-arabic-editing.md) · Status: **spike run on 2026-09-30** (findings in section 9; items marked "manual" still need a human with a real mouse and keyboard)
+Date: 2026-09-30 · Prompt: [P0-01](../prompts/phase-0/P0-01-spike-puck-arabic-editing.md) · Status: **spike run on 2026-09-30** (findings in section 9; items marked "manual" were confirmed by hand by May Phoo Wai on 2026-10-01; ADR-0010 accepted)
 
 Method: the published package was downloaded with `npm pack @puckeditor/core@0.23.0` and its `package.json`, `.d.ts` files and `dist` code read directly. Also used: puckeditor.com docs, the `puckeditor/puck` repository (issues, PRs, CHANGELOG, `recipes/next`, via `gh`), the npm registry, and the Next.js 16.3.7 docs bundled in `apps/studio/node_modules/next/dist/docs/`. "Verified" means read in a primary source. "Inferred" and "unverified" are marked.
 
@@ -135,11 +135,12 @@ Run in the studio at `/spikes/puck-rtl?approach=a|b` (Chrome, Puck 0.23.0, Next.
 5. **Duplicated array items share an `id`** in A (Puck copies the item). `merge()` in B re-ids duplicates; A would need the same.
 6. **New components** get the other language empty in B (`merge()` stores `{ [other]: "" }`). With "missing Arabic hides the item", that is the correct default, but the editor should flag missing translations.
 7. **No console errors** from the app during manual use. The only errors seen came from synthetic pointer events injected by the test harness.
-8. **Automated smoke test:** `apps/studio/e2e/puck-rtl.spec.ts`, run with `pnpm --filter @alahillah/studio e2e` after a one-time `playwright install chromium`. **Not yet run:** the matching Chromium isn't installed on the laptop. It checks, for A and B, in 360 px and 1280 px browser windows:
-   - the EN → AR → EN switch, `lang`/`dir` on the canvas and the phone `<bdi dir="ltr">`;
-   - no horizontal overflow, with the Arabic canvas at each preview width (360/768/1280);
-   - no language dropped from the stored document;
-   - that an Arabic edit in B changes `ar` only.
+8. **Automated smoke test: 7 passed (2026-10-01).** `apps/studio/e2e/puck-rtl.spec.ts`, run with `pnpm --filter @alahillah/studio e2e` after a one-time `playwright install chromium`.
+   - **Both windows (360 and 1280 px), A and B:** the EN → AR → EN switch, `lang`/`dir` on the canvas, the phone `<bdi dir="ltr">`, no horizontal overflow, and no language dropped from the stored document.
+   - **1280 px window only** (tagged `@desktop-only`), because they use editor controls Puck hides in a 360 px window (see 12):
+     - no overflow with the Arabic canvas at each preview width (360/768/1280);
+     - an Arabic edit in B changes `ar` only.
+   - **It runs against a production build on port 3110, never the dev server.** On a cold start, Turbopack's hot reload reloaded the page mid-test (`net::ERR_ABORTED`, "deleted by an HMR update"), so every test failed until the server settled. `next` is called directly, because the stop signal didn't reach `next start` through `pnpm exec`, and the run never exited. P1-01 should keep both choices.
 9. **Missing Arabic** is shown as an empty item in the editor (no English fallback, which is correct). The spike has no published render, so the "missing Arabic hides the item" rule (CLAUDE.md rule 3) is not demonstrated here. It belongs to the renderer (P1-10) and to the editor's missing-translation flag (ADR-0010 condition 5).
 10. **Switching language right after typing rich text** could cancel Puck's 50 ms debounced update when B remounts. The spike now blurs the canvas and waits 250 ms before switching, and projects from the latest stored document. The automated check of this case is **manual**: type in the Arabic FAQ answer and switch immediately.
 11. **Code review fixes to `merge()`** (each has a regression test; 20 unit tests in total):
@@ -147,6 +148,8 @@ Run in the studio at `/spikes/puck-rtl?approach=a|b` (Chrome, Puck 0.23.0, Next.
     - components with a repeated id (hand-edited JSON) no longer leak text into each other;
     - a stored value that isn't `{en, ar}` is kept unless edited;
     - slot entries that aren't valid components are kept instead of dropped.
+
+12. **Puck folds its editor chrome in narrow windows.** At a 360 px browser width, the header actions (including our EN/AR switch) move behind a "Toggle menu bar" button, and the preview-width buttons and fields sidebar are hidden. The studio is a laptop tool, so this is acceptable; the 360 px rule for content is covered by the 360 px canvas preview.
 
 **Screenshots**
 
