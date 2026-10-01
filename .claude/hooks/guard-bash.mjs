@@ -7,10 +7,12 @@ const input = await readHookInput();
 const command = String(input.tool_input?.command ?? "");
 if (!command) process.exit(0);
 
+// Branch of the checkout the command runs in. That is input.cwd, which can be a git worktree
+// on a different branch from the project root (CLAUDE_PROJECT_DIR points at the main checkout).
 function currentBranch() {
   try {
     return execFileSync("git", ["symbolic-ref", "--short", "HEAD"], {
-      cwd: projectRoot(input),
+      cwd: input.cwd || projectRoot(input),
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();

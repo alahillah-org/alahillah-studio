@@ -104,6 +104,37 @@ Prerequisite: Docker (Docker Desktop or OrbStack) for the local Supabase stack. 
 - MFA/`aal2` can't be enforced in RLS as expected.
 - Docker isn't available.
 
+## Results (2026-10-01)
+
+Done on branch `basith/p0-02`. P0-00 was still 🟨 (open human steps only); the user approved starting this local-only spike anyway. Evidence, conventions and findings: [research note](../../research/2026-09-30-P0-02-supabase-security.md) sections 9 and 10.
+
+- `pnpm db:test`: 11 pgTAP files, 267 tests pass (AC 1, 3, 4).
+- `pnpm db:test:concurrency`: 50 concurrent `submit_request` calls give exactly 1..50; with ~30% rolled back the committed numbers stay contiguous (AC 2; method: pgbench in the DB container).
+- `pnpm db:test:e2e`: 15 HTTP tests with real tokens (TOTP aal2, Storage limits, RPC grants).
+- security-reviewer: **Safe to merge** (no Critical/High/Medium). code-reviewer: no blockers; documentation fixes applied.
+- Approved deviations: direct `requests` inserts, `request_events` update/delete, `staff_profiles` writes and the counter table are closed to aal2 staff too; photos are read-only for staff; the e2e tests were added.
+
+## Follow-ups
+
+Found during P0-02 and deliberately not done here (no spike migration needed; P0-06 decides whether these migrations are kept).
+
+- **P1-04, schema:**
+  - Status changes write their event in the database (an `after update of status` trigger or a `set_request_status` RPC) and enforce the §20.4 transitions; direct event inserts become note-only (research note convention 11).
+  - `service_role` update on `requests` limited to the columns the purge/anonymise job needs, or a definer function (today it can rewrite `number` and `consent_at`).
+  - Localized text: non-blank values and a maximum length (about 200 characters for names) on every localized column (today `{"en": "", "ar": ""}` and a 5,000,000-character name are accepted).
+  - Soft delete: `deleted_at` set by the server (trigger or RPC), so owners can't backdate it past the 30-day purge window; decide who may restore.
+  - `submit_request`: reject control, bidi and zero-width characters in the name, phone, email and consent version (newlines allowed only in `message`), trim with `\s`, and mirror it in the Worker's Zod schema (P1-05). Prevents email header injection and display spoofing.
+  - Agency staff must not hold company memberships (block them in `memberships_insert` or a trigger), or a staff password without 2FA reaches any company a staff user joined.
+  - Request numbers for test submissions: a separate counter (`is_test` in the key) or a counter reset at go-live, so a company's first real request isn't #7. Decision needed.
+  - Index `request_events (actor_id)` and `(request_id, company_id)` exactly (advisor INFO).
+  - Restrict photo keys to `jpe?g|png|webp|avif` extensions.
+  - Tests: a company-staff member and `service_role` on every operation; owner renames a photo inside their own folder.
+- **P1-07, staff accounts:** limit how long a staff aal2 session lasts (`is_agency_staff()` requires a TOTP entry in `amr` from the last ~12 hours, and/or a hosted session timebox); insert the `staff_profiles` row only after a supervised TOTP verification (enrolment bootstrap risk).
+- **P1-14, owner sign-in:** decide hosted auth settings: password length ≥ 12, `secure_password_change`, email code expiry about 600 s (6-digit codes), custom SMTP. Read Storage errors from the response body (Storage v1.77 returns HTTP 400 with the real status in it).
+- **P1-01, CI:** run `supabase start` (slim), `pnpm db:test`, `db:test:concurrency`, `db:test:e2e`, `db:lint` and `db:advisors`.
+- **Secrets scanner** (joins the P0-00 scanner follow-up): add a JWK private-key pattern (`"kty"` with `"d"`). `supabase/signing_keys.json` is now git-ignored.
+- **Hosted projects:** keep the Storage S3 protocol off unless needed; consider dropping `graphql_public` from exposed schemas; the `migrate` workflow must never seed (`seed.sql` creates `auth.users` and a staff profile); migrations must run as `postgres` (`supabase_admin` still has open default privileges, which the catalog test would catch).
+
 ## Handoff
 
 - Research note + README status. Decide explicitly (in P0-06) whether these migrations are kept.

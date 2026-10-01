@@ -37,6 +37,8 @@ catalog:
   # Cloudflare
   wrangler: 4.143.0
   hono: 4.13.11
+  # Supabase
+  supabase: 2.118.0 # CLI for the local stack, migrations, pgTAP and type generation; MIT; no install script (binary via optionalDependencies); see docs/research/2026-09-30-P0-02-supabase-security.md
 
 # Supply-chain safety: only these packages may run install scripts.
 # Add an entry only after checking why the package needs it (see pnpm "allowBuilds").
