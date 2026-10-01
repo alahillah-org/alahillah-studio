@@ -9,10 +9,10 @@ You own **P0-01 and P0-04**; Basith owns P0-03 and P0-05. P0-04 starts when his 
 ## Now (Oct 1–2)
 
 - [x] **Done 2026-10-01:** read-only `wrangler login` and `pnpm --filter @alahillah/api exec wrangler whoami` for both accounts (`docs/runbooks/environments.md` §6.3 step 11, P0-00 criterion 3). Send Basith the account names shown (not the full output: it prints your email).
-- [ ] Finish P0-01 (#5 merged, still 🟨):
-  - [ ] `pnpm --filter @alahillah/studio exec playwright install chromium`, then `pnpm --filter @alahillah/studio e2e`.
-  - [ ] Hand checks: drag in the sidebar list and Outline, Cmd+C / Cmd+V of Arabic, a real Arabic keyboard layout, typing in Arabic rich text then switching language at once.
-  - [ ] Decide ADR-0010 with Basith, then mark P0-01 ✅.
+- [x] Finish P0-01 (✅ 2026-10-01):
+  - [x] Playwright smoke test: 7 passed on 2026-10-01 (`pnpm --filter @alahillah/studio e2e`).
+  - [x] Hand checks: drag in the sidebar list and Outline, Cmd+C / Cmd+V of Arabic, a real Arabic keyboard layout, typing in Arabic rich text then switching language at once.
+  - [x] ADR-0010 accepted with Basith; P0-01 ✅.
 
 ## Phase 0 (Oct 1–14)
 

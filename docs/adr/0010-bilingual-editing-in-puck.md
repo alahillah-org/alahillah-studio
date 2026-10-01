@@ -1,7 +1,7 @@
 # ADR-0010: Bilingual editing in Puck: one language at a time (projection)
 
-- **Status:** Proposed (awaiting May Phoo Wai and Muhammad Basith)
-- **Date:** 2026-09-30
+- **Status:** Accepted
+- **Date:** 2026-09-30 (proposed), 2026-10-01 (accepted)
 - **Deciders:** May Phoo Wai, Muhammad Basith
 - **Evidence:** [P0-01 research and spike findings](../research/2026-09-30-P0-01-puck-arabic-editing.md) (section 9); spike code in `apps/studio/app/spikes/puck-rtl/` and `apps/studio/lib/bilingual/`
 
@@ -41,7 +41,7 @@ Shared to both, and not decided here:
 - phone numbers and other LTR runs inside Arabic rich text reorder under the Unicode bidi algorithm;
 - the canvas `lang`/`dir` must be enforced against Puck's `CopyHostStyles`.
 
-## Decision (proposed)
+## Decision
 
 Use **approach B (projection)** for the studio editor, with these conditions:
 
@@ -73,11 +73,11 @@ ADR-0004 (Puck) stays valid. The spike found no RTL blocker in Puck, only issues
   - A manual Tiptap mark is the fallback for edge cases such as SKUs.
   - Sanitize stored HTML so it allows `<bdi dir>`, and strips pasted `dir` and `text-align`.
   - Add a fixture test: an Arabic paragraph with a phone number, `AED 99` and an English brand name.
-- Still to confirm by hand before this ADR is Accepted:
+- Confirmed by hand by May Phoo Wai on 2026-10-01, before acceptance:
   - drag-and-drop in the sidebar list and outline;
   - keyboard copy/paste;
   - typing with a real Arabic keyboard layout (hotkey collisions, #1277 class);
-  - typing in Arabic rich text and switching language immediately;
-  - the Playwright smoke test, once Chromium is installed.
+  - typing in Arabic rich text and switching language immediately.
+- The Playwright smoke test passes (7 tests, 2026-10-01; research note §9 item 8).
 - The spike's editor chrome is English only. The Arabic chrome strings in `messages.ts` exist for parity, but were not exercised.
 - Report upstream: inline rich text inside an object field doesn't update data (approach A path).
