@@ -1,0 +1,7 @@
+# Copy to .dev.vars for `wrangler dev` (gitignored). LOCAL values only (CLAUDE.md rule 5).
+# The deployed value is a Worker secret set by a person in the Cloudflare dashboard
+# (dev account, alahillah-router-dev), never by Claude and never in git.
+#
+# Signs demo unlock cookies (P0-04). Any long random string locally, for example the output of
+# `openssl rand -base64 32`. Without it, password-protected demos answer 503 (fail closed).
+DEMO_COOKIE_SECRET=

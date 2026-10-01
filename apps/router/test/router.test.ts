@@ -4,6 +4,7 @@ import { request as httpRequest } from "node:http";
 import { fileURLToPath } from "node:url";
 import { createTestHarness } from "wrangler";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { COOKIE_MAX_AGE_S, hashPassword, parsePasswordHash, signCookie } from "../src/demo";
 
 type TestEnv = {
   ROUTES: { put(key: string, value: string): Promise<void> };
@@ -16,11 +17,22 @@ type TestEnv = {
   };
 };
 
+/** Test-only signing secret for demo cookies (the real one is a Worker secret). */
+const DEMO_SECRET = "test-demo-cookie-secret-32-chars-minimum";
+const DEMO_PASSWORD = "open sesame";
+let demoHash = "";
+
 const server = createTestHarness({
   root: fileURLToPath(new URL("..", import.meta.url)),
   // The dev deployment forces noindex on everything (dev-deployment.test.ts); switch that off
   // here so live and demo behaviour can be tested.
-  workers: [{ configPath: "./wrangler.jsonc", env: "dev", vars: { FORCE_NOINDEX: "false" } }],
+  workers: [
+    {
+      configPath: "./wrangler.jsonc",
+      env: "dev",
+      vars: { FORCE_NOINDEX: "false", DEMO_COOKIE_SECRET: DEMO_SECRET },
+    },
+  ],
 });
 
 const LIVE = "live.test";
@@ -41,6 +53,27 @@ beforeAll(async () => {
     pointer("bright", "r1", "live", { defaultLocale: "ar" }),
   );
   await env.ROUTES.put(`host:${BARE}`, pointer("bare", "r1", "live"));
+  // P0-04: canonical host, demo expiry and demo password.
+  demoHash = await hashPassword(DEMO_PASSWORD, 10_000);
+  await env.ROUTES.put("host:apex.test", JSON.stringify({ redirect: "www.apex.test" }));
+  await env.ROUTES.put(
+    "host:expired.test",
+    pointer("bright", "r1", "demo", { expiresAt: "2020-01-01T00:00:00Z" }),
+  );
+  await env.ROUTES.put(
+    "host:current.test",
+    pointer("bright", "r1", "demo", { expiresAt: "2999-01-01T00:00:00Z" }),
+  );
+  await env.ROUTES.put(
+    "host:live-expiry.test",
+    pointer("bright", "r1", "live", { expiresAt: "2999-01-01T00:00:00Z" }),
+  );
+  for (const host of ["locked.test", "locked-too.test"]) {
+    await env.ROUTES.put(
+      `host:${host}`,
+      pointer("bright", "r1", "demo", { passwordHash: demoHash }),
+    );
+  }
   await env.ROUTES.put("host:broken.test", "not json");
   await env.ROUTES.put("host:escape.test", pointer("../other", "r1", "live"));
 
@@ -396,4 +429,188 @@ describe("caching", () => {
       expect(await res.text()).toBe("ROLL r1 (older)");
     },
   );
+});
+
+describe("canonical host (P0-04)", () => {
+  it("redirects the non-canonical host with 301 to the same path and query over HTTPS", async () => {
+    const res = await get("apex.test", "/en/about/?utm=1");
+    expect(res.status).toBe(301);
+    expect(res.headers.get("Location")).toBe("https://www.apex.test/en/about/?utm=1");
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=86400");
+  });
+});
+
+describe("demo expiry (P0-04)", () => {
+  it("answers an expired demo with a bilingual 410 that is never indexed", async () => {
+    const res = await get("expired.test", "/ar/");
+    expect(res.status).toBe(410);
+    expect(res.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+    const body = await res.text();
+    expect(body).toContain("انتهت صلاحية المعاينة");
+    expect(body).toContain("Preview expired");
+    expect(body).toContain('<html lang="ar" dir="rtl">');
+    expect(body).not.toContain("HOME r1");
+  });
+
+  it("serves a demo before its expiry, and keeps an unknown host at 404", async () => {
+    const current = await get("current.test", "/en/");
+    expect(current.status).toBe(200);
+    expect(await current.text()).toContain("EN HOME r1");
+    expect((await get("never-published.test", "/en/")).status).toBe(404);
+  });
+
+  it("treats an expiry on a live pointer as a broken pointer (503)", async () => {
+    expect((await get("live-expiry.test", "/en/")).status).toBe(503);
+  });
+});
+
+describe("demo password (P0-04)", () => {
+  const unlock = (host: string, fields: Record<string, string>, origin: string | null) =>
+    get(host, "/__demo/unlock", {
+      method: "POST",
+      body: new URLSearchParams(fields),
+      headers: origin === null ? {} : { Origin: origin },
+    });
+
+  const cookieFrom = (res: { headers: { get(name: string): string | null } }): string => {
+    const header = res.headers.get("Set-Cookie") ?? "";
+    return header.split(";")[0] ?? "";
+  };
+
+  it("shows the bilingual password form instead of any page or asset", async () => {
+    for (const path of ["/en/", "/ar/", "/_next/static/chunks/app.js"]) {
+      const res = await get("locked.test", path);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+      expect(res.headers.get("Cache-Control")).toBe("no-store");
+      const body = await res.text();
+      expect(body).toContain('name="password"');
+      expect(body).toContain("كلمة المرور");
+      expect(body).not.toContain("HOME r1");
+      expect(body).not.toContain("console.log");
+    }
+  });
+
+  it("refuses a wrong password with 403 and sets no cookie", async () => {
+    const res = await unlock(
+      "locked.test",
+      { password: "wrong", return_to: "/en/" },
+      "http://locked.test",
+    );
+    expect(res.status).toBe(403);
+    expect(res.headers.get("Set-Cookie")).toBeNull();
+    expect(await res.text()).toContain('role="alert"');
+  });
+
+  it("unlocks with the right password: 303 back, then the site with the cookie", async () => {
+    const res = await unlock(
+      "locked.test",
+      { password: DEMO_PASSWORD, return_to: "/en/about/" },
+      "http://locked.test",
+    );
+    expect(res.status).toBe(303);
+    expect(res.headers.get("Location")).toBe("/en/about/");
+    const header = res.headers.get("Set-Cookie") ?? "";
+    expect(header).toMatch(/^__Host-demo_auth=\d+\.[A-Za-z0-9_-]{43}; /);
+    expect(header).toContain("HttpOnly");
+    expect(header).not.toContain("Domain");
+
+    const page = await get("locked.test", "/en/about/", { headers: { Cookie: cookieFrom(res) } });
+    expect(page.status).toBe(200);
+    expect(await page.text()).toBe("EN ABOUT r1");
+    expect(page.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+  });
+
+  it("refuses an unlock without this host's Origin (cross-site form posts)", async () => {
+    for (const origin of [null, "https://evil.example", "null"]) {
+      const res = await unlock("locked.test", { password: DEMO_PASSWORD }, origin);
+      expect(res.status).toBe(403);
+      expect(res.headers.get("Set-Cookie")).toBeNull();
+    }
+  });
+
+  it("never redirects off the site after unlocking", async () => {
+    const res = await unlock(
+      "locked.test",
+      { password: DEMO_PASSWORD, return_to: "//evil.example/" },
+      "http://locked.test",
+    );
+    expect(res.headers.get("Location")).toBe("/");
+  });
+
+  it("refuses a cookie from another demo, an edited cookie and an expired cookie", async () => {
+    const res = await unlock("locked.test", { password: DEMO_PASSWORD }, "http://locked.test");
+    const cookie = cookieFrom(res);
+    const salt = parsePasswordHash(demoHash)?.salt ?? "";
+    const old = await signCookie(
+      DEMO_SECRET,
+      { host: "locked.test", slug: "bright", passwordSalt: salt },
+      Date.now() - (COOKIE_MAX_AGE_S + 60) * 1000,
+    );
+    for (const [host, value] of [
+      ["locked-too.test", cookie],
+      ["locked.test", `${cookie}x`],
+      ["locked.test", `__Host-demo_auth=${old}`],
+    ] as const) {
+      const page = await get(host, "/en/", { headers: { Cookie: value } });
+      expect(await page.text()).toContain('name="password"');
+    }
+  });
+
+  it("answers HEAD on a locked demo without a body", async () => {
+    const res = await get("locked.test", "/en/", { method: "HEAD" });
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe("");
+  });
+
+  it("has nothing to unlock on a site without a password, and refuses other POSTs", async () => {
+    expect((await unlock(LIVE, { password: "x" }, `http://${LIVE}`)).status).toBe(404);
+    expect((await get("locked.test", "/en/", { method: "POST" })).status).toBe(405);
+  });
+});
+
+describe("demo gate review fixes (P0-04)", () => {
+  const post = (host: string, body: string, origin = `http://${host}`) =>
+    get(host, "/__demo/unlock", {
+      method: "POST",
+      body,
+      headers: { Origin: origin, "Content-Type": "application/x-www-form-urlencoded" },
+    });
+
+  it("keeps the return path, and the page's language, after a wrong password", async () => {
+    const res = await post("locked.test", "password=wrong&return_to=%2Far%2F");
+    expect(res.status).toBe(403);
+    const body = await res.text();
+    expect(body).toContain('name="return_to" value="/ar/"');
+    expect(body).toContain('<html lang="ar" dir="rtl">');
+    expect(body).toContain('aria-invalid="true"');
+  });
+
+  it("refuses an unlock body larger than the form could ever be", async () => {
+    const res = await post("locked.test", `password=${"x".repeat(5000)}`);
+    expect(res.status).toBe(403);
+    expect(res.headers.get("Set-Cookie")).toBeNull();
+  });
+
+  it("marks an unlocked demo's files private, so no shared cache keeps them", async () => {
+    const unlocked = await post("locked.test", "password=open%20sesame");
+    const cookie = (unlocked.headers.get("Set-Cookie") ?? "").split(";")[0] ?? "";
+    const asset = await get("locked.test", "/_next/static/chunks/app.js", {
+      headers: { Cookie: cookie },
+    });
+    expect(asset.status).toBe(200);
+    expect(asset.headers.get("Cache-Control")).toBe("private, max-age=31536000, immutable");
+    const live = await get(LIVE, "/_next/static/chunks/app.js");
+    expect(live.headers.get("Cache-Control")).toBe("public, max-age=31536000, immutable");
+  });
+
+  it("answers HEAD on an expired demo and on a redirect without a body", async () => {
+    const expired = await get("expired.test", "/en/", { method: "HEAD" });
+    expect(expired.status).toBe(410);
+    expect(await expired.text()).toBe("");
+    const redirect = await get("apex.test", "/en/", { method: "HEAD" });
+    expect(redirect.status).toBe(301);
+    expect(await redirect.text()).toBe("");
+    expect(redirect.headers.get("X-Release")).toBeNull();
+  });
 });
