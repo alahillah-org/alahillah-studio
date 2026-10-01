@@ -1,0 +1,159 @@
+{
+  "snapshotVersion": 1,
+  "engineVersion": "0.0.0-spike-p0-03",
+  "site": {
+    "slug": "sample",
+    "profile": {
+      "name": { "en": "Bright Clean", "ar": "برايت كلين" }
+    },
+    "locales": {
+      "default": "en",
+      "en": { "status": "ready" },
+      "ar": { "status": "ready", "reviewed": true }
+    }
+  },
+  "pages": [
+    {
+      "id": "home",
+      "slug": { "en": "", "ar": "" },
+      "nav": { "en": "Home", "ar": "الرئيسية" },
+      "seo": {
+        "en": {
+          "title": "Bright Clean · Home and office cleaning in Dubai",
+          "description": "Trained cleaning teams for homes and offices across Dubai and Sharjah."
+        },
+        "ar": {
+          "title": "برايت كلين · تنظيف المنازل والمكاتب في دبي",
+          "description": "فرق تنظيف مدرّبة للمنازل والمكاتب في أنحاء دبي والشارقة."
+        }
+      },
+      "puck": {
+        "root": {},
+        "content": [
+          {
+            "type": "Hero",
+            "props": {
+              "id": "home-hero",
+              "_v": 1,
+              "title": {
+                "en": "Spotless spaces, every time",
+                "ar": "مساحات نظيفة تمامًا في كل مرة"
+              },
+              "subtitle": {
+                "en": "Home and office cleaning across Dubai and Sharjah, seven days a week.",
+                "ar": "تنظيف المنازل والمكاتب في أنحاء دبي والشارقة، سبعة أيام في الأسبوع."
+              },
+              "image": {
+                "src": "/placeholders/hero.svg",
+                "width": 1200,
+                "height": 800,
+                "alt": {
+                  "en": "Illustration of a bright, tidy living room",
+                  "ar": "رسم توضيحي لغرفة معيشة مشرقة ومرتبة"
+                }
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "props": {
+              "id": "home-why",
+              "_v": 1,
+              "heading": { "en": "Why choose us", "ar": "لماذا تختارنا" },
+              "body": {
+                "en": "Our teams are trained, insured and use eco-friendly products.\n\nBook a one-off deep clean or a regular visit that fits your week.",
+                "ar": "فرقنا مدرّبة ومؤمَّن عليها وتستخدم منتجات صديقة للبيئة.\n\nاحجز تنظيفًا عميقًا لمرة واحدة أو زيارة منتظمة تناسب أسبوعك."
+              }
+            }
+          },
+          {
+            "type": "ImageText",
+            "props": {
+              "id": "home-team",
+              "_v": 1,
+              "heading": { "en": "Ready when you are", "ar": "جاهزون متى احتجتنا" },
+              "body": {
+                "en": "Tell us when suits you and we will confirm a time within one working day.",
+                "ar": "أخبرنا بالوقت المناسب لك وسنؤكد الموعد خلال يوم عمل واحد."
+              },
+              "image": {
+                "src": "/placeholders/team.svg",
+                "width": 800,
+                "height": 600,
+                "alt": {
+                  "en": "Illustration of a cleaning team with their equipment",
+                  "ar": "رسم توضيحي لفريق تنظيف مع معداته"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "about",
+      "slug": { "en": "about", "ar": "about" },
+      "nav": { "en": "About us", "ar": "من نحن" },
+      "seo": {
+        "en": {
+          "title": "About Bright Clean",
+          "description": "A family business keeping homes and offices in the UAE clean since 2015."
+        },
+        "ar": {
+          "title": "عن برايت كلين",
+          "description": "شركة عائلية تحافظ على نظافة المنازل والمكاتب في الإمارات منذ عام 2015."
+        }
+      },
+      "puck": {
+        "root": {},
+        "content": [
+          {
+            "type": "Hero",
+            "props": {
+              "id": "about-hero",
+              "_v": 1,
+              "title": { "en": "About Bright Clean", "ar": "عن برايت كلين" },
+              "subtitle": {
+                "en": "A family business serving the UAE since 2015.",
+                "ar": "شركة عائلية تخدم الإمارات منذ عام 2015."
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "props": {
+              "id": "about-story",
+              "_v": 1,
+              "heading": { "en": "Our story", "ar": "قصتنا" },
+              "body": {
+                "en": "We started with one van and two people. Today our teams look after hundreds of homes and offices.\n\nWe still answer every message ourselves.",
+                "ar": "بدأنا بسيارة واحدة وشخصين. واليوم تعتني فرقنا بمئات المنازل والمكاتب.\n\nوما زلنا نرد على كل رسالة بأنفسنا."
+              }
+            }
+          },
+          {
+            "type": "ImageText",
+            "props": {
+              "id": "about-promise",
+              "_v": 1,
+              "heading": { "en": "Our promise", "ar": "وعدنا" },
+              "body": {
+                "en": "If something is not right, tell us within 24 hours and we will come back to fix it at no cost.",
+                "ar": "إذا لم تكن راضيًا عن أي جزء من الخدمة، أخبرنا خلال 24 ساعة وسنعود لإصلاحه دون أي تكلفة."
+              },
+              "image": {
+                "src": "/placeholders/promise.svg",
+                "width": 800,
+                "height": 600,
+                "alt": {
+                  "en": "Illustration of a checklist with every item ticked",
+                  "ar": "رسم توضيحي لقائمة تحقق اكتملت كل بنودها"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

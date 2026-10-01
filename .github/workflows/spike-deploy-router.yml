@@ -1,0 +1,88 @@
+name: spike-deploy-router
+
+# P0-03 spike: deploys the router to alahillah-router-dev in the development Cloudflare account
+# (ADR-0012). Started by a person with `gh workflow run`; laptops have no deploy credential.
+# Dry run by default, and a real deploy needs the exact confirmation text. P1-12 replaces this.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type "deploy alahillah-router-dev" to deploy for real
+        required: true
+        type: string
+      dry_run:
+        description: Bundle only, do not deploy
+        type: boolean
+        default: true
+  # TEMPORARY (P0-03): lets the draft pull request register this workflow so it can be dispatched
+  # from the branch before it is on main. The job never runs on this event. Remove before merge.
+  pull_request:
+    paths: [.github/workflows/spike-deploy-router.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: router-dev
+  cancel-in-progress: false
+
+env:
+  TEST_HOSTNAME: alahillah-router-dev.alahillah-dev.workers.dev
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check the confirmation
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [[ $DRY_RUN != "true" && $CONFIRM != "deploy alahillah-router-dev" ]]; then
+            echo "::error::A real deploy needs confirm = \"deploy alahillah-router-dev\""
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck and test the router
+        run: |
+          pnpm --filter @alahillah/router typecheck
+          pnpm --filter @alahillah/router test
+      - name: Bundle (dry run)
+        if: inputs.dry_run
+        run: pnpm --filter @alahillah/router exec wrangler deploy --env dev --dry-run --outdir dist
+      - name: Deploy alahillah-router-dev
+        if: ${{ !inputs.dry_run }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_DEV_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 488b79677e487128ef355c3e54b2faed # Al Ahillah Dev (not a secret)
+        run: pnpm --filter @alahillah/router exec wrangler deploy --env dev
+      - name: Smoke test
+        if: ${{ !inputs.dry_run }}
+        run: |
+          # The router answers 200 once a release is live, and 404 (unknown site) before that.
+          # Cloudflare's own "nothing here" page is also a 404, so also require a header only
+          # the router sends (the dev deployment marks every response noindex).
+          # A new workers.dev name can take a few seconds to answer.
+          for attempt in $(seq 1 30); do
+            headers=$(curl -sS -o /dev/null -D - "https://$TEST_HOSTNAME/en/" || true)
+            status=$(head -n 1 <<<"$headers" | awk '{print $2}')
+            echo "attempt $attempt: GET https://$TEST_HOSTNAME/en/ -> ${status:-no answer}"
+            if [[ $status == 200 || $status == 404 ]] &&
+              grep -qi '^x-robots-tag: noindex, nofollow' <<<"$headers"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::the router did not answer"
+          exit 1

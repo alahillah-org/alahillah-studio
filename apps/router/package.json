@@ -5,13 +5,19 @@
   "type": "module",
   "description": "Cloudflare Worker: maps hostname to the live release (KV) and serves static files from R2.",
   "scripts": {
-    "dev": "wrangler dev",
-    "types": "wrangler types",
-    "typecheck": "wrangler types && tsc --noEmit",
-    "clean": "rm -rf .wrangler"
+    "dev": "wrangler dev --env dev",
+    "types": "wrangler types --env dev",
+    "typecheck": "wrangler types --env dev && tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run",
+    "clean": "rm -rf .wrangler dist"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
     "typescript": "catalog:",
+    "vitest": "catalog:",
     "wrangler": "catalog:"
+  },
+  "dependencies": {
+    "@alahillah/i18n": "workspace:*"
   }
 }
