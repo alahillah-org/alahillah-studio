@@ -1,0 +1,13 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // A site build depends on a snapshot file that can live outside this package, so Turborepo
+    // must never restore a cached out/ for it. The variables must reach next build (strict env mode).
+    "build": {
+      "env": ["SITE_SNAPSHOT_PATH", "SITE_RELEASE_ID"],
+      "outputs": [".next/**", "!.next/cache/**", "out/**"],
+      "cache": false
+    }
+  }
+}

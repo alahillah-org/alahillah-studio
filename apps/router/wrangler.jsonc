@@ -1,8 +1,28 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // Deployed only by GitHub Actions. KV and R2 bindings are added in P0-03 / P1-11.
+  // Deployed only by GitHub Actions. One codebase, two deployments (ADR-0012):
+  // - top level: `alahillah-router` in the production account. Its KV and R2 bindings and
+  //   customer routes arrive with P1-12, so it is not deployable yet.
+  // - env.dev: `alahillah-router-dev` in the development account (demos and spikes, P0-03).
+  // `account_id` is pinned per environment so a token can never deploy to the wrong account.
+  // Bindings are not inherited by environments; run `pnpm --filter @alahillah/router types`.
+  // Never add a `cache` block: Workers Caching leaves the host out of its cache key, which would
+  // serve one site's pages on another site's hostname (docs/research/2026-10-01-P0-03-*.md).
   "name": "alahillah-router",
   "main": "src/index.ts",
   "compatibility_date": "2026-09-29",
   "observability": { "enabled": true },
+  "account_id": "232eb72ed717d760071d1f57981e3ebd",
+  "workers_dev": false,
+  "env": {
+    "dev": {
+      "account_id": "488b79677e487128ef355c3e54b2faed",
+      "workers_dev": true,
+      "preview_urls": false,
+      // Every response of the dev deployment is noindex, whatever mode a pointer claims.
+      "vars": { "FORCE_NOINDEX": "true" },
+      "kv_namespaces": [{ "binding": "ROUTES", "id": "832e277a21044de3a70099e150268a5a" }],
+      "r2_buckets": [{ "binding": "SITES", "bucket_name": "alahillah-sites-dev" }],
+    },
+  },
 }

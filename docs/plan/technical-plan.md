@@ -608,9 +608,9 @@ All site workflows use a concurrency group per site, so two builds of the same s
    - catalog search uses a per-site JSON index filtered in the browser.
 4. **Upload.** Write the build, photos and `_snapshot.json` to R2 at `sites/<slug>/<release>/`. That folder is write-once, so every release is self-contained.
 5. **Record.** Insert a `site_releases` row in Supabase and update the site's config (hostnames, mode, live release, price list).
-6. **Go live.** Write `hostname → { slug, release, mode }` to KV. Cache keys include the release, so no cache purge is needed.
+6. **Go live.** Write `hostname → { slug, release, mode, defaultLocale }` to KV. Cache keys include the release, so no cache purge is needed.
 
-**Rollback** is the same KV switch pointing at an earlier release. It takes seconds and serves exactly the old files.
+**Rollback** is the same KV switch pointing at an earlier release, and serves exactly the old files. It takes about a second where the switch is made and up to about a minute everywhere else, because each Cloudflare location keeps the pointer for up to 30 seconds (measured in P0-03: 5–18 seconds at a remote location).
 
 ### 18.3 Rules
 
@@ -645,7 +645,7 @@ SSL certificates are issued and renewed automatically by Cloudflare. The publish
 
 For each request, the router:
 
-1. Looks up the hostname in KV → `{ slug, release, mode }`.
+1. Looks up the hostname in KV → `{ slug, release, mode, defaultLocale }`.
 2. Serves the file from R2 `sites/<slug>/<release>/…`, with caching.
 3. Adds security headers, canonical-host redirects and `/` → `/<default-language>/`.
 4. Serves a neutral "site unavailable" page for suspended sites.

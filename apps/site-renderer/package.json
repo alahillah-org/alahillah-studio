@@ -5,16 +5,20 @@
   "type": "module",
   "description": "Renders one site snapshot to static HTML (Next.js static export). Built in CI, never run as a server.",
   "scripts": {
-    "dev": "next dev --hostname 127.0.0.1 --port 3200",
-    "build": "next build",
+    "dev": "SITE_SNAPSHOT_PATH=fixtures/sample-snapshot.json next dev --hostname 127.0.0.1 --port 3200",
+    "build": "next build && rm -rf out/404.html out/404 out/_not-found",
+    "build:sample": "SITE_SNAPSHOT_PATH=fixtures/sample-snapshot.json next build && rm -rf out/404.html out/404 out/_not-found",
+    "check:export": "SITE_SNAPSHOT_PATH=fixtures/sample-snapshot.json node scripts/check-export.ts out",
     "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
     "clean": "rm -rf .next out"
   },
   "dependencies": {
     "@alahillah/i18n": "workspace:*",
     "next": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "catalog:",
@@ -22,6 +26,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "tailwindcss": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
