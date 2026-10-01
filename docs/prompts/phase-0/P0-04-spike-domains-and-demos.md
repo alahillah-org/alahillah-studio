@@ -89,6 +89,28 @@ Demos live on a separate preview domain with a wildcard (`<slug>.<preview-domain
 
 - Path B with a Worker origin isn't supported as expected, or costs differ from the plan.
 
+## Part 2 deferred (2026-10-01)
+
+Status ⏸ **Blocked**. Part 1 (code, tests and docs, PR #13) is done. The team decided to merge it and defer Part 2, the live proofs on real domains.
+
+| Acceptance criterion                                                     | Status                                                     |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| 1. Path A on a test domain (apex + `www`, HTTPS, 301)                    | ⏸ Not proven live. Router 301 built and tested             |
+| 2. Path B on a test hostname (CNAME + TXT, HTTPS, status via the script) | ⏸ Not proven live. `domains.ts` built and tested           |
+| 3. Demo noindex, 410, password with a signed expiring cookie             | ✅ in router tests; ⏸ not run on the deployed Worker       |
+| 4. Runbook with EN/AR customer instructions, reviewed by a human         | ⚠️ Written; human review and the Arabic trade name pending |
+| 5. Router tests and `pnpm verify`                                        | ✅                                                         |
+
+**Blocked on** (team decisions):
+
+1. two test domains (a `.com` for path A, a plain `.ae` at a UAE registrar for path B and the registrar checks);
+2. a card on the dev Cloudflare account (Cloudflare for SaaS);
+3. a dev-account API token for `domains.ts` (SSL and Certificates Edit on `a-hillah.com`).
+
+**Do first, even before unblocking (no domains, card or token needed):** set `DEMO_COOKIE_SECRET` (32+ characters) on `alahillah-router-dev` in the dashboard, deploy with `spike-deploy-router`, point the router's `workers.dev` hostname at a demo with a password, and unlock it once. This checks that one PBKDF2 run (100,000 iterations) fits the Workers Free 10 ms CPU limit. If it fails with error 1102, lower the iterations or move the dev account to Workers Paid.
+
+**Must be done before the first real customer domain** (P1-12 at the latest). Unblock steps and what to measure: research note section 11.
+
 ## Handoff
 
 - Research note, runbook, README status. Note any plan §19 corrections for P0-06.

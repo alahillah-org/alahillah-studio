@@ -21,6 +21,8 @@
       "preview_urls": false,
       // Every response of the dev deployment is noindex, whatever mode a pointer claims.
       "vars": { "FORCE_NOINDEX": "true" },
+      // Signs demo unlock cookies (P0-04). Set by a person in the dashboard; never in git.
+      "secrets": { "required": ["DEMO_COOKIE_SECRET"] },
       "kv_namespaces": [{ "binding": "ROUTES", "id": "832e277a21044de3a70099e150268a5a" }],
       "r2_buckets": [{ "binding": "SITES", "bucket_name": "alahillah-sites-dev" }],
     },
