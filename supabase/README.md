@@ -1,7 +1,24 @@
 # Supabase
 
-- `migrations/`: SQL migrations, **append-only**. Create with `pnpm exec supabase migration new <name>`; never edit an existing file.
-- `tests/`: pgTAP tests. Every table and policy is tested for cross-company isolation.
-- `config.toml` is created by `supabase init` in prompt `P0-02`.
+- `config.toml`: the local stack (`supabase init`, CLI pinned in the pnpm catalog). TOTP MFA is on and sign-up is off; `private` is not an exposed schema.
+- `migrations/`: SQL migrations, **append-only**. Create with `pnpm exec supabase migration new <name>`; never edit an existing file. Every table ships with RLS, explicit grants and pgTAP tests. Conventions: `docs/research/2026-09-30-P0-02-supabase-security.md` section 9.
+- `seed.sql`: local test data (companies A and B, their owners, a company-staff member, one agency staff user). Applied by `db reset` on the local stack only.
+- `tests/database/`: pgTAP tests, one file per table plus catalog, helper, `submit_request` and storage checks. `_helpers.psql` is included by every file (`tests.act_as(user, aal)`).
+- `tests/concurrency/`: pgbench scripts for `pnpm db:test:concurrency`.
+- `tests/e2e/`: HTTP tests with real tokens (TOTP, Storage limits, RPC grants) for `pnpm db:test:e2e`.
 
-Remote projects receive migrations only through the `migrate` GitHub workflow. See `.claude/rules/database.md`.
+## Local commands (Docker required)
+
+| Command                    | What it does                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------ |
+| `pnpm db:start`            | Start the local stack. Add `-x studio,…` to `supabase start` to skip services        |
+| `pnpm db:reset`            | Recreate the local database from the migrations and `seed.sql`                       |
+| `pnpm db:test`             | pgTAP tests (`supabase test db`)                                                     |
+| `pnpm db:test:concurrency` | 50 concurrent `submit_request` calls through pgbench: numbers must be exactly 1..50  |
+| `pnpm db:test:e2e`         | End-to-end checks over HTTP against the running stack (creates and deletes its data) |
+| `pnpm db:types`            | Regenerate `packages/data/src/database.types.ts` (never edit it by hand)             |
+| `pnpm db:lint`             | plpgsql_check, failing on errors                                                     |
+| `pnpm db:advisors`         | Supabase security advisors, failing on warnings                                      |
+| `pnpm db:stop`             | Stop the local stack                                                                 |
+
+These run only against the local stack. Remote projects receive migrations only through the `migrate` GitHub workflow. See `.claude/rules/database.md`.
