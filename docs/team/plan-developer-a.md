@@ -2,30 +2,32 @@
 
 Working agreement: [README.md](README.md). Dates are estimates from 2026-09-30.
 
-## Starting branch
+## Phase 0 split (changed 2026-10-01)
 
-`basith/p0-02` (created from `main` at `866f9af`). Start coding on it only after P0-00 is ✅.
+May owns P0-01 and P0-04; you own **P0-03 and P0-05**. P0-03 is the critical path: your P0-05 and May's P0-04 both depend on it.
 
-## Now: close P0-00 with May (Oct 1–2)
+## Done
 
-Open items from `docs/prompts/phase-0/P0-00-accounts-and-environments.md`:
+- [x] P0-02 Spike: Supabase security foundation (#9, merged 2026-10-01).
 
-- [ ] Invite May as GitHub org owner and as Owner of both Supabase organizations.
-- [ ] Invite May as **Super Administrator** on `Al Ahillah` and `Al Ahillah Dev` (Cloudflare 6.3 steps 2 and 5).
-- [ ] Criterion 3: `wrangler whoami` on both laptops; record account names and IDs.
-- [ ] Criterion 6: open the P0-00 PR, May reviews it, merge with green CI, then mark P0-00 ✅.
-- [ ] Walk May through the runbook and secrets inventory (30 min), so both know where every secret lives.
+## Now: close P0-00 with May (Oct 1)
 
-## Phase 0 (Oct 2–14)
+- [x] May ran the read-only `wrangler whoami` check (criterion 3) on 2026-10-01; her result and name are recorded in `docs/runbooks/environments.md` (§2 and §6.3).
+- [x] Criterion 6 evidence recorded (PR #2 merged with `validate` passing).
+- [ ] Check the evidence in runbook §11 and mark P0-00 ✅ (your prompt).
+- [ ] Review ADR-0010 and `apps/studio/lib/bilingual` from P0-01 with May (PR #5 merged without your review), and decide on approach B together.
 
-| Order | Prompt                                         | Starts when      | Together with May                                                                                        |
-| ----- | ---------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
-| 1     | **P0-02** Spike: Supabase security foundation  | P0-00 ✅         | Pair on the RLS policy design (owner/staff/aal2). Use May's `{ en, ar }` choice from P0-01. She reviews. |
-| 2     | Pair on the end of **P0-03**                   | P0-02 done       | Learn the release layout P0-05 depends on.                                                               |
-| 3     | **P0-05** Spike: owner change → live site loop | P0-02, P0-03 ✅  | Decide the dispatch-token approach (GitHub App or polling) together; it affects P1-05 and P1-11.         |
-| 4     | **P0-06** Phase 0 findings (Oct 15–16)         | P0-01 … P0-05 ✅ | Joint: pair, one screen, swap driver.                                                                    |
+## Phase 0 (Oct 1–14)
 
-**Review duty:** P0-01 (Puck + Arabic), P0-03 (release pipeline) and P0-04 (domains). Run each locally, in EN and AR.
+| Order | Prompt                                         | Starts when      | Together with May                                                                                                  |
+| ----- | ---------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 1     | **P0-03** Spike: static release pipeline       | P0-00 ✅         | Agree the site snapshot format with May early: she builds the renderer on it (P1-10) and P0-04 extends the router. |
+| 2     | **P0-05** Spike: owner change → live site loop | P0-02, P0-03 ✅  | Decide the dispatch-token approach (GitHub App or polling) together; it affects P1-05 and P1-11.                   |
+| 3     | **P0-06** Phase 0 findings (Oct 15–16)         | P0-01 … P0-05 ✅ | Joint: pair, one screen, swap driver.                                                                              |
+
+Branches: `basith/p0-03`, `basith/p0-05`.
+
+**Review duty:** P0-01 (Puck + Arabic) and P0-04 (domains). Run each locally, in EN and AR.
 
 ## Phase 1 (after go/no-go)
 

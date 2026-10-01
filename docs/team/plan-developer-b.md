@@ -2,31 +2,30 @@
 
 Working agreement: [README.md](README.md). Dates are estimates from 2026-09-30.
 
-## Starting branch
+## Phase 0 split (changed 2026-10-01)
 
-`may/p0-01` (created from `main` at `866f9af`).
+You own **P0-01 and P0-04**; Basith owns P0-03 and P0-05. P0-04 starts when his P0-03 is ✅.
 
-## Now: finish P0-00 with Basith (Oct 1–2)
+## Now (Oct 1–2)
 
-P0-00 can't be ✅ without your steps (`docs/runbooks/environments.md`):
-
-- [ ] Record your name in section 2 (People).
-- [ ] Install `gh` and sign in (6.1 step 1). Accept the GitHub org owner invite with 2FA on.
-- [ ] Supabase: turn on MFA with a backup authenticator, pause any other free projects you own, accept Owner invites to both organizations (6.2 steps 1–3).
-- [ ] Cloudflare: turn on 2FA, accept the **Super Administrator** invites to `Al Ahillah` and `Al Ahillah Dev` (6.3 steps 2 and 5).
-- [ ] Read-only `wrangler login` and `pnpm --filter @alahillah/api exec wrangler whoami` for both accounts (6.3 step 11, criterion 3).
-- [ ] Review and approve Basith's P0-00 pull request, so criterion 6 (first PR merged with green CI) is met.
+- [x] **Done 2026-10-01:** read-only `wrangler login` and `pnpm --filter @alahillah/api exec wrangler whoami` for both accounts (`docs/runbooks/environments.md` §6.3 step 11, P0-00 criterion 3). Send Basith the account names shown (not the full output: it prints your email).
+- [x] Finish P0-01 (✅ 2026-10-01):
+  - [x] Playwright smoke test: 7 passed on 2026-10-01 (`pnpm --filter @alahillah/studio e2e`).
+  - [x] Hand checks: drag in the sidebar list and Outline, Cmd+C / Cmd+V of Arabic, a real Arabic keyboard layout, typing in Arabic rich text then switching language at once.
+  - [x] ADR-0010 accepted with Basith; P0-01 ✅.
 
 ## Phase 0 (Oct 1–14)
 
-| Order | Prompt                                    | Starts when      | Together with Basith                                                                                     |
-| ----- | ----------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
-| 1     | **P0-01** Spike: Puck + Arabic editing    | now (no deps)    | Share the `{ en, ar }` storage choice before writing ADR-0010: his schema stores it. He reviews the PR.  |
-| 2     | **P0-03** Spike: static release pipeline  | P0-00 ✅         | Agree the snapshot and R2/KV layout with him early; he pairs on the last day because P0-05 builds on it. |
-| 3     | **P0-04** Spike: domains, SSL, demo hosts | P0-03 ✅         | Runs in the dev Cloudflare account; review the domain runbook together.                                  |
-| 4     | **P0-06** Phase 0 findings (Oct 15–16)    | P0-01 … P0-05 ✅ | Joint: pair, one screen, swap driver.                                                                    |
+| Order | Prompt                                    | Starts when      | Together with Basith                                                                                           |
+| ----- | ----------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| 1     | **P0-01** Spike: Puck + Arabic editing    | now (no deps)    | He reviews ADR-0010 and `lib/bilingual`.                                                                       |
+| 2     | Pair on **P0-03** while waiting           | P0-00 ✅         | Agree the site snapshot format with him: your renderer (P1-10) produces it, and P0-04 extends his router code. |
+| 3     | **P0-04** Spike: domains, SSL, demo hosts | P0-03 ✅         | Runs in the dev Cloudflare account; builds on his router from P0-03. Review the domain runbook together.       |
+| 4     | **P0-06** Phase 0 findings (Oct 15–16)    | P0-01 … P0-05 ✅ | Joint: pair, one screen, swap driver.                                                                          |
 
-**Review duty:** P0-02 (Supabase security) and P0-05 (owner change loop). Run the RLS tests locally and make sure you understand each policy.
+Branches: `may/p0-04`.
+
+**Review duty:** P0-02 (Supabase security), P0-03 (release pipeline) and P0-05 (owner change loop). Run the RLS tests locally and make sure you understand each policy.
 
 ## Phase 1 (after go/no-go)
 
