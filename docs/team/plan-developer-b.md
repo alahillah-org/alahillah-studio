@@ -25,6 +25,8 @@ You own **P0-01 and P0-04**; Basith owns P0-03 and P0-05. P0-04 starts when his 
 
 Branches: `may/p0-04`.
 
+**P0-04 status (2026-10-01):** Part 1 merged (PR #13); Part 2 (live proofs on real domains) deferred, prompt ⏸ Blocked. Unblock: two test domains, a card on the dev account, a dev-account token. Do the demo-password CPU check first (see the prompt's "Part 2 deferred" section). Must be done before the first real customer domain.
+
 **Review duty:** P0-02 (Supabase security), P0-03 (release pipeline) and P0-05 (owner change loop). Run the RLS tests locally and make sure you understand each policy.
 
 ## Phase 1 (after go/no-go)

@@ -19,6 +19,14 @@ Turn the spike results into decisions. Confirm or change the architecture, updat
 - [ ] Read every Phase 0 research note and ADR-0010.
 - [ ] Re-check anything a spike marked "unverified".
 
+## Open items carried from earlier spikes
+
+- **P0-04 is ⏸ Blocked (2026-10-01):** Part 1 (router demo gate, canonical redirects, domains tool, runbook) is merged, but the live proofs on real domains were deferred. P0-06 depends on P0-04, so starting P0-06 now is a team decision (both developers agree). If you start:
+  - record the domain paths as **⚠️ unverified**, not ✅, in the risk table: path A, path B with the router as origin, certificate issuance time, registrar apex forwarding over HTTPS (see `docs/research/2026-10-01-P0-04-domains.md` section 11);
+  - the "certificate issuance time" measurement is missing; say so instead of estimating;
+  - the go/no-go for "domain paths" can only be "go, pending live proof before P1-12";
+  - make sure the demo-password CPU check (P0-04 "Part 2 deferred") was done; if not, list it as a blocker for demo passwords.
+
 ## Requirements
 
 ### Must
