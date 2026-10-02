@@ -1,7 +1,17 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { getPointer, releaseOf, setPointer, valueUrl, type KvTarget } from "./pointer.ts";
+import { hashPassword } from "../src/demo.ts";
+import { parseRoute } from "../src/route.ts";
+import {
+  getPointer,
+  redactPointer,
+  releaseOf,
+  setPointer,
+  setRedirect,
+  valueUrl,
+  type KvTarget,
+} from "./pointer.ts";
 
 type Call = { url: string; method: string; body: FormData | null; auth: string | null };
 
@@ -187,5 +197,164 @@ describe("pointer CLI", () => {
     ]);
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("--default-locale must be valid");
+  });
+});
+
+describe("demo and redirect pointers (P0-04)", () => {
+  it("writes a demo's expiry as an ISO date and its password hash, and reads them back", async () => {
+    const kv = fakeKv();
+    const passwordHash = await hashPassword("open sesame", 10_000);
+    const route = parseRoute({ ...r2, expiresAt: "2026-10-15T00:00:00Z", passwordHash });
+    if (!route) throw new Error("fixture is not a valid route");
+    const result = await setPointer(kv.target, "bright.a-hillah.com", route, context);
+    const stored = JSON.parse(kv.store.get("host:bright.a-hillah.com") ?? "{}");
+    expect(stored.expiresAt).toBe("2026-10-15T00:00:00.000Z");
+    expect(stored.passwordHash).toBe(passwordHash);
+    expect(result.next.demo?.expiresAt).toBe(Date.UTC(2026, 9, 15));
+  });
+
+  it("writes a redirect pointer and refuses one that points at itself", async () => {
+    // The canonical host must already serve a site (see the loop test below).
+    const kv = fakeKv({ "host:www.example.ae": JSON.stringify(r2) });
+    await setRedirect(kv.target, "example.ae", "www.example.ae", context);
+    expect(kv.store.get("host:example.ae")).toBe('{"redirect":"www.example.ae"}');
+    await expect(setRedirect(kv.target, "example.ae", "example.ae", context)).rejects.toThrow(
+      "cannot redirect to itself",
+    );
+    await expect(setRedirect(kv.target, "example.ae", "WWW.example.ae", context)).rejects.toThrow(
+      "Not a valid hostname",
+    );
+  });
+
+  it("never prints a password hash", () => {
+    const stored = JSON.stringify({ slug: "a", passwordHash: "pbkdf2$100000$c2FsdA$aGFzaA" });
+    expect(redactPointer(stored)).toBe('{"slug":"a","passwordHash":"set"}');
+    expect(redactPointer('{"slug":"a"}')).toBe('{"slug":"a"}');
+    expect(redactPointer(null)).toBeNull();
+  });
+
+  it("CLI: refuses a demo password that is missing or too short, before writing anything", () => {
+    const script = fileURLToPath(new URL("./pointer.ts", import.meta.url));
+    const args = [
+      "set",
+      "--host",
+      "a.workers.dev",
+      "--slug",
+      "a",
+      "--release",
+      "r1",
+      "--mode",
+      "demo",
+      "--password-from-env",
+    ];
+    for (const password of [undefined, "short"]) {
+      const env: NodeJS.ProcessEnv = {
+        ...process.env,
+        CLOUDFLARE_API_TOKEN: "x",
+        CLOUDFLARE_ACCOUNT_ID: "x",
+        KV_NAMESPACE_ID: "x",
+      };
+      delete env["DEMO_PASSWORD"];
+      if (password !== undefined) env["DEMO_PASSWORD"] = password;
+      const result = spawnSync(process.execPath, [script, ...args], { encoding: "utf8", env });
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("DEMO_PASSWORD must be set");
+    }
+  });
+});
+
+describe("review fixes (P0-04)", () => {
+  const gated = async () => {
+    const passwordHash = await hashPassword("open sesame", 10_000);
+    return JSON.stringify({ ...r2, expiresAt: "2026-10-15T00:00:00.000Z", passwordHash });
+  };
+
+  it("keeps a demo's password and expiry when a new release is published without them", async () => {
+    const before = await gated();
+    const kv = fakeKv({ "host:bright.a-hillah.com": before });
+    await setPointer(kv.target, "bright.a-hillah.com", { ...r2, release: "r9" }, context);
+    const stored = JSON.parse(kv.store.get("host:bright.a-hillah.com") ?? "{}");
+    expect(stored.release).toBe("r9");
+    expect(stored.passwordHash).toBe(JSON.parse(before).passwordHash);
+    expect(stored.expiresAt).toBe("2026-10-15T00:00:00.000Z");
+  });
+
+  it("replaces only the demo setting that is given, and drops both only when asked", async () => {
+    const before = await gated();
+    const kv = fakeKv({ "host:bright.a-hillah.com": before });
+    const later = parseRoute({ ...r2, expiresAt: "2026-11-01T00:00:00Z" });
+    if (!later) throw new Error("fixture is not a valid route");
+    await setPointer(kv.target, "bright.a-hillah.com", later, context);
+    let stored = JSON.parse(kv.store.get("host:bright.a-hillah.com") ?? "{}");
+    expect(stored.expiresAt).toBe("2026-11-01T00:00:00.000Z");
+    expect(stored.passwordHash).toBe(JSON.parse(before).passwordHash);
+
+    await setPointer(kv.target, "bright.a-hillah.com", r2, { ...context, dropGate: true });
+    stored = JSON.parse(kv.store.get("host:bright.a-hillah.com") ?? "{}");
+    expect(stored.passwordHash).toBeUndefined();
+    expect(stored.expiresAt).toBeUndefined();
+  });
+
+  it("drops the demo gate when the host goes live (a live site has none)", async () => {
+    const kv = fakeKv({ "host:bright.a-hillah.com": await gated() });
+    await setPointer(kv.target, "bright.a-hillah.com", { ...r2, mode: "live" }, context);
+    expect(
+      JSON.parse(kv.store.get("host:bright.a-hillah.com") ?? "{}").passwordHash,
+    ).toBeUndefined();
+  });
+
+  it("never puts a password hash in an error message", async () => {
+    const kv = fakeKv({}, { lag: 99 });
+    const route = parseRoute(JSON.parse(await gated()));
+    if (!route) throw new Error("fixture is not a valid route");
+    const error = await setPointer(kv.target, "bright.a-hillah.com", route, context).catch(
+      (e: unknown) => e,
+    );
+    expect(String(error)).toContain("read-back differs");
+    expect(String(error)).not.toContain("pbkdf2$");
+  });
+
+  it("refuses a redirect to a host that is missing or is itself a redirect (no loops)", async () => {
+    const kv = fakeKv({ "host:www.example.ae": '{"redirect":"example.ae"}' });
+    await expect(setRedirect(kv.target, "example.ae", "www.example.ae", context)).rejects.toThrow(
+      "must already serve a site",
+    );
+    await expect(
+      setRedirect(kv.target, "example.ae", "nothing.example.ae", context),
+    ).rejects.toThrow("must already serve a site");
+    expect(kv.store.has("host:example.ae")).toBe(false);
+  });
+
+  it("CLI: refuses an expiry in the past or without a time zone, before writing anything", () => {
+    const script = fileURLToPath(new URL("./pointer.ts", import.meta.url));
+    const base = [
+      "set",
+      "--host",
+      "a.workers.dev",
+      "--slug",
+      "a",
+      "--release",
+      "r1",
+      "--mode",
+      "demo",
+    ];
+    const env = {
+      ...process.env,
+      CLOUDFLARE_API_TOKEN: "x",
+      CLOUDFLARE_ACCOUNT_ID: "x",
+      KV_NAMESPACE_ID: "x",
+    };
+    const past = spawnSync(
+      process.execPath,
+      [script, ...base, "--expires-at", "2020-01-01T00:00:00Z"],
+      { encoding: "utf8", env },
+    );
+    expect(past.stderr).toContain("must be in the future");
+    const noZone = spawnSync(process.execPath, [script, ...base, "--expires-at", "2999-01-01"], {
+      encoding: "utf8",
+      env,
+    });
+    expect(noZone.status).toBe(1);
+    expect(noZone.stderr).toContain("--expires-at (an ISO date)");
   });
 });

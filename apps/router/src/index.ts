@@ -1,11 +1,30 @@
 // Site router Worker (plan §19.2, ADR-0003). Read-only: hostname → KV pointer → static files of
-// that release in R2. P0-03 spike; P1-12 adds canonical-host redirects, suspended sites, demo
-// expiry and passwords.
+// that release in R2. P0-03 spike; P0-04 adds canonical-host redirects, demo expiry and demo
+// passwords; P1-12 adds suspended sites.
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@alahillah/i18n";
+import {
+  isExpired,
+  readCookie,
+  safeReturnPath,
+  setCookieHeader,
+  signCookie,
+  UNLOCK_PATH,
+  usableSecret,
+  verifyCookie,
+  verifyPassword,
+  type CookieScope,
+} from "./demo";
 import { browserCacheControl, NOINDEX, withSiteHeaders } from "./headers";
-import { builtInPage, type BuiltInPage } from "./pages";
+import { builtInPage, passwordPage, type BuiltInPage } from "./pages";
 import { resolvePath } from "./paths";
-import { parseRoute, releasePrefix, routeKey, type Route } from "./route";
+import {
+  normalizeHost,
+  parsePointer,
+  releasePrefix,
+  routeKey,
+  type Pointer,
+  type Route,
+} from "./route";
 import { serveObject, type Served } from "./serve";
 
 /** R2 rejects longer object keys; such paths can never exist, so they answer 404 (not 503). */
@@ -18,17 +37,23 @@ const MAX_KEY_BYTES = 1024;
  */
 const ROUTE_CACHE_TTL = 30;
 
-type Lookup = { route: Route } | { route: null; problem: "unknown-site" | "unavailable" };
+/** Longest password the unlock form accepts; PBKDF2 cost grows with the input. */
+const MAX_PASSWORD_LENGTH = 256;
 
-async function lookupRoute(routes: KVNamespace, hostname: string): Promise<Lookup> {
+/** Largest unlock form body read; the form has two short fields. */
+const MAX_UNLOCK_BODY_BYTES = 4096;
+
+type Lookup = { pointer: Pointer } | { pointer: null; problem: "unknown-site" | "unavailable" };
+
+async function lookupPointer(routes: KVNamespace, hostname: string): Promise<Lookup> {
   const value = await routes.get(routeKey(hostname), { type: "json", cacheTtl: ROUTE_CACHE_TTL });
-  if (value === null) return { route: null, problem: "unknown-site" };
-  const route = parseRoute(value);
-  if (!route) {
+  if (value === null) return { pointer: null, problem: "unknown-site" };
+  const pointer = parsePointer(value);
+  if (!pointer) {
     console.error(JSON.stringify({ event: "invalid_route", hostname }));
-    return { route: null, problem: "unavailable" };
+    return { pointer: null, problem: "unavailable" };
   }
-  return { route };
+  return { pointer };
 }
 
 function builtIn(
@@ -58,12 +83,167 @@ function finalize(served: Served, key: string, route: Route, status?: number): R
   const final = status ?? served.response.status;
   // Only real content (and its revalidation) may be cached by browsers; errors never.
   const cacheable = final === 200 || final === 206 || final === 304;
-  headers.set("Cache-Control", cacheable ? browserCacheControl(key) : "no-store");
+  // A password-protected demo's files must never sit in a shared cache (no Vary: Cookie).
+  const control = cacheable ? browserCacheControl(key) : "no-store";
+  headers.set(
+    "Cache-Control",
+    route.demo?.password ? control.replace(/^public\b/, "private") : control,
+  );
   headers.set("X-Cache", served.cache);
   return new Response(served.response.body, {
     status: final,
     headers: withSiteHeaders(headers, route),
   });
+}
+
+/**
+ * The non-canonical host (for example the apex) answers 301 to the same path on the canonical
+ * host. The browser may cache it for a day, not forever, so a mistake can be corrected.
+ */
+function canonicalRedirect(to: string, url: URL): Response {
+  const headers = new Headers({
+    Location: `https://${to}${url.pathname}${url.search}`,
+    "Cache-Control": "public, max-age=86400",
+  });
+  return new Response(null, { status: 301, headers: withSiteHeaders(headers, null) });
+}
+
+/** The locale named by a path's first segment, else the site's default. */
+function localeOfPath(pathname: string, route: Route): Locale {
+  const first = pathname.split("/")[1] ?? "";
+  return isLocale(first) ? first : route.defaultLocale;
+}
+
+function localeOf(url: URL, route: Route): Locale {
+  return localeOfPath(url.pathname, route);
+}
+
+function passwordForm(
+  route: Route,
+  locale: Locale,
+  returnTo: string,
+  status: 200 | 403,
+  head: boolean,
+): Response {
+  const headers = new Headers({
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "no-store",
+  });
+  const body = passwordPage(locale, { action: UNLOCK_PATH, returnTo, wrong: status === 403 });
+  return new Response(head ? null : body, { status, headers: withSiteHeaders(headers, route) });
+}
+
+/**
+ * The body as text, or null when it is larger than `max` bytes. Checks a declared length first,
+ * then counts while streaming, so an undeclared (chunked) body cannot be large either.
+ */
+async function readCappedText(request: Request, max: number): Promise<string | null> {
+  const declared = request.headers.get("Content-Length");
+  if (declared !== null && !(Number(declared) <= max)) return null;
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+/** True only when the request's Origin is this host (the unlock form posts to its own host). */
+function sameOrigin(request: Request, url: URL): boolean {
+  const origin = request.headers.get("Origin");
+  if (origin === null) return false;
+  try {
+    return new URL(origin).host === url.host;
+  } catch (_notAUrl) {
+    return false; // "null" or garbage: refuse.
+  }
+}
+
+async function unlock(
+  request: Request,
+  url: URL,
+  route: Route,
+  locale: Locale,
+  secret: string,
+  scope: CookieScope,
+  stored: NonNullable<NonNullable<Route["demo"]>["password"]>,
+): Promise<Response> {
+  // SameSite=Lax still allows a cross-site top-level POST, so check Origin as well.
+  if (!sameOrigin(request, url)) return passwordForm(route, locale, "/", 403, false);
+  // The form is application/x-www-form-urlencoded with two short fields; refuse anything large.
+  const body = await readCappedText(request, MAX_UNLOCK_BODY_BYTES);
+  if (body === null) return passwordForm(route, locale, "/", 403, false);
+  const form = new URLSearchParams(body);
+  const returnTo = safeReturnPath(form.get("return_to"));
+  // Show the form again in the language of the page the visitor came from.
+  const returnLocale = localeOfPath(returnTo, route);
+  const password = form.get("password");
+  const valid =
+    typeof password === "string" &&
+    password.length > 0 &&
+    password.length <= MAX_PASSWORD_LENGTH &&
+    (await verifyPassword(password, stored));
+  if (!valid) return passwordForm(route, returnLocale, returnTo, 403, false);
+
+  const headers = new Headers({
+    Location: returnTo,
+    "Cache-Control": "no-store",
+    "Set-Cookie": setCookieHeader(await signCookie(secret, scope, Date.now())),
+  });
+  return new Response(null, { status: 303, headers: withSiteHeaders(headers, route) });
+}
+
+/**
+ * Demo checks before any file is served (plan §19.3): an expired demo answers 410, a password
+ * protected one answers the form until a valid cookie is presented. Null means "serve the site".
+ */
+async function demoGate(
+  request: Request,
+  env: Env,
+  url: URL,
+  route: Route,
+  isUnlock: boolean,
+  head: boolean,
+): Promise<Response | null> {
+  const demo = route.demo;
+  if (!demo) return null;
+  const locale = localeOf(url, route);
+  if (demo.expiresAt !== undefined && isExpired(demo.expiresAt, Date.now())) {
+    return builtIn("expired", 410, route, locale, head);
+  }
+  if (!demo.password) return null;
+
+  const secret = usableSecret(env.DEMO_COOKIE_SECRET);
+  if (secret === null) {
+    // Fail closed: without a strong signing secret no visitor can be let in safely.
+    console.error(JSON.stringify({ event: "demo_secret_missing", hostname: url.hostname }));
+    return builtIn("unavailable", 503, route, locale, head);
+  }
+  const scope: CookieScope = {
+    host: normalizeHost(url.hostname),
+    slug: route.slug,
+    passwordSalt: demo.password.salt,
+  };
+  if (isUnlock) return unlock(request, url, route, locale, secret, scope, demo.password);
+
+  const cookie = readCookie(request.headers.get("Cookie"));
+  if (cookie !== null && (await verifyCookie(secret, cookie, scope, Date.now()))) return null;
+  return passwordForm(route, locale, safeReturnPath(url.pathname + url.search), 200, head);
 }
 
 /** The release's own 404 page for the locale (`/<locale>/404/`), else the built-in one. */
@@ -83,14 +263,15 @@ async function notFound(
 
 async function handle(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const head = request.method === "HEAD";
-  if (request.method !== "GET" && !head) {
+  const url = new URL(request.url);
+  const isUnlock = request.method === "POST" && url.pathname === UNLOCK_PATH;
+  if (request.method !== "GET" && !head && !isUnlock) {
     const headers = new Headers({ Allow: "GET, HEAD", "Cache-Control": "no-store" });
     return new Response(null, { status: 405, headers: withSiteHeaders(headers, null) });
   }
 
-  const url = new URL(request.url);
-  const lookup = await lookupRoute(env.ROUTES, url.hostname);
-  if (!lookup.route) {
+  const lookup = await lookupPointer(env.ROUTES, url.hostname);
+  if (!lookup.pointer) {
     const status = lookup.problem === "unknown-site" ? 404 : 503;
     return builtIn(
       lookup.problem === "unknown-site" ? "unknownSite" : "unavailable",
@@ -100,7 +281,13 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext): Promis
       head,
     );
   }
-  const { route } = lookup;
+  if (lookup.pointer.kind === "redirect") return canonicalRedirect(lookup.pointer.to, url);
+  const { route } = lookup.pointer;
+
+  const gate = await demoGate(request, env, url, route, isUnlock, head);
+  if (gate) return gate;
+  // An unlock POST on a site without a password has nothing to unlock.
+  if (isUnlock) return builtIn("notFound", 404, route, localeOf(url, route), false);
 
   const resolved = resolvePath(url.pathname);
   switch (resolved.kind) {
