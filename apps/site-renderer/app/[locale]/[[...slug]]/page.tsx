@@ -64,7 +64,7 @@ export default async function SitePage(props: Props) {
       <SiteHeader snapshot={snapshot} locale={locale} current={page?.page ?? null} />
       <main id="main" className="mx-auto max-w-5xl px-4">
         {page ? (
-          localizeSections(page.page, locale).map((section) => (
+          localizeSections(page.page, locale, snapshot.catalog).map((section) => (
             <Section key={section.id} section={section} />
           ))
         ) : (

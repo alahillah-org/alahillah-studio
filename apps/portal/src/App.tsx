@@ -1,31 +1,87 @@
+// My Business portal: P0-05 spike page (sign in, edit service names, website status). P1-14
+// builds the real portal. Talks only to Supabase, with the publishable key and the owner's session.
 import { directionOf, type Locale } from "@alahillah/i18n";
-import { useEffect, useState } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { MESSAGES } from "./messages";
+import { Services } from "./Services";
+import { SignIn } from "./SignIn";
+import { supabase } from "./supabase";
 
-const TEXT = {
-  en: { title: "My Business", body: "Portal skeleton. Built by prompt P1-14.", switch: "العربية" },
-  ar: { title: "أعمالي", body: "هيكل البوابة. تُبنى في المهمة P1-14.", switch: "English" },
-} as const;
+const LOCALE_KEY = "portal.locale";
+
+function initialLocale(): Locale {
+  try {
+    return localStorage.getItem(LOCALE_KEY) === "ar" ? "ar" : "en";
+  } catch (_storageBlocked) {
+    return "en"; // Private mode or blocked storage: the default language is fine.
+  }
+}
+
+const button =
+  "rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:outline-none";
 
 export function App() {
-  const [locale, setLocale] = useState<Locale>("en");
+  const [locale, setLocale] = useState<Locale>(initialLocale);
+  // undefined = not known yet (the stored session is being read).
+  const [session, setSession] = useState<Session | null | undefined>(supabase ? undefined : null);
 
-  useEffect(() => {
+  // Before the first paint, so a returning Arabic user never sees a left-to-right frame.
+  useLayoutEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.dir = directionOf(locale);
+    document.title = MESSAGES[locale].documentTitle;
+    try {
+      localStorage.setItem(LOCALE_KEY, locale);
+    } catch (_storageBlocked) {
+      // Not remembered across visits; the page still works.
+    }
   }, [locale]);
 
-  const t = TEXT[locale];
+  useEffect(() => {
+    if (!supabase) return;
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  const t = MESSAGES[locale];
+  const other: Locale = locale === "en" ? "ar" : "en";
+
   return (
-    <main className="mx-auto max-w-xl px-6 py-16 text-start">
-      <h1 className="text-2xl font-semibold">{t.title}</h1>
-      <p className="mt-4 text-neutral-600">{t.body}</p>
-      <button
-        type="button"
-        className="mt-6 rounded-md border px-4 py-2"
-        onClick={() => setLocale(locale === "en" ? "ar" : "en")}
-      >
-        {t.switch}
-      </button>
-    </main>
+    <div className="min-h-screen bg-neutral-50 text-neutral-900">
+      <header className="border-b border-neutral-200 bg-white">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-4 py-3">
+          <h1 className="text-lg font-semibold">{t.appName}</h1>
+          <div className="flex items-center gap-2">
+            <button type="button" lang={other} className={button} onClick={() => setLocale(other)}>
+              {t.switchLanguage}
+            </button>
+            {session && supabase ? (
+              <button
+                type="button"
+                className={button}
+                // Local scope: sign out this device only (the default signs out every device).
+                onClick={() => void supabase?.auth.signOut({ scope: "local" })}
+              >
+                {t.signOut}
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-2xl px-4 py-6">
+        {!supabase ? (
+          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-red-800">
+            {t.configMissing}
+          </p>
+        ) : session === undefined ? (
+          <p>{t.loading}</p>
+        ) : session ? (
+          <Services supabase={supabase} userId={session.user.id} t={t} locale={locale} />
+        ) : (
+          <SignIn supabase={supabase} t={t} locale={locale} />
+        )}
+      </main>
+    </div>
   );
 }

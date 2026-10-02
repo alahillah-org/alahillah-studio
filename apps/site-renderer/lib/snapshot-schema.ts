@@ -30,6 +30,16 @@ const image = z.strictObject({
 
 const sectionBase = { id: z.string().min(1), _v: z.literal(1) };
 
+/**
+ * Catalog services, read from Supabase at build time (P0-05). Design files never hold them:
+ * owners edit them in the portal, and a catalog update rebuilds the live design with them.
+ */
+const service = z.strictObject({
+  id: z.guid(),
+  name: localized,
+  sort: z.number().int(),
+});
+
 const section = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("Hero"),
@@ -47,6 +57,11 @@ const section = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("ImageText"),
     props: z.strictObject({ ...sectionBase, heading: localized, body: localized, image }),
+  }),
+  // A catalog section stores which services to show, never the services (plan §13.1).
+  z.strictObject({
+    type: z.literal("ServicesGrid"),
+    props: z.strictObject({ ...sectionBase, heading: localized, source: z.literal("all") }),
   }),
 ]);
 
@@ -82,6 +97,7 @@ export const snapshotSchema = z
       }),
     }),
     pages: z.array(page).min(1),
+    catalog: z.strictObject({ services: z.array(service) }).exactOptional(),
   })
   .superRefine((snapshot, ctx) => {
     const ids = new Set<string>();
@@ -109,6 +125,8 @@ export const snapshotSchema = z
 export type Snapshot = z.infer<typeof snapshotSchema>;
 export type Page = Snapshot["pages"][number];
 export type Section = Page["puck"]["content"][number];
+export type Catalog = NonNullable<Snapshot["catalog"]>;
+export type CatalogService = Catalog["services"][number];
 
 /** Validates parsed JSON. Throws a readable error so a bad snapshot fails the build. */
 export function parseSnapshot(json: unknown): Snapshot {

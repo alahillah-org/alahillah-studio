@@ -1,0 +1,22 @@
+// The portal's only Supabase client: publishable key plus the owner's session. RLS decides what
+// it can read and write. It never calls GitHub and never holds a secret key (P0-05 "must not").
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { configProblem } from "./model";
+
+const url = import.meta.env.VITE_SUPABASE_URL;
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+
+/** The name of the missing or invalid setting, or null. */
+export const configError = configProblem(url, key);
+
+export const supabase: SupabaseClient | null =
+  configError === null && url && key
+    ? createClient(url, key, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          // Codes, not magic links: nothing to read from the URL.
+          detectSessionInUrl: false,
+        },
+      })
+    : null;

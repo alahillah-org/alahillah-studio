@@ -1,8 +1,37 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Deployed only by GitHub Actions. Secrets are set by a human in the Cloudflare dashboard, never in this file.
+  // One codebase, two deployments (ADR-0012):
+  // - top level: `alahillah-api` in the production account (P1-05). No schedule yet.
+  // - env.dev: `alahillah-api-dev` in the development account. P0-05 spike: the catalog-update
+  //   cron. Secrets (dashboard): SUPABASE_SECRET_KEY (the `api-worker-dev` key of the dev
+  //   project) and GITHUB_APP_PRIVATE_KEY (the App's key in PKCS#8). See .dev.vars.example.
+  // `triggers` is inherited by environments, so it lives under env.dev only: the production
+  // Worker must never get the spike's schedule. Run `pnpm --filter @alahillah/api types` after
+  // changing bindings or vars.
   "name": "alahillah-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-09-29",
   "observability": { "enabled": true },
+  "env": {
+    "dev": {
+      "account_id": "488b79677e487128ef355c3e54b2faed",
+      "workers_dev": true,
+      "preview_urls": false,
+      // Must equal CATALOG_UPDATE_CRON in src/catalog-updates.ts.
+      "triggers": { "crons": ["* * * * *"] },
+      // Not secrets: identifiers only (docs/runbooks/environments.md section 4).
+      "vars": {
+        "SUPABASE_URL": "https://mrsjqgslrndoyxflrnkq.supabase.co",
+        "GITHUB_REPOSITORY": "alahillah-org/alahillah-studio",
+        "GITHUB_WORKFLOW": "catalog-update.yml",
+        // The spike branch; P1-05 dispatches on main.
+        "GITHUB_REF": "basith/p0-05",
+        // Set once the GitHub App exists (docs/runbooks/environments.md section 6.1, step 11).
+        // Empty = the cron logs "not configured" and does nothing.
+        "GITHUB_APP_CLIENT_ID": "",
+        "GITHUB_APP_INSTALLATION_ID": "",
+      },
+    },
+  },
 }

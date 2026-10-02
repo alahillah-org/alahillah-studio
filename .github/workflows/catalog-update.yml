@@ -1,0 +1,260 @@
+name: catalog-update
+
+# P0-05 spike: rebuilds one site with its LIVE design commit and the latest catalog after an owner
+# change, uploads it as a new write-once release and switches the test hostname to it. Started by
+# the api Worker cron (alahillah-api-dev, as the GitHub App) or by hand. Development account,
+# dev Supabase project and DEV secrets only (ADR-0011, ADR-0012). P1-11 replaces it.
+#
+# Two checkouts: the release tooling (this workflow's own commit) at the root, and the site's
+# live commit in live/. Only the live commit's design files and renderer build the site, so a
+# newer design or engine on the branch is never published by a catalog update (plan §18.4).
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Site slug
+        required: true
+        type: string
+      commit:
+        description: The site's live design commit (full SHA; must equal sites.live_commit_sha)
+        required: true
+        type: string
+      reason:
+        description: catalog-change (the cron), initial or manual
+        required: true
+        default: manual
+        type: string
+  # Temporary, as in P0-03: the draft pull request registers this workflow so it can be dispatched
+  # on the branch before it is on main. The job below is skipped for it. Remove before merging.
+  pull_request:
+    paths:
+      - .github/workflows/catalog-update.yml
+
+permissions:
+  contents: read
+
+# bash -eo pipefail: a failing `node … | tee …` must fail its step (code review M1).
+defaults:
+  run:
+    shell: bash
+
+# Every spike workflow that switches the test hostname shares this group (P0-03). One run at a
+# time; a newer pending run replaces an older pending one, which then never starts: the database
+# frees such a claim after 20 minutes. P1-11: one group per hostname.
+concurrency:
+  # The skipped pull_request registration runs get their own group, so a push to the pull request
+  # never replaces a pending catalog update.
+  group: ${{ github.event_name == 'pull_request' && format('registration-{0}', github.run_id) || 'spike-test-hostname' }}
+  cancel-in-progress: false
+
+env:
+  # Identifiers, not secrets (docs/runbooks/environments.md section 4).
+  CLOUDFLARE_ACCOUNT_ID: 488b79677e487128ef355c3e54b2faed # Al Ahillah Dev
+  R2_ACCOUNT_ID: 488b79677e487128ef355c3e54b2faed
+  R2_BUCKET: alahillah-sites-dev
+  KV_NAMESPACE_ID: 832e277a21044de3a70099e150268a5a # alahillah-routes-dev
+  TEST_HOSTNAME: alahillah-router-dev.alahillah-dev.workers.dev
+  SUPABASE_URL: https://mrsjqgslrndoyxflrnkq.supabase.co # alahillah-dev
+  NEXT_TELEMETRY_DISABLED: "1"
+  TURBO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  catalog-update:
+    # Only the spike branch's own workflow file (P1-11: main only).
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/basith/p0-05'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # Inputs reach scripts only as environment variables, never inside `run:` text.
+      SITE: ${{ inputs.site }}
+      COMMIT: ${{ inputs.commit }}
+      REASON: ${{ inputs.reason }}
+      # Who may start (or re-run) a build: the developers, for the first and manual builds, and
+      # the dispatch App's bot user, for the cron. Ids for the initial actor, logins for whoever
+      # triggered a re-run (GitHub has no triggering-actor id). Add the bot once the App exists
+      # (ADR-0013).
+      ALLOWED_ACTOR_IDS: "270724081 84614604" # alahillah, MayPhoo-GitHub
+      ALLOWED_LOGINS: "alahillah MayPhoo-GitHub"
+    steps:
+      - name: Start the clock
+        run: echo "JOB_STARTED_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
+
+      # Before any code from the repository runs: who started it, and are the inputs well formed.
+      # (catalog-update.ts validates them again, with tests.)
+      - name: Check the actor and the inputs
+        env:
+          ACTOR_ID: ${{ github.actor_id }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: |
+          [[ " $ALLOWED_ACTOR_IDS " == *" $ACTOR_ID "* ]] || { echo "::error::actor $ACTOR_ID may not run this"; exit 1; }
+          [[ " $ALLOWED_LOGINS " == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::this re-run's actor may not run this"; exit 1; }
+          # The test hostname serves only the spike's test site (P1-11: per-site hostnames).
+          [[ $SITE == p0-05-test ]] || { echo "::error::invalid site"; exit 1; }
+          [[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || { echo "::error::invalid commit"; exit 1; }
+          [[ $REASON =~ ^(catalog-change|initial|manual)$ ]] || { echo "::error::invalid reason"; exit 1; }
+
+      # Release tooling: this workflow's own commit. No credentials are kept in .git.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install the tooling
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate the inputs
+        run: |
+          node apps/router/scripts/catalog-update.ts validate \
+            --site "$SITE" --commit "$COMMIT" --reason "$REASON"
+          echo "INPUTS_VALID=true" >> "$GITHUB_ENV"
+
+      # Its scripts will run with secrets, so the commit must come from this repository's branch.
+      # The database also refuses any commit other than the site's live one (begin, below).
+      - name: Check that the commit is on the dispatched branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$COMMIT...$GITHUB_SHA" --jq .status)
+          if [[ $status != ahead && $status != identical ]]; then
+            echo "::error::$COMMIT is not on $GITHUB_REF_NAME (compare: $status)"
+            exit 1
+          fi
+
+      - name: Begin (marks the site building; reads the catalog)
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_DEV_SECRET_KEY }}
+        run: |
+          node apps/router/scripts/catalog-update.ts begin --site "$SITE" \
+            --commit "$COMMIT" --run-id "$GITHUB_RUN_ID" --out "$RUNNER_TEMP/catalog.json" |
+            tee "$RUNNER_TEMP/begin.json"
+          # The release names the design commit it was built from (the router's X-Release).
+          echo "RELEASE=$(date -u +%Y%m%dT%H%M%SZ)-${COMMIT::7}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+
+      # The site's live commit: design files and renderer exactly as published.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          path: live
+          persist-credentials: false
+      - name: Install the live commit
+        working-directory: live
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the snapshot (live design + catalog)
+        run: |
+          node live/apps/site-renderer/scripts/build-snapshot.ts --site-dir "live/sites/$SITE" \
+            --catalog "$RUNNER_TEMP/catalog.json" --out "$RUNNER_TEMP/snapshot.json"
+          locale=$(jq -r .site.locales.default "$RUNNER_TEMP/snapshot.json")
+          [[ $locale =~ ^(en|ar)$ ]] || { echo "::error::invalid default locale"; exit 1; }
+          echo "DEFAULT_LOCALE=$locale" >> "$GITHUB_ENV"
+      - name: Build the site
+        working-directory: live/apps/site-renderer
+        env:
+          SITE_SNAPSHOT_PATH: ${{ runner.temp }}/snapshot.json
+          SITE_RELEASE_ID: ${{ env.RELEASE }}
+        run: pnpm build
+      - name: Check the export (pages, lang/dir, no secrets)
+        env:
+          SITE_SNAPSHOT_PATH: ${{ runner.temp }}/snapshot.json
+        run: |
+          node live/apps/site-renderer/scripts/check-export.ts live/apps/site-renderer/out
+          find live/apps/site-renderer/out -type f -print0 | xargs -0 node scripts/check-no-secrets.mjs
+
+      - name: Upload the release to R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_DEV_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_DEV_SECRET_ACCESS_KEY }}
+        run: |
+          bash apps/router/scripts/upload-release.sh live/apps/site-renderer/out "$SITE" "$RELEASE" \
+            "catalog-update ($REASON)"
+
+      # Acceptance criterion 3: `gh variable set P0_05_FORCE_FAIL --body after-upload` fails the
+      # worst place, after the upload and before the switch. The old release must keep serving.
+      - name: Forced failure (spike only)
+        if: vars.P0_05_FORCE_FAIL == 'after-upload'
+        run: |
+          echo "::error::P0_05_FORCE_FAIL=after-upload: failing after the upload, before the switch"
+          exit 1
+
+      - name: Switch the hostname to the new release
+        id: switch
+        env:
+          # KV write only (security review M2): never the Workers deploy token, which could
+          # redeploy alahillah-api-dev and read its secrets.
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_DEV_KV_TOKEN }}
+        run: |
+          node apps/router/scripts/pointer.ts set --host "$TEST_HOSTNAME" --slug "$SITE" \
+            --release "$RELEASE" --mode demo --default-locale "$DEFAULT_LOCALE" \
+            --note="catalog-update ($REASON)" | tee "$RUNNER_TEMP/switch.json"
+          echo "WROTE_AT=$(jq -r .wroteAt "$RUNNER_TEMP/switch.json")" >> "$GITHUB_ENV"
+          # Only the validated release id goes into outputs, never the raw stored value.
+          echo "previous=$(jq -r '.previousRelease // "none"' "$RUNNER_TEMP/switch.json")" >> "$GITHUB_OUTPUT"
+      # The release is live from the switch on. If the wait times out, the run still records the
+      # release (without a latency) instead of calling a live release "failed" (code review M2).
+      - name: Wait until the new release is served (EN and AR)
+        continue-on-error: true
+        run: |
+          pids=()
+          for locale in en ar; do
+            node apps/router/scripts/wait-for-release.ts --url "https://$TEST_HOSTNAME/$locale/" \
+              --release "$RELEASE" --since "$WROTE_AT" --timeout 300 >"$RUNNER_TEMP/wait-$locale.json" &
+            pids+=("$!")
+          done
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          cat "$RUNNER_TEMP"/wait-*.json
+
+      - name: Finish (records the release; clears pending if nothing changed meanwhile)
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_DEV_SECRET_KEY }}
+        run: |
+          served() { jq '.seconds // null' "$RUNNER_TEMP/wait-$1.json" 2>/dev/null || echo null; }
+          jq -n --argjson job "$JOB_STARTED_MS" --argjson kv "$WROTE_AT" \
+            --argjson en "$(served en)" --argjson ar "$(served ar)" \
+            '{jobStartedAt: $job, kvWrittenAt: $kv, servedSeconds: {en: $en, ar: $ar}}' \
+            >"$RUNNER_TEMP/timings.json"
+          node apps/router/scripts/catalog-update.ts finish --site "$SITE" --commit "$COMMIT" \
+            --run-id "$GITHUB_RUN_ID" --release "$RELEASE" --catalog "$RUNNER_TEMP/catalog.json" \
+            --timings "$RUNNER_TEMP/timings.json" | tee "$RUNNER_TEMP/finish.json"
+
+      # Only before the switch: the live release is untouched, the site stays pending and the portal
+      # shows "failed". After a successful switch the new release IS live, so a later failure
+      # (finish refused or unreachable) is not recorded as one: the row stays "building" and the
+      # 20-minute stale rule rebuilds it. Only this run's own build can be marked (database).
+      - name: Record the failure
+        if: (failure() || cancelled()) && env.INPUTS_VALID == 'true' && steps.switch.outcome != 'success'
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_DEV_SECRET_KEY }}
+        run: |
+          node apps/router/scripts/catalog-update.ts fail --site "$SITE" --run-id "$GITHUB_RUN_ID"
+
+      - name: Summary
+        if: always()
+        env:
+          PREVIOUS: ${{ steps.switch.outputs.previous }}
+        run: |
+          # Never echo an unvalidated input.
+          [[ ${INPUTS_VALID:-} == true ]] || { SITE="(invalid)"; COMMIT="(invalid)"; REASON="(invalid)"; }
+          metrics=$(jq -c '.metrics // empty' "$RUNNER_TEMP/finish.json" 2>/dev/null || true)
+          {
+            echo "### catalog-update \`${RELEASE:-none}\`"
+            echo
+            echo "Site \`$SITE\`, live commit \`$COMMIT\`, reason \`$REASON\`, previous release \`${PREVIOUS:-?}\`"
+            echo
+            if [[ -n $metrics ]]; then
+              echo "| Measure | Value |"
+              echo "| --- | --- |"
+              jq -r '"| Save → served (latency) | \(.latencySeconds // "n/a") s |",
+                     "| Debounce + cron wait | \(.stages.debounceAndCronSeconds // "n/a") s |",
+                     "| Dispatch + runner start | \(.stages.dispatchSeconds // "n/a") s |",
+                     "| Build + upload | \(.stages.buildSeconds) s |",
+                     "| Switch → served here | \(.stages.switchSeconds) s |",
+                     "| Last change | \(.lastChangeAt // "n/a") |",
+                     "| Served | \(.servedAt) |"' <<<"$metrics"
+              jq -r '"| Still pending (edited during the build) | \(.stillPending) |"' "$RUNNER_TEMP/finish.json"
+            else
+              echo "No release recorded."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

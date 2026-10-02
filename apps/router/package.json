@@ -15,7 +15,8 @@
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
-    "wrangler": "catalog:"
+    "wrangler": "catalog:",
+    "zod": "catalog:"
   },
   "dependencies": {
     "@alahillah/i18n": "workspace:*"

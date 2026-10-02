@@ -4,15 +4,15 @@
 begin;
 \ir _helpers.psql
 
-select plan(16);
+select plan(17);
 
 -- Every table in the exposed and private schemas has RLS on.
 select tables_are(
   'public',
-  array['companies', 'memberships', 'request_events', 'requests', 'services', 'staff_profiles'],
-  'public has exactly the P0-02 tables'
+  array['companies', 'memberships', 'request_events', 'requests', 'services', 'sites', 'staff_profiles'],
+  'public has exactly the P0-02 and P0-05 tables'
 );
-select tables_are('private', array['request_counters'], 'private has exactly the counter table');
+select tables_are('private', array['request_counters', 'site_releases'], 'private has exactly the counter and release tables');
 select is_empty(
   $$ select c.oid::regclass::text
      from pg_class c
@@ -43,6 +43,14 @@ select is_empty(
      where r.rolname in ('anon', 'authenticated', 'service_role')
        and has_table_privilege(r.rolname, 'private.request_counters', 'select, insert, update, delete, truncate') $$,
   'no API role has any privilege on private.request_counters'
+);
+-- Releases are written only by catalog_update_finish (P0-05).
+select is_empty(
+  $$ select r.rolname
+     from pg_roles r
+     where r.rolname in ('anon', 'authenticated', 'service_role')
+       and has_table_privilege(r.rolname, 'private.site_releases', 'select, insert, update, delete, truncate') $$,
+  'no API role has any privilege on private.site_releases'
 );
 
 -- No API role may truncate, reference or trigger anything (only select/insert/update/delete as granted).
@@ -85,8 +93,17 @@ select set_eq(
      from pg_proc p
      where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace)
        and has_function_privilege('service_role', p.oid, 'execute') $$,
-  array['submit_request(uuid,text,text,text,text,text,text,text,boolean)'],
-  'service_role can execute only submit_request'
+  array[
+    'submit_request(uuid,text,text,text,text,text,text,text,boolean)',
+    'claim_due_catalog_updates(integer)',
+    'record_catalog_update_dispatch(uuid,bigint)',
+    'release_catalog_update_claim(uuid)',
+    'fail_catalog_update_claim(uuid)',
+    'catalog_update_begin(text,text,bigint)',
+    'catalog_update_finish(text,bigint,text,text,bigint,jsonb)',
+    'catalog_update_fail(text,bigint)'
+  ],
+  'service_role can execute only submit_request and the catalog-update functions'
 );
 
 -- Every function pins search_path to '' (security definer ones must; the rest do by convention).

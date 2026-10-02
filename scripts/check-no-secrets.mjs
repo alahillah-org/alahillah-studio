@@ -26,6 +26,10 @@ const PATTERNS = [
   ["Private key block", /-----BEGIN (RSA |EC |OPENSSH |)PRIVATE KEY-----/],
   ["AWS access key", /\bAKIA[0-9A-Z]{16}\b/],
   ["GitHub token", /\bgh[pousr]_[A-Za-z0-9]{36,}\b/],
+  // Fine-grained personal access tokens (the P0-05 spike's fallback dispatch credential).
+  ["GitHub fine-grained token", /\bgithub_pat_[A-Za-z0-9_]{22,}/],
+  // GitHub App installation tokens in the stateless format (ghs_<app id>_<JWT>, from 2026-04-27).
+  ["GitHub App installation token", /\bghs_[0-9]+_[A-Za-z0-9._-]{20,}/],
   ["Resend API key", /\bre_[A-Za-z0-9]{8,}_[A-Za-z0-9]{16,}\b/],
   ["Stripe-style live key", /\b(sk|rk)_live_[A-Za-z0-9]{16,}\b/],
 ];

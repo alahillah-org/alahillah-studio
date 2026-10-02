@@ -5,16 +5,19 @@
   "type": "module",
   "description": "Cloudflare Worker (Hono): form submissions, translate, cron jobs and rebuild trigger.",
   "scripts": {
-    "dev": "wrangler dev",
-    "types": "wrangler types",
-    "typecheck": "wrangler types && tsc --noEmit",
-    "clean": "rm -rf .wrangler"
+    "dev": "wrangler dev --env dev",
+    "types": "wrangler types --env dev",
+    "typecheck": "wrangler types --env dev && tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run",
+    "clean": "rm -rf .wrangler dist"
   },
   "dependencies": {
     "hono": "catalog:"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
     "typescript": "catalog:",
+    "vitest": "catalog:",
     "wrangler": "catalog:"
   }
 }

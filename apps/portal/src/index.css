@@ -1,1 +1,15 @@
 @import "tailwindcss";
+
+/*
+ * Arabic needs more line height than Latin (about 1.6–1.8) so diacritics never collide.
+ * Tailwind's text-* utilities set their own line-height, so a body class does not reach them;
+ * these rules are unlayered and therefore win over the layered utilities. Same rules as the
+ * site renderer (apps/site-renderer/app/globals.css) until the shared UI kit (P1-03).
+ */
+:lang(ar) {
+  line-height: 1.7;
+}
+
+:lang(ar) :is(h1, h2, h3) {
+  line-height: 1.6;
+}
