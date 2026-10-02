@@ -185,8 +185,11 @@ jobs:
           # redeploy alahillah-api-dev and read its secrets.
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_DEV_KV_TOKEN }}
         run: |
+          # --drop-gate: the P0-05 test site is public on the shared dev hostname. Without it,
+          # pointer.ts keeps a demo password left on the hostname (P0-04 did), the site serves the
+          # password page and the release can never be seen as served. P1-11: a hostname per site.
           node apps/router/scripts/pointer.ts set --host "$TEST_HOSTNAME" --slug "$SITE" \
-            --release "$RELEASE" --mode demo --default-locale "$DEFAULT_LOCALE" \
+            --release "$RELEASE" --mode demo --default-locale "$DEFAULT_LOCALE" --drop-gate \
             --note="catalog-update ($REASON)" | tee "$RUNNER_TEMP/switch.json"
           echo "WROTE_AT=$(jq -r .wroteAt "$RUNNER_TEMP/switch.json")" >> "$GITHUB_ENV"
           # Only the validated release id goes into outputs, never the raw stored value.
@@ -209,7 +212,12 @@ jobs:
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_DEV_SECRET_KEY }}
         run: |
-          served() { jq '.seconds // null' "$RUNNER_TEMP/wait-$1.json" 2>/dev/null || echo null; }
+          # A timed-out wait leaves an empty file: record no latency rather than fail the finish.
+          served() {
+            local seconds
+            seconds=$(jq -e '.seconds | numbers' "$RUNNER_TEMP/wait-$1.json" 2>/dev/null) || seconds=null
+            echo "$seconds"
+          }
           jq -n --argjson job "$JOB_STARTED_MS" --argjson kv "$WROTE_AT" \
             --argjson en "$(served en)" --argjson ar "$(served ar)" \
             '{jobStartedAt: $job, kvWrittenAt: $kv, servedSeconds: {en: $en, ar: $ar}}' \
