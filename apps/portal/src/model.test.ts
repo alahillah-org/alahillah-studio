@@ -5,6 +5,7 @@ import {
   isUnknownEmail,
   normalizeCode,
   otpErrorKey,
+  parseSignInInput,
   parseServices,
   parseSite,
   siteStatus,
@@ -97,6 +98,34 @@ describe("OTP errors", () => {
     expect(normalizeCode("٣٤٥٦٧٨")).toBe("345678");
     expect(normalizeCode("۰۱۲۳۴۵")).toBe("012345");
     expect(normalizeCode(" 123 456\n")).toBe("123456");
+  });
+});
+
+describe("parseSignInInput", () => {
+  const PROJECT = "https://mrsjqgslrndoyxflrnkq.supabase.co";
+  const HASH = "c2460437bceadaaeacb50f8a46bbee46ecf2e8c58e7ed1aa551b15f9";
+
+  it("reads a code, typed with any digits", () => {
+    expect(parseSignInInput(" ٥٧٩٧٤٦ ", PROJECT)).toEqual({ kind: "code", token: "579746" });
+  });
+
+  it("reads the one-time token from the default email's sign-in link", () => {
+    const link = `${PROJECT}/auth/v1/verify?token=${HASH}&type=magiclink&redirect_to=http://localhost:3000`;
+    expect(parseSignInInput(link, PROJECT)).toEqual({ kind: "link", tokenHash: HASH });
+  });
+
+  it.each([
+    ["another site's link", `https://evil.example.com/auth/v1/verify?token=${HASH}`],
+    [
+      "another project's link",
+      `https://abcdefghijklmnopqrst.supabase.co/auth/v1/verify?token=${HASH}`,
+    ],
+    ["another path", `${PROJECT}/auth/v1/other?token=${HASH}`],
+    ["a link without a token", `${PROJECT}/auth/v1/verify?type=magiclink`],
+    ["too few digits", "12345"],
+    ["letters", "abcdef"],
+  ])("refuses %s", (_label, value) => {
+    expect(parseSignInInput(value, PROJECT)).toBeNull();
   });
 });
 

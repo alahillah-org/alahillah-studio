@@ -16,6 +16,7 @@ export type Messages = {
   sendCode: string;
   codeSentTo: string;
   codeLabel: string;
+  codeHint: string;
   verifyCode: string;
   resendCode: string;
   /** `amount` is already formatted with its unit (formatNumber, style "unit"). */
@@ -64,7 +65,9 @@ export const MESSAGES: Record<Locale, Messages> = {
     emailLabel: "Email",
     sendCode: "Send code",
     codeSentTo: "If this email has an account, we sent a code to it:",
-    codeLabel: "Code from the email",
+    codeLabel: "Code or sign-in link from the email",
+    codeHint:
+      "If the email has a Sign in link instead of a code, copy the link (right-click or long-press, then Copy link) and paste it here. Do not open it.",
     verifyCode: "Sign in",
     resendCode: "Send a new code",
     resendIn: (amount) => `Send a new code in ${amount}`,
@@ -108,7 +111,9 @@ export const MESSAGES: Record<Locale, Messages> = {
     emailLabel: "البريد الإلكتروني",
     sendCode: "أرسل الرمز",
     codeSentTo: "إذا كان لهذا البريد حساب، فقد أرسلنا إليه رمزًا:",
-    codeLabel: "الرمز من البريد الإلكتروني",
+    codeLabel: "الرمز أو رابط تسجيل الدخول من البريد الإلكتروني",
+    codeHint:
+      "إذا وصلك رابط لتسجيل الدخول بدل الرمز، فانسخ الرابط (انقر بزر الفأرة الأيمن أو اضغط مطولًا ثم اختر نسخ الرابط) والصقه هنا. لا تفتح الرابط.",
     verifyCode: "تسجيل الدخول",
     resendCode: "أرسل رمزًا جديدًا",
     resendIn: (amount) => `يمكنك طلب رمز جديد بعد ${amount}`,

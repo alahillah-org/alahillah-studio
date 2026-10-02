@@ -4,7 +4,7 @@ import { formatNumber, type Locale } from "@alahillah/i18n";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState, type FormEvent } from "react";
 import type { Messages } from "./messages";
-import { isUnknownEmail, normalizeCode, otpErrorKey, type OtpErrorKey } from "./model";
+import { isUnknownEmail, otpErrorKey, parseSignInInput, type OtpErrorKey } from "./model";
 
 const EMAIL_OTP = "email" as const;
 /** Supabase sends at most one code per address every 60 seconds. */
@@ -19,10 +19,12 @@ const link =
 
 export function SignIn({
   supabase,
+  supabaseUrl,
   t,
   locale,
 }: {
   supabase: SupabaseClient;
+  supabaseUrl: string;
   t: Messages;
   locale: Locale;
 }) {
@@ -68,11 +70,20 @@ export function SignIn({
     event.preventDefault();
     setBusy(true);
     setError(null);
-    const { error: verifyError } = await supabase.auth.verifyOtp({
-      email: email.trim(),
-      token: normalizeCode(code),
-      type: EMAIL_OTP,
-    });
+    const input = parseSignInInput(code, supabaseUrl);
+    if (!input) {
+      setBusy(false);
+      setError("errorCodeInvalid");
+      return;
+    }
+    const { error: verifyError } =
+      input.kind === "code"
+        ? await supabase.auth.verifyOtp({
+            email: email.trim(),
+            token: input.token,
+            type: EMAIL_OTP,
+          })
+        : await supabase.auth.verifyOtp({ token_hash: input.tokenHash, type: EMAIL_OTP });
     setBusy(false);
     if (verifyError) setError(otpErrorKey(verifyError, "verify"));
     // On success, onAuthStateChange in App swaps this screen for the services page.
@@ -120,16 +131,20 @@ export function SignIn({
             <input
               type="text"
               required
-              inputMode="numeric"
+              inputMode="text"
               autoComplete="one-time-code"
               // The form just replaced the email step: keep keyboard and screen-reader users here.
               autoFocus
               dir="ltr"
+              aria-describedby="code-hint"
               className={`${field} text-start`}
               value={code}
               onChange={(e) => setCode(e.target.value)}
             />
           </label>
+          <p id="code-hint" className="text-sm text-neutral-600">
+            {t.codeHint}
+          </p>
           <div className="flex flex-wrap items-center gap-4">
             <button type="submit" className={primary} disabled={busy}>
               {t.verifyCode}

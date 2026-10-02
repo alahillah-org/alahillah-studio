@@ -9,6 +9,9 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 /** The name of the missing or invalid setting, or null. */
 export const configError = configProblem(url, key);
 
+/** The project URL, once it passed the check (the sign-in link must point at it). */
+export const supabaseUrl = configError === null && url ? url : "";
+
 export const supabase: SupabaseClient | null =
   configError === null && url && key
     ? createClient(url, key, {

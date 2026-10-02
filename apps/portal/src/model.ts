@@ -79,6 +79,33 @@ export function otpErrorKey(
   return step === "send" ? "errorSendFailed" : "errorVerifyFailed";
 }
 
+/** What the owner typed in the sign-in field: a code, or the sign-in link from the email. */
+export type SignInInput = { kind: "code"; token: string } | { kind: "link"; tokenHash: string };
+
+/**
+ * Hosted Supabase sends only its default email (a sign-in link, no code) until custom SMTP is set
+ * up (P0-05 finding). Pasting that link's address works like a code: its `token` is the one-time
+ * token hash. Clicking the link instead would use it up. Codes return with custom SMTP (P1-13).
+ */
+export function parseSignInInput(value: string, supabaseUrl: string): SignInInput | null {
+  const trimmed = value.trim();
+  if (/^https?:\/\//i.test(trimmed)) {
+    let url: URL;
+    try {
+      url = new URL(trimmed);
+    } catch (_notAUrl) {
+      return null;
+    }
+    const tokenHash = url.searchParams.get("token") ?? "";
+    // Only our own project's verify link, and only a well-formed token.
+    if (url.origin !== new URL(supabaseUrl).origin || url.pathname !== "/auth/v1/verify")
+      return null;
+    return /^[A-Za-z0-9_-]{20,200}$/.test(tokenHash) ? { kind: "link", tokenHash } : null;
+  }
+  const token = normalizeCode(trimmed);
+  return /^[0-9]{6,10}$/.test(token) ? { kind: "code", token } : null;
+}
+
 /**
  * The code as typed or pasted: Arabic keyboards may enter Arabic-Indic digits (U+0660–0669,
  * U+06F0–06F9), and pasted codes may contain spaces. Supabase expects Latin digits only.

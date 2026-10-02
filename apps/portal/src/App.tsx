@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { MESSAGES } from "./messages";
 import { Services } from "./Services";
 import { SignIn } from "./SignIn";
-import { supabase } from "./supabase";
+import { supabase, supabaseUrl } from "./supabase";
 
 const LOCALE_KEY = "portal.locale";
 
@@ -79,7 +79,7 @@ export function App() {
         ) : session ? (
           <Services supabase={supabase} userId={session.user.id} t={t} locale={locale} />
         ) : (
-          <SignIn supabase={supabase} t={t} locale={locale} />
+          <SignIn supabase={supabase} supabaseUrl={supabaseUrl} t={t} locale={locale} />
         )}
       </main>
     </div>
