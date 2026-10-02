@@ -1,0 +1,159 @@
+name: spike-demo-gate
+
+# P0-04 spike: puts the demo password gate on the P0-03 test hostname, or takes it off, and on
+# "protect" checks one real unlock on the deployed alahillah-router-dev. The question is whether a
+# PBKDF2 check (100,000 iterations) fits the Workers Free CPU limit: a failure shows as
+# Cloudflare error 1102. Development account and repository DEV secrets only (ADR-0011,
+# ADR-0012). Needs DEMO_COOKIE_SECRET on the Worker (set in the dashboard) and the repository
+# secret DEMO_TEST_PASSWORD (set with `gh secret set`). P1-11 replaces this.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: protect (set the password and test an unlock) or unprotect (remove it)
+        required: true
+        default: protect
+        type: choice
+        options: [protect, unprotect]
+
+permissions:
+  contents: read
+
+# Shares the test hostname with spike-release and spike-rollback. Never cancel half-way.
+concurrency:
+  group: spike-test-hostname
+  cancel-in-progress: false
+
+env:
+  # Identifiers, not secrets (docs/runbooks/environments.md section 4).
+  CLOUDFLARE_ACCOUNT_ID: 488b79677e487128ef355c3e54b2faed # Al Ahillah Dev
+  KV_NAMESPACE_ID: 832e277a21044de3a70099e150268a5a # alahillah-routes-dev
+  TEST_HOSTNAME: alahillah-router-dev.alahillah-dev.workers.dev
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # Inputs reach scripts only as environment variables, never inside `run:` text.
+      ACTION: ${{ inputs.action }}
+    steps:
+      - name: Validate the input
+        run: '[[ $ACTION =~ ^(protect|unprotect)$ ]] || { echo "::error::invalid action"; exit 1; }'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Read the current site pointer
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_DEV_API_TOKEN }}
+        run: |
+          # pointer.ts prints the stored value with any password hash redacted.
+          value=$(node apps/router/scripts/pointer.ts get --host "$TEST_HOSTNAME" | jq -r '.value // empty')
+          [[ -n $value ]] || { echo "::error::no pointer on $TEST_HOSTNAME: run spike-release first"; exit 1; }
+          slug=$(jq -r .slug <<<"$value")
+          release=$(jq -r .release <<<"$value")
+          locale=$(jq -r '.defaultLocale // "en"' <<<"$value")
+          [[ $slug =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "::error::pointer is not a site pointer"; exit 1; }
+          [[ $release =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$ ]] || { echo "::error::invalid release"; exit 1; }
+          [[ $locale =~ ^(en|ar)$ ]] || { echo "::error::invalid default locale"; exit 1; }
+          { echo "SLUG=$slug"; echo "RELEASE=$release"; echo "DEFAULT_LOCALE=$locale"; } >> "$GITHUB_ENV"
+          echo "Current pointer: $slug / $release ($locale)"
+      - name: Set the password (protect)
+        if: env.ACTION == 'protect'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_DEV_API_TOKEN }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_TEST_PASSWORD }}
+        run: |
+          [[ -n ${DEMO_PASSWORD:-} ]] || { echo "::error::repository secret DEMO_TEST_PASSWORD is not set"; exit 1; }
+          node apps/router/scripts/pointer.ts set --host "$TEST_HOSTNAME" --slug "$SLUG" \
+            --release "$RELEASE" --mode demo --default-locale "$DEFAULT_LOCALE" \
+            --password-from-env --note="P0-04 demo gate check" > /dev/null
+          echo "Password set on $TEST_HOSTNAME (hash only stored)"
+      - name: Remove the password (unprotect)
+        if: env.ACTION == 'unprotect'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_DEV_API_TOKEN }}
+        run: |
+          node apps/router/scripts/pointer.ts set --host "$TEST_HOSTNAME" --slug "$SLUG" \
+            --release "$RELEASE" --mode demo --default-locale "$DEFAULT_LOCALE" \
+            --drop-gate --note="P0-04 demo gate removed" > /dev/null
+          echo "Password removed from $TEST_HOSTNAME"
+      - name: Wait for the gate (the KV change reaches this location)
+        id: wait
+        if: env.ACTION == 'protect'
+        run: |
+          t0=$(date +%s)
+          for attempt in $(seq 1 60); do
+            if curl -sS "https://$TEST_HOSTNAME/en/" | grep -q 'name="password"'; then
+              echo "seconds=$(( $(date +%s) - t0 ))" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::the password form never appeared"
+          exit 1
+      - name: Unlock checks
+        id: unlock
+        if: env.ACTION == 'protect'
+        env:
+          DEMO_PASSWORD: ${{ secrets.DEMO_TEST_PASSWORD }}
+        run: |
+          origin="https://$TEST_HOSTNAME"
+          post() { # $1 = password on stdin; prints "status time_total" and keeps headers/body
+            curl -sS -o body.html -D headers.txt -w '%{http_code} %{time_total}' \
+              -X POST "$origin/__demo/unlock" -H "Origin: $origin" \
+              --data-urlencode "password@-" --data-urlencode "return_to=/en/"
+          }
+          # A wrong password must be refused.
+          read -r wrong _ < <(printf '%s' 'definitely-not-the-password' | post)
+          echo "wrong_status=$wrong" >> "$GITHUB_OUTPUT"
+          [[ $wrong == 403 ]] || echo "::warning::wrong password answered $wrong, expected 403"
+
+          # The right password, five times: status, time, and Cloudflare's CPU-limit error.
+          ok=0; cpu=0; times=()
+          for run in 1 2 3 4 5; do
+            read -r status seconds < <(printf '%s' "$DEMO_PASSWORD" | post)
+            times+=("$seconds")
+            if grep -q '1102' body.html; then cpu=$((cpu + 1)); fi
+            if [[ $status == 303 ]] && grep -qi '^set-cookie: __Host-demo_auth=' headers.txt; then
+              ok=$((ok + 1))
+              cookie=$(grep -i '^set-cookie: __Host-demo_auth=' headers.txt | sed 's/^[^:]*: //; s/;.*//' | tr -d '\r')
+            fi
+            echo "unlock $run: HTTP $status in ${seconds}s"
+          done
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+          echo "cpu_errors=$cpu" >> "$GITHUB_OUTPUT"
+          echo "times=${times[*]}" >> "$GITHUB_OUTPUT"
+
+          # The cookie opens the site.
+          page=$(curl -sS -o /dev/null -w '%{http_code}' -H "Cookie: ${cookie:-none}" "$origin/en/")
+          echo "page_status=$page" >> "$GITHUB_OUTPUT"
+          [[ $ok == 5 && $cpu == 0 && $page == 200 ]] || { echo "::error::unlock check failed"; exit 1; }
+      - name: Summary
+        if: always() && env.ACTION == 'protect'
+        env:
+          WAIT: ${{ steps.wait.outputs.seconds }}
+          WRONG: ${{ steps.unlock.outputs.wrong_status }}
+          OK: ${{ steps.unlock.outputs.ok }}
+          CPU: ${{ steps.unlock.outputs.cpu_errors }}
+          TIMES: ${{ steps.unlock.outputs.times }}
+          PAGE: ${{ steps.unlock.outputs.page_status }}
+        run: |
+          {
+            echo "### Demo gate on https://$TEST_HOSTNAME/"
+            echo
+            echo "| Check | Result |"
+            echo "| --- | --- |"
+            echo "| KV write → password form served | ${WAIT:-?} s |"
+            echo "| Wrong password | HTTP ${WRONG:-?} (expected 403) |"
+            echo "| Right password, 5 unlocks | ${OK:-?}/5 answered 303 with the cookie |"
+            echo "| Cloudflare error 1102 (CPU limit) | ${CPU:-?} of 5 |"
+            echo "| Unlock response times (s) | ${TIMES:-?} |"
+            echo "| /en/ with the cookie | HTTP ${PAGE:-?} (expected 200) |"
+          } >> "$GITHUB_STEP_SUMMARY"
