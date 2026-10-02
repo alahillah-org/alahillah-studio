@@ -23,6 +23,10 @@ describe("publicEnvProblems (the portal build's secret guard)", () => {
     ).not.toEqual([]);
   });
 
+  it("accepts the api Worker URL from .env.example", () => {
+    expect(publicEnvProblems({ VITE_API_URL: "http://127.0.0.1:8787" })).toEqual([]);
+  });
+
   it("refuses any other public variable", () => {
     expect(publicEnvProblems({ VITE_GITHUB_TOKEN: "x" })).toEqual([
       "VITE_GITHUB_TOKEN is not an allowed public variable",
