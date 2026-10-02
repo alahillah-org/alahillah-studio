@@ -106,7 +106,7 @@ jobs:
         run: |
           origin="https://$TEST_HOSTNAME"
           post() { # $1 = password on stdin; prints "status time_total" and keeps headers/body
-            curl -sS -o body.html -D headers.txt -w '%{http_code} %{time_total}' \
+            curl -sS -o body.html -D headers.txt -w '%{http_code} %{time_total}\n' \
               -X POST "$origin/__demo/unlock" -H "Origin: $origin" \
               --data-urlencode "password@-" --data-urlencode "return_to=/en/"
           }
