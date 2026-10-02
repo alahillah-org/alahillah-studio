@@ -71,10 +71,9 @@ jobs:
       REASON: ${{ inputs.reason }}
       # Who may start (or re-run) a build: the developers, for the first and manual builds, and
       # the dispatch App's bot user, for the cron. Ids for the initial actor, logins for whoever
-      # triggered a re-run (GitHub has no triggering-actor id). Add the bot once the App exists
-      # (ADR-0013).
-      ALLOWED_ACTOR_IDS: "270724081 84614604" # alahillah, MayPhoo-GitHub
-      ALLOWED_LOGINS: "alahillah MayPhoo-GitHub"
+      # triggered a re-run (GitHub has no triggering-actor id). ADR-0013.
+      ALLOWED_ACTOR_IDS: "270724081 84614604 337060757" # alahillah, MayPhoo-GitHub, alahillah-catalog-dispatch[bot]
+      ALLOWED_LOGINS: "alahillah MayPhoo-GitHub alahillah-catalog-dispatch[bot]"
     steps:
       - name: Start the clock
         run: echo "JOB_STARTED_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
