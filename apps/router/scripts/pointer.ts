@@ -86,7 +86,12 @@ export function releaseOf(stored: string | null): string | null {
 }
 
 /** Read-after-write through the REST API is not documented as immediate, so retry briefly. */
-const READ_BACK_ATTEMPTS = 5;
+/**
+ * Pauses between read-backs, about a minute in total. KV is eventually consistent ("up to 60
+ * seconds"), and on 2026-10-03 a REST read still returned the old pointer more than 5 seconds after
+ * a successful write (P0-05 run 37107251259), while the router already served the new release.
+ */
+const READ_BACK_PAUSES_MS = [1_000, 2_000, 4_000, 8_000, 15_000, 15_000, 15_000];
 
 /** The stored form of a route; demo settings only when present (expiry as an ISO date). */
 export function serializeRoute(route: Route): string {
@@ -201,10 +206,11 @@ async function writeAndReadBack(
   if (!res.ok) throw new Error(`KV write failed: HTTP ${res.status} ${await res.text()}`);
 
   let readBack: string | null = null;
-  for (let attempt = 1; attempt <= READ_BACK_ATTEMPTS; attempt++) {
+  for (let attempt = 0; attempt <= READ_BACK_PAUSES_MS.length; attempt++) {
     readBack = await getPointer(target, host);
     if (readBack === value) return { wroteAt };
-    if (attempt < READ_BACK_ATTEMPTS) await sleep(1000);
+    const pause = READ_BACK_PAUSES_MS[attempt];
+    if (pause !== undefined) await sleep(pause);
   }
   // Redacted: these messages reach CI logs, and a password hash can be cracked offline.
   throw new Error(

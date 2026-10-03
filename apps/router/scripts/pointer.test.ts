@@ -98,6 +98,20 @@ describe("pointer", () => {
     });
   });
 
+  it("keeps waiting for a read-back that lags for several reads (seen on 2026-10-03)", async () => {
+    const kv = fakeKv({}, { lag: 6 });
+    const pauses: number[] = [];
+    await expect(
+      setPointer(kv.target, "a.workers.dev", r2, {
+        ...context,
+        sleep: async (ms: number) => {
+          pauses.push(ms);
+        },
+      }),
+    ).resolves.toMatchObject({ next: { release: r2.release } });
+    expect(pauses).toEqual([1_000, 2_000, 4_000, 8_000, 15_000, 15_000]);
+  });
+
   it("fails when the value never reads back", async () => {
     const kv = fakeKv({}, { lag: 99 });
     await expect(setPointer(kv.target, "a.workers.dev", r2, context)).rejects.toThrow(
