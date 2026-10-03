@@ -14,7 +14,7 @@ May owns P0-01 and P0-04; you own **P0-03 and P0-05**. P0-03 is the critical pat
 
 - [x] May ran the read-only `wrangler whoami` check (criterion 3) on 2026-10-01; her result and name are recorded in `docs/runbooks/environments.md` (§2 and §6.3).
 - [x] Criterion 6 evidence recorded (PR #2 merged with `validate` passing).
-- [ ] Check the evidence in runbook §11 and mark P0-00 ✅ (your prompt).
+- [x] P0-00 marked ✅ on 2026-10-03 (all evidence in runbook §11; criterion 2 deferred to the launch gate by ADR-0011).
 - [ ] Review ADR-0010 and `apps/studio/lib/bilingual` from P0-01 with May (PR #5 merged without your review), and decide on approach B together.
 
 ## Phase 0 (Oct 1–14)
