@@ -107,7 +107,7 @@ Status ⏸ **Blocked**. Part 1 (code, tests and docs, PR #13) is done. The team 
 2. a card on the dev Cloudflare account (Cloudflare for SaaS);
 3. a dev-account API token for `domains.ts` (SSL and Certificates Edit on `a-hillah.com`).
 
-**Do first, even before unblocking (no domains, card or token needed):** set `DEMO_COOKIE_SECRET` (32+ characters) on `alahillah-router-dev` in the dashboard, deploy with `spike-deploy-router`, point the router's `workers.dev` hostname at a demo with a password, and unlock it once. This checks that one PBKDF2 run (100,000 iterations) fits the Workers Free 10 ms CPU limit. If it fails with error 1102, lower the iterations or move the dev account to Workers Paid.
+**Demo-password CPU check: ✅ done 2026-10-03** ([run 37106472621](https://github.com/alahillah-org/alahillah-studio/actions/runs/37106472621), workflow `spike-demo-gate`). On the deployed `alahillah-router-dev` (Workers Free): the form was served 1 s after the KV change; a wrong password answered 403; 5 of 5 unlocks with the right password answered 303 with the signed cookie, in 64–101 ms, with **no error 1102**; `/en/` with the cookie answered 200. PBKDF2 at 100,000 iterations fits the Free plan. The gate was removed afterwards (`unprotect`).
 
 **Must be done before the first real customer domain** (P1-12 at the latest). Unblock steps and what to measure: research note section 11.
 
