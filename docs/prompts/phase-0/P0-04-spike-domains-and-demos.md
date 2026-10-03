@@ -93,13 +93,13 @@ Demos live on a separate preview domain with a wildcard (`<slug>.<preview-domain
 
 Status ⏸ **Blocked**. Part 1 (code, tests and docs, PR #13) is done. The team decided to merge it and defer Part 2, the live proofs on real domains.
 
-| Acceptance criterion                                                     | Status                                                     |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| 1. Path A on a test domain (apex + `www`, HTTPS, 301)                    | ⏸ Not proven live. Router 301 built and tested             |
-| 2. Path B on a test hostname (CNAME + TXT, HTTPS, status via the script) | ⏸ Not proven live. `domains.ts` built and tested           |
-| 3. Demo noindex, 410, password with a signed expiring cookie             | ✅ in router tests; ⏸ not run on the deployed Worker       |
-| 4. Runbook with EN/AR customer instructions, reviewed by a human         | ⚠️ Written; human review and the Arabic trade name pending |
-| 5. Router tests and `pnpm verify`                                        | ✅                                                         |
+| Acceptance criterion                                                     | Status                                                                             |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| 1. Path A on a test domain (apex + `www`, HTTPS, 301)                    | ⏸ Not proven live. Router 301 built and tested                                     |
+| 2. Path B on a test hostname (CNAME + TXT, HTTPS, status via the script) | ⏸ Not proven live. `domains.ts` built and tested                                   |
+| 3. Demo noindex, 410, password with a signed expiring cookie             | ✅ in router tests; ⏸ not run on the deployed Worker                               |
+| 4. Runbook with EN/AR customer instructions, reviewed by a human         | ✅ Reviewed by May Phoo Wai on 2026-10-03; Arabic trade name confirmed as «الأهلة» |
+| 5. Router tests and `pnpm verify`                                        | ✅                                                                                 |
 
 **Blocked on** (team decisions):
 
