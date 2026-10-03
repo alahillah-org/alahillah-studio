@@ -26,10 +26,6 @@ on:
         description: "seed: the design commit the test site is published at (full SHA)"
         required: false
         type: string
-  # Temporary registration trigger (see catalog-update.yml). Remove before merging.
-  pull_request:
-    paths:
-      - .github/workflows/spike-dev-db.yml
 
 permissions:
   contents: read
@@ -39,7 +35,7 @@ defaults:
     shell: bash # -eo pipefail
 
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('registration-{0}', github.run_id) || 'supabase-dev' }}
+  group: supabase-dev
   cancel-in-progress: false
 
 env:

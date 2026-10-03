@@ -24,11 +24,6 @@ on:
         required: true
         default: manual
         type: string
-  # Temporary, as in P0-03: the draft pull request registers this workflow so it can be dispatched
-  # on the branch before it is on main. The job below is skipped for it. Remove before merging.
-  pull_request:
-    paths:
-      - .github/workflows/catalog-update.yml
 
 permissions:
   contents: read
@@ -42,9 +37,7 @@ defaults:
 # time; a newer pending run replaces an older pending one, which then never starts: the database
 # frees such a claim after 20 minutes. P1-11: one group per hostname.
 concurrency:
-  # The skipped pull_request registration runs get their own group, so a push to the pull request
-  # never replaces a pending catalog update.
-  group: ${{ github.event_name == 'pull_request' && format('registration-{0}', github.run_id) || 'spike-test-hostname' }}
+  group: spike-test-hostname
   cancel-in-progress: false
 
 env:

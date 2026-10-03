@@ -16,10 +16,6 @@ on:
         description: Bundle only, do not deploy
         type: boolean
         default: true
-  # Temporary registration trigger (see catalog-update.yml). Remove before merging.
-  pull_request:
-    paths:
-      - .github/workflows/spike-deploy-api.yml
 
 permissions:
   contents: read
@@ -29,7 +25,7 @@ defaults:
     shell: bash # -eo pipefail
 
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('registration-{0}', github.run_id) || 'api-dev' }}
+  group: api-dev
   cancel-in-progress: false
 
 env:

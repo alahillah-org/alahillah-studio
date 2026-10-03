@@ -24,4 +24,4 @@ Rules:
 - Never run untrusted code with secrets (`pull_request_target`).
 - Use `defaults: run: shell: bash` (`-eo pipefail`) wherever a step pipes a command into `tee`; the default shell hides the failure.
 - Workflows that hold secrets check the actor by user id: people only, except `catalog-update`, which also accepts the dispatch App's bot (ADR-0013).
-- A new workflow can be dispatched on a branch only after a temporary `pull_request` trigger has registered it (P0-03). Remove those triggers before merging.
+- A new workflow can be dispatched on a branch only after a temporary `pull_request` trigger has registered it (P0-03). Remove those triggers before merging (P0-05 did; registered workflows stay dispatchable).

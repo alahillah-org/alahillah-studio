@@ -16,6 +16,7 @@ Method: three parallel research passes (Workers cron and Supabase from a Worker;
 6. **Status.** A monotonically increasing `catalog_version` bumped by the trigger, read in the same statement as the catalog, decides whether pending can be cleared after a build. Timestamps alone can lose an edit that commits during a build (section 5).
 7. **Portal.** `@supabase/supabase-js` 2.117.2 (MIT, 56.5 kB gzip in a Vite build), email code sign-in, `signOut({ scope: 'local' })`, poll the `sites` row every few seconds (no Realtime).
 8. **Dev project from CI.** `supabase db push --db-url` against the **session pooler** (port 5432) with `PGPASSWORD`; never `--include-seed`; never `supabase link` (it reads the project's secret key). Create the owner once with the Admin API (`email_confirm: true`).
+9. **Results (section 8).** Save → served: **median 3 min 29 s, max 4 min 8 s** over 5 runs, about 60–70 % of it the deliberate 2-minute debounce plus the cron tick. **1.7 billed minutes per rebuild** on average, about 800 of 2,000 free minutes a month for 30 sites at typical use. Three quick edits gave one rebuild; a forced failure kept the old release; a newer design commit was not published; no secret in the bundle or logs. Two production lessons: KV REST read-back lags up to a minute (P1-11 should prove a switch by what the router serves), and hosted Supabase sends only a sign-in link until custom SMTP exists (codes need Resend first).
 
 ## 1. Cloudflare Workers Cron Triggers
 
@@ -121,12 +122,131 @@ Goal: never lose an owner's edit, never publish twice for one burst of edits, ne
 
 - **Migrations:** `pnpm exec supabase db push --db-url "postgresql://postgres.<ref>@<pooler-host>:5432/postgres" --yes` with `PGPASSWORD` from a secret (the parser falls back to `PGPASSWORD`, so no percent-encoding). The direct host `db.<ref>.supabase.co` is IPv6-only without the IPv4 add-on, and GitHub-hosted runners have no IPv6 (community evidence only: actions/runner-images#668, supabase discussion #20955). The pooler host cannot be derived from the region ("Copy the host from the Connect dialog"), so a human records it once. `--dry-run` connects and lists what it would push. **Never `--include-seed`** (`supabase/seed.sql` inserts local-only fake users). [CLI `apps/cli/src/commands/db/push/*`, `command-internal/db-config.{layer,parse}.ts`; SB `guides/database/connecting-to-postgres`]
 - **Not `supabase link` in CI:** it calls `GET /v1/projects/{ref}/api-keys?reveal=true`, which reads the project's secret key, and writes `supabase/.temp/*` [CLI `commands/link/SIDE_EFFECTS.md`]. That is why runbook §6.2 keeps the CLI logged out on laptops; `--db-url` needs no access token at all.
-- **Owner user:** `POST /auth/v1/admin/users` with `{"email": …, "email_confirm": true}` and the secret key in `apikey` (422 `email_exists` = already there). A confirmed user receives the **Magic Link** template, which must print `{{ .Token }}` (Authentication → Email Templates → "Magic link or OTP"); an unconfirmed one would get "Confirm signup". The dashboard's "Send invitation" sends an `invite` code that `verifyOtp({ type: 'email' })` does not accept. [AUTH `admin.go`, `magic_link.go`; SB `guides/auth/auth-email-templates`]
+- **Owner user:** `POST /auth/v1/admin/users` with `{"email": …, "email_confirm": true}` and the secret key in `apikey` (422 `email_exists` = already there). A confirmed user receives the **Magic Link** template, which must print `{{ .Token }}` (Authentication → Email Templates → "Magic link or OTP"); an unconfirmed one would get "Confirm signup". **Correction from the runs (8.4):** the hosted dashboard allows editing templates only with custom SMTP, so until then the email holds a link and no code. The dashboard's "Send invitation" sends an `invite` code that `verifyOtp({ type: 'email' })` does not accept. [AUTH `admin.go`, `magic_link.go`; SB `guides/auth/auth-email-templates`]
 - **Seeding** other rows with the secret key through PostgREST (`service_role` has the grants) avoids needing `psql` on the runner.
 
 ## 8. Spike results
 
-_To be filled after the runs: latency median and maximum over 5+ runs with the per-stage breakdown, billed minutes per rebuild, monthly estimate for 30 sites, App token CPU time, failure behaviour, and acceptance criteria evidence._
+Runs on 2026-10-02 and 2026-10-03 on branch `basith/p0-05` ([PR #14](https://github.com/alahillah-org/alahillah-studio/pull/14)), development resources only:
+
+- Supabase `alahillah-dev`, with the 7 migrations applied by `spike-dev-db` (session pooler, `PGPASSWORD`). The test company, owner, site and 3 services were seeded with the site's `live_commit_sha` = `4bb7628`.
+- `alahillah-api-dev`, deployed by `spike-deploy-api`, cron `* * * * *`.
+- GitHub App `alahillah-catalog-dispatch` (App ID 5166466, installation 167293185, `actions: write` + `metadata: read` on this repository only).
+- Test hostname `alahillah-router-dev.alahillah-dev.workers.dev`.
+- Edits were made in the portal (`127.0.0.1:3300`, dev project, publishable key) in the built-in browser. "Visible" is when a laptop in the UAE first fetched the new name from the live site (polled every 3 s).
+
+### 8.1 Latency: save in the portal → new name served
+
+| Run | What                                 | Saved (UTC) | Visible (laptop) | Save → visible | Workflow's own measure¹                             |
+| --- | ------------------------------------ | ----------- | ---------------- | -------------- | --------------------------------------------------- |
+| 1   | Haircut → Haircut 1                  | 07:40:28    | 07:43:54         | **3 min 26 s** | (run recorded failed, see 8.3)                      |
+| 2   | → Haircut 2                          | 07:46:23    | 07:50:31         | **4 min 8 s**  | 293 s (switch stage inflated by the KV read-back)   |
+| 3   | → Haircut 3                          | 07:51:52    | 07:56:00         | **4 min 8 s**  | 236.5 s                                             |
+| 4   | → Haircut 4                          | 07:56:22    | 07:59:42         | **3 min 20 s** | 196.3 s                                             |
+| 5   | → Haircut 5                          | 08:00:03    | 08:03:32         | **3 min 29 s** | 198.1 s                                             |
+| 6   | 3 services within 24 s               | 08:04:25²   | 08:08:00         | 3 min 35 s     | 193.1 s; **one** rebuild (catalog version 11)       |
+| 8   | Beard trim 8, newer design on branch | 08:17:01    | 08:21:16         | 4 min 15 s     | 279.5 s (switch stage inflated by the KV read-back) |
+
+¹ From the last saved change to the release being served at the runner's location, both locales (`site_releases.metrics`). ² Last of the three saves.
+
+**Runs 1–5: median 3 min 29 s, maximum 4 min 8 s.** That is below the prompt's 5-minute stop-and-ask threshold.
+
+Stage breakdown (workflow metrics, runs 2–6 and 8):
+
+| Stage                                                  | Typical      | Range              | Notes                                                                                                                                      |
+| ------------------------------------------------------ | ------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Last edit → claimed by the cron                        | **~2.4 min** | 131–183 s          | 2 minutes of debounce plus up to one cron tick. Claims came 11–63 s after the site became due; the tick's second within the minute varies. |
+| Claim → first step of the job (dispatch, queue, setup) | **~8 s**     | 7–10 s (once 44 s) | The GitHub-hosted runner queue was 1–6 s                                                                                                   |
+| Checkout ×2, install ×2, snapshot, build, upload       | **~45 s**    | 43–57 s            | Two installs (tooling + live commit) from the pnpm store cache                                                                             |
+| KV write → served at the runner's location             | **<1.3 s**   | 0.7–1.3 s          | Matches P0-03. The router answers from the new pointer while a REST read-back may still see the old value (8.3)                            |
+
+**Where the time goes:** about 60–70 % is the deliberate 2-minute debounce plus the cron tick. Lowering the debounce to 60 s would cut the median to about 2.5 minutes, at the cost of more rebuilds when an owner edits slowly (a product decision; ADR-0006 says 2 minutes).
+
+### 8.2 GitHub Actions minutes
+
+| Run                         | Result                               | Job   | Billed |
+| --------------------------- | ------------------------------------ | ----- | ------ |
+| 37048410392                 | failure (password page, see 8.3)     | 360 s | 6 min  |
+| 37050754970 (first release) | success                              | 66 s  | 2 min  |
+| 37107251259 (run 1)         | failure recorded, release live (8.3) | 52 s  | 1 min  |
+| 37107586672 (run 2)         | success                              | 147 s | 3 min  |
+| 37107933327 (run 3)         | success                              | 53 s  | 1 min  |
+| 37108141208 (run 4)         | success                              | 50 s  | 1 min  |
+| 37108344646 (run 5)         | success                              | 65 s  | 2 min  |
+| 37108597005 (run 6)         | success                              | 48 s  | 1 min  |
+| 37109003904 (run 7)         | forced failure                       | 50 s  | 1 min  |
+| 37109334629 (run 8)         | success                              | 107 s | 2 min  |
+
+- **Per rebuild:** 1–2 billed minutes (job 48–66 s), or 2–3 when the KV read-back lags (8.3). Mean over the successful runs: **1.7 billed minutes**.
+- **Monthly estimate for 30 sites**, assuming the debounce turns each editing session into about one rebuild:
+
+  | Owner activity      | Rebuilds/site/month | Catalog minutes |
+  | ------------------- | ------------------- | --------------- |
+  | Low (weekly update) | 4                   | ~200            |
+  | Typical             | 10                  | ~510            |
+  | Heavy               | 25                  | ~1,280          |
+
+- Add `validate` for both developers (about 2 billed minutes per run; around 150 runs a month is about 300 minutes) and the occasional publish or rollback.
+- **Typical total: about 800 of the 2,000 free minutes. Heavy: about 1,600–1,700, close to the limit.** Beyond 2,000, usage stops without a payment method; with a card it is $0.006 per minute (2,000 extra minutes cost $12). GitHub Team (launch gate, ADR-0011) raises the allowance to 3,000.
+- This does not trigger the stop-and-ask ("by a lot"). Levers if needed, cheapest first:
+  - avoid the KV read-back lag inside the job (8.3);
+  - cache the live commit's `node_modules` by lockfile hash;
+  - a longer debounce or a per-site cap (security review M4);
+  - building inside a Worker is not needed.
+
+### 8.3 Failure behaviour and incidents
+
+- **Forced failure (acceptance criterion 3).** `P0_05_FORCE_FAIL=after-upload` (run 37109003904):
+  - the release uploaded, the job failed before the switch, and the switch, wait and finish steps were skipped;
+  - `catalog_update_fail` recorded `failed`;
+  - the live site kept serving the previous release (`X-Release` 20261003T080709Z-…-37108597005-1, "Beard trim 6");
+  - the portal showed "The last website update failed. Your changes are saved, and the website still shows the previous version.";
+  - there was no retry without a new edit (none in the following 4+ minutes; also pgTAP 14);
+  - the next edit (run 8) rebuilt the site and cleared the failure.
+- **Demo password left on the shared hostname (first run, 2026-10-02).**
+  - P0-04 had set a demo password on the dev hostname. `pointer.ts` keeps a demo gate across switches by design, so the new release served the password page and `wait-for-release` timed out.
+  - The finish step then failed on an empty timings file. That was a workflow bug, fixed: no latency is recorded when the wait times out.
+  - Fix: `catalog-update` switches with `--drop-gate` (the spike site is public). P1-11 needs one hostname per site, which avoids this.
+- **KV REST read-back lag (run 1).**
+  - The pointer write succeeded and the router served the new release within seconds. But the REST read-back still returned the old value after 5 one-second retries, so the switch step failed and the run recorded a live release as `failed`.
+  - The read-back now waits up to about 60 s (1, 2, 4, 8, 15, 15, 15 s). Runs 2 and 8 needed 52–61 s of it, so the lag is common, not rare.
+  - **P1-11:** treat "served by the router" (`wait-for-release`) as the proof of a switch, and run the read-back in parallel or drop it. Until then it inflates the job (and the workflow's switch stage) by up to a minute.
+- **Stale-claim recovery.** After the first run failed post-switch, the site stayed `building`. The cron claimed it again by itself 20 min 23 s later and the rebuild succeeded (run 37050754970).
+- **Overlapping or duplicate ticks:** none observed. Every dispatch matched exactly one claim.
+
+### 8.4 Platform facts confirmed by the runs (previously unverified)
+
+- **GitHub App minting in workerd:**
+  - `createAppJwt` (PKCS#8 import, RS256) signs and verifies in workerd (local harness).
+  - The deployed Worker on Workers Free minted tokens and dispatched 9 times without a CPU-limit error.
+  - The exact CPU milliseconds are not read: the laptop's Wrangler login is read-only. Workers Logs in the dashboard shows them.
+- **Actor and scope:**
+  - Dispatched runs show `actor` and `triggering_actor` `alahillah-catalog-dispatch[bot]`, id 337060757.
+  - The installation's permissions are `actions: write`, `metadata: read`, with selected repositories only.
+- **Legacy token permission:** "Workers Scripts Edit" (`CF_DEV_API_TOKEN`) can set cron schedules (`wrangler deploy` printed `schedule: * * * * *`).
+- **Migrations:** `supabase db push --db-url` through the session pooler (`aws-1-eu-central-1`, port 5432) with `PGPASSWORD` works from GitHub runners. `--dry-run` lists the migrations.
+- **Admin API:** the hosted Admin API accepts the new `sb_secret_` key in `apikey` (owner created with `email_confirm: true`).
+- **Email templates need custom SMTP (new, contradicts section 7):**
+  - The dashboard says "Set up custom SMTP to edit templates. Emails will be sent using the default templates." So without custom SMTP the owner gets a sign-in **link**, never a code.
+  - The spike portal therefore also accepts the pasted link: its `token` is a one-time token hash for `verifyOtp({ token_hash, type: 'email' })`. This was proven on the local stack (a second use is refused) and used on hosted.
+  - Opening the link instead uses it up. The link was also opened once after sign-in, landing on `#error=…otp_expired`; whether Outlook's link scanning did it is unknown.
+  - **Codes need custom SMTP (Resend) first: a P1-13/P1-14 prerequisite.**
+
+### 8.5 Acceptance criteria
+
+| #   | Criterion                                             | Evidence                                                                                                                                                                                                                                                                                                                     |
+| --- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Portal edit shows on the live site; 5+ latencies      | Section 8.1: 5 single-edit runs, median 3 min 29 s, max 4 min 8 s. EN and AR pages checked with `curl`                                                                                                                                                                                                                       |
+| 2   | Three edits within 2 minutes → one rebuild            | Run 6: saves at 08:04:01, :13 and :25 → exactly one run (37108597005, catalog version 11, `stillPending: false`), and no run in the following 2½ minutes. Also pgTAP 13 ("not claimed twice", debounce)                                                                                                                      |
+| 3   | Forced failure keeps the old release; portal shows it | Section 8.3, run 37109003904, plus the portal banner (screenshot in the session). pgTAP 13/14                                                                                                                                                                                                                                |
+| 4   | Rebuild uses `live_commit_sha`, not newer main        | Run 37109334629 started from branch head `3246c6a` (hero title "DESIGN V2 MUST NOT BE PUBLISHED") and built `4bb7628`: `X-Release` 20261003T082021Z-**4bb7628**-…, original hero served, "DESIGN V2" absent in EN and AR. The test commit was reverted (`406d52e`). Tested on the spike branch, as approved                  |
+| 5   | No secret in the portal bundle or logs                | Portal built with the dev URL and publishable key: `check:bundle` clean, no secret values, no `api.github.com`. The only `sb_secret_` string is supabase-js's own prefix check. Logs of all 16 spike runs: scanner clean, 0 secret values or emails, secrets shown as `***`. Worker logs: unit test "never logs credentials" |
+| 6   | `pnpm verify` passes                                  | 19/19 tasks; pgTAP 380 tests; `db:lint`, `db:advisors` clean                                                                                                                                                                                                                                                                 |
+
+**Stop-and-ask conditions:**
+
+- The median latency of 3.5 minutes is under 5.
+- The minute estimate is within the free tier at typical use and close to it at heavy use (see 8.2). Neither condition is triggered.
 
 ## Conflicts and unverified items
 
@@ -134,7 +254,9 @@ _To be filled after the runs: latency median and maximum over 5+ runs with the p
 - Supabase's retry page says `.rpc()` retries; postgrest-js 2.117.2 code retries only GET/HEAD/OPTIONS.
 - A secondary source claims 3 cron triggers per Worker on Free; the official limits page says 5 per account.
 - The CLI calls pooler port 5432 the "transaction pooler"; Supabase docs call it session mode (5432) versus transaction mode (6543).
-- **Unverified:** cron overlap/retry/skip semantics; whether cron runs count toward the 100k requests/day cap; a Worker's default production User-Agent; WebCrypto PKCS#8 RSA import in workerd and its CPU cost; "Workers Scripts Edit" = "Write" for schedules; GitHub runners lacking IPv6 (community only); hosted Admin API behaviour with `sb_secret_` keys; cross-workflow replacement of pending runs in one concurrency group.
+- **Confirmed by the runs (8.4):** WebCrypto PKCS#8 RS256 in workerd and within Workers Free limits; "Workers Scripts Edit" sets schedules; `db push` through the session pooler from runners; the hosted Admin API with `sb_secret_` keys.
+- **Still unverified:** cron overlap/retry/skip semantics (none observed); whether cron runs count toward the 100k requests/day cap; a Worker's default production User-Agent (the code sets one); the exact CPU milliseconds of a token mint; GitHub runners lacking IPv6 (the pooler made it moot); cross-workflow replacement of pending runs in one concurrency group.
+- **Conflict found by the runs:** section 7 says to edit the Magic Link template; the hosted dashboard requires custom SMTP for that (8.4).
 
 ## Sources
 
