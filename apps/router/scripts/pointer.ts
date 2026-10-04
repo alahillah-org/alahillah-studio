@@ -6,7 +6,9 @@
 //   node apps/router/scripts/pointer.ts set --host <hostname> --slug <slug> --release <id> \
 //        --mode demo|live [--default-locale en|ar] [--note=<text>] \
 //        [--expires-at <ISO date>] [--password-from-env]          (demos only, P0-04)
-//   node apps/router/scripts/pointer.ts redirect --host <non-canonical> --to <canonical host>
+//        [--allow-unconfirmed]
+//   node apps/router/scripts/pointer.ts redirect --host <non-canonical> --to <canonical host> \
+//        [--allow-unconfirmed]
 //
 // A demo's expiry and password are kept when `set` runs without them (a new release or a
 // rollback); `--expires-at` or `--password-from-env` replace one of them, `--drop-gate` removes
@@ -18,8 +20,13 @@
 //
 // Pass the note as `--note=<text>`: a value that starts with "-" is otherwise read as an option.
 //
+// `set` and `redirect` read the value back and fail if it still differs after about a minute.
+// With `--allow-unconfirmed` they print `"confirmed": false` instead: the write was accepted and
+// cannot be taken back, so a caller that proves the switch by what the router serves (P0-05
+// catalog-update) must not treat a slow read-back as a failed switch.
+//
 // Environment: CLOUDFLARE_API_TOKEN (Workers KV Storage Edit), CLOUDFLARE_ACCOUNT_ID,
-// KV_NAMESPACE_ID. Prints one JSON line; `set` reads the value back and fails if it differs.
+// KV_NAMESPACE_ID. Prints one JSON line.
 import { parseArgs } from "node:util";
 import { hashPassword } from "../src/demo.ts";
 import { HOSTNAME, parsePointer, parseRoute, routeKey, type Route } from "../src/route.ts";
@@ -58,6 +65,8 @@ export type SwitchResult = {
   previousRelease: string | null;
   next: Route;
   wroteAt: number;
+  /** False only with `allowUnconfirmed`: the write succeeded but never read back in time. */
+  confirmed: boolean;
 };
 
 type SwitchContext = {
@@ -71,6 +80,8 @@ type SwitchContext = {
    * the release workflows rewrite the whole pointer and must never make a private demo public.
    */
   dropGate?: boolean;
+  /** Return `confirmed: false` instead of failing when the read-back never matches. */
+  allowUnconfirmed?: boolean;
 };
 
 /** Release of a stored pointer, or null when it is missing or not a valid pointer. */
@@ -85,11 +96,11 @@ export function releaseOf(stored: string | null): string | null {
   return parseRoute(value)?.release ?? null;
 }
 
-/** Read-after-write through the REST API is not documented as immediate, so retry briefly. */
 /**
- * Pauses between read-backs, about a minute in total. KV is eventually consistent ("up to 60
- * seconds"), and on 2026-10-03 a REST read still returned the old pointer more than 5 seconds after
- * a successful write (P0-05 run 37107251259), while the router already served the new release.
+ * Pauses between read-backs, about a minute in total. KV is eventually consistent (writes "can
+ * take up to 60 seconds" to be seen elsewhere), and on 2026-10-03 a REST read still returned the
+ * old pointer 5 to about 60 seconds after a successful write (P0-05 runs 37107251259 and
+ * 37107586672), while the router already served the new release.
  */
 const READ_BACK_PAUSES_MS = [1_000, 2_000, 4_000, 8_000, 15_000, 15_000, 15_000];
 
@@ -138,8 +149,8 @@ export async function setPointer(
   const value = serializeRoute(next);
   const valid = parseRoute(JSON.parse(value));
   if (!valid) throw new Error(`Refusing to write an invalid pointer: ${redactPointer(value)}`);
-  const { wroteAt } = await writeAndReadBack(target, host, value, previous, context);
-  return { host, previous, previousRelease: releaseOf(previous), next: valid, wroteAt };
+  const { wroteAt, confirmed } = await writeAndReadBack(target, host, value, previous, context);
+  return { host, previous, previousRelease: releaseOf(previous), next: valid, wroteAt, confirmed };
 }
 
 /** "site", "redirect", or null when the stored value is missing or not a valid pointer. */
@@ -158,7 +169,13 @@ export async function setRedirect(
   host: string,
   to: string,
   context: SwitchContext,
-): Promise<{ host: string; previous: string | null; redirect: string; wroteAt: number }> {
+): Promise<{
+  host: string;
+  previous: string | null;
+  redirect: string;
+  wroteAt: number;
+  confirmed: boolean;
+}> {
   if (assertHostname(host) === assertHostname(to)) {
     throw new Error("A host cannot redirect to itself");
   }
@@ -171,8 +188,8 @@ export async function setRedirect(
     throw new Error(`${to} must already serve a site (its pointer is missing or a redirect)`);
   }
   const previous = await getPointer(target, host);
-  const { wroteAt } = await writeAndReadBack(target, host, value, previous, context);
-  return { host, previous, redirect: to, wroteAt };
+  const { wroteAt, confirmed } = await writeAndReadBack(target, host, value, previous, context);
+  return { host, previous, redirect: to, wroteAt, confirmed };
 }
 
 async function writeAndReadBack(
@@ -181,7 +198,7 @@ async function writeAndReadBack(
   value: string,
   previous: string | null,
   context: SwitchContext,
-): Promise<{ wroteAt: number }> {
+): Promise<{ wroteAt: number; confirmed: boolean }> {
   const key = routeKey(assertHostname(host));
 
   const body = new FormData();
@@ -208,10 +225,11 @@ async function writeAndReadBack(
   let readBack: string | null = null;
   for (let attempt = 0; attempt <= READ_BACK_PAUSES_MS.length; attempt++) {
     readBack = await getPointer(target, host);
-    if (readBack === value) return { wroteAt };
+    if (readBack === value) return { wroteAt, confirmed: true };
     const pause = READ_BACK_PAUSES_MS[attempt];
     if (pause !== undefined) await sleep(pause);
   }
+  if (context.allowUnconfirmed) return { wroteAt, confirmed: false };
   // Redacted: these messages reach CI logs, and a password hash can be cracked offline.
   throw new Error(
     `KV read-back differs: wrote ${redactPointer(value)}, read ${String(redactPointer(readBack))}`,
@@ -251,6 +269,7 @@ async function main(argv: string[]) {
       "expires-at": { type: "string" },
       "password-from-env": { type: "boolean", default: false },
       "drop-gate": { type: "boolean", default: false },
+      "allow-unconfirmed": { type: "boolean", default: false },
       to: { type: "string" },
     },
   });
@@ -270,6 +289,7 @@ async function main(argv: string[]) {
     actor: process.env.GITHUB_ACTOR ?? "unknown",
     run: process.env.GITHUB_RUN_ID ?? "local",
     dropGate: values["drop-gate"],
+    allowUnconfirmed: values["allow-unconfirmed"],
   };
   if (positionals[0] === "set") {
     let passwordHash: string | undefined;

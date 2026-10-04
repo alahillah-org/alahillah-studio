@@ -103,15 +103,19 @@ Done on branch `basith/p0-05` ([pull request #14](https://github.com/alahillah-o
 - **AC 4:** with a newer design commit at the branch head ("DESIGN V2…"), the rebuild built live commit `4bb7628`. The new design did not appear in EN or AR, and the test commit was reverted.
 - **AC 5:** the portal bundle is clean (`check:bundle`, no `api.github.com`); the logs of all 16 spike runs are clean (scanner, no secret values, no emails).
 - **AC 6:** `pnpm verify` passes; pgTAP 380 tests; `db:lint`, `db:advisors` clean.
-- **Actions minutes:** 1.7 billed minutes per rebuild on average. For 30 sites that is about 800 of 2,000 free minutes a month at typical use, and about 1,600–1,700 at heavy use.
+- **Actions minutes:** 1.7 billed minutes per rebuild on average. For 30 sites that is about 510 catalog minutes a month at typical use (about 800 of the 2,000 free minutes with the developers' `validate` runs), and about 1,600–1,700 in total at heavy use.
 - **Stop-and-ask:** not triggered (median 3.5 min under 5; minutes within the free tier).
 - **Reviews:**
   - code-reviewer: 3 Major (hidden pipe failures, a failure after the switch recorded as "failed", retry loops), all fixed;
   - security-reviewer: no Critical or High; Medium fixed: actor and branch guards, a KV-only token for the switch, the build-loop guard, the owner email kept out of logs. M1 (secrets on the build runner) is accepted for the spike and goes to P1-11;
   - rtl-i18n-reviewer: 2 Major (Arabic line height, number grammar), fixed.
+  - Final re-review of the changes after the runs (2026-10-04):
+    - code-reviewer: 2 Major, fixed. A read-back that never matched after a successful write still recorded a live release as "failed" (now `--allow-unconfirmed`), and run 8's slow switch was the router's location, not the read-back (research note corrected);
+    - security-reviewer: no Critical, High or Medium. Fixed: a pasted link is accepted only for the typed email (checked on a throwaway client), fake values in tests, runbook key handling. P1 items are in Follow-ups;
+    - rtl-i18n-reviewer: no Major; error and hint wording for links fixed in EN and AR.
 - **Incidents found by the runs, fixed:**
   - a demo password left on the shared test hostname (`--drop-gate`);
-  - a KV REST read-back lagging up to about 60 s after a successful write (read-back now waits up to 60 s);
+  - a KV REST read-back lagging up to about 60 s after a successful write (it now waits up to 60 s, and a read-back that never matches no longer fails the switch);
   - the hosted email template is editable only with custom SMTP, so the portal accepts the pasted sign-in link until codes exist.
 - **Approved deviations:**
   - branch `basith/p0-05` instead of `spike/p0-05-owner-change-loop`;
@@ -128,7 +132,9 @@ Done on branch `basith/p0-05` ([pull request #14](https://github.com/alahillah-o
 Found during P0-05 and deliberately not done here.
 
 - **P1-11 (release workflows):**
-  - prove a switch by what the router serves, and run the KV read-back in parallel or drop it (it lagged up to about 60 s in 2 of 6 runs);
+  - prove a switch by what the router serves and drop the KV read-back from the job (it took about 60 s in run 2; P0-05's `catalog-update` already treats it as a warning);
+  - plan for up to about a minute from a switch to "served" at any location: the router's 30 s pointer cache plus KV propagation (52 s at the runner's location in run 8);
+  - a test that a catalog update keeps a demo's password and expiry (P0-05 drops them with `--drop-gate`; security re-review);
   - build in a job without secrets and publish from a second job (security M1);
   - one hostname and concurrency group per site, and remove `--drop-gate`;
   - version the catalog file (`catalogFormat`) for every reader;
@@ -146,7 +152,9 @@ Found during P0-05 and deliberately not done here.
   - `activity_log` rows for catalog edits.
 - **P1-13 / P1-14 (email, portal):**
   - custom SMTP (Resend) for both projects before owners sign in with codes; the hosted template cannot be edited without it;
-  - then remove the pasted-link fallback;
+  - then remove the pasted-link fallback, restore `inputMode="numeric"` on the code field, and record the exception in `.claude/rules/portal.md` until then (it says "not a magic link");
+  - until then: the default email is English only, and the dev project's Site URL is still `http://localhost:3000`, so an owner who opens the link instead of pasting it sends the session to that address (security re-review L5). Set the Site URL to the portal's address, or pass `emailRedirectTo` to a page that clears the URL fragment;
+  - check that `VITE_API_URL` is a URL in the portal's build guard once something uses it;
   - Playwright in EN and AR at 360 and 1280 px;
   - a company switcher;
   - a warning when the Arabic field has no Arabic characters;
@@ -155,7 +163,7 @@ Found during P0-05 and deliberately not done here.
 - **P1-01 (CI):** build the portal and run `pnpm --filter @alahillah/portal check:bundle` in `validate`.
 - **P0-04 (May):**
   - the dev test hostname no longer has a demo password (P0-05 dropped it);
-  - re-add it with `pointer.ts set --password-from-env` when Part 2 resumes;
+  - re-add it with `spike-demo-gate` (protect) when Part 2 resumes, but first stop the `alahillah-api-dev` cron or use another hostname: the next owner edit runs `catalog-update`, whose `--drop-gate` removes the password again;
   - `pointer.ts` now waits up to about 60 s for its read-back.
 - **When P0-05 is closed:**
   - decide whether `alahillah-api-dev` keeps its cron (it keeps the free dev project awake) or blank its `GITHUB_APP_*` vars;

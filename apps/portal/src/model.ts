@@ -60,6 +60,8 @@ export type OtpErrorKey =
   | "errorTooManyRequests"
   | "errorSendFailed"
   | "errorVerifyFailed"
+  | "errorLinkInvalid"
+  | "errorLinkOtherEmail"
   | "errorNetwork";
 
 /** Supabase Auth error → message key. Codes from docs/research/2026-10-01-P0-05-*.md section 6. */
@@ -87,9 +89,14 @@ export type SignInInput = { kind: "code"; token: string } | { kind: "link"; toke
  * up (P0-05 finding). Pasting that link's address works like a code: its `token` is the one-time
  * token hash. Clicking the link instead would use it up. Codes return with custom SMTP (P1-13).
  */
+/** Whether the owner pasted a link (to tell a refused link from a wrong code). */
+export function isLinkInput(value: string): boolean {
+  return /^https?:\/\//i.test(value.trim());
+}
+
 export function parseSignInInput(value: string, supabaseUrl: string): SignInInput | null {
   const trimmed = value.trim();
-  if (/^https?:\/\//i.test(trimmed)) {
+  if (isLinkInput(trimmed)) {
     let url: URL;
     try {
       url = new URL(trimmed);

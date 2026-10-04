@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MESSAGES } from "./messages";
 import {
   configProblem,
+  isLinkInput,
   isUnknownEmail,
   normalizeCode,
   otpErrorKey,
@@ -103,10 +104,10 @@ describe("OTP errors", () => {
 
 describe("parseSignInInput", () => {
   const PROJECT = "https://mrsjqgslrndoyxflrnkq.supabase.co";
-  const HASH = "c2460437bceadaaeacb50f8a46bbee46ecf2e8c58e7ed1aa551b15f9";
+  const HASH = "fake_token_hash_for_tests_0123456789";
 
   it("reads a code, typed with any digits", () => {
-    expect(parseSignInInput(" ٥٧٩٧٤٦ ", PROJECT)).toEqual({ kind: "code", token: "579746" });
+    expect(parseSignInInput(" ١٢٣٤٥٦ ", PROJECT)).toEqual({ kind: "code", token: "123456" });
   });
 
   it("reads the one-time token from the default email's sign-in link", () => {
@@ -126,6 +127,11 @@ describe("parseSignInInput", () => {
     ["letters", "abcdef"],
   ])("refuses %s", (_label, value) => {
     expect(parseSignInInput(value, PROJECT)).toBeNull();
+  });
+
+  it("tells a pasted link from a typed code, so a refused link gets its own message", () => {
+    expect(isLinkInput(` https://evil.example.com/auth/v1/verify?token=${HASH}`)).toBe(true);
+    expect(isLinkInput("123456")).toBe(false);
   });
 });
 

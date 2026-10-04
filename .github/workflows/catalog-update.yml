@@ -181,9 +181,15 @@ jobs:
           # --drop-gate: the P0-05 test site is public on the shared dev hostname. Without it,
           # pointer.ts keeps a demo password left on the hostname (P0-04 did), the site serves the
           # password page and the release can never be seen as served. P1-11: a hostname per site.
+          # --allow-unconfirmed: once KV accepts the write the switch cannot be taken back, so a
+          # slow REST read-back (up to about 60 s seen) must not fail this step and get a live
+          # release recorded as "failed" (code re-review). The next step proves what is served.
           node apps/router/scripts/pointer.ts set --host "$TEST_HOSTNAME" --slug "$SITE" \
             --release "$RELEASE" --mode demo --default-locale "$DEFAULT_LOCALE" --drop-gate \
-            --note="catalog-update ($REASON)" | tee "$RUNNER_TEMP/switch.json"
+            --allow-unconfirmed --note="catalog-update ($REASON)" | tee "$RUNNER_TEMP/switch.json"
+          if [[ $(jq -r .confirmed "$RUNNER_TEMP/switch.json") != true ]]; then
+            echo "::warning::KV accepted the switch but the REST read-back still showed the old pointer after about 60 s"
+          fi
           echo "WROTE_AT=$(jq -r .wroteAt "$RUNNER_TEMP/switch.json")" >> "$GITHUB_ENV"
           # Only the validated release id goes into outputs, never the raw stored value.
           echo "previous=$(jq -r '.previousRelease // "none"' "$RUNNER_TEMP/switch.json")" >> "$GITHUB_OUTPUT"

@@ -1,10 +1,20 @@
 // Email one-time code sign-in (plan §16; P0-02 research section 5). No magic links: corporate
-// mail scanners click them. Accounts are created by our team, never here.
+// mail scanners click them. Temporary exception until custom SMTP brings codes back (P1-13): the
+// hosted default email has only a link, so its address can be pasted instead of a code, and it is
+// accepted only for the email typed here (link-sign-in.ts). Accounts are created by our team.
 import { formatNumber, type Locale } from "@alahillah/i18n";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState, type FormEvent } from "react";
 import type { Messages } from "./messages";
-import { isUnknownEmail, otpErrorKey, parseSignInInput, type OtpErrorKey } from "./model";
+import { signInWithLink } from "./link-sign-in";
+import {
+  isLinkInput,
+  isUnknownEmail,
+  otpErrorKey,
+  parseSignInInput,
+  type OtpErrorKey,
+} from "./model";
+import { createLinkCheckClient } from "./supabase";
 
 const EMAIL_OTP = "email" as const;
 /** Supabase sends at most one code per address every 60 seconds. */
@@ -73,20 +83,28 @@ export function SignIn({
     const input = parseSignInInput(code, supabaseUrl);
     if (!input) {
       setBusy(false);
-      setError("errorCodeInvalid");
+      setError(isLinkInput(code) ? "errorLinkInvalid" : "errorCodeInvalid");
       return;
     }
-    const { error: verifyError } =
-      input.kind === "code"
-        ? await supabase.auth.verifyOtp({
-            email: email.trim(),
-            token: input.token,
-            type: EMAIL_OTP,
-          })
-        : await supabase.auth.verifyOtp({ token_hash: input.tokenHash, type: EMAIL_OTP });
+    if (input.kind === "code") {
+      const { error: verifyError } = await supabase.auth.verifyOtp({
+        email: email.trim(),
+        token: input.token,
+        type: EMAIL_OTP,
+      });
+      setBusy(false);
+      if (verifyError) setError(otpErrorKey(verifyError, "verify"));
+      // On success, onAuthStateChange in App swaps this screen for the services page.
+      return;
+    }
+    const check = createLinkCheckClient();
+    const result = check
+      ? await signInWithLink(check.auth, supabase.auth, input.tokenHash, email)
+      : null;
     setBusy(false);
-    if (verifyError) setError(otpErrorKey(verifyError, "verify"));
-    // On success, onAuthStateChange in App swaps this screen for the services page.
+    if (!result) setError("errorVerifyFailed");
+    else if (result.kind === "other-account") setError("errorLinkOtherEmail");
+    else if (result.kind === "failed") setError(otpErrorKey(result.error, "verify"));
   }
 
   const wait = Math.max(0, Math.ceil((resendAt - now) / 1000));
@@ -131,8 +149,12 @@ export function SignIn({
             <input
               type="text"
               required
+              // Text while pasted links are accepted; back to "numeric" with codes (P1-13).
               inputMode="text"
               autoComplete="one-time-code"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
               // The form just replaced the email step: keep keyboard and screen-reader users here.
               autoFocus
               dir="ltr"

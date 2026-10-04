@@ -16,7 +16,7 @@ Method: three parallel research passes (Workers cron and Supabase from a Worker;
 6. **Status.** A monotonically increasing `catalog_version` bumped by the trigger, read in the same statement as the catalog, decides whether pending can be cleared after a build. Timestamps alone can lose an edit that commits during a build (section 5).
 7. **Portal.** `@supabase/supabase-js` 2.117.2 (MIT, 56.5 kB gzip in a Vite build), email code sign-in, `signOut({ scope: 'local' })`, poll the `sites` row every few seconds (no Realtime).
 8. **Dev project from CI.** `supabase db push --db-url` against the **session pooler** (port 5432) with `PGPASSWORD`; never `--include-seed`; never `supabase link` (it reads the project's secret key). Create the owner once with the Admin API (`email_confirm: true`).
-9. **Results (section 8).** Save → served: **median 3 min 29 s, max 4 min 8 s** over 5 runs, about 60–70 % of it the deliberate 2-minute debounce plus the cron tick. **1.7 billed minutes per rebuild** on average, about 800 of 2,000 free minutes a month for 30 sites at typical use. Three quick edits gave one rebuild; a forced failure kept the old release; a newer design commit was not published; no secret in the bundle or logs. Two production lessons: KV REST read-back lags up to a minute (P1-11 should prove a switch by what the router serves), and hosted Supabase sends only a sign-in link until custom SMTP exists (codes need Resend first).
+9. **Results (section 8).** Save → served: **median 3 min 29 s, max 4 min 8 s** over 5 runs, about 60–70 % of it the deliberate 2-minute debounce plus the cron tick. **1.7 billed minutes per rebuild** on average: about 510 catalog minutes a month for 30 sites at typical use, about 800 of the 2,000 free minutes with the developers' `validate` runs. Three quick edits gave one rebuild; a forced failure kept the old release; a newer design commit was not published; no secret in the bundle or logs. Two production lessons: a KV switch can take up to about a minute to show, both in the REST read-back (about 60 s, run 2) and in what the router serves at one location (52 s, run 8), so P1-11 should prove a switch by what the router serves and plan for that minute; and hosted Supabase sends only a sign-in link until custom SMTP exists (codes need Resend first).
 
 ## 1. Cloudflare Workers Cron Triggers
 
@@ -137,15 +137,15 @@ Runs on 2026-10-02 and 2026-10-03 on branch `basith/p0-05` ([PR #14](https://git
 
 ### 8.1 Latency: save in the portal → new name served
 
-| Run | What                                 | Saved (UTC) | Visible (laptop) | Save → visible | Workflow's own measure¹                             |
-| --- | ------------------------------------ | ----------- | ---------------- | -------------- | --------------------------------------------------- |
-| 1   | Haircut → Haircut 1                  | 07:40:28    | 07:43:54         | **3 min 26 s** | (run recorded failed, see 8.3)                      |
-| 2   | → Haircut 2                          | 07:46:23    | 07:50:31         | **4 min 8 s**  | 293 s (switch stage inflated by the KV read-back)   |
-| 3   | → Haircut 3                          | 07:51:52    | 07:56:00         | **4 min 8 s**  | 236.5 s                                             |
-| 4   | → Haircut 4                          | 07:56:22    | 07:59:42         | **3 min 20 s** | 196.3 s                                             |
-| 5   | → Haircut 5                          | 08:00:03    | 08:03:32         | **3 min 29 s** | 198.1 s                                             |
-| 6   | 3 services within 24 s               | 08:04:25²   | 08:08:00         | 3 min 35 s     | 193.1 s; **one** rebuild (catalog version 11)       |
-| 8   | Beard trim 8, newer design on branch | 08:17:01    | 08:21:16         | 4 min 15 s     | 279.5 s (switch stage inflated by the KV read-back) |
+| Run | What                                 | Saved (UTC) | Visible (laptop) | Save → visible | Workflow's own measure¹                            |
+| --- | ------------------------------------ | ----------- | ---------------- | -------------- | -------------------------------------------------- |
+| 1   | Haircut → Haircut 1                  | 07:40:28    | 07:43:54         | **3 min 26 s** | (run recorded failed, see 8.3)                     |
+| 2   | → Haircut 2                          | 07:46:23    | 07:50:31         | **4 min 8 s**  | 293 s (switch stage inflated by the KV read-back)  |
+| 3   | → Haircut 3                          | 07:51:52    | 07:56:00         | **4 min 8 s**  | 236.5 s                                            |
+| 4   | → Haircut 4                          | 07:56:22    | 07:59:42         | **3 min 20 s** | 196.3 s                                            |
+| 5   | → Haircut 5                          | 08:00:03    | 08:03:32         | **3 min 29 s** | 198.1 s                                            |
+| 6   | 3 services within 24 s               | 08:04:25²   | 08:08:00         | 3 min 35 s     | 193.1 s; **one** rebuild (catalog version 11)      |
+| 8   | Beard trim 8, newer design on branch | 08:17:01    | 08:21:16         | 4 min 15 s     | 279.5 s (the runner's router location lagged, 8.3) |
 
 ¹ From the last saved change to the release being served at the runner's location, both locales (`site_releases.metrics`). ² Last of the three saves.
 
@@ -158,7 +158,7 @@ Stage breakdown (workflow metrics, runs 2–6 and 8):
 | Last edit → claimed by the cron                        | **~2.4 min** | 131–183 s          | 2 minutes of debounce plus up to one cron tick. Claims came 11–63 s after the site became due; the tick's second within the minute varies. |
 | Claim → first step of the job (dispatch, queue, setup) | **~8 s**     | 7–10 s (once 44 s) | The GitHub-hosted runner queue was 1–6 s                                                                                                   |
 | Checkout ×2, install ×2, snapshot, build, upload       | **~45 s**    | 43–57 s            | Two installs (tooling + live commit) from the pnpm store cache                                                                             |
-| KV write → served at the runner's location             | **<1.3 s**   | 0.7–1.3 s          | Matches P0-03. The router answers from the new pointer while a REST read-back may still see the old value (8.3)                            |
+| KV write → served at the runner's location             | **<1.3 s**   | 0.7–1.3 s (4 of 6) | Run 2: 61 s, all of it the REST read-back. Run 8: 52 s, the router at the runner's location still served the old pointer (8.3)             |
 
 **Where the time goes:** about 60–70 % is the deliberate 2-minute debounce plus the cron tick. Lowering the debounce to 60 s would cut the median to about 2.5 minutes, at the cost of more rebuilds when an owner edits slowly (a product decision; ADR-0006 says 2 minutes).
 
@@ -177,7 +177,7 @@ Stage breakdown (workflow metrics, runs 2–6 and 8):
 | 37109003904 (run 7)         | forced failure                       | 50 s  | 1 min  |
 | 37109334629 (run 8)         | success                              | 107 s | 2 min  |
 
-- **Per rebuild:** 1–2 billed minutes (job 48–66 s), or 2–3 when the KV read-back lags (8.3). Mean over the successful runs: **1.7 billed minutes**.
+- **Per rebuild:** 1–2 billed minutes (job 48–66 s), or 2–3 when the switch waits on KV (8.3). Mean over the successful runs: **1.7 billed minutes**.
 - **Monthly estimate for 30 sites**, assuming the debounce turns each editing session into about one rebuild:
 
   | Owner activity      | Rebuilds/site/month | Catalog minutes |
@@ -207,10 +207,11 @@ Stage breakdown (workflow metrics, runs 2–6 and 8):
   - P0-04 had set a demo password on the dev hostname. `pointer.ts` keeps a demo gate across switches by design, so the new release served the password page and `wait-for-release` timed out.
   - The finish step then failed on an empty timings file. That was a workflow bug, fixed: no latency is recorded when the wait times out.
   - Fix: `catalog-update` switches with `--drop-gate` (the spike site is public). P1-11 needs one hostname per site, which avoids this.
-- **KV REST read-back lag (run 1).**
-  - The pointer write succeeded and the router served the new release within seconds. But the REST read-back still returned the old value after 5 one-second retries, so the switch step failed and the run recorded a live release as `failed`.
-  - The read-back now waits up to about 60 s (1, 2, 4, 8, 15, 15, 15 s). Runs 2 and 8 needed 52–61 s of it, so the lag is common, not rare.
-  - **P1-11:** treat "served by the router" (`wait-for-release`) as the proof of a switch, and run the read-back in parallel or drop it. Until then it inflates the job (and the workflow's switch stage) by up to a minute.
+- **KV lag after a switch: two separate effects.**
+  - **REST read-back (runs 1 and 2).** In run 1 the pointer write succeeded and the router served the new release within seconds, but the REST read-back still returned the old value after 5 one-second retries. The switch step failed and the run recorded a live release as `failed`. The read-back then waited up to about 60 s (1, 2, 4, 8, 15, 15, 15 s). Run 2 needed all of it: only the 8th and last read matched, while the laptop already saw the new name 18 s after the write.
+  - **What the router serves at one location (run 8).** The read-back matched after about 7 s, but the router at the runner's location kept serving the old pointer until 52 s after the write (the laptop in Dubai saw the new name after about 30 s). The router reads pointers with `cacheTtl: 30`, and Cloudflare says a write "can take up to 60 seconds (or the value of the `cacheTtl` parameter)" to be visible in other locations.
+  - **Fixed after the final code review:** `catalog-update` switches with `pointer.ts --allow-unconfirmed`. Once KV accepts the write, a read-back that never matches is a warning (`"confirmed": false`), and the wait step (router serving the release) is the proof. A live release can no longer be recorded as `failed` that way. Without the flag (`spike-release`, `spike-rollback`, `spike-demo-gate`) `pointer.ts` still fails.
+  - **P1-11:** treat "served by the router" as the proof of a switch and drop the read-back from the job; plan for up to about a minute between a switch and "Website updated" at any location.
 - **Stale-claim recovery.** After the first run failed post-switch, the site stayed `building`. The cron claimed it again by itself 20 min 23 s later and the rebuild succeeded (run 37050754970).
 - **Overlapping or duplicate ticks:** none observed. Every dispatch matched exactly one claim.
 
@@ -223,6 +224,7 @@ Stage breakdown (workflow metrics, runs 2–6 and 8):
 - **Actor and scope:**
   - Dispatched runs show `actor` and `triggering_actor` `alahillah-catalog-dispatch[bot]`, id 337060757.
   - The installation's permissions are `actions: write`, `metadata: read`, with selected repositories only.
+- **KV visibility at the edge:** a pointer write reached the router at one location after 52 s (run 8) while others saw it within 1–30 s. This matches the documented "up to 60 seconds" for other locations and the router's 30 s `cacheTtl` (minimum 30 s since January 2026; default 60 s). Source: Cloudflare `kv/api/write-key-value-pairs/` and `kv/api/read-key-value-pairs/` (`cacheTtl`), changelog 2026-01-30.
 - **Legacy token permission:** "Workers Scripts Edit" (`CF_DEV_API_TOKEN`) can set cron schedules (`wrangler deploy` printed `schedule: * * * * *`).
 - **Migrations:** `supabase db push --db-url` through the session pooler (`aws-1-eu-central-1`, port 5432) with `PGPASSWORD` works from GitHub runners. `--dry-run` lists the migrations.
 - **Admin API:** the hosted Admin API accepts the new `sb_secret_` key in `apikey` (owner created with `email_confirm: true`).

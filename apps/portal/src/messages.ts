@@ -26,6 +26,8 @@ export type Messages = {
   errorTooManyRequests: string;
   errorSendFailed: string;
   errorVerifyFailed: string;
+  errorLinkInvalid: string;
+  errorLinkOtherEmail: string;
   errorNetwork: string;
   // Services
   noCompany: string;
@@ -67,15 +69,20 @@ export const MESSAGES: Record<Locale, Messages> = {
     codeSentTo: "If this email has an account, we sent a code to it:",
     codeLabel: "Code or sign-in link from the email",
     codeHint:
-      "If the email has a Sign in link instead of a code, copy the link (right-click or long-press, then Copy link) and paste it here. Do not open it.",
+      "If the email has a link instead of a code, copy the link and paste it here: on a phone, long-press the link and choose the option to copy it; on a computer, right-click it and copy the link address. Do not open the link.",
     verifyCode: "Sign in",
     resendCode: "Send a new code",
     resendIn: (amount) => `Send a new code in ${amount}`,
     useAnotherEmail: "Use another email",
-    errorCodeInvalid: "This code is wrong or has expired. Check it, or send a new code.",
+    errorCodeInvalid:
+      "This code or link is wrong or has expired (a link works only once). Check it, or send a new code.",
     errorTooManyRequests: "Too many attempts. Please wait a minute and try again.",
     errorSendFailed: "We couldn't send a code to this email.",
-    errorVerifyFailed: "We couldn't check this code. Please try again.",
+    errorVerifyFailed: "We couldn't check this code or link. Please try again.",
+    errorLinkInvalid:
+      "This is not the sign-in link from our email. Copy the whole link from the email and paste it here.",
+    errorLinkOtherEmail:
+      "This sign-in link was sent to a different email address. Use the link sent to the email above.",
     errorNetwork: "Something went wrong. Check your connection and try again.",
     noCompany: "Your account is not linked to a business yet. Please contact us.",
     servicesTitle: "Services",
@@ -113,15 +120,20 @@ export const MESSAGES: Record<Locale, Messages> = {
     codeSentTo: "إذا كان لهذا البريد حساب، فقد أرسلنا إليه رمزًا:",
     codeLabel: "الرمز أو رابط تسجيل الدخول من البريد الإلكتروني",
     codeHint:
-      "إذا وصلك رابط لتسجيل الدخول بدل الرمز، فانسخ الرابط (انقر بزر الفأرة الأيمن أو اضغط مطولًا ثم اختر نسخ الرابط) والصقه هنا. لا تفتح الرابط.",
+      "إذا وصلك رابط بدلًا من الرمز، فانسخ الرابط والصقه هنا: على الهاتف اضغط على الرابط مطولًا واختر خيار نسخ الرابط، وعلى الحاسوب انقر عليه بزر الفأرة الأيمن واختر نسخ عنوان الرابط. لا تفتح الرابط.",
     verifyCode: "تسجيل الدخول",
     resendCode: "أرسل رمزًا جديدًا",
     resendIn: (amount) => `يمكنك طلب رمز جديد بعد ${amount}`,
     useAnotherEmail: "استخدم بريدًا آخر",
-    errorCodeInvalid: "الرمز غير صحيح أو انتهت صلاحيته. تحقّق منه أو اطلب رمزًا جديدًا.",
+    errorCodeInvalid:
+      "الرمز أو الرابط غير صحيح أو انتهت صلاحيته (يعمل الرابط مرة واحدة فقط). تحقّق منه أو اطلب رمزًا جديدًا.",
     errorTooManyRequests: "محاولات كثيرة جدًا. يُرجى الانتظار دقيقة ثم المحاولة مجددًا.",
     errorSendFailed: "تعذّر إرسال رمز إلى هذا البريد.",
-    errorVerifyFailed: "تعذّر التحقق من الرمز. حاول مجددًا.",
+    errorVerifyFailed: "تعذّر التحقق من الرمز أو الرابط. حاول مجددًا.",
+    errorLinkInvalid:
+      "هذا ليس رابط تسجيل الدخول من رسالتنا. انسخ الرابط كاملًا من الرسالة والصقه هنا.",
+    errorLinkOtherEmail:
+      "أُرسل رابط تسجيل الدخول هذا إلى بريد إلكتروني آخر. استخدم الرابط المرسل إلى البريد أعلاه.",
     errorNetwork: "حدث خطأ. تحقّق من اتصالك وحاول مجددًا.",
     noCompany: "حسابك غير مرتبط بنشاط تجاري بعد. يُرجى التواصل معنا.",
     servicesTitle: "الخدمات",

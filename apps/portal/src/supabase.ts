@@ -23,3 +23,20 @@ export const supabase: SupabaseClient | null =
         },
       })
     : null;
+
+/**
+ * A throwaway client for checking a pasted sign-in link (link-sign-in.ts): its session stays in
+ * memory under its own storage key, so the portal's client never holds another account's session.
+ */
+export function createLinkCheckClient(): SupabaseClient | null {
+  return configError === null && url && key
+    ? createClient(url, key, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false,
+          storageKey: "portal-link-check",
+        },
+      })
+    : null;
+}
