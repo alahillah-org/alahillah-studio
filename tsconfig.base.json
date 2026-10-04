@@ -16,6 +16,9 @@
     "exactOptionalPropertyTypes": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    // Node runs .ts tools directly (type stripping) and the shared Playwright preset imports its
+    // modules with .ts extensions; both need explicit .ts imports.
+    "allowImportingTsExtensions": true
   }
 }

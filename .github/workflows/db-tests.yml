@@ -1,0 +1,93 @@
+name: db-tests
+
+# Database tests against a slim local Supabase stack (docs/testing.md): pgTAP (RLS, functions,
+# storage), concurrent request numbering, HTTP tests with real tokens, plpgsql_check and the
+# security advisors. It runs on every pull request so the `db-tests` check always reports; the
+# steps are skipped when no database file changed (scripts/ci/affected.sh). The local stack's
+# keys are public defaults: no secrets.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash # -eo pipefail
+
+jobs:
+  db-tests:
+    # GitHub reports a job's `name` as the status check (docs/runbooks/ruleset-main.json).
+    name: db-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SUPABASE_TELEMETRY_DISABLED: "1"
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # the path gate diffs the pull request's merge commit with its base
+          persist-credentials: false
+      - name: Check what changed
+        id: scope
+        run: scripts/ci/affected.sh '^(supabase/|scripts/db/|scripts/ci/|\.github/workflows/db-tests\.yml$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.nvmrc$|\.npmrc$)' | tee -a "$GITHUB_OUTPUT"
+      - if: steps.scope.outputs.run == 'true'
+        uses: pnpm/action-setup@v6
+      - if: steps.scope.outputs.run == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: steps.scope.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Start the local stack (slim)
+        id: start
+        if: steps.scope.outputs.run == 'true'
+        env:
+          # Realtime's one-time migration job runs even with -x realtime.
+          SUPABASE_REALTIME_ENABLED: "false"
+        run: |
+          # The key table goes to stdout: keep it out of the log. Progress and errors use stderr.
+          pnpm exec supabase start --agent no \
+            -x studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta > /dev/null
+          # A mistyped -x name only warns. Expect exactly db, kong, auth, rest, storage and mailpit.
+          running=$(docker ps --quiet --filter label=com.supabase.cli.project=alahillah-studio | wc -l)
+          if [[ $running -ne 6 ]]; then
+            docker ps
+            echo "::error::expected 6 Supabase containers, found $running"
+            exit 1
+          fi
+      # pgTAP first: it expects the untouched seed (supabase/README.md). The later steps also run
+      # when an earlier one failed, so one run shows every failure.
+      - name: pgTAP
+        if: steps.start.outcome == 'success'
+        run: pnpm db:test
+      - name: Concurrent request numbering
+        if: ${{ !cancelled() && steps.start.outcome == 'success' }}
+        run: pnpm db:test:concurrency
+      - name: HTTP tests with real tokens
+        if: ${{ !cancelled() && steps.start.outcome == 'success' }}
+        run: pnpm db:test:e2e
+      - name: plpgsql_check
+        if: ${{ !cancelled() && steps.start.outcome == 'success' }}
+        run: pnpm db:lint
+      - name: Security advisors
+        if: ${{ !cancelled() && steps.start.outcome == 'success' }}
+        run: pnpm db:advisors
+      - name: Container logs
+        if: failure() && steps.start.outcome != 'skipped'
+        run: |
+          docker ps --all
+          for container in $(docker ps --all --format '{{.Names}}' | grep '^supabase_'); do
+            echo "::group::$container"
+            docker logs --tail 100 "$container" 2>&1
+            echo "::endgroup::"
+          done

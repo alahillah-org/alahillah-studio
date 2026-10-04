@@ -19,6 +19,8 @@
       "Bash(pnpm exec eslint *)",
       "Bash(pnpm exec prettier *)",
       "Bash(pnpm exec playwright test *)",
+      "Bash(pnpm e2e)",
+      "Bash(pnpm e2e *)",
       "Bash(pnpm why *)",
       "Bash(pnpm ls *)",
       "Bash(pnpm outdated *)",

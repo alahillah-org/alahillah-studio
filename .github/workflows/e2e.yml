@@ -1,0 +1,77 @@
+name: e2e
+
+# Browser tests in English and Arabic at 360 and 1280 px against the pinned Playwright image
+# (docs/testing.md). It runs on every pull request so the `e2e` check always reports; the steps
+# are skipped when nothing the tests cover changed (scripts/ci/affected.sh). No secrets.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      update_baselines:
+        # The fallback when a laptop and the runner render differently (docs/testing.md): the
+        # runner's baselines are uploaded as an artifact to review and commit. Nothing is pushed.
+        description: Rewrite screenshot baselines on the runner and upload them as an artifact
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash # -eo pipefail
+
+jobs:
+  e2e:
+    # GitHub reports a job's `name` as the status check (docs/runbooks/ruleset-main.json).
+    name: e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # the path gate diffs the pull request's merge commit with its base
+          persist-credentials: false
+      - name: Check what changed
+        id: scope
+        run: scripts/ci/affected.sh '^(apps/(studio|site-renderer)/|packages/|scripts/ci/|\.github/workflows/e2e\.yml$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|tsconfig\.base\.json$|\.nvmrc$|\.npmrc$)' | tee -a "$GITHUB_OUTPUT"
+      - if: steps.scope.outputs.run == 'true'
+        uses: pnpm/action-setup@v6
+      - if: steps.scope.outputs.run == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: steps.scope.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
+      # Starts the browser server from the pinned image, then runs every app's e2e suite.
+      - name: Run the browser tests
+        if: steps.scope.outputs.run == 'true'
+        env:
+          UPDATE_BASELINES: ${{ inputs.update_baselines }}
+          NEXT_TELEMETRY_DISABLED: "1"
+          TURBO_TELEMETRY_DISABLED: "1"
+        run: |
+          if [[ "$UPDATE_BASELINES" == "true" ]]; then pnpm e2e:update; else pnpm e2e; fi
+      - if: inputs.update_baselines
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshot-baselines
+          path: apps/*/e2e/__screenshots__/
+          retention-days: 7
+      # Reports hold traces and screenshot diffs. Artifacts count against the plan's storage.
+      - if: failure() && steps.scope.outputs.run == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            apps/*/playwright-report/
+            packages/*/playwright-report/
+          retention-days: 7
+          if-no-files-found: ignore

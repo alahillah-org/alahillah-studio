@@ -57,6 +57,12 @@ const GUARDRAILS = [
   /^packages\/config\/eslint\//,
   /^pnpm-workspace\.yaml$/,
   /^scripts\/check-no-secrets\.mjs$/,
+  // The scanner's rules, the CI path gate (it decides whether required checks run) and its
+  // coverage tests, and the Playwright preset (retries, screenshot comparison, the pinned image).
+  /^packages\/config\/secrets\//,
+  /^scripts\/ci\//,
+  /^packages\/config\/ci\//,
+  /^packages\/config\/playwright\//,
 ];
 if (GUARDRAILS.some((p) => p.test(rel))) {
   decide(

@@ -2,7 +2,9 @@
 
 | Workflow                                                                                                                                                     | Status     | Built by prompt |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | --------------- |
-| `validate.yml`: format, lint, secrets scan, typecheck, tests on every PR and on `main`                                                                       | ✅ Active  | Setup           |
+| `validate.yml`: format, lint, secrets scan, typecheck, unit tests, portal build with a bundle secrets scan, on every PR and on `main`                        | ✅ Active  | Setup, P1-01    |
+| `e2e.yml`: browser tests in EN and AR against the pinned Playwright image (`pnpm e2e`); steps skipped when no covered path changed                           | ✅ Active  | P1-01           |
+| `db-tests.yml`: slim local Supabase stack, pgTAP, concurrency, HTTP tests, plpgsql_check, advisors; steps skipped when no database path changed              | ✅ Active  | P1-01           |
 | `spike-release.yml`, `spike-rollback.yml`, `spike-deploy-router.yml`: P0-03 spike (dev account only), replaced by P1-11/P1-12                                | 🟨 Spike   | P0-03           |
 | `spike-demo-gate.yml`: P0-04 spike, puts the demo password on the P0-03 test hostname (or removes it) and checks a real unlock against the Workers CPU limit | 🟨 Spike   | P0-04           |
 | `catalog-update.yml`: P0-05 spike, rebuilds the live design commit with the latest catalog; started by the api Worker cron (GitHub App)                      | 🟨 Spike   | P0-05           |
@@ -22,6 +24,8 @@ Rules:
 - Pass `inputs.*` to scripts through `env:` and validate them; never interpolate `${{ inputs.* }}` inside `run:`.
 - Give each secret only to the step that needs it.
 - Use least-privilege `permissions`.
+- Never filter a workflow that reports a required check (`validate`, `e2e`, `db-tests`) with `on.*.paths`: a skipped workflow leaves the check pending forever. Gate the steps with `scripts/ci/affected.sh` instead (P1-01).
+- Never use `continue-on-error` on a required check.
 - Never run untrusted code with secrets (`pull_request_target`).
 - Use `defaults: run: shell: bash` (`-eo pipefail`) wherever a step pipes a command into `tee`; the default shell hides the failure.
 - Workflows that hold secrets check the actor by user id: people only, except `catalog-update`, which also accepts the dispatch App's bot (ADR-0013).

@@ -8,6 +8,10 @@
       "env": ["SITE_SNAPSHOT_PATH", "SITE_RELEASE_ID"],
       "outputs": [".next/**", "!.next/cache/**", "out/**"],
       "cache": false
+    },
+    // scripts/build-snapshot.test.ts reads a design from the repository's sites/ folder.
+    "test": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/sites/**"]
     }
   }
 }

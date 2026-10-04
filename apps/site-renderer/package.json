@@ -11,6 +11,7 @@
     "check:export": "SITE_SNAPSHOT_PATH=fixtures/sample-snapshot.json node scripts/check-export.ts out",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "e2e": "playwright test",
     "clean": "rm -rf .next out"
   },
   "dependencies": {
@@ -21,6 +22,8 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@alahillah/config": "workspace:*",
+    "@playwright/test": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

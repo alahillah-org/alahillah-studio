@@ -22,4 +22,6 @@
 | `pnpm db:advisors`         | Supabase security advisors, failing on warnings                                      |
 | `pnpm db:stop`             | Stop the local stack                                                                 |
 
+CI runs the same commands on a slim stack (studio, imgproxy, realtime, edge runtime, logs, pooler and postgres-meta excluded) in the `db-tests` workflow whenever `supabase/` or `scripts/db/` change, and on every push to `main` (see [docs/testing.md](../docs/testing.md)).
+
 These run only against the local stack. Remote projects receive migrations only through the `migrate` GitHub workflow. See `.claude/rules/database.md`.

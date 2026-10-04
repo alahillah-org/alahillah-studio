@@ -131,8 +131,8 @@ Found during P0-02 and deliberately not done here (no spike migration needed; P0
   - Tests: a company-staff member and `service_role` on every operation; owner renames a photo inside their own folder.
 - **P1-07, staff accounts:** limit how long a staff aal2 session lasts (`is_agency_staff()` requires a TOTP entry in `amr` from the last ~12 hours, and/or a hosted session timebox); insert the `staff_profiles` row only after a supervised TOTP verification (enrolment bootstrap risk).
 - **P1-14, owner sign-in:** decide hosted auth settings: password length ≥ 12, `secure_password_change`, email code expiry about 600 s (6-digit codes), custom SMTP. Read Storage errors from the response body (Storage v1.77 returns HTTP 400 with the real status in it).
-- **P1-01, CI:** run `supabase start` (slim), `pnpm db:test`, `db:test:concurrency`, `db:test:e2e`, `db:lint` and `db:advisors`.
-- **Secrets scanner** (joins the P0-00 scanner follow-up): add a JWK private-key pattern (`"kty"` with `"d"`). `supabase/signing_keys.json` is now git-ignored.
+- ✅ **Done in P1-01** (`db-tests` workflow). **P1-01, CI:** run `supabase start` (slim), `pnpm db:test`, `db:test:concurrency`, `db:test:e2e`, `db:lint` and `db:advisors`.
+- ✅ **Done in P1-01.** **Secrets scanner** (joins the P0-00 scanner follow-up): add a JWK private-key pattern (`"kty"` with `"d"`). `supabase/signing_keys.json` is now git-ignored.
 - **Hosted projects:** keep the Storage S3 protocol off unless needed; consider dropping `graphql_public` from exposed schemas; the `migrate` workflow must never seed (`seed.sql` creates `auth.users` and a staff profile); migrations must run as `postgres` (`supabase_admin` still has open default privileges, which the catalog test would catch).
 
 ## Handoff
