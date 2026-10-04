@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "slug": "invalid-site",
+  "companyId": null,
+  "status": "live",
+  "provenance": {
+    "template": null,
+    "commit": null
+  },
+  "profile": {
+    "name": {
+      "en": "Broken",
+      "fr": "Cassé"
+    },
+    "email": "not-an-email"
+  },
+  "theme": {
+    "tokenSchemaVersion": 1,
+    "preset": "fresh-blue",
+    "values": {
+      "primary": "blue",
+      "accent": "#D5A021",
+      "fontPair": "alexandria-noto-kufi",
+      "radius": "rounded"
+    }
+  },
+  "modules": {
+    "display": {
+      "enabled": true
+    },
+    "booking": {
+      "enabled": true
+    }
+  },
+  "locales": {
+    "default": "en",
+    "en": {
+      "status": "ready"
+    },
+    "ar": {
+      "status": "ready",
+      "reviewed": false
+    }
+  },
+  "domains": {
+    "production": ["a.example.ae"],
+    "canonical": "b.example.ae"
+  },
+  "pages": ["home"]
+}

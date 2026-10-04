@@ -1,0 +1,25 @@
+{
+  "id": "home",
+  "slug": {
+    "en": "",
+    "ar": ""
+  },
+  "nav": {
+    "en": "Home"
+  },
+  "seo": {},
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "hero",
+        "props": {
+          "id": "x",
+          "_v": 0
+        }
+      }
+    ]
+  }
+}

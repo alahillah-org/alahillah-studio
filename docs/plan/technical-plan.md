@@ -370,16 +370,20 @@ Catalog data for live sites is **not** in git. It lives in Supabase so owners ca
   "domains": {
     "production": ["brightclean.ae", "www.brightclean.ae"],
     "canonical": "www.brightclean.ae"
-  }
+  },
+  "pages": ["home", "services", "contact"]
 }
 ```
 
-Each page file holds the Puck tree and SEO:
+`pages` lists the page ids in navigation order; each is `pages/<id>.json`. `companyId` may be `null` only while the site is a `draft`. `domains.canonical` must be one of `domains.production`. The Zod schemas in `@alahillah/engine` are the source of truth; `pnpm designs:validate` checks every site and template.
+
+Each page file holds its navigation label, the Puck tree and SEO:
 
 ```json
 {
   "id": "home",
   "slug": { "en": "", "ar": "" },
+  "nav": { "en": "Home", "ar": "الرئيسية" },
   "seo": { "en": { "title": "…", "description": "…" }, "ar": { "title": "…", "description": "…" } },
   "puck": {
     "root": {},
@@ -396,6 +400,8 @@ Each page file holds the Puck tree and SEO:
   }
 }
 ```
+
+Page slugs may use Arabic letters (`"من-نحن"`); a page without a slug, SEO or text in a locale is left out of that locale's snapshot (never shown in the other language). A locale marked ready (Arabic: ready and reviewed) must have the site name and a home page, or the build fails. The snapshot builder (`buildSnapshot`, snapshot format 2) resolves text per published locale, catalog selections, theme CSS variables and a `section@_v` manifest into canonical JSON (sorted keys), so the same inputs give the same bytes.
 
 Catalog sections (such as `ServicesGrid`) don't store services themselves. They say **which** services to show (featured, a category, all), and the data comes from Supabase at build time.
 

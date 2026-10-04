@@ -1,0 +1,35 @@
+{
+  "id": "offers",
+  "slug": {
+    "en": "offers"
+  },
+  "nav": {
+    "en": "Offers"
+  },
+  "seo": {
+    "en": {
+      "title": "Offers",
+      "description": "This month."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "TextBlock",
+        "props": {
+          "id": "offers-text",
+          "_v": 1,
+          "heading": {
+            "en": "Offers"
+          },
+          "body": {
+            "en": "Two shirts for one."
+          }
+        }
+      }
+    ]
+  }
+}

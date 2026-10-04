@@ -1,0 +1,55 @@
+{
+  "id": "home",
+  "slug": {
+    "en": "",
+    "ar": ""
+  },
+  "nav": {
+    "en": "Home",
+    "ar": "الرئيسية"
+  },
+  "seo": {
+    "en": {
+      "title": "Legacy",
+      "description": ""
+    }
+  },
+  "puck": {
+    "root": {
+      "title": "Legacy"
+    },
+    "content": [
+      {
+        "type": "Hero",
+        "props": {
+          "id": "hero",
+          "_v": 1,
+          "heading": {
+            "en": "Hello",
+            "ar": "مرحبا"
+          }
+        }
+      },
+      {
+        "type": "Columns",
+        "props": {
+          "id": "cols",
+          "_v": 1,
+          "left": [
+            {
+              "type": "Hero",
+              "props": {
+                "id": "nested-hero",
+                "_v": 1,
+                "heading": {
+                  "en": "Inside",
+                  "ar": "في الداخل"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "catalogFormat": 1,
+  "categories": [
+    {
+      "id": "cuts",
+      "name": {
+        "en": "Cuts",
+        "ar": "قصات"
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "classic-cut",
+      "name": {
+        "en": "Classic cut",
+        "ar": "قصة كلاسيكية"
+      },
+      "category": "cuts",
+      "featured": true,
+      "sort": 1
+    }
+  ]
+}
