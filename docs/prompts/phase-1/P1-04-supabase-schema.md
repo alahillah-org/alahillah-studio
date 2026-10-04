@@ -18,6 +18,15 @@ The complete Phase 1 database, with row-level security proven by tests, safe dat
 
 Build on the conventions from P0-02 (see its research note and the P0-06 decisions). Phase 1 covers companies, access, services and categories, photos, sites and releases, enquiries and quote requests, activity log and notification outbox. Products, bookings and orders come later in their own migrations.
 
+## Inherited from Phase 0 (P0-06, 2026-10-04)
+
+From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md) (section 5) and the spike notes it cites:
+
+- **Keep and extend** the P0-02 and P0-05 migrations (append-only; already applied to the dev project). Follow the conventions in the P0-02 note §9.
+- Fold in `sites` and `private.site_releases`; column-level select on `sites` for owners; length caps on catalog text; `activity_log` rows for catalog edits (P0-05 follow-ups).
+- The P0-02 follow-ups for P1-04 (status-change events, `service_role` limits, localized text checks, soft delete, `submit_request` input rules, staff without memberships, test request numbering, indexes, photo extensions).
+- Production migrations wait for the launch gate (ADR-0011); apply to dev only until then (P0-00).
+
 ## Research first
 
 - [ ] Re-read the P0-02 research note and P0-06 findings. Confirm the conventions still hold for the installed CLI version.

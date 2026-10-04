@@ -20,6 +20,13 @@ The platform is safe to put in front of paying customers:
 - a basic visual regression gate exists;
 - every Phase 1 completion criterion (plan §28) is proven.
 
+## Inherited from Phase 0 (P0-06, 2026-10-04)
+
+From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md) (section 5) and the spike notes it cites:
+
+- Check the launch gate (ADR-0011: branch protection, environments, production secrets); test restoring the nightly dump into a throwaway project, never on a laptop (P0-00).
+- Before any real customer demo: the unlock rate limit (P1-12). Re-check plan limits and GitHub Actions minutes; add a payment method or GitHub Team at the gate, or earlier if minutes pass ~1,500 a month (P0-06 D5).
+
 ## Research first
 
 - [ ] Supabase Pro backups (daily, 7 days) and how to restore. `pg_dump` from GitHub Actions to R2 (connection string handling, encryption at rest, retention).

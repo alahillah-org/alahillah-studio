@@ -18,6 +18,13 @@ Given one frozen snapshot, `apps/site-renderer` produces a complete, fast, SEO-r
 
 Output: static files only (`.claude/rules/site-renderer.md`). The snapshot comes from `buildSnapshot` (P1-02). The workflow (P1-11) handles fetching data and uploading.
 
+## Inherited from Phase 0 (P0-06, 2026-10-04)
+
+From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md) (section 5) and the spike notes it cites:
+
+- **Reuse** the P0-03 renderer (root layout, snapshot loader, `lib/site.ts` publishing rules, per-locale 404 pages, `check-export.ts`) and P0-05's services grid and `build-snapshot.ts`.
+- Bump `next` to 16.3.8 (security release); approved Arabic font pair self-hosted per release; EN/AR Playwright at 360 and 1280 px; SEO; keep page slugs ASCII until Arabic slugs are tested end to end (P0-03).
+
 ## Research first
 
 - [ ] Next.js 16.3 static export (bundled docs):

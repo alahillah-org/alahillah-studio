@@ -1,6 +1,6 @@
 # ADR-0006: Owners edit data (not design) in the My Business portal
 
-- **Status:** Accepted
+- **Status:** Accepted. Confirmed by P0-05 (2026-10-03), and the 2-minute debounce kept by P0-06 (2026-10-04): median 3 min 29 s from an owner edit to the live site
 - **Date:** 2026-09-29
 
 ## Context

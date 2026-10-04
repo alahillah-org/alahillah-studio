@@ -18,6 +18,15 @@ A secure, production-ready `api` Worker that accepts enquiry and quote submissio
 
 Customer sites are static. Their forms post here (plan §20.1). This Worker is the **only** place (besides CI) that holds the Supabase secret key. Reuse the cron and dispatch approach proven in P0-05.
 
+## Inherited from Phase 0 (P0-06, 2026-10-04)
+
+From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md) (section 5) and the spike notes it cites:
+
+- **Adopt** `apps/api/src/{github,catalog-updates,config}.ts` (P0-05) with `GITHUB_REF` = `main`; a production GitHub App or key at the launch gate (ADR-0013). The dev cron is stopped until this prompt (P0-06 D3).
+- Per-site build cap and an alert on repeated failures; move the PostgREST RPC helper into the server-only factory of `@alahillah/data`; read the token mint CPU time in Workers Logs (P0-05).
+- DeepL: API Free no longer exists, choose Developer or Growth; the Translate button sends catalog text only (P0-00). Turnstile: one secret per widget group, and check `hostname` and `action` (P0-00).
+- Mirror `submit_request`'s input rules in the Zod schema (P0-02). The production deploy is the likely first trigger of the launch gate (ADR-0011).
+
 ## Research first
 
 - [ ] Hono (installed version):

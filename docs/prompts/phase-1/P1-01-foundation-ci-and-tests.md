@@ -18,6 +18,14 @@ Every pull request is automatically checked for formatting, lint (including the 
 
 `validate.yml` already runs `pnpm verify`. This prompt adds database and browser testing to CI, and the conventions every later prompt relies on.
 
+## Inherited from Phase 0 (P0-06, 2026-10-04)
+
+From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md) (section 5) and the spike notes it cites:
+
+- Playwright: the shared preset must run e2e against a **production build on its own port** (not `next dev`: Turbopack hot reload broke cold-start tests), calling `next` directly so the server stops (P0-01, `apps/studio/playwright.config.ts`). Replace the spike setup in `apps/studio`.
+- CI: run `supabase start`, `pnpm db:test`, `db:test:concurrency`, `db:test:e2e`, `db:lint`, `db:advisors` (P0-02 follow-ups); build the portal and run `check:bundle` in `validate` (P0-05).
+- Secrets scanner: the P0-00 and P0-02 pattern follow-ups (JWK private keys, `github_pat_`, Cloudflare and Supabase token prefixes, …).
+
 ## Research first
 
 - [ ] Playwright 1.63:

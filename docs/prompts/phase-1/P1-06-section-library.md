@@ -18,6 +18,13 @@ A polished, bilingual, accessible library of about 13 website sections (plan §1
 
 Sections follow the contract in plan §13.2 and `.claude/rules/sections.md`. Use `/new-section` for each one. Quality here is what customers see, so the design has to be professional and modern, suited to UAE small businesses, mobile-first, and fully correct in Arabic.
 
+## Inherited from Phase 0 (P0-06, 2026-10-04)
+
+From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md) (section 5) and the spike notes it cites:
+
+- Text props are `ReactNode`: Puck turns inline-editable strings and rich text into elements in the editor (ADR-0010).
+- **Requirement:** phone numbers, emails, URLs and `AED` amounts inside Arabic rich text must render left to right: wrap them automatically (`<bdi dir="ltr">` or Unicode isolates) at render time, with a fixture test (ADR-0010; P0-01 found `+971 4 123 4567` reversed).
+
 ## Research first
 
 - [ ] Puck component config for the installed version:

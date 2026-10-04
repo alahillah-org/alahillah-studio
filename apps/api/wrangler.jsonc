@@ -18,19 +18,23 @@
       "account_id": "488b79677e487128ef355c3e54b2faed",
       "workers_dev": true,
       "preview_urls": false,
-      // Must equal CATALOG_UPDATE_CRON in src/catalog-updates.ts.
-      "triggers": { "crons": ["* * * * *"] },
+      // Stopped after P0-05 until P1-05 (P0-06 decision D3, 2026-10-04): no schedule, so owner
+      // edits on the dev project no longer rebuild the shared test hostname. To restart, set
+      // ["* * * * *"] (must equal CATALOG_UPDATE_CRON in src/catalog-updates.ts).
+      "triggers": { "crons": [] },
       // Not secrets: identifiers only (docs/runbooks/environments.md section 4).
       "vars": {
         "SUPABASE_URL": "https://mrsjqgslrndoyxflrnkq.supabase.co",
         "GITHUB_REPOSITORY": "alahillah-org/alahillah-studio",
         "GITHUB_WORKFLOW": "catalog-update.yml",
-        // The spike branch; P1-05 dispatches on main.
-        "GITHUB_REF": "basith/p0-05",
+        // P1-05 dispatches on main (the P0-05 spike branch is merged and deleted).
+        "GITHUB_REF": "main",
         // Set once the GitHub App exists (docs/runbooks/environments.md section 6.1, step 11).
         // Empty = the cron logs "not configured" and does nothing.
-        "GITHUB_APP_CLIENT_ID": "Iv23liZp1QV0mVib9wiv", // alahillah-catalog-dispatch (App ID 5166466)
-        "GITHUB_APP_INSTALLATION_ID": "167293185", // on alahillah-org, alahillah-studio only
+        // Blanked by P0-06 D3 until P1-05. Were: client ID Iv23liZp1QV0mVib9wiv (App ID 5166466),
+        // installation 167293185 (docs/runbooks/environments.md section 4).
+        "GITHUB_APP_CLIENT_ID": "",
+        "GITHUB_APP_INSTALLATION_ID": "",
       },
     },
   },

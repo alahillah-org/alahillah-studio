@@ -14,6 +14,12 @@
 
 When a visitor submits an enquiry or quote request, the business owner gets a clear bilingual email within a minute. The visitor optionally gets a confirmation. Demo and test submissions never email real people.
 
+## Inherited from Phase 0 (P0-06, 2026-10-04)
+
+From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md) (section 5) and the spike notes it cites:
+
+- **Prerequisite:** custom SMTP (Resend) on both Supabase projects. Without it hosted Supabase sends only its default sign-in link and the email templates cannot be edited (P0-05).
+
 ## Research first
 
 - [ ] Resend (add to the catalog): send API from Workers (fetch-based SDK compatibility), idempotency keys, domain setup (SPF, DKIM, DMARC), rate limits, the free tier cap (100/day) and when to move to Pro, webhooks for bounces.

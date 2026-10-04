@@ -25,6 +25,13 @@ All of it in English or Arabic.
 
 The portal uses only the publishable key plus the user session. RLS is the security boundary (`.claude/rules/portal.md`). The catalog editors come from P1-08. Hosting: a static build served by Cloudflare. Research the best option: Workers static assets vs Pages vs the router.
 
+## Inherited from Phase 0 (P0-06, 2026-10-04)
+
+From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md) (section 5) and the spike notes it cites:
+
+- **Replace** the P0-05 portal spike page. After custom SMTP: email codes only (remove the pasted-link fallback), `inputMode="numeric"`, the Site URL set to the portal's address (P0-05).
+- Hosted auth settings and reading Storage errors from the response body (P0-02); a warning when an Arabic field has no Arabic characters; EN/AR Playwright at 360 and 1280 px; a company switcher (P0-05).
+
 ## Research first
 
 - [ ] Supabase email OTP sign-in in a SPA: code entry UX, expiry, resend limits, session persistence and refresh, sign-out everywhere. Why not magic links (corporate scanners use them up).
