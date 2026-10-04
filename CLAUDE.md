@@ -30,6 +30,7 @@ The full specification is `docs/plan/technical-plan.md`. Read the sections a tas
 - `pnpm studio`: run the local studio
 - `pnpm verify`: format check + lint + typecheck + tests. **Must pass before any task is called done.**
 - `pnpm test`, `pnpm lint`, `pnpm typecheck`: individual checks (Turborepo)
+- `pnpm e2e` / `pnpm e2e:update`: browser tests (EN/AR × 360/1280 px) against the pinned Playwright image, Docker required; conventions in `docs/testing.md`
 - `pnpm --filter @alahillah/<name> <script>`: run a script in one workspace
 
 ## Non-negotiable rules

@@ -12,8 +12,10 @@ pre-commit:
     - name: eslint
       glob: "*.{js,mjs,cjs,ts,tsx}"
       run: sh scripts/with-node.sh pnpm exec eslint --no-warn-ignored {staged_files}
+    # The script lists the staged files itself (git diff --cached -z), so odd names can't be
+    # mistaken for options or index paths.
     - name: secrets
-      run: sh scripts/with-node.sh node scripts/check-no-secrets.mjs {staged_files}
+      run: sh scripts/with-node.sh node scripts/check-no-secrets.mjs --staged
 
 pre-push:
   jobs:

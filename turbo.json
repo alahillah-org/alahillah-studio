@@ -13,8 +13,22 @@
     "typecheck": {
       "dependsOn": ["^typecheck"]
     },
+    // Internal packages are consumed as TypeScript source (ADR-0008), so a package's tests must
+    // re-run when a dependency's source changes. `transit` has no script: it only chains the
+    // dependencies' hashes into `test` (Turborepo's Vitest guide, docs/research P1-01 §4).
     "test": {
+      "dependsOn": ["transit"],
       "outputs": []
+    },
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
+    // Browser tests (docs/testing.md). Never cached: the result depends on the browser in the
+    // pinned Docker image, which Turborepo can't hash. The runner's connection variables pass
+    // through without changing any hash.
+    "e2e": {
+      "cache": false,
+      "passThroughEnv": ["PW_TEST_CONNECT_*", "E2E_*", "PLAYWRIGHT_*"]
     },
     "clean": {
       "cache": false

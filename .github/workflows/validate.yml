@@ -33,3 +33,10 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: "1"
           TURBO_TELEMETRY_DISABLED: "1"
+      # The portal bundle is public: build it without any env file and scan the output (P0-05).
+      - name: Build the portal and scan the bundle for secrets
+        run: |
+          pnpm exec turbo run build --filter=@alahillah/portal
+          pnpm --filter @alahillah/portal check:bundle
+        env:
+          TURBO_TELEMETRY_DISABLED: "1"

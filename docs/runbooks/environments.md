@@ -291,11 +291,12 @@ gh api repos/alahillah-org/alahillah-studio/rules/branches/main \
   --jq '.[] | select(.type=="required_status_checks") | .parameters.required_status_checks[].context'
 ```
 
-Expect the second command to list `deletion`, `non_fast_forward`, `required_linear_history`, `pull_request` and `required_status_checks`, and the third to print `validate`. Merge the job rename (`name: validate` in `.github/workflows/validate.yml`, already done in P0-00) **before** applying the ruleset. A required check with no matching job blocks every pull request. Right after applying, open a throwaway docs pull request to prove it can merge. Pull requests opened before the rename (for example Dependabot's) need `@dependabot rebase`.
+Expect the second command to list `deletion`, `non_fast_forward`, `required_linear_history`, `pull_request` and `required_status_checks`, and the third to print `validate`, `e2e` and `db-tests` (P1-01). The `e2e` and `db-tests` workflows run on every pull request and skip their steps when nothing they cover changed, so a docs-only pull request still reports both checks as passed. Merge the job rename (`name: validate` in `.github/workflows/validate.yml`, already done in P0-00) **before** applying the ruleset. A required check with no matching job blocks every pull request. Right after applying, open a throwaway docs pull request to prove it can merge. Pull requests opened before the rename (for example Dependabot's) need `@dependabot rebase`.
 
 Rules that keep the required check meaningful:
 
-- Never name another job `validate`, in any workflow. Any job with that name satisfies the check.
+- Never name another job `validate`, `e2e` or `db-tests`, in any workflow. Any job with a required name satisfies that check.
+- Never add a workflow-level `paths:` filter to these workflows: a skipped workflow leaves its required check pending forever.
 - Treat changes to `.github/workflows/**` as security-sensitive. At the gate, add a `CODEOWNERS` entry for `/.github/`.
 
 Then create the environments and store production secrets:
