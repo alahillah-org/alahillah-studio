@@ -149,16 +149,39 @@ These are configuration. They may appear in `apps/portal` and `apps/studio` conf
 
 ## 9. Scanner coverage
 
-`pnpm check:secrets` (run in `pnpm verify`, in the pre-commit hook and in CI) blocks `.env` and `.dev.vars` files and these patterns: Supabase `sb_secret_`, Supabase `service_role` JWTs, private key blocks, AWS access keys, GitHub `ghp_`/`gho_`/`ghu_`/`ghs_`/`ghr_` tokens, Resend `re_` keys and live Stripe-style keys.
+`pnpm check:secrets` runs in `pnpm verify`, in the pre-commit hook (on the **staged** content, since P1-01) and in CI. The portal's `check:bundle` uses it on the built bundle and fails if the bundle folder is missing or empty. File names with Arabic or other non-ASCII characters are scanned like any other (P1-01). It blocks `.env` and `.dev.vars` files and these patterns. The rules and their tests are in `packages/config/secrets/`; formats and sources are in [the P1-01 research note](../research/2026-10-04-P1-01-ci-and-tests.md#5-secrets-scanner-patterns-p0-00-and-p0-02-follow-ups).
 
-Known weaknesses, checked on 2026-09-29 with synthetic strings:
+- **Supabase:**
+  - secret keys (`sb_secret_…`);
+  - personal access tokens (`sbp_…`, including scoped `sbp_fc…`);
+  - legacy `service_role` JWTs. The scanner decodes every JWT-shaped string, so all three base64 alignments are caught (the old regex caught one).
+- **GitHub:** `ghp_`/`gho_`/`ghu_`/`ghs_`/`ghr_` tokens, fine-grained `github_pat_…` tokens and stateless App installation tokens (`ghs_<app id>_<JWT>`).
+- **Cloudflare:** account, user and global tokens (`cfat_…`, `cfut_…`, `cfk_…`).
+- **Private keys:**
+  - PEM blocks, including `ENCRYPTED`, `DSA` and `PGP PRIVATE KEY BLOCK`;
+  - JWK private keys (a `kty` member near a `d` value), quoted, unquoted as Prettier writes them in `.ts` files, or JSON-escaped.
+- **Assignments** (`R2_SECRET_ACCESS_KEY=…`, `aws_secret_access_key = …`, `TURNSTILE_SECRET_KEY=0x…`):
+  - secret access keys for AWS and R2 (40 or more characters) under any spelling of the name: the per-purpose names (`R2_SITES_SECRET_ACCESS_KEY`, …), rclone's `secret_access_key` and the S3 SDK's `secretAccessKey`;
+  - Turnstile secrets. Cloudflare's published test secrets (`1x…`, `2x…`, `3x…`) pass;
+  - literal values (16 or more characters, on the same line) of the inventory's format-less secrets: `SUPABASE_*DB_PASSWORD`, `PGPASSWORD`, `CLOUDFLARE_API_TOKEN`, `CF_*TOKEN*` (not `*_ID`), `DEEPL_API_KEY` and `DEMO_COOKIE_SECRET`, in any letter case. References such as `${{ secrets.X }}`, `$X` and `process.env.X`, and example values (`xxxx…`, empty) pass.
+- **Others:**
+  - AWS access key IDs (`AKIA…`);
+  - `whsec_…` webhook signing secrets (the Supabase Send Email hook);
+  - DeepL API Free keys (`…:fx`);
+  - Resend `re_` keys and live Stripe-style keys;
+  - Anthropic (`sk-ant-…`) and npm (`npm_…`) tokens, which a developer could paste by mistake;
+  - Postgres URLs with an embedded password. The local stack's `postgres:postgres@127.0.0.1` and placeholders such as `<password>` or `${PGPASSWORD}` pass.
 
-- The `service_role` JWT pattern matches only one of the three base64 alignments. It **misses a realistically shaped legacy key** (`{"iss":"supabase","ref":"…","role":"service_role",…}`), where `service_role` sits at payload offset 55.
-- Since P0-05 it also detects GitHub fine-grained tokens (`github_pat_…`) and stateless App installation tokens (`ghs_<app id>_<JWT>`).
-- It does **not** detect: Cloudflare tokens (`cfat_…`, `cfut_…`, `cfk_…`), Supabase personal access tokens (`sbp_…`), `whsec_…` hook secrets, Postgres URLs with an embedded password, R2 S3 access keys, DeepL keys (`…:fx`) and Turnstile secrets (`0x…`).
+Known gaps:
+
+- **Not detected:**
+  - paid DeepL keys (a bare UUID) outside a `DEEPL_API_KEY` assignment;
+  - R2 or AWS secrets and Turnstile secrets outside an assignment (a 64-character hex string or `0x…` value could be anything, including an image digest), including `aws configure set aws_secret_access_key <value>` (a space, not `=`) and camelCase `turnstileSecret`;
+  - database passwords with symbols in their first 16 characters, and libpq `password=…` strings;
+  - a PEM key that was base64-encoded again, and a JWT glued to a preceding `_` or `-`;
+  - secrets stored through Git LFS or a clean filter: the scan reads the stored pointer, not the content;
+  - Supabase publishable keys, which are public by design (section 7).
 - The Resend `re_` pattern may be stricter than the real key format (the format is unverified).
-- "Private key blocks" covers only unencrypted RSA, EC, OpenSSH and plain `PRIVATE KEY` headers. `ENCRYPTED PRIVATE KEY`, `DSA` and `PGP PRIVATE KEY BLOCK` are not matched.
-- The AWS pattern catches access key IDs (`AKIA...`), not secret access keys.
-- The pre-commit hook scans the working-tree file, not the staged content. Files over 2 MB and `.pdf`, `.zip` and image files are skipped.
+- `.pdf`, `.zip`, font and image files are skipped. Files over 20 MB fail the check instead of being skipped.
 
-Do not rely on the scanner for these. Do not commit them, and use your own eyes on the diff. Adding the patterns, with tests, is tracked in the P0-00 prompt under Follow-ups.
+Do not rely on the scanner for these. Do not commit them, and use your own eyes on the diff.

@@ -3,15 +3,27 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Shared tooling config: ESLint plugin (RTL rules) and TypeScript presets.",
+  "description": "Shared tooling config: ESLint plugin (RTL rules), Playwright preset and runner, secrets scanner rules.",
   "exports": {
-    "./eslint/plugin": "./eslint/plugin.js"
+    "./eslint/plugin": "./eslint/plugin.js",
+    "./playwright": "./playwright/index.ts"
   },
   "scripts": {
-    "test": "vitest run"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@alahillah/i18n": "workspace:*"
+  },
+  "peerDependencies": {
+    "@playwright/test": "catalog:"
   },
   "devDependencies": {
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
     "eslint": "catalog:",
+    "typescript": "catalog:",
     "vitest": "catalog:"
   }
 }

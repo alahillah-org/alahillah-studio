@@ -36,12 +36,14 @@ Environment files: copy each `.env.example` / `.dev.vars.example` to `.env.local
 
 ## Useful commands
 
-| Command                                      | What it does                                                                                                                                         |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm verify`                                | Everything CI checks. Must pass before a task is done                                                                                                |
-| `pnpm test` / `pnpm typecheck` / `pnpm lint` | Individual checks                                                                                                                                    |
-| `pnpm --filter @alahillah/<app> dev`         | Run one app                                                                                                                                          |
-| `pnpm build`                                 | Build all apps. The site renderer needs a snapshot: `SITE_SNAPSHOT_PATH=<file> pnpm build`, or `pnpm --filter @alahillah/site-renderer build:sample` |
+| Command                                      | What it does                                                                                                                                                                    |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm verify`                                | The fast checks CI runs in `validate`. Must pass before a task is done                                                                                                          |
+| `pnpm e2e` / `pnpm e2e:update`               | Browser tests in EN and AR at 360 and 1280 px in the pinned Playwright image (needs Docker); `e2e:update` rewrites screenshot baselines. See [docs/testing.md](docs/testing.md) |
+| `pnpm db:start`, then `pnpm db:test`         | Database tests against the local Supabase stack (needs Docker). See [docs/testing.md](docs/testing.md)                                                                          |
+| `pnpm test` / `pnpm typecheck` / `pnpm lint` | Individual checks                                                                                                                                                               |
+| `pnpm --filter @alahillah/<app> dev`         | Run one app                                                                                                                                                                     |
+| `pnpm build`                                 | Build all apps. The site renderer needs a snapshot: `SITE_SNAPSHOT_PATH=<file> pnpm build`, or `pnpm --filter @alahillah/site-renderer build:sample`                            |
 
 ## Building with Claude
 

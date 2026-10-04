@@ -1,18 +1,16 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, expectNoHorizontalOverflow, test } from "@alahillah/config/playwright";
+import type { Page } from "@playwright/test";
 
 const EN_TITLE = "Spotless homes in Dubai";
 const AR_TITLE = "منازل نظيفة تماماً في دبي";
 const PREVIEW_FRAME = "#preview-frame"; // Puck's canvas iframe id (0.23)
 
-/** True when the page or the canvas document scrolls horizontally. */
-async function hasHorizontalOverflow(page: Page): Promise<boolean> {
-  return page.evaluate((selector) => {
-    const frame = document.querySelector<HTMLIFrameElement>(selector);
-    if (!frame?.contentDocument) throw new Error(`canvas iframe ${selector} not found`);
-    const overflows = (doc: Document) =>
-      doc.documentElement.scrollWidth > doc.documentElement.clientWidth;
-    return overflows(document) || overflows(frame.contentDocument);
-  }, PREVIEW_FRAME);
+/** The shared overflow check on the editor page and on the canvas document inside it. */
+async function expectNoOverflow(page: Page): Promise<void> {
+  await expectNoHorizontalOverflow(page);
+  const canvas = await (await page.locator(PREVIEW_FRAME).elementHandle())?.contentFrame();
+  if (!canvas) throw new Error(`canvas iframe ${PREVIEW_FRAME} not found`);
+  await expectNoHorizontalOverflow(canvas);
 }
 
 /**
@@ -34,16 +32,17 @@ async function storedDocument(page: Page): Promise<string> {
 for (const approach of ["a", "b"] as const) {
   test(`approach ${approach}: canvas follows the EN/AR switch with lang and dir`, async ({
     page,
+    checkPage,
   }) => {
     await page.goto(`/spikes/puck-rtl?approach=${approach}`);
-    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    await checkPage(); // the editor itself stays English (plan §15.4)
     await expect(page.locator(PREVIEW_FRAME)).toBeAttached();
     const canvas = page.frameLocator(PREVIEW_FRAME);
 
     await expect(canvas.locator("h1")).toHaveText(EN_TITLE);
     await expect(canvas.locator("html")).toHaveAttribute("lang", "en");
     await expect(canvas.locator("html")).toHaveAttribute("dir", "ltr");
-    expect(await hasHorizontalOverflow(page)).toBe(false);
+    await expectNoOverflow(page);
 
     await switchLocale(page, "ar");
     await expect(canvas.locator("h1")).toHaveText(AR_TITLE);
@@ -51,7 +50,7 @@ for (const approach of ["a", "b"] as const) {
     await expect(canvas.locator("html")).toHaveAttribute("dir", "rtl");
     // Phone numbers stay left-to-right inside Arabic sections.
     await expect(canvas.locator('bdi[dir="ltr"]', { hasText: "+971 4 123 4567" })).toBeVisible();
-    expect(await hasHorizontalOverflow(page)).toBe(false);
+    await expectNoOverflow(page);
 
     await switchLocale(page, "en");
     await expect(canvas.locator("h1")).toHaveText(EN_TITLE);
@@ -65,8 +64,9 @@ for (const approach of ["a", "b"] as const) {
   test(
     `approach ${approach}: Arabic canvas has no overflow at 360, 768 and 1280`,
     { tag: "@desktop-only" },
-    async ({ page }) => {
+    async ({ page, checkPage }) => {
       await page.goto(`/spikes/puck-rtl?approach=${approach}`);
+      await checkPage();
       const canvas = page.frameLocator(PREVIEW_FRAME);
       await switchLocale(page, "ar");
       await expect(canvas.locator("html")).toHaveAttribute("dir", "rtl");
@@ -75,7 +75,7 @@ for (const approach of ["a", "b"] as const) {
         await page.getByRole("button", { name: `Switch to ${width} viewport` }).click();
         await expect(page.locator(PREVIEW_FRAME)).toHaveJSProperty("offsetWidth", width);
         await expect(canvas.locator("html")).toHaveAttribute("dir", "rtl");
-        expect(await hasHorizontalOverflow(page)).toBe(false);
+        await expectNoOverflow(page);
       }
     },
   );
@@ -84,8 +84,9 @@ for (const approach of ["a", "b"] as const) {
 test(
   "approach b: an Arabic edit changes only the Arabic text",
   { tag: "@desktop-only" },
-  async ({ page }) => {
+  async ({ page, checkPage }) => {
     await page.goto("/spikes/puck-rtl?approach=b");
+    await checkPage();
     const canvas = page.frameLocator(PREVIEW_FRAME);
     await switchLocale(page, "ar");
     await expect(canvas.locator("h1")).toHaveText(AR_TITLE);
