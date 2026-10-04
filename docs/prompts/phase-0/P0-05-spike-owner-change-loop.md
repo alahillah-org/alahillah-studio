@@ -135,6 +135,7 @@ Found during P0-05 and deliberately not done here.
   - prove a switch by what the router serves and drop the KV read-back from the job (it took about 60 s in run 2; P0-05's `catalog-update` already treats it as a warning);
   - plan for up to about a minute from a switch to "served" at any location: the router's 30 s pointer cache plus KV propagation (52 s at the runner's location in run 8);
   - a test that a catalog update keeps a demo's password and expiry (P0-05 drops them with `--drop-gate`; security re-review);
+  - record whether the switch was confirmed (`"confirmed"` from `pointer.ts`) in the release metrics, so an unconfirmed switch that was also never served stands out (security re-review L2);
   - build in a job without secrets and publish from a second job (security M1);
   - one hostname and concurrency group per site, and remove `--drop-gate`;
   - version the catalog file (`catalogFormat`) for every reader;

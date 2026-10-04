@@ -44,5 +44,8 @@ export async function signInWithLink(
   }
   const { access_token, refresh_token } = data.session;
   const adopted = await portal.setSession({ access_token, refresh_token });
-  return adopted.error ? { kind: "failed", error: adopted.error } : { kind: "signed-in" };
+  if (!adopted.error) return { kind: "signed-in" };
+  // Not adopted: revoke it rather than leave a live session nobody holds.
+  await check.signOut({ scope: "local" });
+  return { kind: "failed", error: adopted.error };
 }

@@ -6,7 +6,7 @@ import { formatNumber, type Locale } from "@alahillah/i18n";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState, type FormEvent } from "react";
 import type { Messages } from "./messages";
-import { signInWithLink } from "./link-sign-in";
+import { signInWithLink, type LinkSignInResult } from "./link-sign-in";
 import {
   isLinkInput,
   isUnknownEmail,
@@ -98,9 +98,15 @@ export function SignIn({
       return;
     }
     const check = createLinkCheckClient();
-    const result = check
-      ? await signInWithLink(check.auth, supabase.auth, input.tokenHash, email)
-      : null;
+    let result: LinkSignInResult | null = null;
+    if (check) {
+      try {
+        result = await signInWithLink(check.auth, supabase.auth, input.tokenHash, email);
+      } finally {
+        // The throwaway client must not outlive the check (it would keep a session in memory).
+        await check.auth.dispose();
+      }
+    }
     setBusy(false);
     if (!result) setError("errorVerifyFailed");
     else if (result.kind === "other-account") setError("errorLinkOtherEmail");

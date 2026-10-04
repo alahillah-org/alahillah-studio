@@ -4,7 +4,10 @@ import { sameEmail, signInWithLink, type LinkCheckAuth, type PortalAuth } from "
 const TOKENS = { access_token: "fake-access-token", refresh_token: "fake-refresh-token" };
 const HASH = "fake_token_hash_for_tests_0123456789";
 
-function fakes(linkEmail: string | undefined, options: { verifyFails?: boolean } = {}) {
+function fakes(
+  linkEmail: string | undefined,
+  options: { verifyFails?: boolean; adoptFails?: boolean } = {},
+) {
   const calls: string[] = [];
   const check: LinkCheckAuth = {
     verifyOtp: async ({ token_hash }) => {
@@ -20,7 +23,7 @@ function fakes(linkEmail: string | undefined, options: { verifyFails?: boolean }
   const portal: PortalAuth = {
     setSession: async (tokens) => {
       calls.push(`portal setSession ${tokens.access_token}`);
-      return { error: null };
+      return options.adoptFails ? { error: { status: 500 } } : { error: null };
     },
   };
   return { check, portal, calls };
@@ -58,6 +61,21 @@ describe("signInWithLink", () => {
       error: { code: "otp_expired", status: 403 },
     });
     expect(calls).toEqual([`verify ${HASH}`]);
+  });
+});
+
+describe("signInWithLink when the portal cannot take the session", () => {
+  it("revokes the new session instead of leaving it live", async () => {
+    const { check, portal, calls } = fakes("owner-a@example.com", { adoptFails: true });
+    await expect(signInWithLink(check, portal, HASH, "owner-a@example.com")).resolves.toEqual({
+      kind: "failed",
+      error: { status: 500 },
+    });
+    expect(calls).toEqual([
+      `verify ${HASH}`,
+      "portal setSession fake-access-token",
+      "check signOut local",
+    ]);
   });
 });
 
