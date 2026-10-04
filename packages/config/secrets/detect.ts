@@ -45,13 +45,14 @@ const PATTERNS: [string, RegExp][] = [
 ];
 
 // Inventory secrets whose values have no recognisable format (passwords, legacy Cloudflare tokens,
-// paid DeepL keys), matched only when assigned a literal on the same line. Any short name is
-// captured and checked against SECRET_NAME afterwards. The value is read in a lookahead so it isn't
-// consumed: in `x = "PGPASSWORD=…"` the next match starts inside x's value. Both runs are bounded,
-// so crafted input (`aa=aa=…`) can't make the scan quadratic. The value class excludes `$`, `<`,
-// `.` and `{`, so `${{ secrets.X }}`, `$VAR`, `<token>` and `process.env.X` never match.
-const ASSIGNMENT =
-  /\b([A-Za-z][A-Za-z0-9_]{1,80})["']?[ \t]*[:=][ \t]*(?=["']?([A-Za-z0-9_+/=:-]{16,256}))/g;
+// paid DeepL keys), matched only when assigned a literal on the same line. ASSIGNMENT finds any
+// short name and its `=` or `:` without consuming the value, so in `x = "PGPASSWORD=…"` the next
+// match starts inside x's value. Only a name in SECRET_NAME has its value read (VALUE, from where
+// the match ended), so crafted input like `aa=aa=…` costs one short match per name. The value
+// class excludes `$`, `<`, `.` and `{`, so `${{ secrets.X }}`, `$VAR`, `<token>` and
+// `process.env.X` never match.
+const ASSIGNMENT = /\b([A-Za-z][A-Za-z0-9_]{1,80})["']?[ \t]*[:=][ \t]*/g;
+const VALUE = /["']?([A-Za-z0-9_+/=:-]{16,256})/y;
 const SECRET_NAME =
   /^(?:SUPABASE_(?:\w+_)?DB_PASSWORD|PGPASSWORD|CLOUDFLARE_API_TOKEN|CF_(?:\w+_)?TOKEN(?:_\w+)?|DEEPL_API_KEY|DEMO_COOKIE_SECRET)$/i;
 
@@ -96,10 +97,13 @@ export function findSecrets(text: string): string[] {
     if (/"role"\s*:\s*"service_role"/.test(claims)) found.add("Supabase service_role JWT");
   }
   if (hasPrivateJwk(text)) found.add("JWK private key");
-  for (const [, name = "", value = ""] of text.matchAll(ASSIGNMENT)) {
+  for (const match of text.matchAll(ASSIGNMENT)) {
+    const name = match[1] ?? "";
     // Token ids (CF_API_TOKEN_ID) aren't secret.
     if (!SECRET_NAME.test(name) || /_ID$/i.test(name)) continue;
-    if (!PLACEHOLDER.test(value) && !/^(.)\1*$/.test(value)) found.add(`${name} value`);
+    VALUE.lastIndex = match.index + match[0].length;
+    const value = VALUE.exec(text)?.[1];
+    if (value && !PLACEHOLDER.test(value) && !/^(.)\1*$/.test(value)) found.add(`${name} value`);
   }
   for (const [, password = "", host = ""] of text.matchAll(POSTGRES_URL)) {
     const localDefault = password === "postgres" && LOCAL_HOST.test(host);

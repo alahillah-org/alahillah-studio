@@ -15,6 +15,18 @@ const jwt = (claims: object) =>
   );
 const dashes = "-----";
 const body40 = "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0";
+const PROSE = "The quick brown fox jumps over the lazy dog. ";
+
+/** The fastest of three scans, in milliseconds (the minimum is the least noisy measure). */
+function fastestScan(text: string): number {
+  let fastest = Number.POSITIVE_INFINITY;
+  for (let run = 0; run < 3; run += 1) {
+    const started = performance.now();
+    findSecrets(text);
+    fastest = Math.min(fastest, performance.now() - started);
+  }
+  return fastest;
+}
 
 describe("findSecrets", () => {
   it.each([
@@ -80,10 +92,15 @@ describe("findSecrets", () => {
     ["a chain of assignments", "aa=".repeat(100_000)],
     // Every word was a JWT start that scanned to the end: 200 KB took 10 s.
     ["a chain of JWT-like words", "eyJaaaaa-".repeat(100_000)],
-  ])("stays fast on %s", (_name, crafted) => {
-    const started = performance.now();
+    // The brace-matching JWK regex took about 1 s at 80 KB and grew quadratically.
+    ["one brace followed by many kty members", `{${'"kty": 1, '.repeat(200_000)}`],
+  ])("scans %s in linear time", (_name, crafted) => {
     expect(findSecrets(crafted)).toEqual([]);
-    expect(performance.now() - started).toBeLessThan(1_000);
+    // Compared with ordinary text of the same size on the same machine, not with a fixed time:
+    // CI runners are about ten times slower than a laptop. Linear rules take 1–3 times as long on
+    // these inputs; each quadratic rule above took hundreds to thousands of times as long.
+    const prose = PROSE.repeat(Math.ceil(crafted.length / PROSE.length));
+    expect(fastestScan(crafted)).toBeLessThan(20 * fastestScan(prose) + 20);
   });
 
   describe("JWK private keys", () => {
@@ -116,14 +133,6 @@ describe("findSecrets", () => {
         oth: [{ r: "r" }],
       };
       expect(findSecrets(JSON.stringify(rsa))).toEqual(["JWK private key"]);
-    });
-
-    it("stays fast on crafted input", () => {
-      // The old brace-matching regex took about 1 s at 80 KB and grew quadratically.
-      const crafted = `{${'"kty": 1, '.repeat(200_000)}`;
-      const started = performance.now();
-      expect(findSecrets(crafted)).toEqual([]);
-      expect(performance.now() - started).toBeLessThan(1_000);
     });
   });
 
