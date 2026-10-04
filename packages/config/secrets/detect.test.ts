@@ -85,15 +85,17 @@ describe("findSecrets", () => {
     }
   });
 
+  // Inputs of 200–400 KB: big enough that each old quadratic rule took seconds, small enough that
+  // six scans stay well inside the test timeout on a slow runner.
   it.each([
     // CF_\w*TOKEN\w* backtracked quadratically: 400 KB took over 20 s.
     ["a long assignment name", `CF_${"TOKEN".repeat(80_000)}`],
     // An unbounded value lookahead rescanned the rest of the run for each name: 100 KB took 3.6 s.
     ["a chain of assignments", "aa=".repeat(100_000)],
     // Every word was a JWT start that scanned to the end: 200 KB took 10 s.
-    ["a chain of JWT-like words", "eyJaaaaa-".repeat(100_000)],
+    ["a chain of JWT-like words", "eyJaaaaa-".repeat(25_000)],
     // The brace-matching JWK regex took about 1 s at 80 KB and grew quadratically.
-    ["one brace followed by many kty members", `{${'"kty": 1, '.repeat(200_000)}`],
+    ["one brace followed by many kty members", `{${'"kty": 1, '.repeat(20_000)}`],
   ])("scans %s in linear time", (_name, crafted) => {
     expect(findSecrets(crafted)).toEqual([]);
     // Compared with ordinary text of the same size on the same machine, not with a fixed time:
