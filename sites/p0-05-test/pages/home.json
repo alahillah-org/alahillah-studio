@@ -1,0 +1,53 @@
+{
+  "id": "home",
+  "slug": { "en": "", "ar": "" },
+  "nav": { "en": "Home", "ar": "الرئيسية" },
+  "seo": {
+    "en": {
+      "title": "Palm Grooming · Barber and grooming in Dubai",
+      "description": "A fictional test business for the P0-05 spike. Services come from the owner portal."
+    },
+    "ar": {
+      "title": "بالم للعناية · حلاقة وعناية في دبي",
+      "description": "نشاط تجاري تجريبي لاختبار المهمة P0-05. تأتي الخدمات من بوابة المالك."
+    }
+  },
+  "puck": {
+    "root": {},
+    "content": [
+      {
+        "type": "Hero",
+        "props": {
+          "id": "home-hero",
+          "_v": 1,
+          "title": { "en": "Sharp looks, relaxed visits", "ar": "إطلالة أنيقة وزيارة مريحة" },
+          "subtitle": {
+            "en": "Walk in or book ahead. Our services are listed below.",
+            "ar": "تفضّل بالزيارة أو احجز مسبقًا. خدماتنا مذكورة أدناه."
+          }
+        }
+      },
+      {
+        "type": "ServicesGrid",
+        "props": {
+          "id": "home-services",
+          "_v": 1,
+          "heading": { "en": "Our services", "ar": "خدماتنا" },
+          "source": "all"
+        }
+      },
+      {
+        "type": "TextBlock",
+        "props": {
+          "id": "home-note",
+          "_v": 1,
+          "heading": { "en": "About this site", "ar": "عن هذا الموقع" },
+          "body": {
+            "en": "This is a test site for the owner change loop. The design stays frozen at the live commit; only the services change.",
+            "ar": "هذا موقع تجريبي لاختبار تحديثات المالك. يبقى التصميم ثابتًا عند الإصدار المنشور، وتتغير الخدمات فقط."
+          }
+        }
+      }
+    ]
+  }
+}

@@ -43,6 +43,14 @@ jobs:
       RELEASE: ${{ inputs.release }}
       NOTE: ${{ inputs.note }}
     steps:
+      # People only (P0-05): the catalog-update GitHub App can start any workflow; not this one.
+      - name: Check the actor
+        env:
+          ACTOR_ID: ${{ github.actor_id }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: |
+          [[ " 270724081 84614604 " == *" $ACTOR_ID "* ]] || { echo "::error::actor $ACTOR_ID may not run this"; exit 1; }
+          [[ " alahillah MayPhoo-GitHub " == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::this re-run's actor may not run this"; exit 1; }
       - name: Validate the inputs
         run: |
           [[ $SLUG =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "::error::invalid slug"; exit 1; }

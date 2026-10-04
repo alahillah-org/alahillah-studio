@@ -1,7 +1,7 @@
 // What a snapshot publishes, per locale. Pure functions (no file access) so they are unit-tested.
 // Rule (CLAUDE.md 3): missing text in a locale hides the item or page; never fall back to English.
 import { LOCALES, pickLocalized, type Locale } from "@alahillah/i18n";
-import type { Page, Section, Snapshot } from "./snapshot-schema";
+import type { Catalog, Page, Section, Snapshot } from "./snapshot-schema";
 
 export type PublishedPage = {
   page: Page;
@@ -23,7 +23,10 @@ export type LocalizedSection =
       image: LocalizedImage | null;
     }
   | { type: "TextBlock"; id: string; heading: string; body: string[] }
-  | { type: "ImageText"; id: string; heading: string; body: string[]; image: LocalizedImage };
+  | { type: "ImageText"; id: string; heading: string; body: string[]; image: LocalizedImage }
+  | { type: "ServicesGrid"; id: string; heading: string; services: LocalizedService[] };
+
+export type LocalizedService = { id: string; name: string };
 
 export function siteName(snapshot: Snapshot, locale: Locale): string | null {
   return pickLocalized(snapshot.site.profile.name, locale);
@@ -100,8 +103,25 @@ function paragraphs(text: string): string[] {
     .filter(Boolean);
 }
 
+/**
+ * The catalog's services in one locale, in sort order. A service without a name in that locale
+ * is hidden there (plan §16), never shown in the other language.
+ */
+export function localizeServices(catalog: Catalog | undefined, locale: Locale): LocalizedService[] {
+  return [...(catalog?.services ?? [])]
+    .sort((a, b) => a.sort - b.sort || a.id.localeCompare(b.id))
+    .flatMap((service) => {
+      const name = pickLocalized(service.name, locale);
+      return name ? [{ id: service.id, name }] : [];
+    });
+}
+
 /** Resolves the page's sections for one locale, dropping any whose required text is missing. */
-export function localizeSections(page: Page, locale: Locale): LocalizedSection[] {
+export function localizeSections(
+  page: Page,
+  locale: Locale,
+  catalog?: Catalog,
+): LocalizedSection[] {
   return page.puck.content.flatMap((section): LocalizedSection[] => {
     const { props } = section;
     switch (section.type) {
@@ -130,6 +150,13 @@ export function localizeSections(page: Page, locale: Locale): LocalizedSection[]
         const image = localizeImage(section.props.image, locale);
         if (!heading || !body || !image) return [];
         return [{ type: "ImageText", id: props.id, heading, body: paragraphs(body), image }];
+      }
+      case "ServicesGrid": {
+        const heading = pickLocalized(section.props.heading, locale);
+        const services = localizeServices(catalog, locale);
+        // An empty grid says nothing: hide it until the locale has at least one service.
+        if (!heading || services.length === 0) return [];
+        return [{ type: "ServicesGrid", id: props.id, heading, services }];
       }
     }
   });

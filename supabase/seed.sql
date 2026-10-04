@@ -64,3 +64,12 @@ select public.submit_request(
   '00000000-0000-4000-a000-00000000000b', 'quote', 'ar', 'Test Customer Three', 'v1',
   p_phone => '+971500000003', p_is_test => true
 );
+
+-- Sites (P0-05). Inserted after the services so they start with nothing pending; the tests
+-- expect catalog_version 0 and no pending change. The commits are placeholders.
+insert into public.sites (id, company_id, slug, live_commit_sha)
+values
+  ('00000000-0000-4000-e000-00000000000a', '00000000-0000-4000-a000-00000000000a', 'company-a',
+   'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'),
+  ('00000000-0000-4000-e000-00000000000b', '00000000-0000-4000-a000-00000000000b', 'company-b',
+   'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb');

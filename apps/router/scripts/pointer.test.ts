@@ -98,11 +98,51 @@ describe("pointer", () => {
     });
   });
 
+  it("keeps waiting for a read-back that lags for several reads (seen on 2026-10-03)", async () => {
+    const kv = fakeKv({}, { lag: 6 });
+    const pauses: number[] = [];
+    await expect(
+      setPointer(kv.target, "a.workers.dev", r2, {
+        ...context,
+        sleep: async (ms: number) => {
+          pauses.push(ms);
+        },
+      }),
+    ).resolves.toMatchObject({ next: { release: r2.release } });
+    expect(pauses).toEqual([1_000, 2_000, 4_000, 8_000, 15_000, 15_000]);
+  });
+
   it("fails when the value never reads back", async () => {
     const kv = fakeKv({}, { lag: 99 });
     await expect(setPointer(kv.target, "a.workers.dev", r2, context)).rejects.toThrow(
       /read-back differs/,
     );
+  });
+
+  it("reports a write that never reads back as unconfirmed when allowed (P0-05 code review)", async () => {
+    const kv = fakeKv({}, { lag: 99 });
+    const result = await setPointer(kv.target, "a.workers.dev", r2, {
+      ...context,
+      allowUnconfirmed: true,
+      now: () => 1_700_000_000_000,
+    });
+    expect(result).toMatchObject({ confirmed: false, wroteAt: 1_700_000_000_000 });
+    // The write itself went through: the caller proves the switch by what the router serves.
+    expect(JSON.parse(kv.store.get("host:a.workers.dev") ?? "{}").release).toBe(r2.release);
+  });
+
+  it("marks a write that reads back as confirmed", async () => {
+    const kv = fakeKv({}, { lag: 2 });
+    await expect(
+      setPointer(kv.target, "a.workers.dev", r2, { ...context, allowUnconfirmed: true }),
+    ).resolves.toMatchObject({ confirmed: true });
+  });
+
+  it("still fails a refused write when unconfirmed reads are allowed", async () => {
+    const kv = fakeKv({}, { failWrite: true });
+    await expect(
+      setPointer(kv.target, "a.workers.dev", r2, { ...context, allowUnconfirmed: true }),
+    ).rejects.toThrow(/HTTP 403/);
   });
 
   it("fails loudly when the write is refused", async () => {

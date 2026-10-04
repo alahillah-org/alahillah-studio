@@ -626,7 +626,8 @@ All site workflows use a concurrency group per site, so two builds of the same s
 2. Every minute, a scheduled job in the API Worker looks for sites whose last change was more than 2 minutes ago. The wait groups several quick edits into one rebuild.
 3. It triggers the **catalog-update** workflow for those sites.
 4. The site rebuilds with the **same design version** that is live, so only services and products change. Design work in progress on a branch is never published by accident.
-5. The portal shows "Website updated" when it's live, typically within a few minutes of the last edit (to be measured in Phase 0).
+5. The portal shows "Website updated" when it's live, typically within **3–4 minutes of the last edit** (P0-05: median 3 min 29 s, max 4 min 8 s over 5 runs; about 2.4 minutes of it is the debounce and the cron tick). Each rebuild costs 1–2 Actions minutes: about 510 a month for 30 sites at typical use, about 800 of the 2,000 free minutes with the developers' `validate` runs.
+6. The workflow is started by the organization's GitHub App, never a personal token (ADR-0013). Owners sign in with an email code once custom SMTP (Resend) is set up: without it, hosted Supabase sends only its default sign-in link (P0-05).
 
 ## 19. Domains, SSL and Demo Links
 

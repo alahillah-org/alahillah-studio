@@ -94,6 +94,25 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"sites": {
+                  Row: {
+                    "build_catalog_version": number | null,"catalog_version": number,"changes_pending_since": string | null,"company_id": string,"created_at": string,"id": string,"last_build_run_id": number | null,"last_build_status": string,"last_build_status_at": string,"last_change_at": string | null,"live_catalog_version": number | null,"live_commit_sha": string | null,"live_release_id": string | null,"slug": string,"updated_at": string
+                  }
+                  Insert: {
+                    "build_catalog_version"?: number | null,"catalog_version"?: number,"changes_pending_since"?: string | null,"company_id": string,"created_at"?: string,"id"?: string,"last_build_run_id"?: number | null,"last_build_status"?: string,"last_build_status_at"?: string,"last_change_at"?: string | null,"live_catalog_version"?: number | null,"live_commit_sha"?: string | null,"live_release_id"?: string | null,"slug": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "build_catalog_version"?: number | null,"catalog_version"?: number,"changes_pending_since"?: string | null,"company_id"?: string,"created_at"?: string,"id"?: string,"last_build_run_id"?: number | null,"last_build_status"?: string,"last_build_status_at"?: string,"last_change_at"?: string | null,"live_catalog_version"?: number | null,"live_commit_sha"?: string | null,"live_release_id"?: string | null,"slug"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sites_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"staff_profiles": {
                   Row: {
                     "created_at": string,"role": string,"user_id": string
@@ -113,7 +132,30 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "submit_request":
+            "catalog_update_begin":
+{ Args: { "p_commit_sha": string,"p_run_id": number,"p_slug": string }; Returns: Json
+                           },
+"catalog_update_fail":
+{ Args: { "p_run_id": number,"p_slug": string }; Returns: boolean
+                           },
+"catalog_update_finish":
+{ Args: { "p_catalog_version": number,"p_commit_sha": string,"p_metrics"?: Json,"p_release_id": string,"p_run_id": number,"p_slug": string }; Returns: Json
+                           },
+"claim_due_catalog_updates":
+{ Args: { "p_limit"?: number }; Returns: {
+              "commit_sha": string,"site_id": string,"slug": string
+            }[]
+                           },
+"fail_catalog_update_claim":
+{ Args: { "p_site_id": string }; Returns: boolean
+                           },
+"record_catalog_update_dispatch":
+{ Args: { "p_run_id": number,"p_site_id": string }; Returns: boolean
+                           },
+"release_catalog_update_claim":
+{ Args: { "p_site_id": string }; Returns: boolean
+                           },
+"submit_request":
 { Args: { "p_company_id": string,"p_consent_text_version": string,"p_customer_name": string,"p_email"?: string,"p_is_test"?: boolean,"p_locale": string,"p_message"?: string,"p_phone"?: string,"p_type": string }; Returns: {
               "request_id": string,"request_number": number
             }[]

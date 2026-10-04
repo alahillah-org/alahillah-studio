@@ -16,3 +16,4 @@ ADRs record **why** we decided something. Never rewrite an accepted ADR. To chan
 | [0010](0010-bilingual-editing-in-puck.md)           | Bilingual editing in Puck: projection (one language at a time) | Accepted                      |
 | [0011](0011-github-free-until-launch.md)            | GitHub Free until launch; protection at launch                 | Accepted                      |
 | [0012](0012-cloudflare-prod-and-dev-accounts.md)    | Two Cloudflare accounts (prod, dev)                            | Accepted                      |
+| [0013](0013-catalog-update-dispatch-github-app.md)  | catalog-update started by the api Worker as a GitHub App       | Accepted                      |

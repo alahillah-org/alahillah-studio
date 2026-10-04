@@ -56,5 +56,23 @@ export function Section({ section }: { section: LocalizedSection }) {
           </div>
         </section>
       );
+    case "ServicesGrid":
+      return (
+        <section className="py-10 text-start">
+          <h2 className="text-2xl font-semibold text-slate-900">{section.heading}</h2>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {section.services.map((service) => (
+              <li
+                key={service.id}
+                data-service-id={service.id}
+                className="rounded-lg border border-slate-200 px-5 py-4 text-lg text-slate-900"
+              >
+                {/* Owner-typed text: isolate it so mixed-script names lay out correctly. */}
+                <bdi>{service.name}</bdi>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
   }
 }

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "slug": "p0-05-test",
+  "profile": {
+    "name": { "en": "Palm Grooming", "ar": "بالم للعناية" }
+  },
+  "locales": {
+    "default": "en",
+    "en": { "status": "ready" },
+    "ar": { "status": "ready", "reviewed": true }
+  },
+  "pages": ["home"]
+}

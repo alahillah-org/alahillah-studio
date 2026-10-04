@@ -1,0 +1,9 @@
+{
+  // Tests run in Node (plain Vitest 5), not in the Workers runtime.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"]
+  },
+  "include": ["test", "vitest.config.ts"]
+}

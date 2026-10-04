@@ -3,9 +3,10 @@
 - `config.toml`: the local stack (`supabase init`, CLI pinned in the pnpm catalog). TOTP MFA is on and sign-up is off; `private` is not an exposed schema.
 - `migrations/`: SQL migrations, **append-only**. Create with `pnpm exec supabase migration new <name>`; never edit an existing file. Every table ships with RLS, explicit grants and pgTAP tests. Conventions: `docs/research/2026-09-30-P0-02-supabase-security.md` section 9.
 - `seed.sql`: local test data (companies A and B, their owners, a company-staff member, one agency staff user). Applied by `db reset` on the local stack only.
-- `tests/database/`: pgTAP tests, one file per table plus catalog, helper, `submit_request` and storage checks. `_helpers.psql` is included by every file (`tests.act_as(user, aal)`).
+- `tests/database/`: pgTAP tests, one file per table plus catalog, helper, `submit_request` and storage checks, and (P0-05) sites, the catalog-change trigger and the catalog-update functions. `_helpers.psql` is included by every file (`tests.act_as(user, aal)`). The tests expect the untouched seed: run `pnpm db:reset` first after any manual change to the local data.
 - `tests/concurrency/`: pgbench scripts for `pnpm db:test:concurrency`.
 - `tests/e2e/`: HTTP tests with real tokens (TOTP, Storage limits, RPC grants) for `pnpm db:test:e2e`.
+- The hosted **dev** project gets migrations and the P0-05 test data only from the `spike-dev-db` workflow (`scripts/db/p0-05-seed-dev.mjs`), never from a laptop.
 
 ## Local commands (Docker required)
 
