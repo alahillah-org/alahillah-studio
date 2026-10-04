@@ -1,6 +1,6 @@
 # ADR-0003: Immutable static release per published version
 
-- **Status:** Accepted
+- **Status:** Accepted. Confirmed by P0-03 (2026-10-01): write-once releases, rollback in about a second where the switch is made; see the P0-06 findings
 - **Date:** 2026-09-29
 - **Evidence:** research report §E; `docs/research/notes/rendering_publishing_domains_hosting.md`
 

@@ -18,6 +18,14 @@ Developers design each page visually: add, reorder and configure sections, edit 
 
 This combines the P0-01 findings (ADR-0010 bilingual approach), the section registry (P1-06), the engine (P1-02) and the studio shell (P1-07).
 
+## Inherited from Phase 0 (P0-06, 2026-10-04)
+
+From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md) (section 5) and the spike notes it cites:
+
+- **Reuse** `apps/studio/lib/bilingual` (project/merge and tests), `CanvasDocument` (canvas `lang`/`dir`, including the fix for Puck copying the host `<html>` attributes), the locale switch in `headerActions` and the viewports (P0-01).
+- ADR-0010's conditions: derive the bilingual schema from the Puck config, `dir` on sidebar fields, the other language as a read-only reference, flush pending edits before remounting, a schema/config drift test, the pre-publish list of empty Arabic items.
+- Remove the spike page `apps/studio/app/spikes/puck-rtl` once this lands (P0-06 section 4). Report the Puck bug (inline rich text nested in an object loses edits) upstream.
+
 ## Research first
 
 - [ ] Re-read ADR-0010 and the P0-01 research note. Check for Puck releases since then and read the changelog before upgrading. The pinned version stays unless an upgrade is justified.

@@ -642,21 +642,30 @@ There are two supported paths. Choose per customer.
 
 SSL certificates are issued and renewed automatically by Cloudflare. The publish workflow checks that the domains are set up and verified. If not, it stops and prints the DNS records the customer must add.
 
+From P0-04 (research only; the live proofs are due before P1-12):
+
+- **Path A** needs the customer's zone in the same Cloudflare account as the router; apex and `www` are two Custom Domains.
+- **Path B** works with the router as the Cloudflare for SaaS origin on non-Enterprise plans. Customers may need **two TXT records** (ownership and certificate) besides the `www` CNAME; recommend **delegated DCV** so renewals need nothing from them. Real-time CNAME validation can briefly interrupt a site that is already live. Enabling Cloudflare for SaaS needs a payment method on the account.
+- **Registrar apex forwarding over HTTPS is unproven** for UAE registrars, so prefer path A; otherwise publish the `www` address only.
+- The procedure and the EN/AR customer instructions are in `docs/runbooks/domain-onboarding.md`.
+
 ### 19.2 Site router Worker
 
 For each request, the router:
 
 1. Looks up the hostname in KV → `{ slug, release, mode, defaultLocale }`.
 2. Serves the file from R2 `sites/<slug>/<release>/…`, with caching.
-3. Adds security headers, canonical-host redirects and `/` → `/<default-language>/`.
+3. Adds security headers, canonical-host redirects and `/` → `/<default-language>/`. The non-canonical host has its own KV entry `{ redirect: "<canonical host>" }`, answered with a 301 (P0-04).
 4. Serves a neutral "site unavailable" page for suspended sites.
+
+On the Cloudflare for SaaS zone the router runs on a `*/*` route, so our own hostnames on that zone (agency site, `api`) need more specific routes that exclude them (P0-04).
 
 ### 19.3 Demo links
 
 - Demos live on a **separate preview domain**, for example `bright-clean.agency-preview.com`, covered by Cloudflare's wildcard certificate. Keep demo hostnames one level deep: the free certificate does not cover `a.b.agency-preview.com`.
 - The preview zone, the demo KV and the demo R2 bucket live in the **development Cloudflare account** (ADR-0012), served by a second deployment of the same router code, so a branch-triggered demo build can never touch a live customer pointer.
 - Every demo response sends `X-Robots-Tag: noindex, nofollow`. Do **not** block demos in robots.txt, or search engines never see the noindex.
-- Expiry uses a KV entry with a time-to-live; an optional password is checked by the router.
+- Expiry is checked by the router from the pointer's `expiresAt` (410 page, EN/AR); the KV time-to-live only cleans up later. An optional password is checked by the router: a bilingual form, PBKDF2, and a signed cookie for that one demo host (P0-04; measured within the Workers Free CPU limit). Rate-limit the unlock before real customer demos.
 - A visible "Preview" notice appears on every demo page.
 - Forms on demos run in **test mode**: submissions are stored with `is_test = true`, and notifications go to our test inbox.
 
@@ -971,12 +980,12 @@ Sources disagree on whether the PDPL's executive regulations have been issued. C
 
 ### Calendar (best case from early October 2026, excluding holidays and client work)
 
-| Milestone                          | Estimate                              |
-| ---------------------------------- | ------------------------------------- |
-| Phase 0 done                       | Mid-October 2026                      |
-| Phase 1 done, first customers live | Mid-December 2026 to mid-January 2027 |
-| Phase 2 done                       | February to March 2027                |
-| Phase 3                            | As customers request it               |
+| Milestone                          | Estimate                                                                                                                                  |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Phase 0 done                       | **4 October 2026** (P0-04's live domain proofs pending, due before P1-12; findings: `docs/research/2026-10-04-P0-06-phase-0-findings.md`) |
+| Phase 1 done, first customers live | Mid-December 2026 to mid-January 2027                                                                                                     |
+| Phase 2 done                       | February to March 2027                                                                                                                    |
+| Phase 3                            | As customers request it                                                                                                                   |
 
 **Run sales in parallel with the build.** Line up the first 3–5 customers during Phase 1, so demos can go out as soon as the studio works. Their projects become your first industry templates.
 
@@ -1011,6 +1020,8 @@ Phase 1 is complete when:
 | Domain setup friction (apex, `.ae` registrars) | Prefer path A; verify DNS before going live; apex → `www` fallback                                                                   |
 | Data stored outside the UAE (PDPL)             | DPA clause, privacy notices, retention and export/delete tooling; legal review; UAE option in Phase 3                                |
 | Orders scope creep (delivery zones, stock)     | Orders in Phase 3; request-based with manual confirmation                                                                            |
+
+**Phase 0 results (2026-10-04):** every risk above that a spike covered has a result, evidence and decision in `docs/research/2026-10-04-P0-06-phase-0-findings.md` section 1, together with the risks found during Phase 0. No no-go; domain setup friction stays ⚠️ until the P0-04 live proofs.
 
 ## 30. Deferred Beyond Phase 2
 
@@ -1050,18 +1061,20 @@ Phase 1 is complete when:
 
 ## Appendix A: Facts to re-verify during Phase 0
 
-| Item                                                                          | Why                                                                 |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Puck 0.23 RTL drag-and-drop and inline Arabic editing                         | RTL is undocumented; drag-and-drop was reworked in July–August 2026 |
-| End-to-end time from an owner edit to the live site                           | Depends on build time and Actions queueing                          |
-| GitHub Actions minute usage with frequent owner edits                         | Not benchmarked                                                     |
-| Supabase RLS + 2FA (`aal2`) enforcement + storage policies                    | Core of data isolation                                              |
-| Worker Custom Domains on customer zones; Worker as Cloudflare for SaaS origin | Core of the domain design                                           |
-| DeepL API free-tier limits                                                    | Checked 2026-09-29: API Free is discontinued; see §8                |
-| Turnstile free-plan hostname limit (10 vs 15)                                 | Checked 2026-09-29: 10 hostnames, 20 widgets per account (Free)     |
-| `.ae` registrar support for nameserver changes and apex forwarding            | Affects domain paths A and B                                        |
-| PDPL executive regulations status                                             | Sources disagree                                                    |
-| Current Supabase, Cloudflare, Resend and GitHub plan limits                   | Pricing changes often                                               |
+Results from Phase 0 (2026-10-04; details in `docs/research/2026-10-04-P0-06-phase-0-findings.md` section 1.2):
+
+| Item                                                                          | Why                                                                 | Phase 0 result                                                           |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Puck 0.23 RTL drag-and-drop and inline Arabic editing                         | RTL is undocumented; drag-and-drop was reworked in July–August 2026 | ✅ P0-01 (ADR-0010)                                                      |
+| End-to-end time from an owner edit to the live site                           | Depends on build time and Actions queueing                          | ✅ P0-05: median 3 min 29 s, max 4 min 8 s                               |
+| GitHub Actions minute usage with frequent owner edits                         | Not benchmarked                                                     | ⚠️ P0-05: ~800 of 2,000 free minutes typical, ~1,650 heavy (30 sites)    |
+| Supabase RLS + 2FA (`aal2`) enforcement + storage policies                    | Core of data isolation                                              | ✅ P0-02 on the local stack; hosted run of the HTTP tests still to do    |
+| Worker Custom Domains on customer zones; Worker as Cloudflare for SaaS origin | Core of the domain design                                           | ⚠️ P0-04: documented and supported; not yet proven on a real domain      |
+| DeepL API free-tier limits                                                    | Not confirmed                                                       | ✅ API Free is discontinued; see §8                                      |
+| Turnstile free-plan hostname limit (10 vs 15)                                 | Sources disagree                                                    | ✅ 10 hostnames, 20 widgets per account (Free)                           |
+| `.ae` registrar support for nameserver changes and apex forwarding            | Affects domain paths A and B                                        | ⚠️ P0-04: nameservers fine on paper; apex forwarding over HTTPS unproven |
+| PDPL executive regulations status                                             | Sources disagree                                                    | ⚠️ Still disputed                                                        |
+| Current Supabase, Cloudflare, Resend and GitHub plan limits                   | Pricing changes often                                               | ✅ P0-00 notes (re-check at the launch gate)                             |
 
 ## Appendix B: Key sources
 

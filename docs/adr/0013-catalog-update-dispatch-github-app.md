@@ -1,6 +1,6 @@
 # ADR-0013: The api Worker starts catalog-update with workflow_dispatch, as a GitHub App
 
-- **Status:** Accepted
+- **Status:** Accepted. Confirmed by the P0-05 runs (2026-10-03): the deployed Worker minted App tokens and dispatched 9 times on Workers Free
 - **Date:** 2026-10-02
 - **Deciders:** Muhammad Basith
 - **Evidence:** [`docs/research/2026-10-01-P0-05-owner-change-loop.md`](../research/2026-10-01-P0-05-owner-change-loop.md) sections 3 and 4; [secrets inventory](../runbooks/secrets-inventory.md) section 3 (the open choice this closes)

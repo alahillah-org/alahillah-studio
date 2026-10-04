@@ -1,6 +1,6 @@
 # ADR-0002: Platform: GitHub + Supabase + Cloudflare
 
-- **Status:** Accepted
+- **Status:** Accepted. Confirmed by Phase 0 (2026-10-04): the RLS model, `aal2` staff and storage policies in P0-02 (local stack), the release pipeline in P0-03 and the owner-change loop in P0-05; see `docs/research/2026-10-04-P0-06-phase-0-findings.md`
 - **Date:** 2026-09-29
 - **Evidence:** research report §C, §E; Supabase and Cloudflare pricing and limits checked 2026-09-29 (plan §8)
 

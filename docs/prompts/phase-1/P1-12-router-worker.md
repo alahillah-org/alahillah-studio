@@ -18,6 +18,15 @@ The router Worker serves every customer site and demo reliably and securely: cor
 
 This hardens the P0-03 and P0-04 spike code into production. It's read-only: it never writes KV or R2.
 
+## Inherited from Phase 0 (P0-06, 2026-10-04)
+
+From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md) (section 5) and the spike notes it cites:
+
+- **Do the P0-04 live domain proofs first** (paths A and B, certificate timing, `Host` on SaaS hostnames, wildcard route form): Phase 0 closed with them pending (P0-06 D1).
+- **Reuse** the whole `apps/router/src` design and its tests (P0-03, P0-04 demo gate and redirect pointers).
+- Version skew: keep the previous release's `_next/static` reachable briefly; finalise CSP, HSTS and COOP; decide `X-Release` on live sites; Workers Logs and PDPL (`invocation_logs`); 308 from `…/index.html` (P0-03).
+- Rate-limit `/__demo/unlock` before real customer demos; the SaaS `*/*` route must exclude our own hostnames; the router is deployed twice (production and dev) (P0-04, P0-00).
+
 ## Research first
 
 - [ ] Re-read the P0-03 and P0-04 notes and the domain runbook.

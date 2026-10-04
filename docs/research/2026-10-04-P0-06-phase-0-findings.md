@@ -1,6 +1,6 @@
 # P0-06: Phase 0 findings and go/no-go
 
-Date: 2026-10-04 · Prompt: [P0-06](../prompts/phase-0/P0-06-phase-0-findings.md) · Status: **DRAFT for joint review** by May Phoo Wai and Muhammad Basith. Every decision below is **proposed** until both agree; then the ADR, plan and prompt updates in section 6 are made.
+Date: 2026-10-04 · Prompt: [P0-06](../prompts/phase-0/P0-06-phase-0-findings.md) · Status: **decided** by May Phoo Wai on 2026-10-04 (decisions in section 7); Muhammad Basith confirms by approving PR #20. The section 6 updates are made.
 
 Inputs: the research notes of [P0-00 GitHub](2026-09-29-p0-00-github.md), [P0-00 Supabase/Resend/DeepL](2026-09-29-p0-00-supabase-resend-deepl.md), [P0-00 Cloudflare](2026-09-29-p0-00-cloudflare.md), [P0-01](2026-09-30-P0-01-puck-arabic-editing.md), [P0-02](2026-09-30-P0-02-supabase-security.md), [P0-03](2026-10-01-P0-03-static-release-pipeline.md), [P0-04](2026-10-01-P0-04-domains.md), [P0-05](2026-10-01-P0-05-owner-change-loop.md), ADR-0010 to ADR-0013, and plan §27, §29 and Appendix A.
 
@@ -125,10 +125,14 @@ All spike branches were merged to `main` with tests, so "merge or discard a bran
 - **Phase 1 prompts:** add an "Inherited from Phase 0" section to each prompt in section 5.
 - **`docs/prompts/README.md`:** P0-06 ✅; Phase 1 can start.
 
-## 7. Decisions needed (May and Basith)
+## 7. Decisions (2026-10-04)
 
-- **D1.** Close Phase 0 with P0-04 ⏸ and the domain paths recorded as "go, pending live proof before P1-12"? (Alternative: wait for the test domains and run P0-04 Part 2 first.)
-- **D2.** Keep the 2-minute debounce (median ~3.5 min to live), or 60 s (~2.5 min, more rebuilds and minutes)? ADR-0006 currently says 2 minutes.
-- **D3.** Keep `alahillah-api-dev`'s every-minute cron (it keeps the free dev Supabase project awake) or stop it and blank its `GITHUB_APP_*` vars until P1-05?
-- **D4.** Agree the keep/replace/remove table in section 4.
-- **D5.** When to add a payment method for GitHub Actions (or move to GitHub Team): at the launch gate (ADR-0011), or earlier if monthly minutes pass ~1,500.
+| #   | Question                      | Decision                                                                                                                                                                                                                                   |
+| --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| D1  | Close Phase 0 with P0-04 ⏸?   | **Yes.** Domain paths are "go, pending live proof before P1-12"; P1-12 starts with the P0-04 live proofs                                                                                                                                   |
+| D2  | Debounce                      | **Keep 2 minutes** (median ~3.5 min to live; ADR-0006 unchanged)                                                                                                                                                                           |
+| D3  | `alahillah-api-dev` cron      | **Stopped until P1-05:** no schedule and blank `GITHUB_APP_*` vars in `apps/api/wrangler.jsonc` (takes effect at the next `spike-deploy-api` run). The free dev Supabase project may pause after 7 idle days; resume it from the dashboard |
+| D4  | Spike code (section 4)        | **Accepted** as proposed                                                                                                                                                                                                                   |
+| D5  | GitHub Actions payment method | **At the launch gate** (ADR-0011), or earlier if monthly minutes pass ~1,500                                                                                                                                                               |
+
+Not done here: the prompt's `/doctor prompt-audit` check runs only in an interactive Claude Code terminal; run it there once this is merged.

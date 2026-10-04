@@ -22,6 +22,13 @@ One well-tested library (`@alahillah/engine` + `@alahillah/modules`) that every 
 
 Design files live in `sites/<slug>/` and `templates/<name>/` (plan §11, §13.1). Every app depends on this package, so its correctness and determinism matter more than anything else in Phase 1.
 
+## Inherited from Phase 0 (P0-06, 2026-10-04)
+
+From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md) (section 5) and the spike notes it cites:
+
+- Don't bake the spike's ASCII-only page slugs into the schemas (P0-03).
+- Bilingual text is `{ en, ar }` everywhere (ADR-0007); the editor projects and merges it (ADR-0010, `apps/studio/lib/bilingual`).
+
 ## Research first
 
 - [ ] Zod 4 (add it to the catalog): schema composition, discriminated unions, `z.infer`, error formatting, JSON Schema export (useful for editor tooling), performance.
