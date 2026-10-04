@@ -1,6 +1,6 @@
 # Domain onboarding runbook
 
-Status: **draft from P0-04** (2026-10-01). The steps follow the research in [docs/research/2026-10-01-P0-04-domains.md](../research/2026-10-01-P0-04-domains.md). Timings, and the registrar checks marked _to confirm_, are filled in by the P0-04 live runs. Plan §19 is the design; this page is the procedure.
+Status: **from P0-04** (2026-10-01); the EN/AR customer instructions were reviewed by May Phoo Wai on 2026-10-03. The steps follow the research in [docs/research/2026-10-01-P0-04-domains.md](../research/2026-10-01-P0-04-domains.md). Timings, and the registrar checks marked _to confirm_, are filled in by the P0-04 live runs. Plan §19 is the design; this page is the procedure.
 
 Rules:
 
@@ -88,7 +88,7 @@ Token for the tool: SSL and Certificates **Edit** on the SaaS zone only (Read is
 
 Fill in `{…}` from the domains tool output. Send both languages. In the Arabic text, values (domains, records, links, phone numbers) stay left to right exactly as given: each placeholder there already sits between invisible left-to-right marks (U+200E), so keep them when you paste the value in, and send the Arabic part as right-to-left (`dir="rtl"` in an HTML email). The Arabic version lists the records instead of using a table, because tables in most email clients run left to right.
 
-**Before the first real customer:** confirm the exact Arabic trade name for the signature (here «الأهلّة») against the trade licence, and use that one form everywhere.
+**Signature:** the Arabic trade name is «الأهلة» (confirmed by May Phoo Wai on 2026-10-03, as on the trade licence). Use exactly this form everywhere customers see it.
 
 ### English
 
@@ -147,7 +147,7 @@ Fill in `{…}` from the domains tool output. Send both languages. In the Arabic
 > بعد إضافة السجلات، يستغرق الربط عادةً من بضع دقائق إلى بضع ساعات، وسنؤكد لك عندما يصبح موقعك متاحًا. إذا كان لديك أي استفسار، يمكنك الرد على هذه الرسالة أو الاتصال بنا على ‎{phone}.
 >
 > شكرًا لك،
-> الأهلّة
+> الأهلة
 
 ### Path A version (nameserver change)
 

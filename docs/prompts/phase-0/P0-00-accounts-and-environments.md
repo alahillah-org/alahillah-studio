@@ -128,6 +128,10 @@ Found during P0-00 and deliberately not done here. Each needs its own prompt or 
 - **Cloudflare tokens:** revisit the token split when granular Workers roles (announced 2026-09-15) reach KV and R2.
 - **Human steps still open:** criteria 3 (`wrangler whoami`), 4 (Supabase refs) and 6 (first pull request merged), plus the account setup in `docs/runbooks/environments.md` section 6.
 
+## Status (2026-10-03)
+
+✅ Done. Criteria 1 and 3–6 have evidence in `docs/runbooks/environments.md` section 11 (criterion 3 for both developers, criterion 6 with #2 merged and `validate` passing). Criterion 2 is tracked by the launch gate (ADR-0011).
+
 ## Handoff
 
 - Mark ✅ in `docs/prompts/README.md`. Share the runbook with both developers.
