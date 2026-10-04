@@ -5,12 +5,27 @@
   "type": "module",
   "description": "Design file formats (Zod schemas), loader and upgrade pipeline, snapshot builder, theme tokens.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
-    "typescript": "catalog:"
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "bin": {
+    "validate-designs": "./bin/validate-designs.ts"
+  },
+  "dependencies": {
+    "@alahillah/i18n": "workspace:*",
+    "@alahillah/modules": "workspace:*",
+    "@puckeditor/core": "catalog:",
+    "prettier": "catalog:",
+    "react": "catalog:",
+    "zod": "catalog:"
   }
 }

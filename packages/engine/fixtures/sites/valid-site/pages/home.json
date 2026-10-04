@@ -1,0 +1,69 @@
+{
+  "id": "home",
+  "slug": {
+    "en": "",
+    "ar": ""
+  },
+  "nav": {
+    "en": "Home",
+    "ar": "الرئيسية"
+  },
+  "seo": {
+    "en": {
+      "title": "Sidr Tailoring",
+      "description": "Tailoring in Dubai."
+    },
+    "ar": {
+      "title": "خياطة السدر",
+      "description": "خياطة في دبي."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Hero",
+        "props": {
+          "id": "home-hero",
+          "_v": 1,
+          "title": {
+            "en": "Made to fit",
+            "ar": "مفصّل على مقاسك"
+          },
+          "subtitle": {
+            "en": "",
+            "ar": ""
+          }
+        }
+      },
+      {
+        "type": "ServicesGrid",
+        "props": {
+          "id": "home-featured",
+          "_v": 1,
+          "heading": {
+            "en": "Featured",
+            "ar": "المميزة"
+          },
+          "source": "featured"
+        }
+      },
+      {
+        "type": "ServicesGrid",
+        "props": {
+          "id": "home-suits",
+          "_v": 1,
+          "heading": {
+            "en": "Suits",
+            "ar": "البدلات"
+          },
+          "source": {
+            "category": "suits"
+          }
+        }
+      }
+    ]
+  }
+}

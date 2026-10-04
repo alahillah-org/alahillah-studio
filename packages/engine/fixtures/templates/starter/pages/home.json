@@ -1,0 +1,31 @@
+{
+  "id": "home",
+  "slug": {
+    "en": "",
+    "ar": ""
+  },
+  "nav": {
+    "en": "Home",
+    "ar": "الرئيسية"
+  },
+  "seo": {},
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "ServicesGrid",
+        "props": {
+          "id": "grid",
+          "_v": 1,
+          "heading": {
+            "en": "Services",
+            "ar": "الخدمات"
+          },
+          "source": "all"
+        }
+      }
+    ]
+  }
+}

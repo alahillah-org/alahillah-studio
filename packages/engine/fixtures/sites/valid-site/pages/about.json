@@ -1,0 +1,78 @@
+{
+  "id": "about",
+  "slug": {
+    "en": "about",
+    "ar": "من-نحن"
+  },
+  "nav": {
+    "en": "About",
+    "ar": "من نحن"
+  },
+  "seo": {
+    "en": {
+      "title": "About",
+      "description": "Our story."
+    },
+    "ar": {
+      "title": "من نحن",
+      "description": "قصتنا."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "TextBlock",
+        "props": {
+          "id": "about-story",
+          "_v": 1,
+          "heading": {
+            "en": "Our story",
+            "ar": "قصتنا"
+          },
+          "body": {
+            "en": "Since 1998.",
+            "ar": "منذ عام 1998."
+          }
+        }
+      },
+      {
+        "type": "Gallery",
+        "props": {
+          "id": "about-gallery",
+          "_v": 1,
+          "images": [
+            {
+              "src": "/placeholders/shop.svg",
+              "alt": {
+                "en": "The shop",
+                "ar": "المحل"
+              }
+            },
+            {
+              "src": "/placeholders/suit.svg",
+              "alt": {
+                "en": "A suit"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "TextBlock",
+        "props": {
+          "id": "about-english-only",
+          "_v": 1,
+          "heading": {
+            "en": "Press"
+          },
+          "body": {
+            "en": "Coming soon."
+          }
+        }
+      }
+    ]
+  }
+}

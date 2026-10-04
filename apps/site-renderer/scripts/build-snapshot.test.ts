@@ -117,6 +117,18 @@ describe("readDesign", () => {
     expect(() => readDesign(dir)).toThrow(/does not match its folder/);
   });
 
+  it("accepts the engine's full site.json and ignores the fields it does not use", () => {
+    const full = { ...site, companyId: null, status: "draft", modules: {}, pages: ["home"] };
+    const dir = scratchSite("demo-site", full, { home: {} });
+    expect(readDesign(dir).site).toEqual({
+      schemaVersion: 1,
+      slug: "demo-site",
+      profile: site.profile,
+      locales: site.locales,
+      pages: ["home"],
+    });
+  });
+
   it("refuses page ids that could escape the pages folder", () => {
     const dir = scratchSite("demo-site", { ...site, pages: ["../site"] }, {});
     expect(() => readDesign(dir)).toThrow();

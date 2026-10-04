@@ -1,3 +1,42 @@
-// @alahillah/engine: Design file formats (Zod schemas), loader and upgrade pipeline, snapshot builder, theme tokens.
-// Not implemented yet. Built by prompt P1-02 (see docs/prompts/README.md).
-export {};
+// @alahillah/engine: design file schemas, the snapshot builder, theme tokens and the upgrade
+// pipeline's types (plan §13). This entry point is pure (no Node APIs), so browser and Worker code
+// can import it. The loader and writer, which use the file system, are in "@alahillah/engine/node".
+export { canonicalize, canonicalJson, type Json } from "./canonical-json.ts";
+export * from "./schemas.ts";
+export {
+  buildSnapshot,
+  checkLocalizedText,
+  publishedLocales,
+  resolveLocalized,
+  serializeSnapshot,
+  SNAPSHOT_VERSION,
+  SnapshotError,
+  type BuildSnapshotInput,
+  type ResolvedText,
+  type Snapshot,
+  type SnapshotLocale,
+  type SnapshotPage,
+  type SnapshotSection,
+  type SnapshotService,
+} from "./snapshot.ts";
+export {
+  hostname,
+  localizedText,
+  PAGE_SLUG,
+  pageSlug,
+  phone,
+  SLUG,
+  slug,
+  type LocalizedText,
+} from "./text.ts";
+export * from "./theme.ts";
+export {
+  createSectionRegistry,
+  FILE_UPGRADES,
+  type FileUpgrade,
+  type Props,
+  type RawDesign,
+  type SectionDefinition,
+  type SectionRegistry,
+  type UpgradeStep,
+} from "./upgrades.ts";

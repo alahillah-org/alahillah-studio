@@ -25,6 +25,16 @@ if (ext === ".json" && /^(sites|templates)\//.test(rel)) {
   } catch (error) {
     problems.push(`${rel} is not valid JSON: ${error.message}`);
   }
+  // Then the whole design it belongs to, through the engine's loader (P1-02). Read-only.
+  const validator = path.join(root, "packages", "engine", "bin", "validate-designs.ts");
+  if (problems.length === 0 && existsSync(validator)) {
+    const result = spawnSync(process.execPath, [validator, abs], { cwd: root, encoding: "utf8" });
+    if (result.status !== 0) {
+      problems.push(
+        `Design validation failed for ${rel}:\n${(result.stderr || result.stdout).trim()}`,
+      );
+    }
+  }
 }
 
 const PRETTIER_EXTS = new Set([

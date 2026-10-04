@@ -19,7 +19,9 @@ export const ENGINE_VERSION = "0.0.0-spike-p0-05";
 
 const PAGE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-const siteFileSchema = z.strictObject({
+// site.json follows the engine's full schema (P1-02, checked by `pnpm designs:validate`). This spike
+// reader only needs a few fields and ignores the rest until P1-10 moves it onto the engine.
+const siteFileSchema = z.object({
   schemaVersion: z.literal(1),
   slug: z.string().regex(SITE_SLUG),
   // Checked in full by the snapshot schema below.
