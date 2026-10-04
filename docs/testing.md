@@ -46,7 +46,10 @@ Test titles state behaviour ("the language switch opens the same page in the oth
 - **Platform:** every machine uses `linux/amd64`, matching the GitHub runners. On Apple Silicon, Docker emulates it.
   - If shots come out blank or different, report it with the PNGs.
   - `E2E_DOCKER_PLATFORM=linux/arm64` is for local debugging only. `pnpm e2e:update` refuses to run with it.
-- **Baselines from CI (fallback):** if a laptop and the runner disagree, the runner's output is the reference. In GitHub, open **Actions → e2e → Run workflow**, pick the branch, tick **Rewrite screenshot baselines…**, and run it. Download the `screenshot-baselines` artifact, copy its folders over `apps/*/e2e/__screenshots__/`, review the diff and commit. The workflow never pushes.
+- **Baselines from CI (fallback):** if a laptop and the runner disagree, the runner's output is the reference.
+  1. In GitHub, open **Actions → e2e → Run workflow**, pick the branch, tick **Rewrite screenshot baselines…**, and run it.
+  2. Download the result: `gh run download <run id> --name screenshot-baselines --dir /tmp/baselines`. It holds `<app>/e2e/__screenshots__/…`, without the `apps/` prefix.
+  3. Copy it over the repository's `apps/` folder (`cp -R /tmp/baselines/. apps/`), review every changed PNG and commit. The workflow never pushes.
 - **Upgrading Playwright:** bump the catalog version and `image.ts` (tag and digest) together. `image.test.ts` fails if they differ. Then run `pnpm e2e:update`.
 - **Keep baselines few:** one full-page shot per page type, locale and size. Until P1-03 self-hosts the approved fonts, Arabic renders in the image's fallback font.
 
