@@ -133,9 +133,12 @@ select set_eq(
     'fail_catalog_update_claim(uuid)',
     'catalog_update_begin(text,text,bigint)',
     'catalog_update_finish(text,bigint,text,text,bigint,jsonb)',
-    'catalog_update_fail(text,bigint)'
+    'catalog_update_fail(text,bigint)',
+    'catalog_update_alerts(integer)',
+    'form_site(text,text)',
+    'purge_test_requests()'
   ],
-  'service_role can execute only the check helpers, submit_request, the purge and its confirmation, the transitions and the catalog-update functions'
+  'service_role can execute only the check helpers, submit_request, the purges and the photo confirmation, the transitions, the catalog-update functions and the Worker''s form lookup'
 );
 
 -- security definer functions in public are RPC endpoints with the owner's rights: exactly these.
@@ -155,7 +158,10 @@ select set_eq(
     'fail_catalog_update_claim(uuid)',
     'catalog_update_begin(text,text,bigint)',
     'catalog_update_finish(text,bigint,text,text,bigint,jsonb)',
-    'catalog_update_fail(text,bigint)'
+    'catalog_update_fail(text,bigint)',
+    'catalog_update_alerts(integer)',
+    'form_site(text,text)',
+    'purge_test_requests()'
   ],
   'the security definer functions in public are exactly the reviewed RPCs'
 );

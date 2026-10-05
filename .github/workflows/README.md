@@ -9,7 +9,8 @@
 | `spike-release.yml`, `spike-rollback.yml`, `spike-deploy-router.yml`: P0-03 spike (dev account only), replaced by P1-11/P1-12                                           | 🟨 Spike   | P0-03           |
 | `spike-demo-gate.yml`: P0-04 spike, puts the demo password on the P0-03 test hostname (or removes it) and checks a real unlock against the Workers CPU limit            | 🟨 Spike   | P0-04           |
 | `catalog-update.yml`: P0-05 spike, rebuilds the live design commit with the latest catalog; started by the api Worker cron (GitHub App)                                 | 🟨 Spike   | P0-05           |
-| `spike-deploy-api.yml`, `spike-dev-db.yml`: P0-05 spike, deploy `alahillah-api-dev`; seed the P0-05 test site on the dev Supabase project                               | 🟨 Spike   | P0-05           |
+| `spike-dev-db.yml`: P0-05 spike, seed the P0-05 test site on the dev Supabase project                                                                                   | 🟨 Spike   | P0-05           |
+| `deploy-api.yml`: deploy the api Worker to dev after `validate` passes on `main`; production by hand, fails closed until the launch gate (`docs/runbooks/workers.md`)   | ✅ Active  | P1-05           |
 | `demo.yml`: build a demo release for changed sites on branch pushes                                                                                                     | ⬜ Planned | P1-11           |
 | `publish.yml`: build production, screenshot check, switch the live pointer                                                                                              | ⬜ Planned | P1-11           |
 | `rollback.yml`: switch the live pointer to an earlier release                                                                                                           | ⬜ Planned | P1-11           |

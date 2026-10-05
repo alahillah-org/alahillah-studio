@@ -7,12 +7,12 @@
 | Suggested model | Sonnet                                                        |
 | Size            | M                                                             |
 | Plan references | §15.1, §16, §20.3, §22, §23                                   |
-| ADRs            | ADR-0006                                                      |
+| ADRs            | ADR-0006, ADR-0015                                            |
 | Reviewers       | security-reviewer (uploads), rtl-i18n-reviewer, code-reviewer |
 
 ## Goal
 
-One set of bilingual, mobile-friendly editors for service categories and services, including photo upload and a Translate button, used by both the studio (staff) and the portal (owners).
+One set of bilingual, mobile-friendly editors for service categories and services, including photo upload, used by both the studio (staff) and the portal (owners). There is no Translate button in Phase 1: people write the Arabic (ADR-0015).
 
 ## Context
 
@@ -34,16 +34,13 @@ Owners edit data, not design (ADR-0006). The same components must work with a st
 ### Must
 
 - In `packages/ui/src/catalog/`:
-  - `CategoryList`, `CategoryForm`, `ServiceList`, `ServiceForm`, `PhotoPicker`, `TranslateButton`;
+  - `CategoryList`, `CategoryForm`, `ServiceList`, `ServiceForm`, `PhotoPicker`;
   - data access through `@alahillah/data` repositories;
   - validation mirroring the DB (Zod).
 - Service fields: name, short description, body (plain text with paragraphs in Phase 1), price label (all `{en, ar}`), category, photo, featured, visible, sort order.
 - **Reorder:** keyboard-accessible, persisted.
 - **Soft delete with undo** (toast), and a "recently removed" view for 30 days.
-- **Translate:**
-  - calls `/v1/translate` (P1-05) with the user's JWT;
-  - fills the empty Arabic field as a draft, visually marked "machine translated: please check";
-  - never overwrites existing Arabic without confirmation.
+- **Arabic fields:** each Arabic input shows the English text underneath as a read-only "EN: …" reference line, so whoever writes the Arabic sees what to translate. No machine translation (ADR-0015).
 - **Missing Arabic:** the item shows a warning badge ("Hidden on Arabic site until the Arabic name is added").
 - **Photos:**
   - JPEG, PNG and WebP only;
@@ -66,13 +63,13 @@ Owners edit data, not design (ADR-0006). The same components must work with a st
 
 1. Staff can manage any company's catalog (with `aal2`). An owner session (tested via a portal harness page) can manage only its own. Cross-company attempts fail at RLS and the UI shows the error.
 2. Upload rejects wrong types (by magic bytes, not extension) and oversized files. Accepted uploads land in `companies/<id>/`.
-3. Translate fills an empty Arabic field and asks before overwriting.
+3. Every Arabic input shows its English text as an "EN: …" reference line.
 4. Reorder works with the keyboard. Soft delete + undo works. The missing-Arabic warning shows.
 5. E2E in EN and AR at 360 and 1280. rtl-i18n and security reviewers: "Ready" / "Safe to merge".
 
 ## Tests to write
 
-- Unit: validation, file sniffing, translate merge logic. E2E: CRUD, reorder, upload, translate (mocked), cross-company denial.
+- Unit: validation, file sniffing. E2E: CRUD, reorder, upload, the EN reference line, cross-company denial.
 
 ## Out of scope
 

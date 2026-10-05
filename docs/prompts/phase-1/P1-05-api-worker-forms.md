@@ -10,6 +10,8 @@
 | ADRs            | ADR-0002, ADR-0006               |
 | Reviewers       | security-reviewer, code-reviewer |
 
+> **Scope change (2026-10-05, Muhammad Basith):** the translate endpoint (`POST /v1/translate`, the DeepL plan choice and acceptance criterion 3) is **deferred**: Arabic is written by people in Phase 1. [ADR-0015](../../adr/0015-arabic-written-by-people-translate-deferred.md) records it, and a later prompt adds a translate helper. See the [research note](../../research/2026-10-05-P1-05-api-worker.md), "Decisions".
+
 ## Goal
 
 A secure, production-ready `api` Worker that accepts enquiry and quote submissions from customer sites, offers a staff/owner-only translate endpoint, and runs the scheduled jobs (rebuild trigger, outbox retry, purges).

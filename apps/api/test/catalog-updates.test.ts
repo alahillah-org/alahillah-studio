@@ -1,3 +1,4 @@
+import { RpcError, type Rpc } from "@alahillah/data/server";
 import { describe, expect, it } from "vitest";
 import {
   createDispatcher,
@@ -7,7 +8,6 @@ import {
 } from "../src/catalog-updates";
 import type { CatalogUpdateConfig } from "../src/config";
 import { GitHubError } from "../src/github";
-import { SupabaseError, type Supabase } from "../src/supabase";
 
 const SHA_A = "a".repeat(40);
 const SHA_B = "b".repeat(40);
@@ -17,10 +17,10 @@ type RpcCall = { fn: string; args: Record<string, unknown> };
 /** A fake database: the claim answers with `claimed`; every call is recorded. */
 function fakeSupabase(claimed: unknown, failOn: string[] = []) {
   const calls: RpcCall[] = [];
-  const supabase: Supabase = {
+  const supabase: Rpc = {
     async rpc(fn, args) {
       calls.push({ fn, args: args as Record<string, unknown> });
-      if (failOn.includes(fn)) throw new SupabaseError(fn, 503, "PGRST002", "schema cache");
+      if (failOn.includes(fn)) throw new RpcError(fn, 503, "PGRST002", "schema cache");
       if (fn === "claim_due_catalog_updates") return claimed;
       return true;
     },

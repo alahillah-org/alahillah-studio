@@ -14,10 +14,10 @@ import {
   mintInstallationToken,
   type Fetch,
 } from "./github";
+import type { Rpc } from "@alahillah/data/server";
 import type { CatalogUpdateConfig } from "./config";
-import type { Supabase } from "./supabase";
 
-/** The only schedule in wrangler.jsonc (env.dev). `controller.cron` must match it exactly. */
+/** The per-minute schedule (CRONS in scheduled.ts). `controller.cron` must match it exactly. */
 export const CATALOG_UPDATE_CRON = "* * * * *";
 
 /** Sites dispatched per tick; Workers Free allows 50 subrequests (2 per site plus 2 per tick). */
@@ -75,7 +75,7 @@ function parseClaims(value: unknown): { valid: ClaimedSite[]; invalid: string[] 
 }
 
 export async function runCatalogUpdates(deps: {
-  supabase: Supabase;
+  supabase: Rpc;
   dispatcher: Dispatcher;
   log: (entry: LogEntry) => void;
 }): Promise<TickSummary> {

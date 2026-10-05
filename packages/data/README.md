@@ -4,10 +4,10 @@ Supabase client factories, generated database types, typed repositories and the 
 
 ## Entries
 
-| Import                   | For                                           | What                                                                                                                        |
-| ------------------------ | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `@alahillah/data`        | portal, studio, api Worker                    | `createBrowserClient(url, publishableKey)`, repositories, schemas, types. Browser-safe. Refuses a secret key                |
-| `@alahillah/data/server` | **api Worker and CI only** (CLAUDE.md rule 5) | `createServerClient(url, secretKey)`: bypasses RLS, no session, non-browser User-Agent. Refuses a publishable key and a DOM |
+| Import                   | For                                           | What                                                                                                                                                                                                                                                                       |
+| ------------------------ | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@alahillah/data`        | portal, studio, api Worker                    | `createBrowserClient(url, publishableKey)`, repositories, schemas, types. Browser-safe. Refuses a secret key                                                                                                                                                               |
+| `@alahillah/data/server` | **api Worker and CI only** (CLAUDE.md rule 5) | `createServerClient(url, secretKey)`: bypasses RLS, no session, non-browser User-Agent. Refuses a publishable key and a DOM. `createServerRpc` and `createServerStorage` (P1-05): the same rules over plain `fetch`, for the api Worker, which must not bundle supabase-js |
 
 The server entry is kept out of browsers three ways:
 
@@ -34,6 +34,7 @@ Every function takes a `DataClient` and runs as that session, so row-level secur
 - Localized text drops a blank language: a blank Arabic name hides the item on the Arabic site.
 - Optional localized fields become `null` when both languages are blank.
 - `submitRequestBody` mirrors `submit_request` for the api Worker (P1-05): the visitor's fields only. It refuses a body that names `site_id`, `company_id` or `is_test`. The Worker derives the site from the Origin and test mode from the hostname, then builds the call with `submitRequestArgs(body, { siteId, isTest })`. The database also forces test mode for a site in demo mode.
+- `requestReference({ type, number, isTest })` gives the reference everyone quotes (P1-05): `EQ-0042`, `QT-0042`, `TEST-QT-0003`. The same string in both languages; inside Arabic text show it in `<bdi dir="ltr">`. `submit_request` returns `request_is_test` so the reference follows what was stored.
 - `photoCreate`, `photoUpdate` and `photoPath` mirror the `photos` checks for the P1-08 uploader. Keys are `companies/<company id>/<file>.<jpg|jpeg|png|webp|avif>` with a lower-case extension, and focal points have at most three decimals.
 - Compile-time checks tie each schema to the generated `TablesInsert`/`TablesUpdate` types. Value sets such as statuses are checked by tests.
 

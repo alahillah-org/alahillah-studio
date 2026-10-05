@@ -48,8 +48,7 @@ From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md)
 - **Bilingual editing** per ADR-0010:
   - locale switch in the header;
   - canvas iframe with `lang`/`dir`, theme variables and the font pair;
-  - Arabic inputs with "EN: …" reference lines;
-  - Translate buttons (P1-08).
+  - Arabic inputs with "EN: …" reference lines (no Translate buttons in Phase 1, ADR-0015).
 - Viewports 360 / 768 / 1280.
 - Header and footer locked (Puck permissions) except their settings.
 - **Pages panel:** add, rename, reorder, delete pages; slugs per locale (validated, unique); SEO title and description per locale with length hints.

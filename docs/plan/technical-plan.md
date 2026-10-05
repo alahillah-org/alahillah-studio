@@ -88,27 +88,27 @@ What each module contains:
 
 ## 5. Decision Log
 
-| Area                  | Decision                                                                                                            |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Architecture          | Own studio built on an embeddable editor; site designs are JSON documents                                           |
-| Where the studio runs | **Locally on each developer's laptop**; not hosted                                                                  |
-| Designs and templates | **GitHub repository**, together with the code                                                                       |
-| Business data         | **Supabase Pro, Frankfurt (eu-central-1)**: companies, services, products, categories, requests, logins, photos     |
-| Websites and domains  | **Cloudflare**: Workers, KV, R2, Cloudflare for SaaS, Turnstile                                                     |
-| Build and publish     | **GitHub Actions**: validate, demo, publish, rollback, catalog update, rebuild                                      |
-| Visual editor         | Puck (`@puckeditor/core`, MIT), exact version pinned (0.23.x)                                                       |
-| Publishing            | Static build for every demo or production version; rollback by switching pointers                                   |
-| Login                 | **Supabase Auth**: owners use email one-time codes; staff use password + authenticator-app 2FA                      |
-| Owner access          | **My Business portal**: requests inbox + services, products and categories editing (data only, not design)          |
-| Owner changes         | Saved to Supabase, then the site **rebuilds automatically** with the same design version (live in minutes)          |
-| Forms                 | Cloudflare Worker (spam checks) → one Supabase database function (single transaction)                               |
-| Template model        | Folder copy in git + catalog seed copied into Supabase; template history = git history                              |
-| Component versioning  | Version number per section, upgrade functions, side-by-side redesigns, explicit per-site upgrade                    |
-| Regression gate       | Playwright screenshots of live sites × EN/AR × mobile/desktop                                                       |
-| Modules               | Code registry + per-site module list (no feature-flag service)                                                      |
-| Notifications         | Email first; Web Push in Phase 2; WhatsApp click-to-chat (`wa.me`) buttons throughout                               |
-| Arabic                | Logical Tailwind classes, next-intl, shared layout with `{en, ar}` text, missing Arabic hides the item or page      |
-| Roadmap               | **Sell first**: Phase 1 targets the first 3–5 paying customers; later modules are built when customers pay for them |
+| Area                  | Decision                                                                                                                                                       |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Architecture          | Own studio built on an embeddable editor; site designs are JSON documents                                                                                      |
+| Where the studio runs | **Locally on each developer's laptop**; not hosted                                                                                                             |
+| Designs and templates | **GitHub repository**, together with the code                                                                                                                  |
+| Business data         | **Supabase Pro, Frankfurt (eu-central-1)**: companies, services, products, categories, requests, logins, photos                                                |
+| Websites and domains  | **Cloudflare**: Workers, KV, R2, Cloudflare for SaaS, Turnstile                                                                                                |
+| Build and publish     | **GitHub Actions**: validate, demo, publish, rollback, catalog update, rebuild                                                                                 |
+| Visual editor         | Puck (`@puckeditor/core`, MIT), exact version pinned (0.23.x)                                                                                                  |
+| Publishing            | Static build for every demo or production version; rollback by switching pointers                                                                              |
+| Login                 | **Supabase Auth**: owners use email one-time codes; staff use password + authenticator-app 2FA                                                                 |
+| Owner access          | **My Business portal**: requests inbox + services, products and categories editing (data only, not design)                                                     |
+| Owner changes         | Saved to Supabase, then the site **rebuilds automatically** with the same design version (live in minutes)                                                     |
+| Forms                 | Cloudflare Worker (spam checks) → one Supabase database function (single transaction)                                                                          |
+| Template model        | Folder copy in git + catalog seed copied into Supabase; template history = git history                                                                         |
+| Component versioning  | Version number per section, upgrade functions, side-by-side redesigns, explicit per-site upgrade                                                               |
+| Regression gate       | Playwright screenshots of live sites × EN/AR × mobile/desktop                                                                                                  |
+| Modules               | Code registry + per-site module list (no feature-flag service)                                                                                                 |
+| Notifications         | Email first; Web Push in Phase 2; WhatsApp click-to-chat (`wa.me`) buttons throughout                                                                          |
+| Arabic                | Logical Tailwind classes, next-intl, shared layout with `{en, ar}` text, missing Arabic hides the item or page; Arabic written by people in Phase 1 (ADR-0015) |
+| Roadmap               | **Sell first**: Phase 1 targets the first 3–5 paying customers; later modules are built when customers pay for them                                            |
 
 ## 6. System Architecture
 
@@ -131,7 +131,7 @@ flowchart LR
         Router["Site router Worker"]
         KV[("KV<br/>hostname to live build")]
         Sites[("R2<br/>site builds")]
-        Api["API Worker<br/>forms · translate · rebuild trigger"]
+        Api["API Worker<br/>forms · cron jobs · rebuild trigger"]
         Portal["My Business portal"]
     end
 
@@ -160,7 +160,7 @@ The system has six parts:
 2. **GitHub repository and Actions**: code, templates and designs. Branches get demo builds, and publishing, rollback and catalog updates are automated workflows.
 3. **Supabase**: all business data, logins and photos.
 4. **Site router** (Cloudflare Worker): maps each hostname to that site's live build in R2 and serves the files.
-5. **API Worker** (Cloudflare): receives form submissions, runs translation requests and scheduled jobs, and triggers site rebuilds after owner changes.
+5. **API Worker** (Cloudflare): receives form submissions, runs scheduled jobs, and triggers site rebuilds after owner changes. Machine translation is deferred (ADR-0015).
 6. **My Business portal** (Cloudflare static app): owners manage requests, services and products. It talks to Supabase directly, protected by row-level security.
 
 **There is no application server for us to maintain.** Customer sites are static files. The only public code is two small Workers and a static portal app. The studio never runs on the internet.
@@ -169,31 +169,31 @@ The system has six parts:
 
 Versions are as of 29 September 2026.
 
-| Area                 | Technology                                                                         | Notes                                                                    |
-| -------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Language             | TypeScript                                                                         | Whole codebase                                                           |
-| Monorepo             | pnpm + Turborepo                                                                   | Apps and shared packages                                                 |
-| Local studio         | Next.js 16.3.x, React 19.2, Node 24 LTS                                            | Runs only on `localhost`; never deployed                                 |
-| Visual editor        | Puck 0.23.x                                                                        | Pin exact version; upgrade quarterly behind the regression gate          |
-| Site renderer        | Next.js 16.3.x static export (`output: 'export'`)                                  | Built in GitHub Actions; produces plain HTML/CSS/JS                      |
-| Styling              | Tailwind CSS 4.3                                                                   | Logical utilities (`ms-`, `pe-`, `text-start`, `inset-s-`)               |
-| Portal and studio UI | shadcn/ui with `rtl: true`                                                         | Radix wrapped in `DirectionProvider`                                     |
-| My Business portal   | React + Vite single-page app (installable PWA)                                     | Hosted on Cloudflare; talks to Supabase with `supabase-js`               |
-| Database             | **Supabase Pro** (PostgreSQL), Frankfurt                                           | Row-level security on every exposed table                                |
-| Migrations and types | Supabase CLI (SQL migrations, including RLS policies) + generated TypeScript types | Migrations live in the repo and run from CI                              |
-| Login                | **Supabase Auth**                                                                  | Owners: email one-time code. Staff: password + TOTP 2FA, enforced in RLS |
-| Photos               | **Supabase Storage**                                                               | Per-company folders with storage policies                                |
-| Validation           | Zod 4                                                                              | Shared by studio, CI, renderer, API Worker and portal                    |
-| i18n                 | next-intl 4 (studio, renderer); `use-intl` (portal)                                | `/en` and `/ar` routes                                                   |
-| API Worker           | Hono on Cloudflare Workers                                                         | Forms, translate, cron jobs, rebuild trigger                             |
-| Edge                 | Cloudflare Workers + KV + R2 + Cloudflare for SaaS                                 | Hostname routing, SSL, headers, demo protection                          |
-| CI/CD                | GitHub Actions + Wrangler + Supabase CLI                                           | Validation, builds, publishing, migrations, backups                      |
-| Email                | Resend + React Email                                                               | EN/AR templates                                                          |
-| Machine translation  | DeepL API (Arabic supported since January 2024)                                    | "Translate" button in the studio and portal; drafts only                 |
-| Spam protection      | Cloudflare Turnstile + honeypot + rate limiting                                    | Server-side verification always                                          |
-| Testing              | Vitest + Playwright + RLS policy tests                                             | Unit, integration, E2E, screenshot comparison                            |
-| Git hooks            | lefthook                                                                           | Format JSON, validate files, block secrets before commit                 |
-| Monitoring           | Sentry + an uptime checker + Cloudflare analytics + Supabase logs                  | Errors, uptime per live hostname                                         |
+| Area                 | Technology                                                                         | Notes                                                                      |
+| -------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Language             | TypeScript                                                                         | Whole codebase                                                             |
+| Monorepo             | pnpm + Turborepo                                                                   | Apps and shared packages                                                   |
+| Local studio         | Next.js 16.3.x, React 19.2, Node 24 LTS                                            | Runs only on `localhost`; never deployed                                   |
+| Visual editor        | Puck 0.23.x                                                                        | Pin exact version; upgrade quarterly behind the regression gate            |
+| Site renderer        | Next.js 16.3.x static export (`output: 'export'`)                                  | Built in GitHub Actions; produces plain HTML/CSS/JS                        |
+| Styling              | Tailwind CSS 4.3                                                                   | Logical utilities (`ms-`, `pe-`, `text-start`, `inset-s-`)                 |
+| Portal and studio UI | shadcn/ui with `rtl: true`                                                         | Radix wrapped in `DirectionProvider`                                       |
+| My Business portal   | React + Vite single-page app (installable PWA)                                     | Hosted on Cloudflare; talks to Supabase with `supabase-js`                 |
+| Database             | **Supabase Pro** (PostgreSQL), Frankfurt                                           | Row-level security on every exposed table                                  |
+| Migrations and types | Supabase CLI (SQL migrations, including RLS policies) + generated TypeScript types | Migrations live in the repo and run from CI                                |
+| Login                | **Supabase Auth**                                                                  | Owners: email one-time code. Staff: password + TOTP 2FA, enforced in RLS   |
+| Photos               | **Supabase Storage**                                                               | Per-company folders with storage policies                                  |
+| Validation           | Zod 4                                                                              | Shared by studio, CI, renderer, API Worker and portal                      |
+| i18n                 | next-intl 4 (studio, renderer); `use-intl` (portal)                                | `/en` and `/ar` routes                                                     |
+| API Worker           | Hono on Cloudflare Workers                                                         | Forms, cron jobs, rebuild trigger                                          |
+| Edge                 | Cloudflare Workers + KV + R2 + Cloudflare for SaaS                                 | Hostname routing, SSL, headers, demo protection                            |
+| CI/CD                | GitHub Actions + Wrangler + Supabase CLI                                           | Validation, builds, publishing, migrations, backups                        |
+| Email                | Resend + React Email                                                               | EN/AR templates                                                            |
+| Machine translation  | None in Phase 1 (ADR-0015): people write the Arabic                                | A translate helper later, provider chosen then (DeepL, Workers AI, Claude) |
+| Spam protection      | Cloudflare Turnstile + honeypot + rate limiting                                    | Server-side verification always                                            |
+| Testing              | Vitest + Playwright + RLS policy tests                                             | Unit, integration, E2E, screenshot comparison                              |
+| Git hooks            | lefthook                                                                           | Format JSON, validate files, block secrets before commit                   |
+| Monitoring           | Sentry + an uptime checker + Cloudflare analytics + Supabase logs                  | Errors, uptime per live hostname                                           |
 
 Keep it a modular monolith inside one monorepo. Do not introduce microservices.
 
@@ -207,7 +207,6 @@ Keep it a modular monolith inside one monorepo. Do not introduce microservices.
 | Cloudflare for SaaS     | Custom hostnames + SSL                                  | $0 for the first 100 hostnames, then $0.10 each                                           |
 | Cloudflare Turnstile    | Spam protection                                         | $0                                                                                        |
 | Resend                  | Transactional email                                     | $0 up to 100 emails/day; $20 Pro when needed                                              |
-| DeepL API               | Translate button                                        | $0 (Developer, tiny limit) or about $26 (Growth); see note below                          |
 | GitHub                  | Repository + Actions                                    | $0 on Free until launch (ADR-0011); then Team ($4/user), or extra Actions minutes         |
 | Domains                 | Agency domain + separate preview domain                 | ~$15–40 per year each                                                                     |
 | **Total**               |                                                         | **About $38/month at launch; about $58–68/month** with Resend Pro and extra build minutes |
@@ -219,11 +218,11 @@ Keep it a modular monolith inside one monorepo. Do not introduce microservices.
 
 Switch both to paid plans before the first site goes live.
 
-**DeepL (checked 2026-09-29).** The "API Free" plan can no longer be purchased. New accounts get "API Developer": 1,000,000 characters **in total** (never reset), no personal data allowed, and DeepL may store the text. "API Growth" is about $26/month (third-party price, unconfirmed) and deletes texts immediately. P1-05 chooses the plan, and the Translate button must only ever send catalog text, never form submissions.
+**Machine translation (ADR-0015).** None in Phase 1: people write the Arabic. If a translate helper comes later: DeepL's "API Free" can no longer be purchased; "API Developer" has 1,000,000 characters **in total** (never reset), no personal data allowed, and DeepL may store the text; "API Growth" is about €29.75/month (€285.60/year, EUR list price) and deletes texts immediately (P1-05 research note section 5). Never send form submissions or personal data to a translation service.
 
 **GitHub.** Branch protection on a private repository needs GitHub Team, and required reviewers on environments need Enterprise Cloud (for a private repository). We stay on Free until launch and apply the ruleset at the launch gate (ADR-0011). Team adds about $8/month from the gate.
 
-**Launch total.** With GitHub Team the launch total is about $38/month, and about $64/month if DeepL Growth is needed. The second Cloudflare account (ADR-0012) is free.
+**Launch total.** With GitHub Team the launch total is about $38/month. The second Cloudflare account (ADR-0012) is free.
 
 **Region and data.** Supabase has no Middle East region, so business data is stored in Frankfurt (see §20). Visitors are not affected: sites are served from Cloudflare's Dubai and Fujairah locations.
 
@@ -263,7 +262,7 @@ apps/
                    frozen snapshot                                     (GitHub Actions)
   router/          Cloudflare Worker: hostname routing, headers, redirects,
                    demo protection                                     (Cloudflare)
-  api/             Cloudflare Worker: forms, translate, cron jobs,
+  api/             Cloudflare Worker: forms, cron jobs,
                    rebuild trigger                                     (Cloudflare)
   portal/          React + Vite PWA: My Business portal for owners
                    and staff                                           (Cloudflare)
@@ -523,7 +522,7 @@ Phase 2 adds booking, product grid, product detail, category and search sections
 
 - The canvas renders the **active language** with the correct `lang` and `dir` on the iframe.
 - A language switch in the toolbar changes between EN and AR.
-- Arabic inputs show an **"EN: …" reference line** underneath, plus a **Translate** button that fills a draft.
+- Arabic inputs show an **"EN: …" reference line** underneath. There is no Translate button in Phase 1 (ADR-0015): our team writes the Arabic.
 - Each page shows a completeness badge per language.
 - The studio interface itself stays in English.
 - Two ways to store bilingual text are prototyped in Phase 0; pick the better one:
@@ -546,7 +545,7 @@ One installable web app at `portal.<agency>.ae`, in English and Arabic, for phon
 **Rules**
 
 - **Owners edit data, not design.** Layout, colors and sections stay with our team.
-- Every item has **English and Arabic** fields. The **Translate** button fills Arabic as a draft for the owner to check. An item without an Arabic name is hidden on the Arabic site until it's filled.
+- Every item has **English and Arabic** fields. Owners write the Arabic themselves or ask us (no machine translation in Phase 1, ADR-0015). An item without an Arabic name is hidden on the Arabic site until it's filled.
 - **Photos:** checked for type and size, stored in the company's own folder, and resized automatically at build time.
 - **Removal:** removed items are hidden first and permanently deleted after 30 days, so mistakes can be undone.
 - Every change is recorded in an **activity log** (who, what, when).
@@ -629,7 +628,7 @@ All site workflows use a concurrency group per site, so two builds of the same s
 ### 18.4 Owner changes → website
 
 1. The owner saves a change in the portal. Supabase marks the site as **changes pending**.
-2. Every minute, a scheduled job in the API Worker looks for sites whose last change was more than 2 minutes ago. The wait groups several quick edits into one rebuild.
+2. Every minute, a scheduled job in the API Worker looks for sites whose last change was more than 2 minutes ago. The wait groups several quick edits into one rebuild. A site gets at most 20 rebuilds in 24 hours; later edits wait for the next window (P1-05).
 3. It triggers the **catalog-update** workflow for those sites.
 4. The site rebuilds with the **same design version** that is live, so only services and products change. Design work in progress on a branch is never published by accident.
 5. The portal shows "Website updated" when it's live, typically within **3–4 minutes of the last edit** (P0-05: median 3 min 29 s, max 4 min 8 s over 5 runs; about 2.4 minutes of it is the debounce and the cron tick). Each rebuild costs 1–2 Actions minutes: about 510 a month for 30 sites at typical use, about 800 of the 2,000 free minutes with the developers' `validate` runs.
@@ -681,17 +680,17 @@ On the Cloudflare for SaaS zone the router runs on a `*/*` route, so our own hos
 
 Static sites post to `https://api.<agency>.ae/v1/forms/{type}`. The API Worker:
 
-1. Checks the `Origin` header against the site's registered hostnames. Demo hostnames are forced into test mode.
-2. Checks the honeypot field and a minimum fill time.
-3. Verifies the Cloudflare Turnstile token on the server. Tokens are single-use and valid for 300 seconds.
-4. Applies rate limits per IP and per site.
-5. Validates with the module's Zod schema.
+1. Checks the `Origin` header against the site's registered hostnames, and that the form's module is on. Demo hostnames are forced into test mode. A per-IP rate limit runs first, so made-up origins never reach the database (P1-05).
+2. Checks the honeypot field and a minimum fill time (a duration the page measures, so the visitor's clock doesn't matter).
+3. Validates with the module's Zod schema, before Turnstile, so a typo doesn't spend the visitor's single-use token (P1-05).
+4. Verifies the Cloudflare Turnstile token on the server, with the secret of the site's widget group (`sites.turnstile_group`). The answer's hostname must be exactly the form's host, so a token from another customer's site in the same widget is refused. Tokens are single-use and valid for 300 seconds.
+5. Applies the per-site rate limit (Cloudflare's Rate Limiting binding: per location, approximate).
 6. Calls the database function `submit_request(...)`, which in **one transaction**:
    - checks order prices against the live release's price list;
    - assigns the per-site number;
    - inserts the request, its details and the first status event;
    - queues notifications.
-7. Returns a confirmation number. The site shows a bilingual thank-you message with a WhatsApp follow-up link.
+7. Returns the request's reference (`QT-0042`, `TEST-EQ-0003` for a test) and a bilingual thank-you. The site shows it with a WhatsApp follow-up link. Every submission to the development Worker is a test (P1-05).
 
 The static sites never talk to Supabase directly. Only the Worker holds the server key, stored as a Cloudflare secret.
 
@@ -754,7 +753,7 @@ push_subscriptions(id, user_id, endpoint, keys jsonb, created_at)          -- Ph
   - agency staff need a 2FA session (`aal2`) to access all companies.
 - Operational tables (`site_releases`, `notification_outbox`, counters) are written only by database functions or CI, never directly by the portal.
 - Order items **copy** name, SKU, price and quantity. Later product edits never change past orders.
-- Request numbers per company and type (for example `BK-0042`) come from `request_counters`, inside `submit_request`. Sequences leave gaps. Test submissions have their own numbers, so a company's first real request is number 1 (ADR-0014).
+- Request numbers per company and type come from `request_counters`, inside `submit_request`. Everyone quotes a request by its **reference**: the type's two-letter code and at least four digits (`EQ-0042` enquiry, `QT-0042` quote, `BK-0042` booking from P2-01), with `TEST-` in front for a test submission. It is the same string in both languages, shown in a left-to-right isolate inside Arabic text (`requestReference` in `@alahillah/data`, P1-05). Sequences leave gaps. Test submissions have their own numbers, so a company's first real request is number 1 (ADR-0014).
 - Every status change goes through `set_request_status`, which checks the module registry's transitions and adds a `request_events` row; every catalog change adds an `activity_log` row (a trigger, in the same transaction).
 - Removed catalog items (`deleted_at`, stamped by the database) are deleted by `purge_deleted_catalog_items()` after 30 days. A deleted photo's Storage key stays queued until the api Worker deletes the file and confirms it (`confirm_photo_files_deleted`).
 - A site in `demo` mode takes only test submissions: `submit_request` stores them with `is_test = true` whatever the caller passes, so no demo can number a real request or alert a real owner.
@@ -776,10 +775,13 @@ The module registry (`@alahillah/modules`) is the definition; the database mirro
 
 ### 20.5 Scheduled jobs (API Worker cron)
 
-- Trigger catalog-update builds for sites with pending changes (every minute).
-- Retry failed notifications (every 5 minutes).
+- Trigger catalog-update builds for sites with pending changes (every minute), at most 20 per site in 24 hours.
+- Retry failed notifications (every 5 minutes; the sender arrives in P1-13).
 - Permanently delete catalog items removed more than 30 days ago, then delete the queued photo files through the Storage API and confirm them (daily).
-- Purge personal data past the retention period (daily).
+- Delete test submissions (demos, test mode) older than 7 days, and report sites whose catalog builds failed 3 times in a row or hit the cap (daily, P1-05).
+- Purge personal data past the retention period (daily; P2-06).
+
+Each job has its own cron trigger (`* * * * *`, `*/5 * * * *`, `0 23 * * *`, which is 03:00 in Dubai). Runbook: `docs/runbooks/workers.md`.
 
 ## 21. Notifications
 
@@ -814,7 +816,7 @@ Rules:
 - One shared section tree per page, with `{en, ar}` text fields. Layout is built once.
 - Each language has its own status, slugs and SEO fields.
 - **Missing Arabic hides the Arabic page or item. It never falls back to English.**
-- Machine translation (DeepL) is a **draft helper**. Our team marks site texts `reviewed` before Arabic publishes. Owners are responsible for the Arabic of their own services and products. Keep a glossary per customer.
+- **People write the Arabic** in Phase 1 (ADR-0015): our team for site texts, owners (or our team, on request) for services and products. Our team marks site texts `reviewed` before Arabic publishes. Owners are responsible for the Arabic of their own services and products. Keep a glossary per customer.
 
 **Typography** (curated pairs; no free font choice)
 
@@ -841,7 +843,7 @@ Rules:
 - **Publishing:** only through GitHub Actions. The Cloudflare token and Supabase server key live in GitHub's secret settings.
 - **GitHub:** both developers use 2FA. `main` is protected, and publish, rollback and rebuild are restricted to maintainers. Enforcement needs GitHub Team (or a public repository), so it starts at the launch gate in ADR-0011. No production secret is stored in GitHub before then.
 - **Portal:** owners sign in with email one-time codes. Row-level security is the final guard on every table.
-- **API Worker:** holds the Supabase server key as a Cloudflare secret. It exposes only the form, translate and health endpoints.
+- **API Worker:** holds the Supabase server key as a Cloudflare secret. It exposes only the form and health endpoints (translate deferred, ADR-0015).
 
 **Supabase checklist**
 
@@ -965,16 +967,16 @@ Sources disagree on whether the PDPL's executive regulations have been issued. C
 
 **Goal:** launch 3–5 paying customers with Business Display and Services websites.
 
-| Workstream    | Scope                                                                                                |
-| ------------- | ---------------------------------------------------------------------------------------------------- |
-| Foundation    | Monorepo, CI, design file formats, Supabase schema + RLS, staff login with 2FA                       |
-| Studio        | Library, Puck editor, ~13 sections, theme presets, bilingual editing with Translate, catalog editors |
-| Templates     | Base + 2 industry templates; Use template; Save as template                                          |
-| Publishing    | Site renderer, demo/publish/rollback/catalog-update workflows, router Worker, domains                |
-| Forms         | API Worker with spam protection; enquiries and quote requests                                        |
-| Portal        | Requests inbox + Services and Categories editing + photo upload + automatic website update           |
-| Notifications | Email (EN/AR) + WhatsApp/call buttons                                                                |
-| Hardening     | Basic regression gate, backups, monitoring, privacy notice and consent, launch checklist             |
+| Workstream    | Scope                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| Foundation    | Monorepo, CI, design file formats, Supabase schema + RLS, staff login with 2FA             |
+| Studio        | Library, Puck editor, ~13 sections, theme presets, bilingual editing, catalog editors      |
+| Templates     | Base + 2 industry templates; Use template; Save as template                                |
+| Publishing    | Site renderer, demo/publish/rollback/catalog-update workflows, router Worker, domains      |
+| Forms         | API Worker with spam protection; enquiries and quote requests                              |
+| Portal        | Requests inbox + Services and Categories editing + photo upload + automatic website update |
+| Notifications | Email (EN/AR) + WhatsApp/call buttons                                                      |
+| Hardening     | Basic regression gate, backups, monitoring, privacy notice and consent, launch checklist   |
 
 **Deliberately left out of Phase 1:** push notifications, bookings, products, orders, spreadsheet import, PDPL export tooling, the full screenshot matrix.
 
@@ -1027,20 +1029,20 @@ Phase 1 is complete when:
 
 ## 29. Risks and Mitigations
 
-| Risk                                           | Mitigation                                                                                                                           |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Building too much before selling               | Phase 1 scope is fixed and small; later modules only when a customer pays                                                            |
-| Puck is pre-1.0 with one lead maintainer       | Pin exact versions; keep sections plain React; own the file format; upgrade quarterly behind the regression gate                     |
-| Bilingual editing and RTL in Puck unproven     | Phase 0 spike; fall back to custom `{en, ar}` fields                                                                                 |
-| RLS mistakes leak data between companies       | Deny by default; RLS tests in CI; security advisor checks; server key never in browsers or laptops                                   |
-| Owners publish poor content or weak Arabic     | Owners edit data only, not design; Translate drafts; missing Arabic hides items; contract makes owners responsible for their content |
-| Many owner edits use many build minutes        | Two-minute grouping of edits; monitor minutes; budget for GitHub Team or extra minutes                                               |
-| Merge conflicts on design files                | One developer per site; one file per page; stable JSON formatting                                                                    |
-| An engine change silently alters a frozen site | Versioning policy, upgrade functions, regression gate; catalog updates use the live design version; previous release one click away  |
-| Supabase or Cloudflare dependence              | Standard Postgres (nightly dump to R2), JSON designs in git, static builds; documented move path                                     |
-| Domain setup friction (apex, `.ae` registrars) | Prefer path A; verify DNS before going live; apex → `www` fallback                                                                   |
-| Data stored outside the UAE (PDPL)             | DPA clause, privacy notices, retention and export/delete tooling; legal review; UAE option in Phase 3                                |
-| Orders scope creep (delivery zones, stock)     | Orders in Phase 3; request-based with manual confirmation                                                                            |
+| Risk                                           | Mitigation                                                                                                                                                            |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Building too much before selling               | Phase 1 scope is fixed and small; later modules only when a customer pays                                                                                             |
+| Puck is pre-1.0 with one lead maintainer       | Pin exact versions; keep sections plain React; own the file format; upgrade quarterly behind the regression gate                                                      |
+| Bilingual editing and RTL in Puck unproven     | Phase 0 spike; fall back to custom `{en, ar}` fields                                                                                                                  |
+| RLS mistakes leak data between companies       | Deny by default; RLS tests in CI; security advisor checks; server key never in browsers or laptops                                                                    |
+| Owners publish poor content or weak Arabic     | Owners edit data only, not design; we write Arabic for owners who need it (ADR-0015); missing Arabic hides items; contract makes owners responsible for their content |
+| Many owner edits use many build minutes        | Two-minute grouping of edits; monitor minutes; budget for GitHub Team or extra minutes                                                                                |
+| Merge conflicts on design files                | One developer per site; one file per page; stable JSON formatting                                                                                                     |
+| An engine change silently alters a frozen site | Versioning policy, upgrade functions, regression gate; catalog updates use the live design version; previous release one click away                                   |
+| Supabase or Cloudflare dependence              | Standard Postgres (nightly dump to R2), JSON designs in git, static builds; documented move path                                                                      |
+| Domain setup friction (apex, `.ae` registrars) | Prefer path A; verify DNS before going live; apex → `www` fallback                                                                                                    |
+| Data stored outside the UAE (PDPL)             | DPA clause, privacy notices, retention and export/delete tooling; legal review; UAE option in Phase 3                                                                 |
+| Orders scope creep (delivery zones, stock)     | Orders in Phase 3; request-based with manual confirmation                                                                                                             |
 
 **Phase 0 results (2026-10-04):** every risk above that a spike covered has a result, evidence and decision in `docs/research/2026-10-04-P0-06-phase-0-findings.md` section 1, together with the risks found during Phase 0. No no-go; domain setup friction stays ⚠️ until the P0-04 live proofs.
 
@@ -1091,7 +1093,7 @@ Results from Phase 0 (2026-10-04; details in `docs/research/2026-10-04-P0-06-pha
 | GitHub Actions minute usage with frequent owner edits                         | Not benchmarked                                                     | ⚠️ P0-05: ~800 of 2,000 free minutes typical, ~1,650 heavy (30 sites)    |
 | Supabase RLS + 2FA (`aal2`) enforcement + storage policies                    | Core of data isolation                                              | ✅ P0-02 on the local stack; hosted run of the HTTP tests still to do    |
 | Worker Custom Domains on customer zones; Worker as Cloudflare for SaaS origin | Core of the domain design                                           | ⚠️ P0-04: documented and supported; not yet proven on a real domain      |
-| DeepL API free-tier limits                                                    | Not confirmed                                                       | ✅ API Free is discontinued; see §8                                      |
+| DeepL API free-tier limits                                                    | Not confirmed                                                       | ✅ API Free is discontinued; translate deferred (ADR-0015); see §8       |
 | Turnstile free-plan hostname limit (10 vs 15)                                 | Sources disagree                                                    | ✅ 10 hostnames, 20 widgets per account (Free)                           |
 | `.ae` registrar support for nameserver changes and apex forwarding            | Affects domain paths A and B                                        | ⚠️ P0-04: nameservers fine on paper; apex forwarding over HTTPS unproven |
 | PDPL executive regulations status                                             | Sources disagree                                                    | ⚠️ Still disputed                                                        |

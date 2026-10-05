@@ -1,17 +1,24 @@
 # Copy to .dev.vars for `wrangler dev` (gitignored). LOCAL values only, never a hosted project's keys
-# (CLAUDE.md rule 5; docs/runbooks/secrets-inventory.md section 5). Production values are Worker
-# secrets set by a human in the Cloudflare dashboard, never by Claude.
+# (CLAUDE.md rule 5; docs/runbooks/secrets-inventory.md section 5). Hosted values are Worker secrets
+# set by a human in the Cloudflare dashboard, never by Claude. Runbook: docs/runbooks/workers.md.
 #
-# The local stack's values from `supabase start`, never a hosted project's. SUPABASE_URL here
-# overrides the dev project URL in wrangler.jsonc (env.dev vars). Without the GitHub App settings
-# the catalog-update cron logs "not configured" and stays idle locally.
+# These names also feed `wrangler types` (--env-file), so the generated types are the same on
+# every machine.
+#
+# A laptop: local mode (http origins, demo hosts <slug>.localhost, Turnstile test secrets).
+API_ENV=local
+# The local stack's values from `supabase start`, never a hosted project's. They override the
+# dev project URL in wrangler.jsonc (env.dev vars).
 SUPABASE_URL=
 SUPABASE_SECRET_KEY=
-# Cloudflare's published always-pass test secret (developers.cloudflare.com/turnstile/troubleshooting/testing/):
-TURNSTILE_SECRET_KEY=
-# Leave empty locally. Email, translation and workflow dispatch are mocked in dev and tests.
+DEMO_HOST_SUFFIX=localhost
+# Local only: Cloudflare's published test secrets (developers.cloudflare.com/turnstile/troubleshooting/testing/).
+TURNSTILE_TEST_MODE=true
+# One secret per Turnstile widget group: TURNSTILE_SECRET_<GROUP> (sites.turnstile_group in upper
+# case). Demo hosts always use PREVIEW. Locally: the always-pass test secret, never a real one.
+TURNSTILE_SECRET_PREVIEW=
+# P1-13. Leave empty locally: email is mocked in tests.
 RESEND_API_KEY=
-DEEPL_API_KEY=
 # The GitHub App's private key in PKCS#8 (P0-05, ADR-0013). There is no local or development
 # copy: never put the real key on a laptop. The cron's tests generate throwaway keys.
 GITHUB_APP_PRIVATE_KEY=

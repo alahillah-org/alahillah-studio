@@ -24,7 +24,7 @@ Owners manage their products (add, edit, remove, price, photos, category, in/out
 
 ### Must
 
-- Portal **Products** tab: list with search, filters (category, visible, out of stock), bulk hide/show, create and edit forms (P1-08 patterns), photos (multiple, reorder, alt text), Translate button, missing-Arabic warnings, soft delete with undo.
+- Portal **Products** tab: list with search, filters (category, visible, out of stock), bulk hide/show, create and edit forms (P1-08 patterns), photos (multiple, reorder, alt text), a Translate button only if the translate helper prompt has been built by then (ADR-0015), missing-Arabic warnings, soft delete with undo.
 - Portal **Business info** tab:
   - opening hours editor (per day, multiple ranges, closed, special dates);
   - phone and WhatsApp (validated E.164, shown with `<bdi>`);

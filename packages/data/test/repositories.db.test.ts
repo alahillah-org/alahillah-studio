@@ -126,11 +126,17 @@ beforeAll(async () => {
   if (companies.error) throw companies.error;
   company.x = companies.data.find((row) => row.slug.startsWith("data-x"))?.id ?? "";
   company.y = companies.data.find((row) => row.slug.startsWith("data-y"))?.id ?? "";
+  // Services sites with quote requests (submit_request refuses a quote when the module is off).
+  const modules = {
+    display: { enabled: true },
+    services: { enabled: true },
+    quotes: { enabled: true },
+  };
   const sites = await admin
     .from("sites")
     .insert([
-      { company_id: company.x, slug: `data-x-${runId}` },
-      { company_id: company.y, slug: `data-y-${runId}` },
+      { company_id: company.x, slug: `data-x-${runId}`, modules },
+      { company_id: company.y, slug: `data-y-${runId}`, modules },
     ])
     .select("id, company_id");
   if (sites.error) throw sites.error;

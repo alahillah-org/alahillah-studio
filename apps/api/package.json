@@ -3,16 +3,21 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Cloudflare Worker (Hono): form submissions, translate, cron jobs and rebuild trigger.",
+  "description": "Cloudflare Worker (Hono): website form submissions, scheduled jobs and the catalog rebuild trigger.",
   "scripts": {
     "dev": "wrangler dev --env dev",
-    "types": "wrangler types --env dev",
-    "typecheck": "wrangler types --env dev && tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "types": "wrangler types --env dev --env-file .dev.vars.example",
+    "typecheck": "wrangler types --env dev --env-file .dev.vars.example && tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run",
-    "clean": "rm -rf .wrangler dist"
+    "clean": "rm -rf .wrangler dist",
+    "test:db": "vitest run --config vitest.db.config.ts"
   },
   "dependencies": {
-    "hono": "catalog:"
+    "@alahillah/data": "workspace:*",
+    "@alahillah/i18n": "workspace:*",
+    "@alahillah/modules": "workspace:*",
+    "hono": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",

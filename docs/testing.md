@@ -7,7 +7,7 @@ How tests are organised, run and kept trustworthy. Strategy: plan §25. Evidence
 | Kind              | Location                                                                                  | Runner                                 | Command                                  |
 | ----------------- | ----------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------- |
 | Unit              | Next to the code (`<module>.test.ts`) or a package's `test/`                              | Vitest 5, one config per package       | `pnpm test`                              |
-| Workers           | `apps/api/test/`, `apps/router/test/`                                                     | Vitest + wrangler `createTestHarness`  | `pnpm test`                              |
+| Workers           | `apps/api/test/`, `apps/router/test/`                                                     | Vitest + wrangler `createTestHarness`  | `pnpm test`, `pnpm db:test:api`          |
 | Database          | `supabase/tests/database/NN-<table>.test.sql` (pgTAP), `tests/e2e/`, `tests/concurrency/` | Supabase CLI, `node --test`, pgbench   | `pnpm db:test`, `db:test:e2e`, … (below) |
 | Browser (E2E)     | `apps/<app>/e2e/<flow>.spec.ts`, baselines in `e2e/__screenshots__/<project>/`            | Playwright 1.63 with the shared preset | `pnpm e2e`                               |
 | Tooling self-test | `packages/config/**/*.test.ts`; layout checks in `packages/config/playwright/self-test/`  | Vitest, Playwright                     | `pnpm test`, `pnpm e2e`                  |
@@ -66,6 +66,7 @@ Start the local stack with `pnpm db:start`, then run:
 - `pnpm db:test:concurrency`;
 - `pnpm db:test:e2e`;
 - `pnpm db:test:data` (the `@alahillah/data` repositories as real signed-in owners, and the module registry's request transitions against the database);
+- `pnpm db:test:api` (the api Worker's forms and cron against the database with Turnstile and GitHub faked, and the real bundle in workerd);
 - `pnpm db:lint`;
 - `pnpm db:advisors`.
 

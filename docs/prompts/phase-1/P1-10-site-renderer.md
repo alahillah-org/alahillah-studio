@@ -25,6 +25,13 @@ From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md)
 - **Reuse** the P0-03 renderer (root layout, snapshot loader, `lib/site.ts` publishing rules, per-locale 404 pages, `check-export.ts`) and P0-05's services grid and `build-snapshot.ts`.
 - Bump `next` to 16.3.8 (security release); approved Arabic font pair self-hosted per release; EN/AR Playwright at 360 and 1280 px; SEO; keep page slugs ASCII until Arabic slugs are tested end to end (P0-03).
 
+## Inherited from P1-05 (api Worker, 2026-10-05)
+
+- Build the forms against the contract in `docs/runbooks/workers.md` section 7: JSON body with `elapsed_ms` (a duration the page measures, never a time of day), the `website` honeypot (hidden with CSS, `autocomplete="off"`, `tabindex="-1"`, `aria-hidden="true"`), the Turnstile token with `data-action` = the form type and the site's group site key; convert Arabic-Indic digits in the phone number to 0–9 before posting.
+- Show `message[locale]` only, never English on an Arabic page; show the `reference` (`QT-0042`) in `<bdi dir="ltr">` wherever it stands alone; map `fields` to the form's own labels; keep the Turnstile token after `invalid_request`/`rejected`, reset it after any other refusal; if a retry with a kept token answers `verification_failed` (it expired, or a rare database-level `invalid_request` had already spent it), reset and retry once.
+- CSP: `connect-src` the api address, `script-src`/`frame-src https://challenges.cloudflare.com` (with P1-12).
+- **Blocker for demo forms (security review M1):** meet the precondition in `docs/runbooks/workers.md` section 3.1, step 0, before demo forms reach prospects.
+
 ## Research first
 
 - [ ] Next.js 16.3 static export (bundled docs):
