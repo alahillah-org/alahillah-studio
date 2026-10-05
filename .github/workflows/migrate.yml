@@ -1,0 +1,190 @@
+name: migrate
+
+# Applies supabase/migrations to the hosted Supabase projects (plan §18.1, P1-04). This is the only
+# way migrations reach a hosted project: laptops hold no hosted password, key or CLI login
+# (docs/runbooks/environments.md). `supabase db push --db-url` with the database password needs no
+# access token and no `supabase link` (which reads the project's secret key), and never applies
+# seed.sql. Runbook: docs/runbooks/database.md.
+#
+#   dev         after db-tests passes on a push to main (applies whatever is pending), and on
+#               request
+#   production  on request only: from main, by a developer, with a typed confirmation. Until the
+#               launch gate (ADR-0011) GitHub holds no production password, so the job fails at
+#               its credentials check. At the gate it gains `environment: production`.
+on:
+  # GitHub Free has no required checks (ADR-0011), so a pull request can be merged while db-tests
+  # fails or still runs. Waiting for db-tests on main keeps such migrations off the dev database.
+  workflow_run:
+    workflows: [db-tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which project
+        required: true
+        type: choice
+        options: [dev, production]
+        default: dev
+      dry_run:
+        description: Only list what would be applied (connects, writes nothing)
+        type: boolean
+        default: true
+      confirm:
+        description: 'production only: type "migrate alahillah-prod"'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash # -eo pipefail
+
+env:
+  SUPABASE_TELEMETRY_DISABLED: "1"
+  DO_NOT_TRACK: "1"
+  # A dispatch defaults to a dry run; a run after db-tests applies.
+  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+
+jobs:
+  dev:
+    # After db-tests: only a successful run of this repository's db-tests.yml for a push to main
+    # (never a pull request's run, whose head branch can also be called main). The commit itself
+    # is checked against main below: head_branch is only a name.
+    if: >-
+      (github.event_name == 'workflow_run'
+        && github.event.workflow_run.path == '.github/workflows/db-tests.yml'
+        && github.event.workflow_run.event == 'push'
+        && github.event.workflow_run.conclusion == 'success'
+        && github.event.workflow_run.head_branch == 'main'
+        && github.event.workflow_run.head_repository.full_name == github.repository)
+      || (github.event_name == 'workflow_dispatch' && inputs.target == 'dev')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Shared with spike-dev-db (seed): one writer to the dev database at a time. A running
+    # migration is never cancelled. GitHub keeps only one waiting run per group and cancels an
+    # older waiting one: if a migrate run shows as cancelled, run it by hand (runbook section 2).
+    concurrency:
+      group: supabase-dev
+      cancel-in-progress: false
+    env:
+      PROJECT_REF: mrsjqgslrndoyxflrnkq # alahillah-dev (not a secret)
+      # The commit db-tests tested (main may have moved on since), or main's head on a dispatch.
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      # People only on manual runs: the dispatch App (whose token can start any workflow) must not.
+      - name: Check the actor
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ACTOR_ID: ${{ github.actor_id }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: |
+          [[ " 270724081 84614604 " == *" $ACTOR_ID "* ]] || { echo "::error::actor $ACTOR_ID may not run this"; exit 1; }
+          [[ " alahillah MayPhoo-GitHub " == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::this re-run's actor may not run this"; exit 1; }
+      # Only main's migrations: a branch's would leave the dev history ahead of main. On a dispatch
+      # the ref says it; after db-tests the ref is always main, so ask GitHub whether main
+      # contains the commit, before any of its code runs.
+      - name: Check the commit is on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ $GITHUB_REF == refs/heads/main ]] || { echo "::error::migrations are applied from main only"; exit 1; }
+          [[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected commit $COMMIT"; exit 1; }
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$COMMIT...main" --jq .status)
+          [[ $status == ahead || $status == identical ]] ||
+            { echo "::error::$COMMIT is not on main ($status)"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+      # Runs after every push to main that passed db-tests: `db push` compares the files with the
+      # dev history, so whatever an earlier skipped or cancelled run left behind is applied now,
+      # and nothing happens when nothing is pending.
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Session pooler (IPv4: GitHub runners have no IPv6 for the direct host; transaction mode
+      # can't run migrations). The password comes from PGPASSWORD, never the URL.
+      - name: Check what would be applied
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_DEV_DB_PASSWORD }}
+          POOLER_HOST: ${{ vars.SUPABASE_DEV_POOLER_HOST }}
+        run: |
+          [[ -n $PGPASSWORD ]] || { echo "::error::the SUPABASE_DEV_DB_PASSWORD secret is missing"; exit 1; }
+          [[ $POOLER_HOST =~ ^aws-[0-9]+-eu-central-1\.pooler\.supabase\.com$ ]] ||
+            { echo "::error::set the repository variable SUPABASE_DEV_POOLER_HOST"; exit 1; }
+          pnpm exec supabase db push --agent no --yes --dry-run --skip-vault \
+            --db-url "postgresql://postgres.${PROJECT_REF}@${POOLER_HOST}:5432/postgres"
+      - name: Apply
+        if: env.DRY_RUN != 'true'
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_DEV_DB_PASSWORD }}
+          POOLER_HOST: ${{ vars.SUPABASE_DEV_POOLER_HOST }}
+        run: |
+          pnpm exec supabase db push --agent no --yes --skip-vault \
+            --db-url "postgresql://postgres.${PROJECT_REF}@${POOLER_HOST}:5432/postgres"
+
+  production:
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'production'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Launch gate (ADR-0011, docs/runbooks/database.md): add `environment: production` here, with
+    # the deployment branch `main` and the password and variables stored in that environment. Not
+    # before: a workflow that names a missing environment creates it, unprotected.
+    concurrency:
+      group: supabase-production
+      cancel-in-progress: false
+    env:
+      PROJECT_REF: ulzacfzmhlvfbuttirsu # alahillah-prod (not a secret)
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - name: Check the actor
+        env:
+          ACTOR_ID: ${{ github.actor_id }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: |
+          [[ " 270724081 84614604 " == *" $ACTOR_ID "* ]] || { echo "::error::actor $ACTOR_ID may not run this"; exit 1; }
+          [[ " alahillah MayPhoo-GitHub " == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::this re-run's actor may not run this"; exit 1; }
+      - name: Check the branch and the confirmation
+        run: |
+          [[ $GITHUB_REF == refs/heads/main ]] || { echo "::error::production migrations run from main only"; exit 1; }
+          [[ $CONFIRM == "migrate alahillah-prod" ]] || { echo '::error::type "migrate alahillah-prod" to confirm'; exit 1; }
+      # Fails closed: before the launch gate no production password exists in GitHub.
+      - name: Check the production credentials
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          POOLER_HOST: ${{ vars.SUPABASE_POOLER_HOST }}
+        run: |
+          [[ -n $PGPASSWORD ]] ||
+            { echo "::error::no production database password in GitHub (expected until the launch gate, ADR-0011)"; exit 1; }
+          [[ $POOLER_HOST =~ ^aws-[0-9]+-eu-central-1\.pooler\.supabase\.com$ ]] ||
+            { echo "::error::set the variable SUPABASE_POOLER_HOST"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check what would be applied
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          POOLER_HOST: ${{ vars.SUPABASE_POOLER_HOST }}
+        run: |
+          pnpm exec supabase db push --agent no --yes --dry-run --skip-vault \
+            --db-url "postgresql://postgres.${PROJECT_REF}@${POOLER_HOST}:5432/postgres"
+      - name: Apply
+        if: env.DRY_RUN != 'true'
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          POOLER_HOST: ${{ vars.SUPABASE_POOLER_HOST }}
+        run: |
+          pnpm exec supabase db push --agent no --yes --skip-vault \
+            --db-url "postgresql://postgres.${PROJECT_REF}@${POOLER_HOST}:5432/postgres"

@@ -28,6 +28,7 @@
     "db:test": "supabase test db",
     "db:test:concurrency": "node scripts/db/submit-request-concurrency.mjs",
     "db:test:e2e": "node --test 'supabase/tests/e2e/*.test.mjs'",
+    "db:test:data": "pnpm --filter @alahillah/data test:db",
     "db:types": "supabase gen types typescript --local --schema public > packages/data/src/database.types.ts",
     "db:lint": "supabase db lint --local --fail-on error",
     "db:advisors": "supabase db advisors --local --type security --fail-on warn"

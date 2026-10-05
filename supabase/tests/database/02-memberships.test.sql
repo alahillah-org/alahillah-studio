@@ -3,7 +3,7 @@
 begin;
 \ir _helpers.psql
 
-select plan(23);
+select plan(26);
 
 select count(*) as membership_count from public.memberships \gset
 
@@ -63,7 +63,30 @@ select isnt_empty(
   'staff with aal2 can add owner A to company B'
 );
 select isnt_empty($$ update public.memberships set role = 'owner' where user_id = tests.id('owner_a') and company_id = tests.id('company_b') returning user_id $$, 'staff with aal2 can change a role');
+-- Agency staff never hold memberships (P1-04): a staff password at aal1 would reach the company.
+select throws_ok(
+  $$ insert into public.memberships (user_id, company_id, role) values (tests.id('staff'), tests.id('company_a'), 'staff') $$,
+  '23514', 'memberships: agency staff cannot be company members',
+  'staff with aal2 cannot give an agency staff user a membership'
+);
+select throws_ok(
+  $$ update public.memberships set user_id = tests.id('staff') where user_id = tests.id('member_a') $$,
+  '42501', 'permission denied for table memberships',
+  'user_id is not updatable, so a membership cannot be handed to a staff user either'
+);
 reset role;
+-- The guard serialises per user (P1-04 review): a membership insert holds that user's advisory
+-- lock until commit, so a concurrent staff_profiles insert for the same user waits and then sees
+-- the committed membership. (Two sessions can't run inside pgTAP; this checks the lock is taken.)
+select ok(
+  exists (
+    select 1 from pg_locks l
+    where l.locktype = 'advisory' and l.pid = pg_backend_pid() and l.granted
+      and l.classid::integer = hashtext('private.guard_staff_membership')
+      and l.objid::integer = hashtext(tests.id('owner_a')::text)
+  ),
+  'adding owner A''s membership took the per-user guard lock'
+);
 
 -- Membership changes apply to the very next statement: policies look memberships up, they don't
 -- trust claims in an old JWT.

@@ -1,10 +1,10 @@
 -- pgbench script: like submit_request.pgbench, but about 30% of transactions roll back after
 -- the number was taken. The committed numbers must still have no gaps.
--- Variable :company_id comes from `pgbench -D company_id=<uuid>`.
+-- Variable :site_id comes from `pgbench -D site_id=<uuid>`.
 \set r random(1, 10)
 begin;
 set local role service_role;
-select request_number from public.submit_request(':company_id', 'enquiry', 'en', 'Concurrency Test', 'v1', p_phone => '+971500000000', p_is_test => true);
+select request_number from public.submit_request(':site_id', 'enquiry', 'en', 'Concurrency Test', 'v1', p_phone => '+971500000000', p_is_test => true);
 \if :r <= 3
 rollback;
 \else

@@ -2,7 +2,7 @@
 begin;
 \ir _helpers.psql
 
-select plan(24);
+select plan(26);
 
 -- Ground truth, read as postgres (bypasses RLS). Other local data may exist besides the seed.
 select count(*) as company_count from public.companies \gset
@@ -54,6 +54,15 @@ select is((select count(*) from public.companies), :'company_count'::bigint, 'st
 select isnt_empty($$ insert into public.companies (slug, name) values ('company-c', '{"en": "Company C", "ar": "شركة ج"}') returning id $$, 'staff with aal2 can create a company');
 select isnt_empty($$ update public.companies set status = 'suspended' where id = tests.id('company_b') returning id $$, 'staff with aal2 can update company B');
 select isnt_empty($$ delete from public.companies where slug = 'company-c' returning id $$, 'staff with aal2 can delete a company');
+-- Localized names: every present language non-blank, at most 200 characters (P1-04).
+select throws_ok(
+  $$ insert into public.companies (slug, name) values ('blank-ar', '{"en": "Company D", "ar": "  "}') $$,
+  '23514', null, 'a blank Arabic company name is refused (it would render empty instead of hiding)'
+);
+select throws_ok(
+  $$ insert into public.companies (slug, name) values ('long-name', jsonb_build_object('en', repeat('x', 201))) $$,
+  '23514', null, 'a company name over 200 characters is refused'
+);
 reset role;
 select is((select status from public.companies where id = tests.id('company_b')), 'suspended', 'the staff update reached company B');
 
