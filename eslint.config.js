@@ -8,6 +8,9 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 import alahillah from "./packages/config/eslint/plugin.js";
 
+const SERVER_ONLY_MESSAGE =
+  "@alahillah/data/server holds the Supabase secret key: only apps/api and CI may use it (CLAUDE.md rule 5).";
+
 export default defineConfig([
   globalIgnores([
     "**/node_modules/**",
@@ -56,6 +59,40 @@ export default defineConfig([
       ...reactHooks.configs.recommended.rules,
       // RTL safety: physical direction classes break Arabic layouts.
       "alahillah/no-physical-direction-classes": "error",
+    },
+  },
+  {
+    // CLAUDE.md rule 5: the secret-key client is for the api Worker and CI only. Refused everywhere
+    // else, including shared packages the portal, the studio or the site renderer import (whose
+    // server-side builds would get the real module). Browser bundles also get a stub that throws
+    // (packages/data/test/bundle-guard.test.ts). One block: flat config doesn't merge rule options.
+    files: ["**/*.{ts,tsx,js,jsx,mjs,cjs}"],
+    ignores: ["apps/api/**", "scripts/**", "packages/data/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@alahillah/data/server", "@alahillah/data/server/*", "**/data/src/server*"],
+              message: SERVER_ONLY_MESSAGE,
+            },
+          ],
+        },
+      ],
+      // no-restricted-imports doesn't see import() or require().
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "ImportExpression[source.value=/data\\/(src\\/)?server/]",
+          message: SERVER_ONLY_MESSAGE,
+        },
+        {
+          selector:
+            "CallExpression[callee.name='require'][arguments.0.value=/data\\/(src\\/)?server/]",
+          message: SERVER_ONLY_MESSAGE,
+        },
+      ],
     },
   },
 ]);

@@ -1,11 +1,12 @@
 -- Storage bucket `photos`: members read and write only companies/<their company id>/<file>;
--- agency staff with aal2 read everything and write nothing; anon nothing.
+-- agency staff with aal2 read and write every company's folder (P1-04, for P1-08), with the same
+-- key rules; anon nothing. Keys must end in an image extension (P1-04).
 -- These rows have no file behind them: they test the policies the Storage API evaluates, not
 -- the API itself (supabase/tests/e2e covers uploads over HTTP).
 begin;
 \ir _helpers.psql
 
-select plan(30);
+select plan(36);
 
 select ok(
   (select not b.public
@@ -86,6 +87,25 @@ select throws_ok(
   '42501', 'new row violates row-level security policy for table "objects"', 'owner A cannot upload a dotfile'
 );
 select throws_ok(
+  $$ insert into storage.objects (bucket_id, name) values ('photos', 'companies/00000000-0000-4000-a000-00000000000a/logo.svg') $$,
+  '42501', 'new row violates row-level security policy for table "objects"', 'owner A cannot upload an .svg key'
+);
+select throws_ok(
+  $$ insert into storage.objects (bucket_id, name) values ('photos', 'companies/00000000-0000-4000-a000-00000000000a/page.html') $$,
+  '42501', 'new row violates row-level security policy for table "objects"', 'owner A cannot upload an .html key'
+);
+select throws_ok(
+  $$ insert into storage.objects (bucket_id, name) values ('photos', 'companies/00000000-0000-4000-a000-00000000000a/noextension') $$,
+  '42501', 'new row violates row-level security policy for table "objects"', 'owner A cannot upload a key without an image extension'
+);
+select isnt_empty(
+  $$ update storage.objects set name = 'companies/00000000-0000-4000-a000-00000000000a/front-renamed.jpg'
+     where name = 'companies/00000000-0000-4000-a000-00000000000a/front.jpg' returning name $$,
+  'owner A can rename a photo inside their own folder'
+);
+update storage.objects set name = 'companies/00000000-0000-4000-a000-00000000000a/front.jpg'
+  where name = 'companies/00000000-0000-4000-a000-00000000000a/front-renamed.jpg';
+select throws_ok(
   $$ update storage.objects set name = 'companies/00000000-0000-4000-a000-00000000000b/moved.jpg'
      where name = 'companies/00000000-0000-4000-a000-00000000000a/front.jpg' $$,
   '42501', 'new row violates row-level security policy for table "objects"', 'owner A cannot move a photo into companies/<B>/'
@@ -148,24 +168,32 @@ select is_empty(
 );
 reset role;
 
--- agency staff with aal2: read all, write nothing (P0-02 scope; studio uploads come in P1-08) -
+-- agency staff with aal2: read and write every company's folder, same key rules (P1-04) -------
 select tests.act_as(tests.id('staff'), 'aal2');
 select is(
   (select count(*) from storage.objects where bucket_id = 'photos'),
   :'photo_count'::bigint + 1, 'staff with aal2 see every photo (the fixtures plus member A''s upload)'
 );
-select throws_ok(
-  $$ insert into storage.objects (bucket_id, name) values ('photos', 'companies/00000000-0000-4000-a000-00000000000b/x.jpg') $$,
-  '42501', 'new row violates row-level security policy for table "objects"', 'staff with aal2 cannot upload'
+select isnt_empty(
+  $$ insert into storage.objects (bucket_id, name) values ('photos', 'companies/00000000-0000-4000-a000-00000000000b/by-staff.webp') returning name $$,
+  'staff with aal2 can upload to companies/<B>/'
 );
-select is_empty(
+select throws_ok(
+  $$ insert into storage.objects (bucket_id, name) values ('photos', 'companies/00000000-0000-4000-a000-00000000000b/../x.jpg') $$,
+  '42501', 'new row violates row-level security policy for table "objects"', 'staff with aal2 still cannot use a ../ key'
+);
+select throws_ok(
+  $$ insert into storage.objects (bucket_id, name) values ('photos', 'anywhere/x.jpg') $$,
+  '42501', 'new row violates row-level security policy for table "objects"', 'staff with aal2 cannot upload outside companies/<uuid>/'
+);
+select isnt_empty(
   $$ update storage.objects set name = 'companies/00000000-0000-4000-a000-00000000000b/renamed.png'
      where name = 'companies/00000000-0000-4000-a000-00000000000b/logo.png' returning name $$,
-  'staff with aal2 cannot move a photo'
+  'staff with aal2 can rename a photo'
 );
-select is_empty(
-  $$ delete from storage.objects where name = 'companies/00000000-0000-4000-a000-00000000000b/logo.png' returning name $$,
-  'staff with aal2 cannot delete a photo'
+select isnt_empty(
+  $$ delete from storage.objects where name = 'companies/00000000-0000-4000-a000-00000000000b/renamed.png' returning name $$,
+  'staff with aal2 can delete a photo'
 );
 reset role;
 

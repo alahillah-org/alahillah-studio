@@ -3,13 +3,15 @@
   "extends": ["//"],
   "tasks": {
     // Tests here read files outside the package: the CI path gate (scripts/ci/), the secrets
-    // scanner script, the workflows that use them, and every workspace's package.json and
-    // turbo.json (turbo/task-graph.test.js, ci/gates.test.ts).
+    // scanner script, the root ESLint config (eslint/server-only.test.js), the workflows that use
+    // them, and every workspace's package.json and turbo.json (turbo/task-graph.test.js,
+    // ci/gates.test.ts).
     "test": {
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/scripts/ci/**",
         "$TURBO_ROOT$/scripts/check-no-secrets.mjs",
+        "$TURBO_ROOT$/eslint.config.js",
         "$TURBO_ROOT$/.github/workflows/**",
         "$TURBO_ROOT$/apps/*/package.json",
         "$TURBO_ROOT$/apps/*/turbo.json",

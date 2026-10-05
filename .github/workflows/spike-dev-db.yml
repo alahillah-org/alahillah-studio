@@ -1,12 +1,10 @@
 name: spike-dev-db
 
-# P0-05 spike: applies the repository's migrations to the hosted DEV Supabase project and seeds
-# the test site. Hosted dev work runs here because laptops never hold a hosted key or a Supabase
-# CLI login (docs/runbooks/environments.md section 6.2). Dev project and DEV secrets only.
-# P1-04 builds the real `migrate` workflow.
+# P0-05 spike: seeds the P0-05 test site on the hosted DEV Supabase project. Hosted dev work runs
+# here because laptops never hold a hosted key or a Supabase CLI login (docs/runbooks/environments.md
+# section 6.2). Dev project and DEV secrets only. Migrations reach the dev project only through
+# the `migrate` workflow (P1-04); its migrate tasks were removed from here.
 #
-#   migrate-dry-run  lists what would be applied (connects, writes nothing)
-#   migrate          applies pending migrations (never seed.sql: it holds local-only fake users)
 #   seed             creates the owner (email from the P0_05_OWNER_EMAIL secret, so it is never
 #                    printed), company, site (at live_commit) and services
 on:
@@ -16,10 +14,10 @@ on:
         description: What to do
         required: true
         type: choice
-        options: [migrate-dry-run, migrate, seed]
-        default: migrate-dry-run
+        options: [seed]
+        default: seed
       confirm:
-        description: Type "change alahillah-dev" for migrate or seed
+        description: Type "change alahillah-dev" to seed
         required: false
         type: string
       live_commit:
@@ -62,8 +60,8 @@ jobs:
           [[ " alahillah MayPhoo-GitHub " == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::this re-run's actor may not run this"; exit 1; }
       - name: Check the inputs
         run: |
-          [[ $TASK =~ ^(migrate-dry-run|migrate|seed)$ ]] || { echo "::error::invalid task"; exit 1; }
-          if [[ $TASK != migrate-dry-run && $CONFIRM != "change alahillah-dev" ]]; then
+          [[ $TASK == seed ]] || { echo "::error::invalid task"; exit 1; }
+          if [[ $CONFIRM != "change alahillah-dev" ]]; then
             echo "::error::$TASK needs confirm = \"change alahillah-dev\""
             exit 1
           fi
@@ -79,21 +77,6 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-
-      # Session pooler (IPv4; GitHub runners have no IPv6 for the direct host). No `supabase link`:
-      # it would read the project's secret key. The password comes from PGPASSWORD.
-      - name: Apply migrations
-        if: startsWith(inputs.task, 'migrate')
-        env:
-          PGPASSWORD: ${{ secrets.SUPABASE_DEV_DB_PASSWORD }}
-          POOLER_HOST: ${{ vars.SUPABASE_DEV_POOLER_HOST }}
-        run: |
-          [[ $POOLER_HOST =~ ^aws-[0-9]+-eu-central-1\.pooler\.supabase\.com$ ]] ||
-            { echo "::error::set the repository variable SUPABASE_DEV_POOLER_HOST"; exit 1; }
-          dry=()
-          [[ $TASK == migrate-dry-run ]] && dry=(--dry-run)
-          pnpm exec supabase db push --agent no --yes "${dry[@]}" \
-            --db-url "postgresql://postgres.${PROJECT_REF}@${POOLER_HOST}:5432/postgres"
 
       - name: Seed the test site
         if: inputs.task == 'seed'

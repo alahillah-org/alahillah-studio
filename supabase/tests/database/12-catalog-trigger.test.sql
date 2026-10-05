@@ -1,5 +1,6 @@
--- Catalog changes mark only the edited company's site pending (P0-05). The trigger runs in the
--- owner's own transaction, although owners cannot write sites themselves.
+-- Catalog changes mark only the edited company's site pending (P0-05; statement-level since P1-04).
+-- The trigger runs in the owner's own transaction, although owners cannot write sites themselves.
+-- Categories, photos and the activity log: 17-activity-log.test.sql.
 begin;
 \ir _helpers.psql
 
@@ -119,7 +120,9 @@ select results_eq(
 );
 
 -- Moving a service between companies (secret key only) changes both catalogs ------------------------
-update public.services set company_id = tests.id('company_b') where id = tests.id('service_a1');
+-- Its category belongs to company A, so the move clears it (the composite key forbids a cross-company
+-- reference).
+update public.services set company_id = tests.id('company_b'), category_id = null where id = tests.id('service_a1');
 select results_eq(
   $$ select slug, catalog_version from public.sites
      where id in (tests.id('site_a'), tests.id('site_b')) order by slug $$,

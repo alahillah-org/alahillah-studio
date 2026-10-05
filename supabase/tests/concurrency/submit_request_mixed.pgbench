@@ -1,0 +1,8 @@
+-- pgbench script: real and test submissions for one site at random (P1-04). Each kind has its own
+-- counter row, so both sequences must stay gap-free under concurrency.
+-- Variable :site_id comes from `pgbench -D site_id=<uuid>`.
+\set t random(0, 1)
+begin;
+set local role service_role;
+select request_number from public.submit_request(':site_id', 'enquiry', 'en', 'Concurrency Test', 'v1', p_phone => '+971500000000', p_is_test => (:t = 1));
+commit;

@@ -4,15 +4,22 @@
 begin;
 \ir _helpers.psql
 
-select plan(17);
+select plan(19);
 
 -- Every table in the exposed and private schemas has RLS on.
 select tables_are(
   'public',
-  array['companies', 'memberships', 'request_events', 'requests', 'services', 'sites', 'staff_profiles'],
-  'public has exactly the P0-02 and P0-05 tables'
+  array[
+    'activity_log', 'companies', 'memberships', 'photos', 'request_events', 'requests',
+    'service_categories', 'services', 'sites', 'staff_profiles'
+  ],
+  'public has exactly the Phase 1 tables'
 );
-select tables_are('private', array['request_counters', 'site_releases'], 'private has exactly the counter and release tables');
+select tables_are(
+  'private',
+  array['notification_outbox', 'photo_file_deletions', 'request_counters', 'request_status_transitions', 'site_releases'],
+  'private has exactly the operational tables'
+);
 select is_empty(
   $$ select c.oid::regclass::text
      from pg_class c
@@ -35,6 +42,9 @@ select is_empty(
   'anon has no privilege on any table in public or private'
 );
 select ok(not has_schema_privilege('anon', 'private', 'usage'), 'anon has no usage on schema private');
+-- service_role has usage (check constraints call the private text helpers as the writing role),
+-- which grants nothing on the private tables themselves (checked below).
+select ok(has_schema_privilege('service_role', 'private', 'usage'), 'service_role has usage on schema private (check helpers)');
 
 -- The counter table is reachable only by its owner (through submit_request).
 select is_empty(
@@ -44,13 +54,19 @@ select is_empty(
        and has_table_privilege(r.rolname, 'private.request_counters', 'select, insert, update, delete, truncate') $$,
   'no API role has any privilege on private.request_counters'
 );
--- Releases are written only by catalog_update_finish (P0-05).
+-- Every private table (releases, outbox, transitions) is reached only through functions.
 select is_empty(
-  $$ select r.rolname
-     from pg_roles r
-     where r.rolname in ('anon', 'authenticated', 'service_role')
-       and has_table_privilege(r.rolname, 'private.site_releases', 'select, insert, update, delete, truncate') $$,
-  'no API role has any privilege on private.site_releases'
+  $$ select c.oid::regclass::text || ' ' || r.rolname
+     from pg_class c
+     cross join pg_roles r
+     where c.relnamespace = 'private'::regnamespace
+       and c.relkind in ('r', 'p')
+       and r.rolname in ('anon', 'authenticated', 'service_role')
+       and (
+         has_table_privilege(r.rolname, c.oid, 'select, insert, update, delete, truncate, references, trigger')
+         or has_any_column_privilege(r.rolname, c.oid, 'select, insert, update, references')
+       ) $$,
+  'no API role has any privilege on any table in private'
 );
 
 -- No API role may truncate, reference or trigger anything (only select/insert/update/delete as granted).
@@ -84,9 +100,17 @@ select set_eq(
     'private.member_company_ids()',
     'private.is_company_member(uuid)',
     'private.is_agency_staff()',
-    'private.is_valid_photo_path(text)'
+    'private.is_valid_photo_path(text)',
+    'private.is_plain_text(text,integer,boolean)',
+    'private.has_format_chars(text)',
+    'private.is_localized_text(jsonb,integer,boolean)',
+    'private.is_hostname_list(jsonb)',
+    'reorder_services(uuid,uuid[])',
+    'reorder_service_categories(uuid,uuid[])',
+    'set_request_status(uuid,text,text)',
+    'request_status_transitions()'
   ],
-  'authenticated can execute only the policy helpers'
+  'authenticated can execute only the policy and check helpers and the member RPCs'
 );
 select set_eq(
   $$ select p.oid::regprocedure::text
@@ -94,7 +118,15 @@ select set_eq(
      where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace)
        and has_function_privilege('service_role', p.oid, 'execute') $$,
   array[
-    'submit_request(uuid,text,text,text,text,text,text,text,boolean)',
+    'private.is_valid_photo_path(text)',
+    'private.is_plain_text(text,integer,boolean)',
+    'private.has_format_chars(text)',
+    'private.is_localized_text(jsonb,integer,boolean)',
+    'private.is_hostname_list(jsonb)',
+    'submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean)',
+    'purge_deleted_catalog_items()',
+    'confirm_photo_files_deleted(text[])',
+    'request_status_transitions()',
     'claim_due_catalog_updates(integer)',
     'record_catalog_update_dispatch(uuid,bigint)',
     'release_catalog_update_claim(uuid)',
@@ -103,7 +135,29 @@ select set_eq(
     'catalog_update_finish(text,bigint,text,text,bigint,jsonb)',
     'catalog_update_fail(text,bigint)'
   ],
-  'service_role can execute only submit_request and the catalog-update functions'
+  'service_role can execute only the check helpers, submit_request, the purge and its confirmation, the transitions and the catalog-update functions'
+);
+
+-- security definer functions in public are RPC endpoints with the owner's rights: exactly these.
+select set_eq(
+  $$ select p.oid::regprocedure::text
+     from pg_proc p
+     where p.pronamespace = 'public'::regnamespace and p.prosecdef $$,
+  array[
+    'submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean)',
+    'set_request_status(uuid,text,text)',
+    'request_status_transitions()',
+    'purge_deleted_catalog_items()',
+    'confirm_photo_files_deleted(text[])',
+    'claim_due_catalog_updates(integer)',
+    'record_catalog_update_dispatch(uuid,bigint)',
+    'release_catalog_update_claim(uuid)',
+    'fail_catalog_update_claim(uuid)',
+    'catalog_update_begin(text,text,bigint)',
+    'catalog_update_finish(text,bigint,text,text,bigint,jsonb)',
+    'catalog_update_fail(text,bigint)'
+  ],
+  'the security definer functions in public are exactly the reviewed RPCs'
 );
 
 -- Every function pins search_path to '' (security definer ones must; the rest do by convention).
@@ -128,7 +182,7 @@ select is_empty(
      from pg_policies
      where (schemaname in ('public', 'private') or policyname like 'photos\_%')
        and roles <> '{authenticated}' $$,
-  'every P0-02 policy applies to authenticated only'
+  'every policy applies to authenticated only'
 );
 
 -- The default privileges for tables and functions created later by postgres grant nothing.

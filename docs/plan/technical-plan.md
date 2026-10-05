@@ -586,17 +586,17 @@ export const bookingModule = defineModule({
 
 ### 18.1 Workflows
 
-| Workflow           | Trigger                                                       | What it does                                                                                                                                             |
-| ------------------ | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **validate**       | Every push and pull request                                   | Type check, lint, unit tests, Zod validation of every design file, RLS policy tests                                                                      |
-| **demo**           | Push to a branch that changes `sites/<slug>/**`               | Builds a demo and publishes it to `<slug>.<preview-domain>` with an expiry; posts the link on the pull request                                           |
-| **publish**        | Manual, from `main` (inputs: site, approval note)             | Builds production, compares screenshots with the approved demo, checks domains, uploads, switches the live pointer, records the release, tags the commit |
-| **catalog-update** | Automatic, when an owner or staff member changes catalog data | Rebuilds the site with its **live design version** and the latest catalog; switches the live pointer                                                     |
-| **rollback**       | Manual (inputs: site, release)                                | Switches the live pointer to an earlier release in seconds                                                                                               |
-| **rebuild**        | Manual (inputs: sites or "all live")                          | Security rebuild with the current engine; promotes only if screenshots match or are approved                                                             |
-| **regression**     | Pull requests that change `packages/**`                       | Renders live sites with the new engine and compares them with their live screenshots                                                                     |
-| **migrate**        | Merge to `main` that changes `supabase/migrations/**`         | Applies database migrations to Supabase                                                                                                                  |
-| **backup**         | Nightly schedule                                              | `pg_dump` of Supabase to R2, on top of Supabase's daily backups                                                                                          |
+| Workflow           | Trigger                                                                    | What it does                                                                                                                                             |
+| ------------------ | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **validate**       | Every push and pull request                                                | Type check, lint, unit tests, Zod validation of every design file, RLS policy tests                                                                      |
+| **demo**           | Push to a branch that changes `sites/<slug>/**`                            | Builds a demo and publishes it to `<slug>.<preview-domain>` with an expiry; posts the link on the pull request                                           |
+| **publish**        | Manual, from `main` (inputs: site, approval note)                          | Builds production, compares screenshots with the approved demo, checks domains, uploads, switches the live pointer, records the release, tags the commit |
+| **catalog-update** | Automatic, when an owner or staff member changes catalog data              | Rebuilds the site with its **live design version** and the latest catalog; switches the live pointer                                                     |
+| **rollback**       | Manual (inputs: site, release)                                             | Switches the live pointer to an earlier release in seconds                                                                                               |
+| **rebuild**        | Manual (inputs: sites or "all live")                                       | Security rebuild with the current engine; promotes only if screenshots match or are approved                                                             |
+| **regression**     | Pull requests that change `packages/**`                                    | Renders live sites with the new engine and compares them with their live screenshots                                                                     |
+| **migrate**        | `db-tests` passes on `main` (dev: whatever is pending); production by hand | Applies database migrations to Supabase                                                                                                                  |
+| **backup**         | Nightly schedule                                                           | `pg_dump` of Supabase to R2, on top of Supabase's daily backups                                                                                          |
 
 All site workflows use a concurrency group per site, so two builds of the same site never overlap.
 
@@ -706,36 +706,44 @@ memberships(user_id, company_id, role)            -- owner | staff
 staff_profiles(user_id, role)                     -- agency admin | developer
 
 -- Catalog (owner-editable), localized text as jsonb {en, ar}
-service_categories(id, company_id, name jsonb, slug jsonb, sort, deleted_at)
+service_categories(id, company_id, name jsonb, sort, deleted_at)   -- slugs: P1-10
 services(id, company_id, category_id, name jsonb, short_desc jsonb, body jsonb,
          photo_id, price_label jsonb, featured, sort, visible, deleted_at, updated_at)
 product_categories(id, company_id, name jsonb, slug jsonb, parent_id, sort, deleted_at)
 products(id, company_id, category_id, sku, name jsonb, description jsonb,
          price, currency, photo_ids uuid[], visible, sort, deleted_at, updated_at)
-photos(id, company_id, storage_path, sha256, alt jsonb, width, height, created_at)
+photos(id, company_id, storage_path, sha256, alt jsonb, width, height,
+       focal_x, focal_y, deleted_at, created_at)
 
 -- Sites and releases
 sites(id, company_id, slug, mode, hostnames jsonb, modules jsonb,
-      live_release_id, price_list jsonb, changes_pending_since, updated_at)
-site_releases(id, site_id, version, kind,         -- demo | production | catalog_update | security_rebuild
-              commit_sha, storage_prefix, engine_version, component_manifest jsonb,
-              approval_note, published_by, published_at)
+      live_release_id, price_list jsonb, changes_pending_since, updated_at,  -- price_list: Phase 3
+      live_commit_sha, catalog_version, last_build_status, …)  -- catalog-update state (P0-05)
+site_releases(id, site_id, kind,                  -- demo | production | catalog_update | security_rebuild
+              commit_sha, catalog_version, run_id, metrics jsonb, engine_version,
+              component_manifest jsonb, approval_note, published_by, created_at)
+              -- id names the release (its R2 folder sites/<slug>/<id>/); created_at is when it was built
 
 -- Requests
 requests(id, company_id, site_id, release_id, type,   -- enquiry | quote | booking | order
          number, status, is_test, locale,
-         customer_name, phone, email, message,
+         customer_name, phone, email, message, marketing_opt_in,
          consent_at, consent_text_version, created_at)
-request_counters(company_id, type, next_value)
+request_counters(company_id, type, is_test, next_value)   -- test requests have their own numbers
 booking_details(request_id, service_ref jsonb, preferred_date, preferred_time, notes)
 order_details(request_id, fulfilment, address jsonb, notes)
 order_items(request_id, product_ref, sku, name jsonb, unit_price, currency, quantity)
-request_events(id, request_id, actor_id, from_status, to_status, note, at)   -- append-only
+request_events(id, request_id, company_id, actor_id, from_status, to_status, note, at)   -- append-only
+request_status_transitions(type, from_status, to_status)  -- mirrors the module registry (ADR-0014)
 
 -- Operations
-activity_log(id, company_id, actor_id, action, entity_type, entity_id, data jsonb, at)
-notification_outbox(id, request_id, channel, recipient, template, payload jsonb,
-                    status, attempts, sent_at)
+activity_log(id, company_id, actor_id, actor_kind, action, entity_type, entity_id, data jsonb, at)
+                                                   -- actor_kind: member | agency | system
+notification_outbox(id, company_id, request_id, channel, recipient, template, locale, payload jsonb,
+                    is_test, status, attempts, next_attempt_at, last_error, sent_at, created_at)
+                                                   -- no recipient when is_test
+photo_file_deletions(storage_path, queued_at)      -- deleted photos' Storage keys, until the api Worker
+                                                   -- confirms the files are gone
 push_subscriptions(id, user_id, endpoint, keys jsonb, created_at)          -- Phase 2
 ```
 
@@ -746,25 +754,31 @@ push_subscriptions(id, user_id, endpoint, keys jsonb, created_at)          -- Ph
   - agency staff need a 2FA session (`aal2`) to access all companies.
 - Operational tables (`site_releases`, `notification_outbox`, counters) are written only by database functions or CI, never directly by the portal.
 - Order items **copy** name, SKU, price and quantity. Later product edits never change past orders.
-- Request numbers per company and type (for example `BK-0042`) come from `request_counters`, inside `submit_request`. Sequences leave gaps.
-- Every status change adds a `request_events` row; every catalog change adds an `activity_log` row.
+- Request numbers per company and type (for example `BK-0042`) come from `request_counters`, inside `submit_request`. Sequences leave gaps. Test submissions have their own numbers, so a company's first real request is number 1 (ADR-0014).
+- Every status change goes through `set_request_status`, which checks the module registry's transitions and adds a `request_events` row; every catalog change adds an `activity_log` row (a trigger, in the same transaction).
+- Removed catalog items (`deleted_at`, stamped by the database) are deleted by `purge_deleted_catalog_items()` after 30 days. A deleted photo's Storage key stays queued until the api Worker deletes the file and confirms it (`confirm_photo_files_deleted`).
+- A site in `demo` mode takes only test submissions: `submit_request` stores them with `is_test = true` whatever the caller passes, so no demo can number a real request or alert a real owner.
+- Counters, status transitions, releases, the outbox and the photo deletion queue live in the `private` schema, which the Data API doesn't serve. Runbook: `docs/runbooks/database.md`.
 - RLS policies are tested in CI: an owner of company A must never read or change company B.
 
-### 20.4 Status models (unchanged from v1)
+### 20.4 Status models
 
 ```text
 Booking:  New → Contacted → Confirmed → Completed
                           └→ Cancelled
 Order:    Received → Confirmed → Preparing → Ready or Dispatched → Completed
                         └→ Rejected or Cancelled
-Enquiry / Quote:  New → Contacted → Closed
+Enquiry / Quote:  New → Contacted → Completed
+                  └→ Cancelled (from New or Contacted)
 ```
+
+The module registry (`@alahillah/modules`) is the definition; the database mirrors it (ADR-0014). Booking and order models are reconciled with the registry when their modules are built (P2-01, P3-01).
 
 ### 20.5 Scheduled jobs (API Worker cron)
 
 - Trigger catalog-update builds for sites with pending changes (every minute).
 - Retry failed notifications (every 5 minutes).
-- Permanently delete catalog items removed more than 30 days ago (daily).
+- Permanently delete catalog items removed more than 30 days ago, then delete the queued photo files through the Storage API and confirm them (daily).
 - Purge personal data past the retention period (daily).
 
 ## 21. Notifications

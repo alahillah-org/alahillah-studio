@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 // Proves that public.submit_request hands out gap-free, duplicate-free numbers under real
-// concurrency (P0-02 acceptance criterion 2). Usage: pnpm db:test:concurrency
+// concurrency (P0-02 and P1-04 acceptance criterion 2). Usage: pnpm db:test:concurrency
 //
 // pgbench runs inside the local Supabase database container (it isn't installed on the host).
 // It opens every client connection first, then starts them together, so these are truly
 // parallel sessions contending for one counter row:
 //   run 1: 50 clients, one call each, for a fresh company        -> numbers exactly 1..50;
-//   run 2: 50 clients x 4 calls, ~30% rolled back after numbering -> committed numbers 1..N.
+//   run 2: 50 clients x 4 calls, ~30% rolled back after numbering -> committed numbers 1..N;
+//   run 3: 50 clients x 4 calls, real and test submissions mixed -> each sequence 1..N on its own.
 //
-// Local stack only (`pnpm db:start`). It creates two throwaway companies and deletes them,
-// with their requests, events and counters, when it ends.
+// Local stack only (`pnpm db:start`). It creates three throwaway companies with a site each and
+// deletes them, with their requests, events, notifications and counters, when it ends.
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -48,7 +49,7 @@ function sql(query) {
   ]).trim();
 }
 
-function pgbench(scriptName, companyId, transactionsPerClient) {
+function pgbench(scriptName, siteId, transactionsPerClient) {
   const script = readFileSync(path.join(root, "supabase/tests/concurrency", scriptName), "utf8");
   docker(["exec", "-i", container, "sh", "-c", `cat > /tmp/${scriptName}`], script);
   let output;
@@ -69,7 +70,7 @@ function pgbench(scriptName, companyId, transactionsPerClient) {
       "--transactions",
       String(transactionsPerClient),
       "--define",
-      `company_id=${companyId}`,
+      `site_id=${siteId}`,
       "--file",
       `/tmp/${scriptName}`,
     ]);
@@ -86,21 +87,25 @@ function pgbench(scriptName, companyId, transactionsPerClient) {
   console.log(`  ${summary("tps")}`);
 }
 
-function stateOf(companyId) {
+// One numbering sequence: real (isTest false) or test submissions of a company's enquiries.
+function stateOf(companyId, isTest = true) {
   const numbers = sql(
     `select coalesce(string_agg(number::text, ',' order by number), '') from public.requests
-     where company_id = '${companyId}' and type = 'enquiry'`,
+     where company_id = '${companyId}' and type = 'enquiry' and is_test = ${isTest}`,
   )
     .split(",")
     .filter(Boolean)
     .map(Number);
   const events = Number(
-    sql(`select count(*) from public.request_events where company_id = '${companyId}'`),
+    sql(
+      `select count(*) from public.request_events e join public.requests r on r.id = e.request_id
+       where r.company_id = '${companyId}' and r.is_test = ${isTest}`,
+    ),
   );
   const nextValue = Number(
     sql(
       `select coalesce(max(next_value), 1) from private.request_counters
-       where company_id = '${companyId}' and type = 'enquiry'`,
+       where company_id = '${companyId}' and type = 'enquiry' and is_test = ${isTest}`,
     ),
   );
   return { numbers, events, nextValue };
@@ -113,16 +118,22 @@ function check(condition, message) {
 }
 const isOneToN = (numbers) => numbers.every((n, i) => n === i + 1);
 
-const companies = [randomUUID(), randomUUID()];
+const companies = [randomUUID(), randomUUID(), randomUUID()];
+const sites = [randomUUID(), randomUUID(), randomUUID()];
+const idList = (ids) => ids.map((id) => `'${id}'`).join(", ");
 try {
   sql(
     `insert into public.companies (id, slug, name) values
-     ('${companies[0]}', 'concurrency-${companies[0]}', '{"en": "Concurrency test 1"}'),
-     ('${companies[1]}', 'concurrency-${companies[1]}', '{"en": "Concurrency test 2"}')`,
+     ${companies.map((id, i) => `('${id}', 'concurrency-${id}', '{"en": "Concurrency test ${i + 1}"}')`).join(",\n")}`,
+  );
+  sql(
+    // Published sites: a demo site turns every submission into a test one (run 3 needs real ones).
+    `insert into public.sites (id, company_id, slug, mode) values
+     ${sites.map((id, i) => `('${id}', '${companies[i]}', 'concurrency-${id}', 'production')`).join(",\n")}`,
   );
 
   console.log(`Run 1: ${CLIENTS} concurrent calls for one new company`);
-  pgbench("submit_request.pgbench", companies[0], 1);
+  pgbench("submit_request.pgbench", sites[0], 1);
   const run1 = stateOf(companies[0]);
   check(run1.numbers.length === CLIENTS, `${CLIENTS} requests stored (got ${run1.numbers.length})`);
   check(
@@ -133,7 +144,7 @@ try {
   check(run1.nextValue === CLIENTS + 1, `counter is at ${CLIENTS + 1} (got ${run1.nextValue})`);
 
   console.log(`Run 2: ${CLIENTS} clients x 4 calls, ~30% rolled back after numbering`);
-  pgbench("submit_request_with_rollbacks.pgbench", companies[1], 4);
+  pgbench("submit_request_with_rollbacks.pgbench", sites[1], 4);
   const run2 = stateOf(companies[1]);
   const committed = run2.numbers.length;
   check(
@@ -146,12 +157,39 @@ try {
   );
   check(run2.events === committed, `one first event per committed request (got ${run2.events})`);
   check(run2.nextValue === committed + 1, `counter is at ${committed + 1} (got ${run2.nextValue})`);
+
+  console.log(`Run 3: ${CLIENTS} clients x 4 calls, real and test submissions mixed`);
+  pgbench("submit_request_mixed.pgbench", sites[2], 4);
+  const real = stateOf(companies[2], false);
+  const test = stateOf(companies[2], true);
+  check(
+    real.numbers.length > 0 && test.numbers.length > 0,
+    `both sequences were used (${real.numbers.length} real, ${test.numbers.length} test)`,
+  );
+  check(
+    real.numbers.length + test.numbers.length === CLIENTS * 4,
+    `every call committed (${real.numbers.length + test.numbers.length}/${CLIENTS * 4})`,
+  );
+  check(isOneToN(real.numbers), `real numbers are exactly 1..${real.numbers.length}`);
+  check(isOneToN(test.numbers), `test numbers are exactly 1..${test.numbers.length}`);
+  check(
+    real.events + test.events === CLIENTS * 4,
+    `one first event per request (got ${real.events + test.events})`,
+  );
+  const testRecipients = Number(
+    sql(
+      `select count(*) from private.notification_outbox o join public.requests r on r.id = o.request_id
+       where r.company_id = '${companies[2]}' and r.is_test and (o.recipient is not null or not o.is_test)`,
+    ),
+  );
+  check(testRecipients === 0, `no test request queued a real recipient (got ${testRecipients})`);
 } finally {
   // Postgres bypasses RLS; the privileges on request_events don't apply to its owner either.
   // A cleanup error is reported, not thrown, so it can't hide the error that got us here.
   try {
-    sql(`delete from public.requests where company_id in ('${companies[0]}', '${companies[1]}')`);
-    sql(`delete from public.companies where id in ('${companies[0]}', '${companies[1]}')`);
+    sql(`delete from public.requests where company_id in (${idList(companies)})`);
+    sql(`delete from public.sites where id in (${idList(sites)})`);
+    sql(`delete from public.companies where id in (${idList(companies)})`);
   } catch (error) {
     console.error(`Cleanup failed; delete the test companies by hand: ${companies.join(", ")}`);
     console.error(String(error.stderr ?? error.message));

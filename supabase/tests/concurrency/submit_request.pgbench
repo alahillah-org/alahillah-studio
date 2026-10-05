@@ -1,7 +1,7 @@
 -- pgbench script: one submit_request call, the way the api Worker makes it through PostgREST
 -- (one transaction, role service_role). Run by scripts/db/submit-request-concurrency.mjs.
--- Variable :company_id comes from `pgbench -D company_id=<uuid>`.
+-- Variable :site_id comes from `pgbench -D site_id=<uuid>`.
 begin;
 set local role service_role;
-select request_number from public.submit_request(':company_id', 'enquiry', 'en', 'Concurrency Test', 'v1', p_phone => '+971500000000', p_is_test => true);
+select request_number from public.submit_request(':site_id', 'enquiry', 'en', 'Concurrency Test', 'v1', p_phone => '+971500000000', p_is_test => true);
 commit;

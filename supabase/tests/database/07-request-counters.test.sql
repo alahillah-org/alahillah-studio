@@ -5,7 +5,8 @@ begin;
 
 select plan(21);
 
--- anon and service_role have no usage on schema private at all.
+-- anon has no usage on schema private at all; service_role has usage (for the check helpers) but
+-- no privilege on the table.
 select tests.act_as_anon();
 select throws_ok($$ select * from private.request_counters $$, '42501', 'permission denied for schema private', 'anon cannot select counters');
 select throws_ok($$ insert into private.request_counters (company_id, type, next_value) values (tests.id('company_a'), 'quote', 1) $$, '42501', 'permission denied for schema private', 'anon cannot insert counters');
@@ -14,10 +15,10 @@ select throws_ok($$ delete from private.request_counters $$, '42501', 'permissio
 reset role;
 
 select tests.act_as_service();
-select throws_ok($$ select * from private.request_counters $$, '42501', 'permission denied for schema private', 'service_role cannot select counters');
-select throws_ok($$ insert into private.request_counters (company_id, type, next_value) values (tests.id('company_a'), 'quote', 1) $$, '42501', 'permission denied for schema private', 'service_role cannot insert counters');
-select throws_ok($$ update private.request_counters set next_value = 1 $$, '42501', 'permission denied for schema private', 'service_role cannot reset a counter');
-select throws_ok($$ delete from private.request_counters $$, '42501', 'permission denied for schema private', 'service_role cannot delete counters');
+select throws_ok($$ select * from private.request_counters $$, '42501', 'permission denied for table request_counters', 'service_role cannot select counters');
+select throws_ok($$ insert into private.request_counters (company_id, type, next_value) values (tests.id('company_a'), 'quote', 1) $$, '42501', 'permission denied for table request_counters', 'service_role cannot insert counters');
+select throws_ok($$ update private.request_counters set next_value = 1 $$, '42501', 'permission denied for table request_counters', 'service_role cannot reset a counter');
+select throws_ok($$ delete from private.request_counters $$, '42501', 'permission denied for table request_counters', 'service_role cannot delete counters');
 reset role;
 
 -- authenticated has usage on private (for the policy helpers) but no privilege on the table.
@@ -43,11 +44,12 @@ select throws_ok($$ update private.request_counters set next_value = 1 $$, '4250
 select throws_ok($$ delete from private.request_counters $$, '42501', 'permission denied for table request_counters', 'staff with aal2 cannot delete counters');
 reset role;
 
+-- The seed's requests are all test submissions: they are counted on the test sequences only.
 select results_eq(
-  $$ select company_id, type, next_value from private.request_counters
+  $$ select company_id, type, is_test, next_value from private.request_counters
      where company_id in (tests.id('company_a'), tests.id('company_b')) order by company_id, type $$,
-  $$ values (tests.id('company_a'), 'enquiry'::text, 3), (tests.id('company_b'), 'quote'::text, 2) $$,
-  'the seeded counters are untouched'
+  $$ values (tests.id('company_a'), 'enquiry'::text, true, 3), (tests.id('company_b'), 'quote'::text, true, 2) $$,
+  'the seeded counters are untouched, and only the test sequences exist'
 );
 
 select * from finish();

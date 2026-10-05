@@ -5,7 +5,26 @@ export type Database = {
   
   "public": {
           Tables: {
-            "companies": {
+            "activity_log": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"actor_kind": string,"at": string,"company_id": string,"data": NonNullable<Json>,"entity_id": string | null,"entity_type": string,"id": string
+                  }
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"actor_kind": string,"at"?: string,"company_id": string,"data"?: NonNullable<Json>,"entity_id"?: string | null,"entity_type": string,"id"?: string
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"actor_kind"?: string,"at"?: string,"company_id"?: string,"data"?: NonNullable<Json>,"entity_id"?: string | null,"entity_type"?: string,"id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "activity_log_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"companies": {
                   Row: {
                     "created_at": string,"default_locale": string,"id": string,"name": NonNullable<Json>,"slug": string,"status": string,"updated_at": string
                   }
@@ -37,15 +56,34 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"request_events": {
+                },"photos": {
                   Row: {
-                    "actor_id": string | null,"at": string,"company_id": string,"from_status": string | null,"id": string,"note": string | null,"request_id": string,"to_status": string
+                    "alt": Json | null,"company_id": string,"created_at": string,"deleted_at": string | null,"focal_x": number,"focal_y": number,"height": number | null,"id": string,"sha256": string | null,"storage_path": string,"updated_at": string,"width": number | null
                   }
                   Insert: {
-                    "actor_id"?: string | null,"at"?: string,"company_id": string,"from_status"?: string | null,"id"?: string,"note"?: string | null,"request_id": string,"to_status": string
+                    "alt"?: Json | null,"company_id": string,"created_at"?: string,"deleted_at"?: string | null,"focal_x"?: number,"focal_y"?: number,"height"?: number | null,"id"?: string,"sha256"?: string | null,"storage_path": string,"updated_at"?: string,"width"?: number | null
                   }
                   Update: {
-                    "actor_id"?: string | null,"at"?: string,"company_id"?: string,"from_status"?: string | null,"id"?: string,"note"?: string | null,"request_id"?: string,"to_status"?: string
+                    "alt"?: Json | null,"company_id"?: string,"created_at"?: string,"deleted_at"?: string | null,"focal_x"?: number,"focal_y"?: number,"height"?: number | null,"id"?: string,"sha256"?: string | null,"storage_path"?: string,"updated_at"?: string,"width"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "photos_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"request_events": {
+                  Row: {
+                    "actor_id": string | null,"at": string,"company_id": string,"from_status": string | null,"id": string,"note": string | null,"request_id": string,"to_status": string | null
+                  }
+                  Insert: {
+                    "actor_id"?: string | null,"at"?: string,"company_id": string,"from_status"?: string | null,"id"?: string,"note"?: string | null,"request_id": string,"to_status"?: string | null
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"at"?: string,"company_id"?: string,"from_status"?: string | null,"id"?: string,"note"?: string | null,"request_id"?: string,"to_status"?: string | null
                   }
                   Relationships: [
                     {
@@ -58,13 +96,13 @@ isOneToOne: false
                   ]
                 },"requests": {
                   Row: {
-                    "company_id": string,"consent_at": string,"consent_text_version": string,"created_at": string,"customer_name": string,"email": string | null,"id": string,"is_test": boolean,"locale": string,"message": string | null,"number": number,"phone": string | null,"status": string,"type": string
+                    "company_id": string,"consent_at": string,"consent_text_version": string,"created_at": string,"customer_name": string,"email": string | null,"id": string,"is_test": boolean,"locale": string,"marketing_opt_in": boolean,"message": string | null,"number": number,"phone": string | null,"release_id": string | null,"site_id": string | null,"status": string,"type": string
                   }
                   Insert: {
-                    "company_id": string,"consent_at": string,"consent_text_version": string,"created_at"?: string,"customer_name": string,"email"?: string | null,"id"?: string,"is_test"?: boolean,"locale": string,"message"?: string | null,"number": number,"phone"?: string | null,"status"?: string,"type": string
+                    "company_id": string,"consent_at": string,"consent_text_version": string,"created_at"?: string,"customer_name": string,"email"?: string | null,"id"?: string,"is_test"?: boolean,"locale": string,"marketing_opt_in"?: boolean,"message"?: string | null,"number": number,"phone"?: string | null,"release_id"?: string | null,"site_id"?: string | null,"status"?: string,"type": string
                   }
                   Update: {
-                    "company_id"?: string,"consent_at"?: string,"consent_text_version"?: string,"created_at"?: string,"customer_name"?: string,"email"?: string | null,"id"?: string,"is_test"?: boolean,"locale"?: string,"message"?: string | null,"number"?: number,"phone"?: string | null,"status"?: string,"type"?: string
+                    "company_id"?: string,"consent_at"?: string,"consent_text_version"?: string,"created_at"?: string,"customer_name"?: string,"email"?: string | null,"id"?: string,"is_test"?: boolean,"locale"?: string,"marketing_opt_in"?: boolean,"message"?: string | null,"number"?: number,"phone"?: string | null,"release_id"?: string | null,"site_id"?: string | null,"status"?: string,"type"?: string
                   }
                   Relationships: [
                     {
@@ -73,9 +111,15 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "requests_site_fkey"
+      columns: ["site_id","company_id"]
+isOneToOne: false
+      referencedRelation: "sites"
+      referencedColumns: ["id","company_id"]
     }
                   ]
-                },"services": {
+                },"service_categories": {
                   Row: {
                     "company_id": string,"created_at": string,"deleted_at": string | null,"id": string,"name": NonNullable<Json>,"sort": number,"updated_at": string
                   }
@@ -87,22 +131,53 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
-      foreignKeyName: "services_company_id_fkey"
+      foreignKeyName: "service_categories_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     }
                   ]
-                },"sites": {
+                },"services": {
                   Row: {
-                    "build_catalog_version": number | null,"catalog_version": number,"changes_pending_since": string | null,"company_id": string,"created_at": string,"id": string,"last_build_run_id": number | null,"last_build_status": string,"last_build_status_at": string,"last_change_at": string | null,"live_catalog_version": number | null,"live_commit_sha": string | null,"live_release_id": string | null,"slug": string,"updated_at": string
+                    "body": Json | null,"category_id": string | null,"company_id": string,"created_at": string,"deleted_at": string | null,"featured": boolean,"id": string,"name": NonNullable<Json>,"photo_id": string | null,"price_label": Json | null,"short_desc": Json | null,"sort": number,"updated_at": string,"visible": boolean
                   }
                   Insert: {
-                    "build_catalog_version"?: number | null,"catalog_version"?: number,"changes_pending_since"?: string | null,"company_id": string,"created_at"?: string,"id"?: string,"last_build_run_id"?: number | null,"last_build_status"?: string,"last_build_status_at"?: string,"last_change_at"?: string | null,"live_catalog_version"?: number | null,"live_commit_sha"?: string | null,"live_release_id"?: string | null,"slug": string,"updated_at"?: string
+                    "body"?: Json | null,"category_id"?: string | null,"company_id": string,"created_at"?: string,"deleted_at"?: string | null,"featured"?: boolean,"id"?: string,"name": NonNullable<Json>,"photo_id"?: string | null,"price_label"?: Json | null,"short_desc"?: Json | null,"sort"?: number,"updated_at"?: string,"visible"?: boolean
                   }
                   Update: {
-                    "build_catalog_version"?: number | null,"catalog_version"?: number,"changes_pending_since"?: string | null,"company_id"?: string,"created_at"?: string,"id"?: string,"last_build_run_id"?: number | null,"last_build_status"?: string,"last_build_status_at"?: string,"last_change_at"?: string | null,"live_catalog_version"?: number | null,"live_commit_sha"?: string | null,"live_release_id"?: string | null,"slug"?: string,"updated_at"?: string
+                    "body"?: Json | null,"category_id"?: string | null,"company_id"?: string,"created_at"?: string,"deleted_at"?: string | null,"featured"?: boolean,"id"?: string,"name"?: NonNullable<Json>,"photo_id"?: string | null,"price_label"?: Json | null,"short_desc"?: Json | null,"sort"?: number,"updated_at"?: string,"visible"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "services_category_fkey"
+      columns: ["category_id","company_id"]
+isOneToOne: false
+      referencedRelation: "service_categories"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "services_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "services_photo_fkey"
+      columns: ["photo_id","company_id"]
+isOneToOne: false
+      referencedRelation: "photos"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
+                },"sites": {
+                  Row: {
+                    "build_catalog_version": number | null,"catalog_version": number,"changes_pending_since": string | null,"company_id": string,"created_at": string,"hostnames": NonNullable<Json>,"id": string,"last_build_run_id": number | null,"last_build_status": string,"last_build_status_at": string,"last_change_at": string | null,"live_catalog_version": number | null,"live_commit_sha": string | null,"live_release_id": string | null,"mode": string,"modules": NonNullable<Json>,"slug": string,"updated_at": string
+                  }
+                  Insert: {
+                    "build_catalog_version"?: number | null,"catalog_version"?: number,"changes_pending_since"?: string | null,"company_id": string,"created_at"?: string,"hostnames"?: NonNullable<Json>,"id"?: string,"last_build_run_id"?: number | null,"last_build_status"?: string,"last_build_status_at"?: string,"last_change_at"?: string | null,"live_catalog_version"?: number | null,"live_commit_sha"?: string | null,"live_release_id"?: string | null,"mode"?: string,"modules"?: NonNullable<Json>,"slug": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "build_catalog_version"?: number | null,"catalog_version"?: number,"changes_pending_since"?: string | null,"company_id"?: string,"created_at"?: string,"hostnames"?: NonNullable<Json>,"id"?: string,"last_build_run_id"?: number | null,"last_build_status"?: string,"last_build_status_at"?: string,"last_change_at"?: string | null,"live_catalog_version"?: number | null,"live_commit_sha"?: string | null,"live_release_id"?: string | null,"mode"?: string,"modules"?: NonNullable<Json>,"slug"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -146,8 +221,14 @@ isOneToOne: false
               "commit_sha": string,"site_id": string,"slug": string
             }[]
                            },
+"confirm_photo_files_deleted":
+{ Args: { "p_paths": (string)[] }; Returns: number
+                           },
 "fail_catalog_update_claim":
 { Args: { "p_site_id": string }; Returns: boolean
+                           },
+"purge_deleted_catalog_items":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "record_catalog_update_dispatch":
 { Args: { "p_run_id": number,"p_site_id": string }; Returns: boolean
@@ -155,8 +236,22 @@ isOneToOne: false
 "release_catalog_update_claim":
 { Args: { "p_site_id": string }; Returns: boolean
                            },
+"reorder_service_categories":
+{ Args: { "p_company_id": string,"p_ids": (string)[] }; Returns: number
+                           },
+"reorder_services":
+{ Args: { "p_company_id": string,"p_ids": (string)[] }; Returns: number
+                           },
+"request_status_transitions":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "from_status": string,"to_status": string,"type": string
+            }[]
+                           },
+"set_request_status":
+{ Args: { "p_note"?: string,"p_request_id": string,"p_to_status": string }; Returns: string
+                           },
 "submit_request":
-{ Args: { "p_company_id": string,"p_consent_text_version": string,"p_customer_name": string,"p_email"?: string,"p_is_test"?: boolean,"p_locale": string,"p_message"?: string,"p_phone"?: string,"p_type": string }; Returns: {
+{ Args: { "p_consent_text_version": string,"p_customer_name": string,"p_email"?: string,"p_is_test"?: boolean,"p_locale": string,"p_marketing_opt_in"?: boolean,"p_message"?: string,"p_phone"?: string,"p_site_id": string,"p_type": string }; Returns: {
               "request_id": string,"request_number": number
             }[]
                            }

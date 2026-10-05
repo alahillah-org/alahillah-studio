@@ -3,14 +3,30 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Supabase client factories, generated database types and data-access helpers.",
+  "description": "Supabase client factories, generated database types, typed repositories and Zod schemas mirroring the database checks.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./server": {
+      "workerd": "./src/server.ts",
+      "worker": "./src/server.ts",
+      "browser": "./src/server.browser.ts",
+      "default": "./src/server.ts"
+    }
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:db": "vitest run --config vitest.db.config.ts"
+  },
+  "dependencies": {
+    "@alahillah/modules": "workspace:*",
+    "@supabase/supabase-js": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
-    "typescript": "catalog:"
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }
