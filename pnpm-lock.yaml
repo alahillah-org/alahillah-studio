@@ -349,9 +349,21 @@ importers:
 
   apps/api:
     dependencies:
+      '@alahillah/data':
+        specifier: workspace:*
+        version: link:../../packages/data
+      '@alahillah/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
+      '@alahillah/modules':
+        specifier: workspace:*
+        version: link:../../packages/modules
       hono:
         specifier: 'catalog:'
         version: 4.13.11
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.5
     devDependencies:
       '@types/node':
         specifier: 'catalog:'

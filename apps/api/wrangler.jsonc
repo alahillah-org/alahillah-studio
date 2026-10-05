@@ -1,38 +1,87 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // Deployed only by GitHub Actions. Secrets are set by a human in the Cloudflare dashboard, never in this file.
+  // Deployed only by GitHub Actions (.github/workflows/deploy-api.yml; runbook docs/runbooks/workers.md).
+  // Secrets are set by a human in the Cloudflare dashboard, never in this file: SUPABASE_SECRET_KEY,
+  // TURNSTILE_SECRET_<GROUP> (one per Turnstile widget) and GITHUB_APP_PRIVATE_KEY. Their names are
+  // in .dev.vars.example. Run `pnpm --filter @alahillah/api types` after changing bindings or vars.
+  //
   // One codebase, two deployments (ADR-0012):
-  // - top level: `alahillah-api` in the production account (P1-05). No schedule yet.
-  // - env.dev: `alahillah-api-dev` in the development account. P0-05 spike: the catalog-update
-  //   cron. Secrets (dashboard): SUPABASE_SECRET_KEY (the `api-worker-dev` key of the dev
-  //   project) and GITHUB_APP_PRIVATE_KEY (the App's key in PKCS#8). See .dev.vars.example.
-  // `triggers` is inherited by environments, so it lives under env.dev only: the production
-  // Worker must never get the spike's schedule. Run `pnpm --filter @alahillah/api types` after
-  // changing bindings or vars.
+  // - top level: `alahillah-api` in the production account, at api.alahillah.com. Deployed only
+  //   from the launch gate on (ADR-0011): the deploy job fails closed until then.
+  // - env.dev: `alahillah-api-dev` in the development account, on workers.dev. Demo forms (the
+  //   preview domain) post here, always in test mode.
+  //
+  // `routes`, `triggers`, `observability` and `limits` are INHERITED by env.dev; `vars` and
+  // `ratelimits` are not (research note section 2). So env.dev sets its own routes, triggers,
+  // vars and ratelimits.
   "name": "alahillah-api",
+  "account_id": "232eb72ed717d760071d1f57981e3ebd", // Al Ahillah (production)
   "main": "src/index.ts",
   "compatibility_date": "2026-09-29",
-  "observability": { "enabled": true },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "api.alahillah.com", "custom_domain": true }],
+  // No invocation log: it holds the request URL and, reportedly, the client IP. Our own JSON lines
+  // carry no personal data (src/log.ts).
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": false },
+  },
+  // Must equal CRONS in src/scheduled.ts (test/wrangler-config.test.ts). UTC: 23:00 is 03:00 in Dubai.
+  "triggers": { "crons": ["* * * * *", "*/5 * * * *", "0 23 * * *"] },
+  // Per Cloudflare location, approximate: a brake behind Turnstile. namespace_id is unique per account.
+  "ratelimits": [
+    { "name": "FORMS_IP_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "FORMS_SITE_LIMIT", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } },
+  ],
+  // Not secrets: identifiers only (docs/runbooks/environments.md section 4).
+  "vars": {
+    "API_ENV": "production",
+    "SUPABASE_URL": "https://ulzacfzmhlvfbuttirsu.supabase.co",
+    "DEMO_HOST_SUFFIX": "",
+    "TURNSTILE_TEST_MODE": "false",
+    "GITHUB_REPOSITORY": "alahillah-org/alahillah-studio",
+    "GITHUB_WORKFLOW": "catalog-update.yml",
+    "GITHUB_REF": "main",
+    // Production gets its own GitHub App or key at the launch gate (ADR-0013). Empty = the
+    // catalog-update dispatch is off.
+    "GITHUB_APP_CLIENT_ID": "",
+    "GITHUB_APP_INSTALLATION_ID": "",
+  },
   "env": {
     "dev": {
-      "account_id": "488b79677e487128ef355c3e54b2faed",
+      "account_id": "488b79677e487128ef355c3e54b2faed", // Al Ahillah Dev
       "workers_dev": true,
       "preview_urls": false,
-      // Stopped after P0-05 until P1-05 (P0-06 decision D3, 2026-10-04): no schedule, so owner
-      // edits on the dev project no longer rebuild the shared test hostname. To restart, set
-      // ["* * * * *"] (must equal CATALOG_UPDATE_CRON in src/catalog-updates.ts).
-      "triggers": { "crons": [] },
-      // Not secrets: identifiers only (docs/runbooks/environments.md section 4).
+      "routes": [],
+      "triggers": { "crons": ["* * * * *", "*/5 * * * *", "0 23 * * *"] },
+      "ratelimits": [
+        {
+          "name": "FORMS_IP_LIMIT",
+          "namespace_id": "1001",
+          "simple": { "limit": 10, "period": 60 },
+        },
+        {
+          "name": "FORMS_SITE_LIMIT",
+          "namespace_id": "1002",
+          "simple": { "limit": 20, "period": 60 },
+        },
+      ],
       "vars": {
+        "API_ENV": "development",
         "SUPABASE_URL": "https://mrsjqgslrndoyxflrnkq.supabase.co",
+        // Demo hosts <slug>.a-hillah.com (plan §19.3): looked up by slug, always test submissions.
+        "DEMO_HOST_SUFFIX": "a-hillah.com",
+        "TURNSTILE_TEST_MODE": "false",
         "GITHUB_REPOSITORY": "alahillah-org/alahillah-studio",
         "GITHUB_WORKFLOW": "catalog-update.yml",
-        // P1-05 dispatches on main (the P0-05 spike branch is merged and deleted).
         "GITHUB_REF": "main",
-        // Set once the GitHub App exists (docs/runbooks/environments.md section 6.1, step 11).
-        // Empty = the cron logs "not configured" and does nothing.
-        // Blanked by P0-06 D3 until P1-05. Were: client ID Iv23liZp1QV0mVib9wiv (App ID 5166466),
-        // installation 167293185 (docs/runbooks/environments.md section 4).
+        // Off until P1-11's catalog-update workflow: the P0-05 spike workflow only runs on its old
+        // branch, so a dispatch on main would leave sites queued (research note section 6). To turn
+        // it on: client ID Iv23liZp1QV0mVib9wiv (App ID 5166466), installation 167293185
+        // (docs/runbooks/environments.md section 4).
         "GITHUB_APP_CLIENT_ID": "",
         "GITHUB_APP_INSTALLATION_ID": "",
       },

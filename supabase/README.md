@@ -10,18 +10,19 @@
 
 ## Local commands (Docker required)
 
-| Command                    | What it does                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------------ |
-| `pnpm db:start`            | Start the local stack. Add `-x studio,…` to `supabase start` to skip services        |
-| `pnpm db:reset`            | Recreate the local database from the migrations and `seed.sql`                       |
-| `pnpm db:test`             | pgTAP tests (`supabase test db`)                                                     |
-| `pnpm db:test:concurrency` | 50 concurrent `submit_request` calls through pgbench: numbers must be exactly 1..50  |
-| `pnpm db:test:e2e`         | End-to-end checks over HTTP against the running stack (creates and deletes its data) |
-| `pnpm db:test:data`        | `@alahillah/data` repositories as real owners (creates and deletes its data)         |
-| `pnpm db:types`            | Regenerate `packages/data/src/database.types.ts` (never edit it by hand)             |
-| `pnpm db:lint`             | plpgsql_check, failing on errors                                                     |
-| `pnpm db:advisors`         | Supabase security advisors, failing on warnings                                      |
-| `pnpm db:stop`             | Stop the local stack                                                                 |
+| Command                    | What it does                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `pnpm db:start`            | Start the local stack. Add `-x studio,…` to `supabase start` to skip services                                  |
+| `pnpm db:reset`            | Recreate the local database from the migrations and `seed.sql`                                                 |
+| `pnpm db:test`             | pgTAP tests (`supabase test db`)                                                                               |
+| `pnpm db:test:concurrency` | 50 concurrent `submit_request` calls through pgbench: numbers must be exactly 1..50                            |
+| `pnpm db:test:e2e`         | End-to-end checks over HTTP against the running stack (creates and deletes its data)                           |
+| `pnpm db:test:data`        | `@alahillah/data` repositories as real owners (creates and deletes its data)                                   |
+| `pnpm db:test:api`         | The api Worker's forms and cron against the database, and its bundle in workerd (creates and deletes its data) |
+| `pnpm db:types`            | Regenerate `packages/data/src/database.types.ts` (never edit it by hand)                                       |
+| `pnpm db:lint`             | plpgsql_check, failing on errors                                                                               |
+| `pnpm db:advisors`         | Supabase security advisors, failing on warnings                                                                |
+| `pnpm db:stop`             | Stop the local stack                                                                                           |
 
 CI runs the same commands on a slim stack (studio, imgproxy, realtime, edge runtime, logs, pooler and postgres-meta excluded) in the `db-tests` workflow whenever `supabase/` or `scripts/db/` change, and on every push to `main` (see [docs/testing.md](../docs/testing.md)).
 

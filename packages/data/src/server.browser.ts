@@ -9,4 +9,12 @@ export function createServerClient(): never {
   throw new Error(message);
 }
 
+export function createServerRpc(): never {
+  throw new Error(message);
+}
+
+export function createServerStorage(): never {
+  throw new Error(message);
+}
+
 throw new Error(message);

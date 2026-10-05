@@ -7,5 +7,6 @@ export { DataError, NotFoundError } from "./errors.ts";
 export * from "./schemas.ts";
 export { codePoints, hasFormatChars, isPlainText, trimText } from "./text.ts";
 export { nextStatuses, REQUEST_TYPE_MODULE, requestTransitions } from "./transitions.ts";
+export { REQUEST_REFERENCE_CODES, requestReference } from "./reference.ts";
 export * from "./repositories/services.ts";
 export * from "./repositories/requests.ts";

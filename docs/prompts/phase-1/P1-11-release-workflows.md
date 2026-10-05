@@ -33,6 +33,12 @@ From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md)
 - R2 bucket-lock decision for `sites/` in production (the R2 token can delete releases); per-file SHA-256 in the completion marker; version the catalog file (P0-03, P0-05).
 - No environment approvals before the launch gate (ADR-0011): `publish`, `rollback` and `rebuild` refuse the dispatch App's bot and require `refs/heads/main`; demos run in the dev account (P0-00, ADR-0012).
 
+## Inherited from P1-05 (api Worker, 2026-10-05)
+
+- Publish copies `sites.turnstile_group` from `site.json` with `mode` and `hostnames`, **in one update**: a site with hostnames still in `demo` mode stores real visitors as tests (purged after 7 days, owners never alerted). The api Worker caches a site for a minute.
+- The real `catalog-update` workflow replaces the spike; then set `GITHUB_APP_CLIENT_ID` and `GITHUB_APP_INSTALLATION_ID` in `apps/api/wrangler.jsonc` `env.dev` to turn the dispatch on (it is off until then), and read the token mint's CPU time in Workers Logs (`docs/runbooks/workers.md` section 3.2).
+- **Blocker for demo forms (security review M1):** `docs/runbooks/workers.md` section 3.1, step 0 (dev secrets behind a `main`-only environment, or demo forms off).
+
 ## Research first
 
 - [ ] Re-read the P0-03 and P0-05 research notes. Confirm the chosen upload method and GitHub token approach.
