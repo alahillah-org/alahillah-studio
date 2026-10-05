@@ -65,6 +65,7 @@ Start the local stack with `pnpm db:start`, then run:
 - `pnpm db:test` (pgTAP);
 - `pnpm db:test:concurrency`;
 - `pnpm db:test:e2e`;
+- `pnpm db:test:data` (the `@alahillah/data` repositories as real signed-in owners, and the module registry's request transitions against the database);
 - `pnpm db:lint`;
 - `pnpm db:advisors`.
 

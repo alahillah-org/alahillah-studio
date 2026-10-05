@@ -1,7 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": []
+    // DOM for supabase-js's fetch and storage types; node for the tests (child_process, fs).
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"]
   },
-  "include": ["src"]
+  "include": ["src", "test", "vitest.config.ts", "vitest.db.config.ts"]
 }

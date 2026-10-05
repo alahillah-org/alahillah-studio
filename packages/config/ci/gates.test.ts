@@ -57,6 +57,11 @@ describe("e2e path gate", () => {
 describe("db-tests path gate", () => {
   const db = gate("db-tests.yml");
 
+  it.each(workspacesWith("test:db"))("covers %s, which has database tests", (folder) => {
+    expect(`${folder}/package.json`).toMatch(db);
+    expect(`${folder}/src/index.ts`).toMatch(db);
+  });
+
   it.each([
     ...TOOLCHAIN,
     "supabase/migrations/20261004000000_x.sql",
@@ -64,6 +69,8 @@ describe("db-tests path gate", () => {
     "supabase/tests/e2e/x.test.mjs",
     "supabase/config.toml",
     "scripts/db/submit-request-concurrency.mjs",
+    // The registry's request transitions are checked against the database (packages/data test:db).
+    "packages/modules/src/index.ts",
     "scripts/ci/affected.sh",
     ".github/workflows/db-tests.yml",
   ])("covers %s", (file) => {

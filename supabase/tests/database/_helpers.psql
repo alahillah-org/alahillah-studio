@@ -21,14 +21,18 @@ as $$
     when 'service_a1' then '00000000-0000-4000-d000-0000000000a1'
     when 'service_a2' then '00000000-0000-4000-d000-0000000000a2'
     when 'service_b1' then '00000000-0000-4000-d000-0000000000b1'
+    when 'category_a1' then '00000000-0000-4000-9000-0000000000a1'
+    when 'category_a2' then '00000000-0000-4000-9000-0000000000a2'
+    when 'category_b1' then '00000000-0000-4000-9000-0000000000b1'
     when 'site_a' then '00000000-0000-4000-e000-00000000000a'
     when 'site_b' then '00000000-0000-4000-e000-00000000000b'
   end::uuid;
 $$;
 
--- Id of a seeded request, whatever the current role can see (security definer, test-only), so a
--- test can aim a statement at another company's row.
-create function tests.request_id(p_company_id uuid, p_type text, p_number integer)
+-- Id of a request, whatever the current role can see (security definer, test-only), so a test
+-- can aim a statement at another company's row. The seed's requests are test submissions, which
+-- have their own numbers (P1-04), so p_is_test defaults to true.
+create function tests.request_id(p_company_id uuid, p_type text, p_number integer, p_is_test boolean default true)
 returns uuid
 language sql
 stable
@@ -37,7 +41,30 @@ set search_path = ''
 as $$
   select r.id
   from public.requests r
-  where r.company_id = p_company_id and r.type = p_type and r.number = p_number;
+  where r.company_id = p_company_id and r.type = p_type and r.number = p_number
+    and r.is_test = p_is_test;
+$$;
+
+-- Ids of rows created inside a test by a signed-in user (who can't choose the id), looked up
+-- past RLS (security definer, test-only).
+create function tests.photo_id(p_storage_path text)
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p.id from public.photos p where p.storage_path = p_storage_path;
+$$;
+
+create function tests.service_id(p_company_id uuid, p_name_en text)
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select s.id from public.services s where s.company_id = p_company_id and s.name ->> 'en' = p_name_en;
 $$;
 
 -- Act as a signed-in user, the way PostgREST and Storage do: set the role and the whole claims
