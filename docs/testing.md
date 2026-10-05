@@ -18,11 +18,16 @@ Test titles state behaviour ("the language switch opens the same page in the oth
 
 - Each app with UI has a `playwright.config.ts` built with `defineE2EConfig()` from `@alahillah/config/playwright` and an `e2e` script (`playwright test`).
   - Projects: `en-mobile` and `ar-mobile` (360 px), `en-desktop` and `ar-desktop` (1280 px), with browser locale `en-AE`/`ar-AE` and timezone Asia/Dubai.
-  - The studio runs only the `en-*` projects: its interface stays in English (plan §15.4).
+  - The studio interface stays in English (plan §15.4), so its `ar-*` projects run only `e2e/dev-ui.spec.ts`, the UI kit gallery, which has real Arabic pages (`/dev/ui/ar`).
 - Import `test` and `expect` from `@alahillah/config/playwright`. The fixtures:
   - `siteLocale` is the project's locale.
   - `checkPage()` asserts `html[lang]` and `html[dir]` for that locale, and that nothing overflows sideways. It fails when the document is wider than the viewport, or when any element sticks out past either edge, which catches RTL bugs that `scrollWidth` misses. Content inside a box that scrolls or clips is allowed.
   - Call `checkPage()` on every page a test opens.
+- Accessibility (P1-03, [research note](research/2026-10-04-P1-03-a11y-testing.md)):
+  - `expectAccessible(page, options)` runs axe-core (`@axe-core/playwright`, MPL-2.0, test-only) with the WCAG 2.0–2.2 A/AA rules. Scan each state a user can reach (closed page, open dialog, open sheet, toast). For an open select, scan only the list (`include: ['[role="listbox"]']`): Radix hides the rest of the page.
+  - axe's colour-contrast rule silently skips most Arabic text. In `ar-*` projects pass `disableRules: ["color-contrast"]` and say why; contrast is checked in the `en-*` projects, which show the same colours.
+  - axe never checks keyboard use. Tab through the page and call `expectVisibleFocus(page.locator(":focus"))` at each stop.
+  - `settle(page)` waits for running CSS animations. Call it before reading an overlay's box: `boundingBox()` during a slide-in is off by tens of pixels. The shared overflow check skips fixed layers (dialogs, sheets, toasts), so assert that each overlay is inside the viewport.
 - Apps are tested as production builds on their own port, never `next dev`. Ports: studio 3110 (`next start`), site renderer 3210 (static export).
 - Tag a test `@desktop-only` only when it needs laptop-sized editor chrome, and say why in the test. The mobile projects skip it.
 - No real calls to third parties. Use fixed dates in Asia/Dubai.
@@ -32,7 +37,7 @@ Test titles state behaviour ("the language switch opens the same page in the oth
 - **Docker must be running.** The runner (`packages/config/playwright/run.ts`) starts the pinned Playwright image (`packages/config/playwright/image.ts`) as a browser server on `127.0.0.1`, then runs `turbo run e2e` against it.
   - The tests and web servers run on your machine. Only the browser runs in Docker, so every machine renders pages the same way.
   - CI runs the same command. In CI the preset refuses to run without the pinned browser, so screenshot checks can't be skipped by accident.
-  - One app failing doesn't stop the others (`turbo --continue`), so a run reports every app's results.
+  - Apps run one after another (`--concurrency=1`): each suite uses every worker, and in parallel one app's `next build` slowed another's tests into timeouts. One app failing doesn't stop the others (`--continue`), so a run reports every app's results.
   - If a run is killed, the next `pnpm e2e` removes its leftover browser container.
 - **Narrowing a run.** `pnpm e2e --filter=@alahillah/site-renderer` runs one app. Options after `--` go to Playwright, so filter to the app as well: `pnpm e2e --filter=@alahillah/site-renderer -- --grep "language switch"` (without the filter, every other app finds no matching test and fails).
 - **Reports.** Find them in `apps/<app>/playwright-report/`; open one with `pnpm --filter <app> exec playwright show-report`. CI uploads them when a run fails (kept 7 days).
@@ -51,7 +56,7 @@ Test titles state behaviour ("the language switch opens the same page in the oth
   2. Download the result: `gh run download <run id> --name screenshot-baselines --dir /tmp/baselines`. It holds `<app>/e2e/__screenshots__/…`, without the `apps/` prefix.
   3. Copy it over the repository's `apps/` folder (`cp -R /tmp/baselines/. apps/`), review every changed PNG and commit. The workflow never pushes.
 - **Upgrading Playwright:** bump the catalog version and `image.ts` (tag and digest) together. `image.test.ts` fails if they differ. Then run `pnpm e2e:update`.
-- **Keep baselines few:** one full-page shot per page type, locale and size. Until P1-03 self-hosts the approved fonts, Arabic renders in the image's fallback font.
+- **Keep baselines few:** one full-page shot per page type, locale and size. Text renders in the self-hosted font pair (P1-03); wait for `document.fonts.ready` after navigation and after any interaction that shows new text, because faces load only when used.
 
 ## Database tests
 

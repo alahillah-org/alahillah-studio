@@ -7,6 +7,13 @@ import type { SiteOptions } from "./fixtures.ts";
 
 export { expect, test, type SiteOptions } from "./fixtures.ts";
 export { expectLangDir, expectNoHorizontalOverflow, findHorizontalOverflow } from "./layout.ts";
+export {
+  expectAccessible,
+  expectVisibleFocus,
+  settle,
+  WCAG_TAGS,
+  type AccessibleOptions,
+} from "./a11y.ts";
 
 export const VIEWPORTS = {
   mobile: { width: 360, height: 800 },

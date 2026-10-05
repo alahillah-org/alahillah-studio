@@ -95,11 +95,21 @@ function isRunning(pid: number): boolean {
 }
 
 /**
- * `pnpm exec turbo …` arguments. `--continue`: one app's failure doesn't cancel the others, so a
- * run reports every app's results.
+ * `pnpm exec turbo …` arguments.
+ * - `--continue`: one app's failure doesn't cancel the others, so a run reports every app's results.
+ * - `--concurrency=1`: apps run one after another. Each app's Playwright already uses every worker,
+ *   and in parallel one app's `next build` starved another's tests until a test timed out (P1-03).
  */
 export function turboCommand(options: RunOptions): string[] {
-  const args = ["exec", "turbo", "run", "e2e", "--continue", ...options.turboArgs];
+  const args = [
+    "exec",
+    "turbo",
+    "run",
+    "e2e",
+    "--continue",
+    "--concurrency=1",
+    ...options.turboArgs,
+  ];
   if (options.playwrightArgs.length > 0) args.push("--", ...options.playwrightArgs);
   return args;
 }

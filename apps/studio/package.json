@@ -14,8 +14,11 @@
   },
   "dependencies": {
     "@alahillah/i18n": "workspace:*",
+    "@alahillah/ui": "workspace:*",
     "@puckeditor/core": "catalog:",
+    "lucide-react": "catalog:",
     "next": "catalog:",
+    "next-intl": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

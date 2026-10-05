@@ -5,7 +5,7 @@
 import { formatNumber, type Locale } from "@alahillah/i18n";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState, type FormEvent } from "react";
-import type { Messages } from "./messages";
+import { useTranslations } from "use-intl";
 import { signInWithLink, type LinkSignInResult } from "./link-sign-in";
 import {
   isLinkInput,
@@ -30,14 +30,13 @@ const link =
 export function SignIn({
   supabase,
   supabaseUrl,
-  t,
   locale,
 }: {
   supabase: SupabaseClient;
   supabaseUrl: string;
-  t: Messages;
   locale: Locale;
 }) {
+  const t = useTranslations("portal");
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -83,7 +82,7 @@ export function SignIn({
     const input = parseSignInInput(code, supabaseUrl);
     if (!input) {
       setBusy(false);
-      setError(isLinkInput(code) ? "errorLinkInvalid" : "errorCodeInvalid");
+      setError(isLinkInput(code) ? "linkInvalid" : "codeInvalid");
       return;
     }
     if (input.kind === "code") {
@@ -108,8 +107,8 @@ export function SignIn({
       }
     }
     setBusy(false);
-    if (!result) setError("errorVerifyFailed");
-    else if (result.kind === "other-account") setError("errorLinkOtherEmail");
+    if (!result) setError("verifyFailed");
+    else if (result.kind === "other-account") setError("linkOtherEmail");
     else if (result.kind === "failed") setError(otpErrorKey(result.error, "verify"));
   }
 
@@ -124,13 +123,13 @@ export function SignIn({
   return (
     <section aria-labelledby="sign-in-title" className="rounded-lg bg-white p-6 shadow-sm">
       <h2 id="sign-in-title" className="text-xl font-semibold">
-        {t.signInTitle}
+        {t("signIn.title")}
       </h2>
       {step === "email" ? (
         <form className="mt-4 space-y-4" onSubmit={onSubmitEmail}>
-          <p className="text-neutral-700">{t.signInIntro}</p>
+          <p className="text-neutral-700">{t("signIn.intro")}</p>
           <label className="block">
-            <span className="font-medium">{t.emailLabel}</span>
+            <span className="font-medium">{t("signIn.emailLabel")}</span>
             <input
               type="email"
               required
@@ -142,16 +141,16 @@ export function SignIn({
             />
           </label>
           <button type="submit" className={primary} disabled={busy}>
-            {t.sendCode}
+            {t("signIn.sendCode")}
           </button>
         </form>
       ) : (
         <form className="mt-4 space-y-4" onSubmit={onSubmitCode}>
           <p className="text-neutral-700">
-            {t.codeSentTo} <bdi className="font-medium">{email.trim()}</bdi>
+            {t("signIn.codeSentTo")} <bdi className="font-medium">{email.trim()}</bdi>
           </p>
           <label className="block">
-            <span className="font-medium">{t.codeLabel}</span>
+            <span className="font-medium">{t("signIn.codeLabel")}</span>
             <input
               type="text"
               required
@@ -171,11 +170,11 @@ export function SignIn({
             />
           </label>
           <p id="code-hint" className="text-sm text-neutral-600">
-            {t.codeHint}
+            {t("signIn.codeHint")}
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <button type="submit" className={primary} disabled={busy}>
-              {t.verifyCode}
+              {t("signIn.verifyCode")}
             </button>
             <button
               type="button"
@@ -183,7 +182,7 @@ export function SignIn({
               disabled={busy || wait > 0}
               onClick={() => void sendCode()}
             >
-              {wait > 0 ? t.resendIn(waitText) : t.resendCode}
+              {wait > 0 ? t("signIn.resendIn", { amount: waitText }) : t("signIn.resendCode")}
             </button>
             <button
               type="button"
@@ -194,14 +193,14 @@ export function SignIn({
                 setError(null);
               }}
             >
-              {t.useAnotherEmail}
+              {t("signIn.useAnotherEmail")}
             </button>
           </div>
         </form>
       )}
       {error ? (
         <p role="alert" className="mt-4 rounded-md bg-red-50 px-3 py-2 text-red-800">
-          {t[error]}
+          {t(`errors.${error}`)}
         </p>
       ) : null}
     </section>

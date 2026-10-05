@@ -1,0 +1,16 @@
+/*
+ * Font pair "alexandria-noto-kufi" (registry: FONT_PAIRS in @alahillah/engine). Self-hosted Fontsource files;
+ * the browser downloads only the faces a page uses (unicode-range), e.g. Arabic + Latin.
+ * Keep the variables equal to fontPairCssVariables("alexandria-noto-kufi") (checked by fonts.test.ts).
+ */
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/alexandria/wght.css";
+@import "@fontsource-variable/noto-kufi-arabic/wght.css";
+
+:root {
+  --font-latin-body: "Inter Variable";
+  --font-latin-heading: "Inter Variable";
+  --font-arabic-body: "Noto Kufi Arabic Variable";
+  --font-arabic-heading: "Alexandria Variable";
+  --text-scale-ar: 1.1;
+}

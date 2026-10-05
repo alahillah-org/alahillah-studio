@@ -6,6 +6,8 @@
 // instead (ms-4, pe-2, text-start, inset-s-0, rounded-s, border-e ...).
 // Classes behind an explicit `rtl:` or `ltr:` variant are allowed, because they
 // are deliberate direction-specific overrides.
+// `start-*`/`end-*` are logical but deprecated since Tailwind 4.2 in favour of
+// `inset-s-*`/`inset-e-*` (.claude/rules/ui-rtl.md); `shadcn add` still emits them.
 
 const CLASS_HELPERS = new Set(["cn", "clsx", "cva", "twMerge", "tv", "classNames"]);
 
@@ -14,6 +16,7 @@ const PHYSICAL_UTILITIES = [
   [/^(-?)m([lr])-(.+)$/, (m) => `${m[1]}m${m[2] === "l" ? "s" : "e"}-${m[3]}`],
   [/^p([lr])-(.+)$/, (m) => `p${m[1] === "l" ? "s" : "e"}-${m[2]}`],
   [/^(-?)(left|right)-(.+)$/, (m) => `${m[1]}inset-${m[2] === "left" ? "s" : "e"}-${m[3]}`],
+  [/^(-?)(start|end)-(.+)$/, (m) => `${m[1]}inset-${m[2] === "start" ? "s" : "e"}-${m[3]}`],
   [/^text-(left|right)$/, (m) => `text-${m[1] === "left" ? "start" : "end"}`],
   [/^float-(left|right)$/, (m) => `float-${m[1] === "left" ? "start" : "end"}`],
   [/^clear-(left|right)$/, (m) => `clear-${m[1] === "left" ? "start" : "end"}`],
@@ -104,11 +107,11 @@ const noPhysicalDirectionClasses = {
     type: "problem",
     docs: {
       description:
-        "Disallow Tailwind classes that hard-code left/right; use logical classes for RTL.",
+        "Disallow Tailwind classes that hard-code left/right (or deprecated start-/end-); use logical classes for RTL.",
     },
     messages: {
       physical:
-        'Class "{{cls}}" hard-codes a direction and breaks Arabic (RTL) layouts. Use "{{suggestion}}" instead.',
+        'Class "{{cls}}" hard-codes a direction (breaks Arabic RTL layouts) or is a deprecated inset alias. Use "{{suggestion}}" instead.',
     },
     schema: [],
   },

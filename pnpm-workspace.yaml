@@ -34,6 +34,28 @@ catalog:
   "@vitejs/plugin-react": 6.1.1
   zod: 4.6.5
   "@puckeditor/core": 0.23.0 # visual editor (ADR-0004); MIT; see docs/research/2026-09-30-P0-01-puck-arabic-editing.md
+  # i18n (P1-03; docs/research/2026-10-04-P1-03-next-intl.md)
+  next-intl: 4.14.9 # studio and site renderer; MIT
+  use-intl: 4.14.9 # portal, packages/ui hooks, AppConfig typing; MIT; keep equal to next-intl (one shared context)
+  # UI kit (P1-03; docs/research/2026-10-04-P1-03-shadcn-rtl.md). shadcn/ui on Radix (plan §7).
+  shadcn: 4.21.1 # CLI for `shadcn add` and shadcn/tailwind.css; MIT; dev only
+  radix-ui: 1.6.7 # primitives; MIT
+  sonner: 2.0.8 # toasts; MIT
+  class-variance-authority: 0.7.1 # Apache-2.0; no release since 2024-11, used by every shadcn variant
+  clsx: 2.1.1 # MIT; with tailwind-merge for cn(), instead of the pre-1.0 `cn` package
+  tailwind-merge: 3.7.0 # MIT
+  tw-animate-css: 1.4.0 # MIT; enter/exit animations
+  lucide-react: 1.50.0 # icons; ISC (permissive; exception approved 2026-10-04)
+  # Fonts (P1-03; docs/research/2026-10-04-P1-03-fonts.md). OFL-1.1, approved 2026-10-04.
+  "@fontsource-variable/inter": 5.3.0
+  "@fontsource-variable/alexandria": 5.3.0
+  "@fontsource-variable/noto-kufi-arabic": 5.3.0
+  "@fontsource-variable/cairo": 5.3.0
+  "@fontsource-variable/readex-pro": 5.3.0
+  "@fontsource/ibm-plex-sans-arabic": 5.3.0 # static weights only; no variable build exists
+  # Accessibility checks in browser tests (P1-03; docs/research/2026-10-04-P1-03-a11y-testing.md).
+  # MPL-2.0 (with its axe-core dependency), test-only and never shipped; exception approved 2026-10-04.
+  "@axe-core/playwright": 4.13.0
   # Cloudflare
   wrangler: 4.143.0
   hono: 4.13.11
@@ -47,6 +69,10 @@ allowBuilds:
   esbuild: true # bundler binary used by wrangler/vite
   lefthook: true # installs the git hooks binary
   workerd: true # Cloudflare Workers runtime used by wrangler dev
+  # Pulled in by next-intl for its experimental message extractor, which we don't use. Both ship
+  # prebuilt binaries; their scripts only check or build from source (docs/research P1-03 next-intl).
+  "@swc/core": false
+  "@parcel/watcher": false
 
 # pnpm 12 refuses versions published less than 1 day ago (minimumReleaseAge default: 1440 min).
 # pnpm added these exceptions on 2026-09-29 because the pinned versions were brand new.

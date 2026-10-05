@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { publishedLocales } from "../../lib/site";
 import { getSnapshot } from "../../lib/snapshot";
+// The default font pair (FONT_PAIRS in @alahillah/engine). P1-10 imports the snapshot theme's pair
+// instead; the snapshot this renderer reads has no theme yet.
+import "@alahillah/ui/fonts/alexandria-noto-kufi.css";
 import "../globals.css";
 
 // Root layout under the [locale] segment, so <html lang dir> follows the page's locale.

@@ -3,7 +3,8 @@
 import { directionOf, type Locale } from "@alahillah/i18n";
 import type { Session } from "@supabase/supabase-js";
 import { useEffect, useLayoutEffect, useState } from "react";
-import { MESSAGES } from "./messages";
+import { useTranslations } from "use-intl";
+import { MESSAGES, PortalIntl } from "./i18n";
 import { Services } from "./Services";
 import { SignIn } from "./SignIn";
 import { supabase, supabaseUrl } from "./supabase";
@@ -30,7 +31,7 @@ export function App() {
   useLayoutEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.dir = directionOf(locale);
-    document.title = MESSAGES[locale].documentTitle;
+    document.title = MESSAGES[locale].portal.documentTitle;
     try {
       localStorage.setItem(LOCALE_KEY, locale);
     } catch (_storageBlocked) {
@@ -44,17 +45,39 @@ export function App() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  const t = MESSAGES[locale];
+  return (
+    <PortalIntl locale={locale}>
+      <Shell locale={locale} onSwitchLocale={setLocale} session={session} />
+    </PortalIntl>
+  );
+}
+
+function Shell({
+  locale,
+  onSwitchLocale,
+  session,
+}: {
+  locale: Locale;
+  onSwitchLocale: (locale: Locale) => void;
+  session: Session | null | undefined;
+}) {
+  const t = useTranslations("portal");
+  const common = useTranslations("common");
   const other: Locale = locale === "en" ? "ar" : "en";
 
   return (
     <div className="min-h-screen bg-neutral-50 text-neutral-900">
       <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-4 py-3">
-          <h1 className="text-lg font-semibold">{t.appName}</h1>
+          <h1 className="text-lg font-semibold">{t("appName")}</h1>
           <div className="flex items-center gap-2">
-            <button type="button" lang={other} className={button} onClick={() => setLocale(other)}>
-              {t.switchLanguage}
+            <button
+              type="button"
+              lang={other}
+              className={button}
+              onClick={() => onSwitchLocale(other)}
+            >
+              {common(`language.${other}`)}
             </button>
             {session && supabase ? (
               <button
@@ -63,7 +86,7 @@ export function App() {
                 // Local scope: sign out this device only (the default signs out every device).
                 onClick={() => void supabase?.auth.signOut({ scope: "local" })}
               >
-                {t.signOut}
+                {t("signOut")}
               </button>
             ) : null}
           </div>
@@ -72,14 +95,14 @@ export function App() {
       <main className="mx-auto max-w-2xl px-4 py-6">
         {!supabase ? (
           <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-red-800">
-            {t.configMissing}
+            {t("configMissing")}
           </p>
         ) : session === undefined ? (
-          <p>{t.loading}</p>
+          <p>{common("loading")}</p>
         ) : session ? (
-          <Services supabase={supabase} userId={session.user.id} t={t} locale={locale} />
+          <Services supabase={supabase} userId={session.user.id} locale={locale} />
         ) : (
-          <SignIn supabase={supabase} supabaseUrl={supabaseUrl} t={t} locale={locale} />
+          <SignIn supabase={supabase} supabaseUrl={supabaseUrl} locale={locale} />
         )}
       </main>
     </div>

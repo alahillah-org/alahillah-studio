@@ -1,0 +1,18 @@
+/*
+ * Font pair "ibm-plex" (registry: FONT_PAIRS in @alahillah/engine). Self-hosted Fontsource files;
+ * the browser downloads only the faces a page uses (unicode-range), e.g. Arabic + Latin.
+ * Keep the variables equal to fontPairCssVariables("ibm-plex") (checked by fonts.test.ts).
+ */
+/* Static weights only (no variable build exists). Its Latin glyphs are IBM Plex Sans. */
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
+
+:root {
+  --font-latin-body: "IBM Plex Sans Arabic";
+  --font-latin-heading: "IBM Plex Sans Arabic";
+  --font-arabic-body: "IBM Plex Sans Arabic";
+  --font-arabic-heading: "IBM Plex Sans Arabic";
+  --text-scale-ar: 1.1;
+}

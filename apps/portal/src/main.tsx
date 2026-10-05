@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import "@alahillah/ui/fonts/alexandria-noto-kufi.css";
 import { App } from "./App";
 import "./index.css";
 

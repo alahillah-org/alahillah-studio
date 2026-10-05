@@ -3,7 +3,7 @@
  * approach B uses to project and merge it. Same stored shape for A and B, so
  * the JSON panels are directly comparable.
  */
-import type { BilingualSchema, PageData } from "../../../lib/bilingual";
+import type { BilingualSchema, PageData } from "../../../../lib/bilingual";
 
 export const schema: BilingualSchema = {
   root: { title: { kind: "text" } },

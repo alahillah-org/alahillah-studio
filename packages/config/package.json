@@ -17,9 +17,11 @@
     "@alahillah/i18n": "workspace:*"
   },
   "peerDependencies": {
+    "@axe-core/playwright": "catalog:",
     "@playwright/test": "catalog:"
   },
   "devDependencies": {
+    "@axe-core/playwright": "catalog:",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",
     "eslint": "catalog:",

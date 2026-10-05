@@ -1,13 +1,14 @@
 import { LOCALES, type Locale } from "@alahillah/i18n";
 import Link from "next/link";
-import { LANGUAGE_NAME, MESSAGES } from "../lib/messages";
+import { getTranslations } from "next-intl/server";
 import { alternateHref, pageHref, publishedPages, siteName } from "../lib/site";
 import type { Page, Snapshot } from "../lib/snapshot-schema";
 
 type Props = { snapshot: Snapshot; locale: Locale; current: Page | null };
 
-export function SiteHeader({ snapshot, locale, current }: Props) {
-  const messages = MESSAGES[locale];
+export async function SiteHeader({ snapshot, locale, current }: Props) {
+  const t = await getTranslations("site");
+  const common = await getTranslations("common");
   const pages = publishedPages(snapshot, locale);
   const others = LOCALES.filter((l) => l !== locale).flatMap((target) => {
     const href = alternateHref(snapshot, current, target);
@@ -20,14 +21,14 @@ export function SiteHeader({ snapshot, locale, current }: Props) {
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:inset-s-4 focus:top-4 focus:z-10 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:outline-2 focus:outline-sky-800"
       >
-        {messages.skipToContent}
+        {t("skipToContent")}
       </a>
       <header className="border-b border-slate-200">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4">
           <Link href={pageHref(locale, [])} className="text-xl font-bold text-sky-800">
             {siteName(snapshot, locale)}
           </Link>
-          <nav aria-label={messages.mainNavigation}>
+          <nav aria-label={t("mainNavigation")}>
             <ul className="flex flex-wrap items-center gap-6">
               {pages.map((p) => (
                 <li key={p.page.id}>
@@ -49,7 +50,7 @@ export function SiteHeader({ snapshot, locale, current }: Props) {
                     hrefLang={target}
                     className="rounded border border-slate-300 px-3 py-1 text-slate-700 hover:border-sky-800"
                   >
-                    {LANGUAGE_NAME[target]}
+                    {common(`language.${target}`)}
                   </a>
                 </li>
               ))}

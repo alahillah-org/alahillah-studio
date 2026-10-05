@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MESSAGES } from "./messages";
+import { MESSAGES } from "./i18n";
 import {
   configProblem,
   isLinkInput,
@@ -78,16 +78,16 @@ describe("toLocalizedName", () => {
 
 describe("OTP errors", () => {
   it("maps Supabase Auth errors to message keys", () => {
-    expect(otpErrorKey({ code: "otp_expired", status: 403 }, "verify")).toBe("errorCodeInvalid");
+    expect(otpErrorKey({ code: "otp_expired", status: 403 }, "verify")).toBe("codeInvalid");
     expect(otpErrorKey({ code: "over_email_send_rate_limit", status: 429 }, "send")).toBe(
-      "errorTooManyRequests",
+      "tooManyRequests",
     );
-    expect(otpErrorKey({ status: 429 }, "verify")).toBe("errorTooManyRequests");
+    expect(otpErrorKey({ status: 429 }, "verify")).toBe("tooManyRequests");
     expect(otpErrorKey({ code: "email_address_not_authorized", status: 400 }, "send")).toBe(
-      "errorSendFailed",
+      "sendFailed",
     );
-    expect(otpErrorKey({ status: 500 }, "verify")).toBe("errorVerifyFailed");
-    expect(otpErrorKey({ status: 0 }, "send")).toBe("errorNetwork");
+    expect(otpErrorKey({ status: 500 }, "verify")).toBe("verifyFailed");
+    expect(otpErrorKey({ status: 0 }, "send")).toBe("network");
   });
 
   it("treats an unknown email like a sent code (no account enumeration)", () => {
@@ -136,23 +136,15 @@ describe("parseSignInInput", () => {
 });
 
 describe("MESSAGES", () => {
-  // The type forces both locales to have every key; this catches an English string pasted into
-  // the Arabic messages (or the reverse). The language switch names the OTHER language.
-  const ARABIC = /[\u0600-\u06ff]/;
-  const sample = (value: string | ((arg: string) => string)) =>
-    typeof value === "function" ? value("1") : value;
-  const keys = (Object.keys(MESSAGES.en) as (keyof typeof MESSAGES.en)[]).filter(
-    (key) => key !== "switchLanguage",
-  );
-
-  it.each(keys)("%s is translated", (key) => {
-    expect(sample(MESSAGES.en[key]).trim()).not.toBe("");
-    expect(sample(MESSAGES.en[key])).not.toMatch(ARABIC);
-    expect(sample(MESSAGES.ar[key])).toMatch(ARABIC);
+  // Key parity, empty strings and untranslated Arabic are checked for every catalog in
+  // packages/i18n (catalogs.test.ts). Here: the portal loads exactly its namespaces.
+  it("loads the common and portal messages in both languages", () => {
+    expect(Object.keys(MESSAGES.en)).toEqual(["common", "portal"]);
+    expect(Object.keys(MESSAGES.ar)).toEqual(["common", "portal"]);
   });
 
-  it("names the other language on the switch", () => {
-    expect([MESSAGES.en.switchLanguage, MESSAGES.ar.switchLanguage]).toEqual([
+  it("names the other language on the switch in that language's own script", () => {
+    expect([MESSAGES.en.common.language.ar, MESSAGES.ar.common.language.en]).toEqual([
       "العربية",
       "English",
     ]);

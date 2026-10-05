@@ -1,0 +1,52 @@
+{
+  "documentTitle": "My Business · Al Ahillah",
+  "appName": "My Business",
+  "signOut": "Sign out",
+  "configMissing": "The portal is not configured. Set the Supabase URL and publishable key.",
+  "signIn": {
+    "title": "Sign in",
+    "intro": "We'll email you a one-time code.",
+    "emailLabel": "Email",
+    "sendCode": "Send code",
+    "codeSentTo": "If this email has an account, we sent a code to it:",
+    "codeLabel": "Code or sign-in link from the email",
+    "codeHint": "If the email has a link instead of a code, copy the link and paste it here: on a phone, long-press the link and choose the option to copy it; on a computer, right-click it and copy the link address. Do not open the link.",
+    "verifyCode": "Sign in",
+    "resendCode": "Send a new code",
+    "resendIn": "Send a new code in {amount}",
+    "useAnotherEmail": "Use another email"
+  },
+  "errors": {
+    "codeInvalid": "This code or link is wrong or has expired (a link works only once). Check it, or send a new code.",
+    "tooManyRequests": "Too many attempts. Please wait a minute and try again.",
+    "sendFailed": "We couldn't send a code to this email.",
+    "verifyFailed": "We couldn't check this code or link. Please try again.",
+    "linkInvalid": "This is not the sign-in link from our email. Copy the whole link from the email and paste it here.",
+    "linkOtherEmail": "This sign-in link was sent to a different email address. Use the link sent to the email above.",
+    "network": "Something went wrong. Check your connection and try again."
+  },
+  "services": {
+    "noCompany": "Your account is not linked to a business yet. Please contact us.",
+    "title": "Services",
+    "empty": "No services yet.",
+    "nameEnglish": "Name in English",
+    "nameArabic": "Name in Arabic",
+    "form": "Service: {name}",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "saveFailed": "Not saved. Please try again.",
+    "nameRequired": "Enter a name in at least one language.",
+    "arabicMissing": "No Arabic name: this service is hidden on the Arabic website.",
+    "englishMissing": "No English name: this service is hidden on the English website."
+  },
+  "status": {
+    "updated": "Your website is up to date (updated {when}).",
+    "pending": "Changes saved. Your website updates about 2 minutes after your last change.",
+    "updating": "Updating your website…",
+    "failed": "The last website update failed. Your changes are saved, and the website still shows the previous version.",
+    "failedRetry": "We'll try again about 2 minutes after your last change.",
+    "unpublished": "Your website is not published yet.",
+    "unknown": "Website status is not available."
+  }
+}

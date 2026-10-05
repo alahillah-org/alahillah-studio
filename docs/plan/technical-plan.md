@@ -804,9 +804,10 @@ Rules:
 
 **Typography** (curated pairs; no free font choice)
 
-- Default: Alexandria (Arabic headings) + Noto Kufi Arabic (Arabic body) with Inter (Latin), following the UAE Design System 2.0.
-- Alternatives: IBM Plex Sans Arabic + IBM Plex Sans; Cairo or Readex Pro as single variable families.
-- Arabic text about 10–15% larger with line-height 1.6–1.8. Never letter-space Arabic.
+- Default: Alexandria (Arabic headings) + Noto Kufi Arabic (Arabic body) with Inter (Latin), following the UAE Design System 2.0 (which uses Inter for English headings and Roboto for English body text; we keep Inter for both).
+- Alternatives: IBM Plex Sans Arabic on its own (its Latin glyphs are IBM Plex Sans); Cairo or Readex Pro as single variable families.
+- The registry is `FONT_PAIRS` in `@alahillah/engine` (ids `alexandria-noto-kufi`, `ibm-plex`, `cairo`, `readex-pro`); `@alahillah/ui/fonts/<id>.css` self-hosts each pair with Fontsource (P1-03).
+- Arabic text about 10–15% larger (`arabicScale`, 1.1 to start) with line-height 1.6–1.8. Never letter-space Arabic.
 
 **SEO**
 

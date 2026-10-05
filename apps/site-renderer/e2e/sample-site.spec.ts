@@ -46,6 +46,45 @@ test("the language switch opens the same page in the other locale", async ({
   await expectNoHorizontalOverflow(page);
 });
 
+// The default pair (alexandria-noto-kufi): Arabic pages draw text in the Arabic families first,
+// English pages in Inter. Checked on the computed style and on the faces the browser loaded.
+const EXPECTED_FONTS = {
+  en: { body: "Inter Variable", heading: "Inter Variable", sample: "a" },
+  ar: { body: "Noto Kufi Arabic Variable", heading: "Alexandria Variable", sample: "ع" },
+} as const;
+
+test("text uses the self-hosted font pair of the page's language", async ({
+  page,
+  siteLocale,
+  checkPage,
+}) => {
+  await page.goto(pageHref(siteLocale, []));
+  await checkPage();
+  const expected = EXPECTED_FONTS[siteLocale];
+  const firstFamily = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((element) => getComputedStyle(element).fontFamily.split(",")[0]?.trim());
+  expect(await firstFamily("body")).toBe(`"${expected.body}"`);
+  expect(await firstFamily("h1")).toBe(`"${expected.heading}"`);
+
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts]
+      .filter((face) => face.status === "loaded")
+      .map((face) => face.family);
+  });
+  expect(loaded).toEqual(expect.arrayContaining([expected.body, expected.heading]));
+  // The face for this script's letters is self-hosted and loaded, not a system fallback.
+  expect(
+    await page.evaluate(([family, sample]) => document.fonts.check(`16px "${family}"`, sample), [
+      expected.body,
+      expected.sample,
+    ] as const),
+  ).toBe(true);
+});
+
 test("home page matches its baseline", async ({ page, siteLocale, checkPage }) => {
   await page.goto(pageHref(siteLocale, []));
   await checkPage();
