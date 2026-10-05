@@ -30,6 +30,11 @@ export type SectionDefinition = {
   upgrades?: Readonly<Record<number, (props: Props) => Props>>;
   /** Props that hold nested sections (Puck slots). */
   slots?: readonly string[];
+  /**
+   * Optional props (text, an image, a button…). When their text is missing in a locale only that
+   * element is hidden; required text missing in a locale hides the whole section (ADR-0007).
+   */
+  optionalText?: readonly string[];
 };
 
 export interface SectionRegistry {
@@ -41,6 +46,8 @@ export interface SectionRegistry {
   validate(type: string, props: Props): string[];
   /** Slot prop names of a type. */
   slots(type: string): readonly string[];
+  /** Optional props: their text missing in a locale hides only that element. */
+  optionalText(type: string): readonly string[];
   /** When true, unknown section types pass (structure-only validation until P1-06). */
   readonly allowUnknown: boolean;
 }
@@ -70,5 +77,6 @@ export function createSectionRegistry(
           );
     },
     slots: (type) => byType.get(type)?.slots ?? [],
+    optionalText: (type) => byType.get(type)?.optionalText ?? [],
   };
 }

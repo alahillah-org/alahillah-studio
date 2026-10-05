@@ -26,6 +26,12 @@ Puck is imported only in `src/puck-adapter.ts`. Everything except the loader, wr
 pnpm designs:validate
 ```
 
-Loads every `sites/*` and `templates/*` through the pipeline (part of `pnpm verify` and the PostToolUse hook). With paths, it checks only the designs that contain them. Until P1-06, section props are checked for structure only.
+Loads every `sites/*` and `templates/*` through the pipeline (part of `pnpm verify` and the PostToolUse hook). With paths, it checks only the designs that contain them. Section props are checked for structure only until the CLI uses the sections registry (follow-up from P1-06: the engine cannot import `@alahillah/sections`, so the CLI must move or take the registry as input).
 
 The package runs as TypeScript directly in Node 24 (type stripping), so source files use only erasable syntax (`erasableSyntaxOnly`) and `.ts` import extensions.
+
+## Used by the sections (P1-06)
+
+- `localizeSection` / `localizeSections`: one section's props in one language. Optional props (the registry's `optionalText`) missing in a language hide only that element; required text hides the section. The snapshot builder, the studio gallery and the editor canvas all use it.
+- `catalogSource` / `matchesCatalogSource`: the services selection rule (all, featured, a category), shared by the snapshot builder and `ServicesGrid`.
+- `contrastRatio` / `onColor`: WCAG contrast. `themeToCssVariables` adds `--color-on-primary` and `--color-on-accent`, and a theme's primary colour must reach 4.5:1 on white.

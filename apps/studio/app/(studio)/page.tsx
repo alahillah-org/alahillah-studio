@@ -15,11 +15,18 @@ export default async function HomePage() {
           ),
         })}
       </p>
-      <p className="mt-6">
-        <Link href="/dev/ui" className="text-primary underline underline-offset-4">
-          {t("uiKit")}
-        </Link>
-      </p>
+      <ul className="mt-6 space-y-2">
+        <li>
+          <Link href="/dev/ui" className="text-primary underline underline-offset-4">
+            {t("uiKit")}
+          </Link>
+        </li>
+        <li>
+          <Link href="/gallery" className="text-primary underline underline-offset-4">
+            {t("sectionGallery")}
+          </Link>
+        </li>
+      </ul>
     </main>
   );
 }

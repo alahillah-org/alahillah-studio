@@ -167,11 +167,24 @@ export function publishedLocales(locales: SiteFile["locales"]): Locale[] {
 }
 
 /** Selection rules a catalog section stores instead of rows (plan §13.1). */
-const catalogSource = z.union([
+export const catalogSource = z.union([
   z.literal("all"),
   z.literal("featured"),
   z.strictObject({ category: slug }),
 ]);
+export type CatalogSource = z.infer<typeof catalogSource>;
+
+/** Whether a catalog item matches a selection rule (shared with the section components). */
+export function matchesCatalogSource(
+  rule: CatalogSource,
+  item: { featured: boolean; category: string | null },
+): boolean {
+  return rule === "all"
+    ? true
+    : rule === "featured"
+      ? item.featured
+      : item.category === rule.category;
+}
 
 const CATALOG_SECTIONS: ReadonlySet<string> = new Set(MODULES.services.sections);
 
@@ -182,14 +195,56 @@ function selectServices(source: unknown, services: readonly SnapshotService[], w
   }
   const rule = parsed.data;
   return services
-    .filter((service) =>
-      rule === "all"
-        ? true
-        : rule === "featured"
-          ? service.featured
-          : service.category === rule.category,
-    )
+    .filter((service) => matchesCatalogSource(rule, service))
     .map((service) => service.id);
+}
+
+export type LocalizedSection = { type: string; props: Record<string, unknown> };
+
+/**
+ * One section's props in one locale. Text in the other language only hides the element when the
+ * registry lists that prop as optional text; otherwise it hides the whole section (null). Slot
+ * children are localized the same way, each on its own. Shared by the snapshot builder, the studio
+ * gallery and the editor canvas, so they all hide the same things.
+ */
+export function localizeSection(
+  section: unknown,
+  locale: Locale,
+  registry: SectionRegistry,
+  path = "(section)",
+): LocalizedSection | null {
+  if (!isRecord(section) || typeof section["type"] !== "string" || !isRecord(section["props"])) {
+    throw new SnapshotError(`${path}: not a section`);
+  }
+  const type = section["type"];
+  const optional = new Set(registry.optionalText(type));
+  const slots = new Set(registry.slots(type));
+  const props: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(section["props"])) {
+    if (slots.has(key) && Array.isArray(value)) {
+      props[key] = localizeSections(value, locale, registry, `${path}.${key}`);
+      continue;
+    }
+    const resolved = resolveText(value, locale, `${path}.${key}`);
+    if (resolved === DROP) {
+      if (optional.has(key)) continue;
+      return null;
+    }
+    if (resolved !== ABSENT) props[key] = resolved;
+  }
+  return { type, props };
+}
+
+/** A list of sections in one locale, without the ones hidden there. */
+export function localizeSections(
+  content: readonly unknown[],
+  locale: Locale,
+  registry: SectionRegistry,
+  path = "(content)",
+): LocalizedSection[] {
+  return content
+    .map((section, index) => localizeSection(section, locale, registry, `${path}.${index}`))
+    .filter((section): section is LocalizedSection => section !== null);
 }
 
 /** Resolves a list of sections, recording `type@_v` and resolving catalog selections. */
@@ -271,8 +326,8 @@ function resolvePage(
     throw new SnapshotError(`pages/${page.id}.json: legacy zones left after migrate()`);
   }
   const root = resolveText(page.puck.root, locale, `${file}: puck.root`);
-  const content = resolveText(page.puck.content, locale, `${file}: puck.content`);
-  if (!isRecord(root) || !Array.isArray(content)) return null;
+  if (!isRecord(root)) return null;
+  const content = localizeSections(page.puck.content, locale, registry, `${file}: puck.content`);
   return {
     id: page.id,
     slug: pageSlug,

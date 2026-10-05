@@ -1,0 +1,70 @@
+{
+  "hero": {
+    "width": 1600,
+    "height": 900
+  },
+  "about": {
+    "width": 1200,
+    "height": 900
+  },
+  "contact": {
+    "width": 1200,
+    "height": 900
+  },
+  "service-1": {
+    "width": 800,
+    "height": 600
+  },
+  "service-2": {
+    "width": 800,
+    "height": 600
+  },
+  "service-3": {
+    "width": 800,
+    "height": 600
+  },
+  "service-4": {
+    "width": 800,
+    "height": 600
+  },
+  "service-5": {
+    "width": 800,
+    "height": 600
+  },
+  "service-6": {
+    "width": 800,
+    "height": 600
+  },
+  "gallery-1": {
+    "width": 1200,
+    "height": 900
+  },
+  "gallery-2": {
+    "width": 1200,
+    "height": 900
+  },
+  "gallery-3": {
+    "width": 900,
+    "height": 1200
+  },
+  "gallery-4": {
+    "width": 1200,
+    "height": 900
+  },
+  "gallery-5": {
+    "width": 1200,
+    "height": 900
+  },
+  "gallery-6": {
+    "width": 900,
+    "height": 1200
+  },
+  "gallery-7": {
+    "width": 1200,
+    "height": 900
+  },
+  "gallery-8": {
+    "width": 1200,
+    "height": 900
+  }
+}

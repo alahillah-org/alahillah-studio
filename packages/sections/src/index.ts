@@ -1,3 +1,31 @@
-// @alahillah/sections: Versioned section components (React + Tailwind), Puck field configs and upgrade functions.
-// Not implemented yet. Built by prompt P1-06 (see docs/prompts/README.md).
-export {};
+// @alahillah/sections: versioned website sections (plan §13.2, §15.3). Render code is plain React +
+// Tailwind; Puck appears only as types in each section's puck.ts. See README.md.
+export { isolateLtr, Text } from "./core/bidi.tsx";
+export type {
+  LocalizedPhoto,
+  NavItem,
+  ResolvedImage,
+  SectionContext,
+  ServiceItem,
+  SiteInfo,
+  SocialNetwork,
+  Weekday,
+} from "./core/context.ts";
+export type { Projected, SectionCategory, SectionModule } from "./core/define.ts";
+export { PLACEHOLDER_NAMES, placeholderResolver } from "./core/image.tsx";
+export { labelsFor, type SectionLabels } from "./core/labels.ts";
+export { formatPhone, telHref, whatsappHref } from "./core/phone.ts";
+export { FloatingContact, type FloatingContactMode } from "./floating-contact/component.tsx";
+export {
+  bilingualSpec,
+  enabledModules,
+  getSection,
+  localize,
+  paletteFor,
+  renderSection,
+  SECTIONS,
+  sectionRegistry,
+  type BilingualField,
+  type BilingualSpec,
+} from "./registry.ts";
+export { sampleContext, sampleServices, sampleSite } from "./sample.ts";

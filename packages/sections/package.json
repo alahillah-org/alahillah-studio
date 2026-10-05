@@ -3,14 +3,34 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Versioned section components (React + Tailwind), Puck field configs and upgrade functions.",
+  "description": "Versioned website sections (React + Tailwind), their schemas, Puck field configs and the section registry.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./placeholders/*": "./placeholders/*"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@alahillah/engine": "workspace:*",
+    "@alahillah/i18n": "workspace:*",
+    "@alahillah/modules": "workspace:*",
+    "lucide-react": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
-    "typescript": "catalog:"
+    "@puckeditor/core": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

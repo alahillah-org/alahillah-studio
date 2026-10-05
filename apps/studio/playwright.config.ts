@@ -19,11 +19,13 @@ const config = defineE2EConfig({
 });
 
 // The studio interface stays in English (plan §15.4), so the Arabic projects run only the UI kit
-// gallery, which has a real Arabic page (/dev/ui/ar). The Puck canvas's Arabic is covered by
+// gallery and the section gallery, which have real Arabic pages (/dev/ui/ar, /gallery/ar). The Puck canvas's Arabic is covered by
 // e2e/puck-rtl.spec.ts, which switches the canvas language itself.
 export default {
   ...config,
   projects: (config.projects ?? []).map((project) =>
-    project.name?.startsWith("ar-") ? { ...project, testMatch: /dev-ui\.spec\.ts$/ } : project,
+    project.name?.startsWith("ar-")
+      ? { ...project, testMatch: /(dev-ui|section-gallery)\.spec\.ts$/ }
+      : project,
   ),
 };
