@@ -1,0 +1,43 @@
+// Building blocks for section schemas (plan §13.2). Stored props are bilingual: text is `{ en, ar }`
+// (ADR-0007), images are photo references, never URLs typed by people.
+import { localizedText } from "@alahillah/engine";
+import { z } from "zod";
+
+/** Text the section needs. Missing in a locale, it hides the whole section there. */
+export const text = localizedText;
+
+/** Text the section can do without. Missing in a locale, it hides only that element there. */
+export const optionalText = localizedText.optional();
+
+/** `_v` and the Puck `id` every stored section has. */
+export const base = { id: z.string().min(1), _v: z.literal(1) };
+
+/**
+ * A place on a photo to keep in view when it is cropped: 0–1 from the image's own top-left corner
+ * (image pixels, so it is the same in both reading directions).
+ */
+export const focal = z.strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) });
+
+/**
+ * A photo in a section: a Supabase photo id or a template placeholder (`placeholder:<name>`). The
+ * renderer turns it into pre-generated image variants (P1-10); the studio uses the placeholders.
+ */
+export const photo = z.strictObject({
+  photoId: z
+    .string()
+    .regex(
+      /^(?:placeholder:[a-z0-9-]+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/,
+      "a photo id or placeholder:<name>",
+    ),
+  // Empty in both languages means a decorative image (alt="").
+  alt: localizedText,
+  focal: focal.optional(),
+});
+
+/** An item id inside an array prop, so translations follow the item when it moves (ADR-0010). */
+export const itemId = z.string().min(1);
+
+/** Variant field: one of a section's fixed looks. */
+export function variant<const T extends readonly [string, ...string[]]>(values: T) {
+  return z.enum(values);
+}

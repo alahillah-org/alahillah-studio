@@ -23,6 +23,8 @@ describe("theme tokens", () => {
     expect(themeToCssVariables(THEME_PRESETS.forest)).toEqual({
       "--color-primary": "#1E4D3A",
       "--color-accent": "#9BBF4D",
+      "--color-on-primary": "#FFFFFF",
+      "--color-on-accent": "#0F172A",
       "--radius": "0",
       "--font-pair": "cairo",
       "--font-latin-body": '"Cairo Variable"',
