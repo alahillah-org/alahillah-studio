@@ -13,7 +13,9 @@
     "clean": "rm -rf .next"
   },
   "dependencies": {
+    "@alahillah/engine": "workspace:*",
     "@alahillah/i18n": "workspace:*",
+    "@alahillah/sections": "workspace:*",
     "@alahillah/ui": "workspace:*",
     "@puckeditor/core": "catalog:",
     "lucide-react": "catalog:",

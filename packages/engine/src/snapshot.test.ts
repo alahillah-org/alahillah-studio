@@ -4,6 +4,7 @@ import { loadSite } from "./loader.ts";
 import type { CatalogInput, SiteFile } from "./schemas.ts";
 import {
   buildSnapshot,
+  localizeSection,
   checkLocalizedText,
   publishedLocales,
   resolveLocalized,
@@ -302,5 +303,44 @@ describe("publishedLocales", () => {
         ar: { status: "draft", reviewed: true },
       }),
     ).toEqual(["en"]);
+  });
+});
+
+describe("localizeSection", () => {
+  const registry = createSectionRegistry([
+    { type: "Hero", version: 1, optionalText: ["subtitle"] },
+    { type: "Columns", version: 1, slots: ["items"] },
+  ]);
+  const hero = (props: Record<string, unknown>) => ({
+    type: "Hero",
+    props: { id: "h", _v: 1, ...props },
+  });
+
+  it("hides only the element when optional text is missing in a locale", () => {
+    const section = hero({ title: { en: "Hi", ar: "مرحبا" }, subtitle: { en: "English only" } });
+    expect(localizeSection(section, "ar", registry)).toEqual({
+      type: "Hero",
+      props: { id: "h", _v: 1, title: "مرحبا" },
+    });
+    expect(localizeSection(section, "en", registry)?.props["subtitle"]).toBe("English only");
+  });
+
+  it("hides the whole section when required text is missing in a locale", () => {
+    expect(localizeSection(hero({ title: { en: "Hi" } }), "ar", registry)).toBeNull();
+  });
+
+  it("localizes slot children one by one", () => {
+    const columns = {
+      type: "Columns",
+      props: {
+        id: "c",
+        _v: 1,
+        items: [hero({ title: { en: "One", ar: "واحد" } }), hero({ title: { en: "Two" } })],
+      },
+    };
+    const ar = localizeSection(columns, "ar", registry);
+    expect(ar?.props["items"]).toEqual([
+      { type: "Hero", props: { id: "h", _v: 1, title: "واحد" } },
+    ]);
   });
 });

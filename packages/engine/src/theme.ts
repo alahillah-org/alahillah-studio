@@ -1,5 +1,6 @@
 // Theme tokens (plan §15.2: approved presets for colours, font pair, radius; no free CSS).
 import { z } from "zod";
+import { contrastRatio, mix, onColor } from "./contrast.ts";
 
 export const TOKEN_SCHEMA_VERSION = 1;
 
@@ -103,14 +104,50 @@ export function fontPairCssVariables(pair: FontPair): Record<string, string> {
 export const RADII = { sharp: "0", rounded: "0.5rem", pill: "9999px" } as const;
 export type Radius = keyof typeof RADII;
 
-const color = z.string().regex(/^#[0-9A-Fa-f]{6}$/, "a #RRGGBB colour");
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+const color = z.string().regex(HEX, "a #RRGGBB colour");
 
-export const themeValues = z.strictObject({
-  primary: color,
-  accent: color,
-  fontPair: z.enum(FONT_PAIR_IDS),
-  radius: z.enum(Object.keys(RADII) as [Radius, ...Radius[]]),
-});
+/** AA for normal text (WCAG 1.4.3). */
+export const MIN_TEXT_CONTRAST = 4.5;
+
+/** The tinted section background: 6% of the primary colour in white (sections' "tint" tone). */
+export const TINT_WEIGHT = 0.06;
+
+/**
+ * Sections put the primary colour as text on white and on the tinted background, and text on
+ * primary and accent fills (white or dark, whichever contrasts more). Every pair must reach AA.
+ */
+export function themeContrastProblems(values: { primary: string; accent: string }): string[] {
+  const problems: string[] = [];
+  const tint = mix(values.primary, "#FFFFFF", TINT_WEIGHT);
+  if (
+    Math.min(contrastRatio(values.primary, "#FFFFFF"), contrastRatio(values.primary, tint)) <
+    MIN_TEXT_CONTRAST
+  ) {
+    problems.push(`primary: must contrast ${MIN_TEXT_CONTRAST}:1 as text on white and on its tint`);
+  }
+  if (contrastRatio(values.accent, onColor(values.accent)) < MIN_TEXT_CONTRAST) {
+    problems.push(`accent: no text colour reaches ${MIN_TEXT_CONTRAST}:1 on it`);
+  }
+  return problems;
+}
+
+export const themeValues = z
+  .strictObject({
+    primary: color,
+    accent: color,
+    fontPair: z.enum(FONT_PAIR_IDS),
+    radius: z.enum(Object.keys(RADII) as [Radius, ...Radius[]]),
+  })
+  .superRefine((values, ctx) => {
+    // An invalid colour is already reported by its own field check.
+    if (!HEX.test(values.primary) || !HEX.test(values.accent)) return;
+    for (const problem of themeContrastProblems(values)) {
+      const [path = "", message = problem] = problem.split(": ");
+      ctx.addIssue({ code: "custom", path: [path], message });
+    }
+  });
+
 export type ThemeValues = z.infer<typeof themeValues>;
 
 /**
@@ -141,6 +178,9 @@ export function themeToCssVariables(values: ThemeValues): Record<string, string>
   return {
     "--color-primary": values.primary,
     "--color-accent": values.accent,
+    // Text on the theme's fills, chosen for contrast (white or dark).
+    "--color-on-primary": onColor(values.primary),
+    "--color-on-accent": onColor(values.accent),
     "--radius": RADII[values.radius],
     "--font-pair": values.fontPair,
     ...fontPairCssVariables(values.fontPair),

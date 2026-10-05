@@ -2,3 +2,5 @@
 @import "@alahillah/ui/theme.css";
 /* Font stacks, Arabic size and line height (the font pair file is imported by each root layout). */
 @import "@alahillah/ui/fonts/typography.css";
+/* Website sections (P1-06): scan their class names for the section gallery and editor canvas. */
+@source "../../../packages/sections/src";

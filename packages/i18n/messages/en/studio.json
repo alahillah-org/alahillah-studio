@@ -2,7 +2,8 @@
   "home": {
     "title": "Al Ahillah Studio",
     "intro": "The project skeleton is running. Features are built from the prompts in <code>docs/prompts/</code>, starting with Phase 0.",
-    "uiKit": "UI kit gallery"
+    "uiKit": "UI kit gallery",
+    "sectionGallery": "Section gallery"
   },
   "devUi": {
     "documentTitle": "UI kit · Al Ahillah Studio",
@@ -115,6 +116,19 @@
       "next": "Next",
       "previous": "Previous",
       "iconNote": "Arrows point in the reading direction."
+    }
+  },
+  "sectionGallery": {
+    "documentTitle": "Section gallery · Al Ahillah Studio",
+    "title": "Section gallery",
+    "intro": "Every website section and variant with sample data, in this language.",
+    "floatingContact": "Floating WhatsApp and call button (site setting)",
+    "sideBySide": {
+      "title": "Section gallery in English and Arabic",
+      "englishFrame": "English section gallery",
+      "arabicFrame": "Arabic section gallery",
+      "openEnglish": "Open the English page",
+      "openArabic": "Open the Arabic page"
     }
   }
 }

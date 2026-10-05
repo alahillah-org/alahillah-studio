@@ -516,6 +516,8 @@ Git operations stay in the developer's normal git tools.
 | Footer                                | 2                  |
 | Floating WhatsApp/call button         | Site-level setting |
 
+Contact and quote forms are two section types (`ContactForm` in Business Display, `QuoteForm` in the Quotes module) sharing one component. Maps load only on the visitor's click (no third-party request before consent), with "open in maps" links always shown (P1-06).
+
 Phase 2 adds booking, product grid, product detail, category and search sections. Phase 3 adds cart and order sections.
 
 ### 15.4 Bilingual editing
@@ -815,7 +817,7 @@ Rules:
 
 - One shared section tree per page, with `{en, ar}` text fields. Layout is built once.
 - Each language has its own status, slugs and SEO fields.
-- **Missing Arabic hides the Arabic page or item. It never falls back to English.**
+- **Missing Arabic hides the Arabic page or item. It never falls back to English.** Within a section, a missing optional element (a subtitle, an image, a button) hides only that element; missing required text (a heading) hides the section; a list item (an FAQ question, a gallery photo) hides only that item (P1-06, engine `localizeSection`).
 - **People write the Arabic** in Phase 1 (ADR-0015): our team for site texts, owners (or our team, on request) for services and products. Our team marks site texts `reviewed` before Arabic publishes. Owners are responsible for the Arabic of their own services and products. Keep a glossary per customer.
 
 **Typography** (curated pairs; no free font choice)

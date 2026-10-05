@@ -5,6 +5,12 @@ export { canonicalize, canonicalJson, type Json } from "./canonical-json.ts";
 export * from "./schemas.ts";
 export {
   buildSnapshot,
+  catalogSource,
+  matchesCatalogSource,
+  type CatalogSource,
+  localizeSection,
+  localizeSections,
+  type LocalizedSection,
   checkLocalizedText,
   publishedLocales,
   resolveLocalized,
@@ -30,6 +36,7 @@ export {
   type LocalizedText,
 } from "./text.ts";
 export * from "./theme.ts";
+export { contrastRatio, mix, onColor, ON_DARK, ON_LIGHT, relativeLuminance } from "./contrast.ts";
 export {
   createSectionRegistry,
   FILE_UPGRADES,
