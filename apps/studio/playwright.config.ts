@@ -5,11 +5,8 @@ import { defineE2EConfig } from "@alahillah/config/playwright";
 const port = 3110;
 const origin = `http://127.0.0.1:${port}`;
 
-export default defineE2EConfig({
+const config = defineE2EConfig({
   baseURL: origin,
-  // The studio interface stays in English (plan §15.4). Its Arabic canvas is covered by
-  // e2e/puck-rtl.spec.ts, which switches the canvas language itself.
-  locales: ["en"],
   webServer: {
     // Call `next` directly (node_modules/.bin is on PATH): through `pnpm exec` the stop signal
     // never reached `next start`, so the run never exited.
@@ -20,3 +17,13 @@ export default defineE2EConfig({
     timeout: 180_000,
   },
 });
+
+// The studio interface stays in English (plan §15.4), so the Arabic projects run only the UI kit
+// gallery, which has a real Arabic page (/dev/ui/ar). The Puck canvas's Arabic is covered by
+// e2e/puck-rtl.spec.ts, which switches the canvas language itself.
+export default {
+  ...config,
+  projects: (config.projects ?? []).map((project) =>
+    project.name?.startsWith("ar-") ? { ...project, testMatch: /dev-ui\.spec\.ts$/ } : project,
+  ),
+};

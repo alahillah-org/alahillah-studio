@@ -1,0 +1,14 @@
+/*
+ * Font pair "readex-pro" (registry: FONT_PAIRS in @alahillah/engine). Self-hosted Fontsource files;
+ * the browser downloads only the faces a page uses (unicode-range), e.g. Arabic + Latin.
+ * Keep the variables equal to fontPairCssVariables("readex-pro") (checked by fonts.test.ts).
+ */
+@import "@fontsource-variable/readex-pro/wght.css";
+
+:root {
+  --font-latin-body: "Readex Pro Variable";
+  --font-latin-heading: "Readex Pro Variable";
+  --font-arabic-body: "Readex Pro Variable";
+  --font-arabic-heading: "Readex Pro Variable";
+  --text-scale-ar: 1.1;
+}

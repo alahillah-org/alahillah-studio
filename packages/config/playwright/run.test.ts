@@ -27,7 +27,7 @@ describe("parseArgs", () => {
 });
 
 describe("turboCommand", () => {
-  it("keeps running the other apps when one fails and passes Playwright options last", () => {
+  it("runs apps one at a time, keeps going when one fails, and passes Playwright options last", () => {
     expect(turboCommand(parseArgs(["--filter=@alahillah/studio", "--", "--grep", "home"]))).toEqual(
       [
         "exec",
@@ -35,6 +35,7 @@ describe("turboCommand", () => {
         "run",
         "e2e",
         "--continue",
+        "--concurrency=1",
         "--filter=@alahillah/studio",
         "--",
         "--grep",

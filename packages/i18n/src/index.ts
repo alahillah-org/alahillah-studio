@@ -16,10 +16,16 @@ export type Localized<T = string> = Record<Locale, T>;
 
 export const DEFAULT_LOCALE: Locale = "en";
 
-const INTL_LOCALE: Record<Locale, string> = {
+const INTL_LOCALE = {
   en: "en-AE",
   ar: "ar-AE-u-nu-latn",
-};
+} as const satisfies Record<Locale, string>;
+
+/** The pinned BCP 47 tag of a locale: what Intl APIs, next-intl and use-intl receive. */
+export type IntlTag = (typeof INTL_LOCALE)[Locale];
+
+export { MESSAGE_NAMESPACES, type AppMessages, type MessageNamespace } from "./messages.ts";
+export type { IntlConfig } from "./app-config.ts";
 
 export function isLocale(value: string): value is Locale {
   return (LOCALES as readonly string[]).includes(value);
@@ -30,8 +36,19 @@ export function directionOf(locale: Locale): Direction {
 }
 
 /** The BCP 47 tag to pass to Intl APIs for a site locale. */
-export function intlLocale(locale: Locale): string {
+export function intlLocale(locale: Locale): IntlTag {
   return INTL_LOCALE[locale];
+}
+
+/**
+ * The app locale of a pinned tag, e.g. the value of next-intl's `useLocale()`. Use the result for
+ * `lang`, `dir` and URLs; the tag itself is only for formatting.
+ */
+export function appLocaleOf(tag: IntlTag): Locale {
+  const locale = LOCALES.find((candidate) => INTL_LOCALE[candidate] === tag);
+  // Never guess: an unknown tag must not turn an Arabic page into an English one.
+  if (!locale) throw new Error(`Not a pinned Intl locale tag: ${String(tag)}`);
+  return locale;
 }
 
 export function formatNumber(value: number, locale: Locale, options?: Intl.NumberFormatOptions) {

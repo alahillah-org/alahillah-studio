@@ -25,6 +25,10 @@ describe("findPhysicalClass", () => {
     ["hover:border-r", "hover:border-e"],
     ["scroll-ml-4", "scroll-ms-4"],
     ["ml-[3px]", "ms-[3px]"],
+    ["start-1/2", "inset-s-1/2"],
+    ["-end-1", "-inset-e-1"],
+    ["md:end-2", "md:inset-e-2"],
+    ["data-[side=left]:left-0", "data-[side=left]:inset-s-0"],
   ])("flags %s and suggests %s", (input, expected) => {
     expect(findPhysicalClass(input)).toBe(expected);
   });
@@ -43,6 +47,13 @@ describe("findPhysicalClass", () => {
     "px-4",
     "leading-6",
     "bg-[url(http://x.test/a:b)]",
+    "items-start",
+    "justify-end",
+    "self-end",
+    "col-start-2",
+    "row-end-3",
+    "snap-start",
+    "inset-e-3",
   ])("allows %s", (input) => {
     expect(findPhysicalClass(input)).toBeNull();
   });

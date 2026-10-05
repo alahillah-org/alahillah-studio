@@ -4,7 +4,7 @@
 import { formatDate, type Locale } from "@alahillah/i18n";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState, type FormEvent } from "react";
-import type { Messages } from "./messages";
+import { useTranslations } from "use-intl";
 import {
   parseServices,
   parseSite,
@@ -32,14 +32,14 @@ type Load =
 export function Services({
   supabase,
   userId,
-  t,
   locale,
 }: {
   supabase: SupabaseClient;
   userId: string;
-  t: Messages;
   locale: Locale;
 }) {
+  const t = useTranslations("portal");
+  const common = useTranslations("common");
   const [load, setLoad] = useState<Load>({ state: "loading" });
   // undefined until the first answer; null when the site could not be read.
   const [site, setSite] = useState<SiteRow | null | undefined>(undefined);
@@ -115,31 +115,30 @@ export function Services({
     };
   }, [supabase, companyId, refreshes]);
 
-  if (load.state === "loading") return <p>{t.loading}</p>;
+  if (load.state === "loading") return <p>{common("loading")}</p>;
   if (load.state === "error") {
     return (
       <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-red-800">
-        {t.errorNetwork}
+        {t("errors.network")}
       </p>
     );
   }
-  if (load.state === "no-company") return <p>{t.noCompany}</p>;
+  if (load.state === "no-company") return <p>{t("services.noCompany")}</p>;
 
   return (
     <div className="space-y-6">
-      <StatusBanner site={site} t={t} locale={locale} />
+      <StatusBanner site={site} locale={locale} />
       <section aria-labelledby="services-title" className="space-y-4">
         <h2 id="services-title" className="text-xl font-semibold">
-          {t.servicesTitle}
+          {t("services.title")}
         </h2>
-        {load.services.length === 0 ? <p>{t.noServices}</p> : null}
+        {load.services.length === 0 ? <p>{t("services.empty")}</p> : null}
         <ul className="space-y-4">
           {load.services.map((service) => (
             <li key={service.id}>
               <ServiceEditor
                 supabase={supabase}
                 service={service}
-                t={t}
                 locale={locale}
                 onSaved={() => setRefreshes((n) => n + 1)}
               />
@@ -151,17 +150,11 @@ export function Services({
   );
 }
 
-function StatusBanner({
-  site,
-  t,
-  locale,
-}: {
-  site: SiteRow | null | undefined;
-  t: Messages;
-  locale: Locale;
-}) {
+function StatusBanner({ site, locale }: { site: SiteRow | null | undefined; locale: Locale }) {
+  const t = useTranslations("portal.status");
+  const common = useTranslations("common");
   if (site === undefined) {
-    return <p className="rounded-md border border-neutral-200 px-4 py-3">{t.loading}</p>;
+    return <p className="rounded-md border border-neutral-200 px-4 py-3">{common("loading")}</p>;
   }
   const status = siteStatus(site);
   const tone = {
@@ -175,24 +168,24 @@ function StatusBanner({
   let text: string;
   switch (status.kind) {
     case "updated":
-      text = t.statusUpdated(
-        formatDate(status.at, locale, { dateStyle: "medium", timeStyle: "short" }),
-      );
+      text = t("updated", {
+        when: formatDate(status.at, locale, { dateStyle: "medium", timeStyle: "short" }),
+      });
       break;
     case "pending":
-      text = t.statusPending;
+      text = t("pending");
       break;
     case "updating":
-      text = t.statusUpdating;
+      text = t("updating");
       break;
     case "failed":
-      text = status.retryPending ? `${t.statusFailed} ${t.statusFailedRetry}` : t.statusFailed;
+      text = status.retryPending ? `${t("failed")} ${t("failedRetry")}` : t("failed");
       break;
     case "unpublished":
-      text = t.statusUnpublished;
+      text = t("unpublished");
       break;
     case "unknown":
-      text = t.statusUnknown;
+      text = t("unknown");
       break;
   }
   return (
@@ -212,16 +205,15 @@ const FIELD_LANGUAGES = { en: "ltr", ar: "rtl" } as const;
 function ServiceEditor({
   supabase,
   service,
-  t,
   locale,
   onSaved,
 }: {
   supabase: SupabaseClient;
   service: ServiceRow;
-  t: Messages;
   locale: Locale;
   onSaved: () => void;
 }) {
+  const t = useTranslations("portal.services");
   const [names, setNames] = useState({ en: service.name.en ?? "", ar: service.name.ar ?? "" });
   const [state, setState] = useState<"idle" | "saving" | "saved" | "failed" | "invalid">("idle");
 
@@ -256,14 +248,16 @@ function ServiceEditor({
   return (
     <form
       onSubmit={onSubmit}
-      aria-label={t.serviceForm(label)}
+      aria-label={t("form", { name: label })}
       className="space-y-3 rounded-lg bg-white p-4 shadow-sm"
       data-service-id={service.id}
     >
       <div className="grid gap-3 sm:grid-cols-2">
         {order.map((lang) => (
           <label key={lang} htmlFor={id(lang)} className="block">
-            <span className="font-medium">{lang === "en" ? t.nameEnglish : t.nameArabic}</span>
+            <span className="font-medium">
+              {lang === "en" ? t("nameEnglish") : t("nameArabic")}
+            </span>
             <input
               id={id(lang)}
               lang={lang}
@@ -283,18 +277,18 @@ function ServiceEditor({
       {order.map((lang) =>
         names[lang].trim() ? null : (
           <p key={lang} id={`${id(lang)}-missing`} className="text-sm text-amber-800">
-            {lang === "en" ? t.englishMissing : t.arabicMissing}
+            {lang === "en" ? t("englishMissing") : t("arabicMissing")}
           </p>
         ),
       )}
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className={primary} disabled={state === "saving"}>
-          {state === "saving" ? t.saving : t.save}
+          {state === "saving" ? t("saving") : t("save")}
         </button>
         <span aria-live="polite" className="text-sm">
-          {state === "saved" ? <span className="text-green-800">{t.saved}</span> : null}
-          {state === "failed" ? <span className="text-red-800">{t.saveFailed}</span> : null}
-          {state === "invalid" ? <span className="text-red-800">{t.nameRequired}</span> : null}
+          {state === "saved" ? <span className="text-green-800">{t("saved")}</span> : null}
+          {state === "failed" ? <span className="text-red-800">{t("saveFailed")}</span> : null}
+          {state === "invalid" ? <span className="text-red-800">{t("nameRequired")}</span> : null}
         </span>
       </div>
     </form>

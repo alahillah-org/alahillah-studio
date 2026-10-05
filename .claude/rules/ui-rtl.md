@@ -15,7 +15,8 @@ paths:
   - `text-start`/`text-end`, `rounded-s-`/`rounded-e-`, `border-s-`/`border-e-`, `float-start`/`float-end`.
     ESLint rule `alahillah/no-physical-direction-classes` enforces this. Use `rtl:` only for icons, transforms, gradients and background positions.
 - No inline physical styles (`marginLeft`, `left`, `paddingRight`).
-- Set `<html lang dir>` from the locale. Wrap Radix/shadcn trees in `DirectionProvider`. Give carousels an explicit direction.
+- Set `<html lang dir>` from the locale. Wrap Radix/shadcn trees in `UiLocaleProvider` from `@alahillah/ui` (Radix's direction, plus `dir`/`lang` for portalled content). Give carousels an explicit direction.
+- `shadcn add` output needs the post-edits listed in `packages/ui/README.md` (logical Sheet sides, `inset-s-`/`inset-e-`, translated labels). Directional icons take `FLIP_IN_RTL`.
 - **UI strings:**
   - never hard-code them; use i18n messages (next-intl or use-intl) with keys present in both `en` and `ar`;
   - content comes from `{ en, ar }` via `pickLocalized()`, and `null` means hide the item, never fall back to English.

@@ -54,31 +54,31 @@ export function toLocalizedName(en: string, ar: string): LocalizedName | null {
   return name.en === undefined && name.ar === undefined ? null : name;
 }
 
-/** The sign-in errors the page can show; resolved against the current language at render time. */
+/** The sign-in errors the page can show: keys of `portal.errors`, resolved at render time. */
 export type OtpErrorKey =
-  | "errorCodeInvalid"
-  | "errorTooManyRequests"
-  | "errorSendFailed"
-  | "errorVerifyFailed"
-  | "errorLinkInvalid"
-  | "errorLinkOtherEmail"
-  | "errorNetwork";
+  | "codeInvalid"
+  | "tooManyRequests"
+  | "sendFailed"
+  | "verifyFailed"
+  | "linkInvalid"
+  | "linkOtherEmail"
+  | "network";
 
 /** Supabase Auth error → message key. Codes from docs/research/2026-10-01-P0-05-*.md section 6. */
 export function otpErrorKey(
   error: { code?: string | undefined; status?: number | undefined },
   step: "send" | "verify",
 ): OtpErrorKey {
-  if (error.code === "otp_expired") return "errorCodeInvalid";
+  if (error.code === "otp_expired") return "codeInvalid";
   if (
     error.status === 429 ||
     error.code === "over_email_send_rate_limit" ||
     error.code === "over_request_rate_limit"
   ) {
-    return "errorTooManyRequests";
+    return "tooManyRequests";
   }
-  if (error.status === undefined || error.status === 0) return "errorNetwork";
-  return step === "send" ? "errorSendFailed" : "errorVerifyFailed";
+  if (error.status === undefined || error.status === 0) return "network";
+  return step === "send" ? "sendFailed" : "verifyFailed";
 }
 
 /** What the owner typed in the sign-in field: a code, or the sign-in link from the email. */

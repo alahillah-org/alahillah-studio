@@ -1,0 +1,120 @@
+{
+  "home": {
+    "title": "Al Ahillah Studio",
+    "intro": "The project skeleton is running. Features are built from the prompts in <code>docs/prompts/</code>, starting with Phase 0.",
+    "uiKit": "UI kit gallery"
+  },
+  "devUi": {
+    "documentTitle": "UI kit · Al Ahillah Studio",
+    "title": "UI kit",
+    "intro": "Every shared component as it appears in this language. Use this page to check direction, fonts, keyboard use and focus.",
+    "sideBySide": {
+      "title": "UI kit in English and Arabic",
+      "englishFrame": "English gallery",
+      "arabicFrame": "Arabic gallery",
+      "openEnglish": "Open the English page",
+      "openArabic": "Open the Arabic page"
+    },
+    "sections": {
+      "buttons": "Buttons",
+      "forms": "Form fields",
+      "choices": "Choices",
+      "overlays": "Dialogs and sheets",
+      "tabs": "Tabs",
+      "feedback": "Notifications and badges",
+      "data": "Cards and tables",
+      "text": "Mixed-direction text and icons"
+    },
+    "buttons": {
+      "primary": "Save",
+      "secondary": "Preview",
+      "outline": "Edit",
+      "ghost": "Skip",
+      "destructive": "Delete",
+      "link": "Learn more",
+      "disabled": "Unavailable"
+    },
+    "fields": {
+      "name": {
+        "label": "Business name",
+        "placeholder": "For example, Bright Clean",
+        "description": "Shown at the top of your website."
+      },
+      "email": {
+        "label": "Email",
+        "error": "Enter a valid email address."
+      },
+      "notes": {
+        "label": "Notes",
+        "placeholder": "Anything we should know?"
+      }
+    },
+    "choices": {
+      "service": {
+        "label": "Service",
+        "placeholder": "Choose a service",
+        "cleaning": "Home cleaning",
+        "maintenance": "AC maintenance",
+        "pestControl": "Pest control"
+      },
+      "contactConsent": "I agree to be contacted by phone",
+      "emailAlerts": "Email me about new requests"
+    },
+    "dialog": {
+      "open": "Delete service",
+      "title": "Delete this service?",
+      "description": "It disappears from your website straight away. You can restore it within 30 days.",
+      "confirm": "Delete",
+      "cancel": "Cancel"
+    },
+    "sheet": {
+      "openStart": "Open from the start",
+      "openEnd": "Open from the end",
+      "title": "Filters",
+      "description": "Show only the requests you need.",
+      "apply": "Apply"
+    },
+    "tabs": {
+      "label": "Requests",
+      "new": "New",
+      "inProgress": "In progress",
+      "done": "Done",
+      "newBody": "{count, plural, one {# request is} other {# requests are}} waiting for a reply.",
+      "inProgressBody": "Requests you are working on appear here.",
+      "doneBody": "Finished requests are kept for 12 months."
+    },
+    "toast": {
+      "show": "Save changes",
+      "title": "Changes saved",
+      "description": "Your website updates in about 2 minutes."
+    },
+    "badges": {
+      "new": "New",
+      "draft": "Draft",
+      "published": "Published",
+      "hidden": "Hidden"
+    },
+    "card": {
+      "title": "Deep cleaning",
+      "description": "Two cleaners, about four hours.",
+      "price": "From",
+      "action": "Request a quote"
+    },
+    "table": {
+      "caption": "Latest requests",
+      "customer": "Customer",
+      "service": "Service",
+      "amount": "Amount",
+      "date": "Date",
+      "customer1": "Fatima Al Mansoori",
+      "customer2": "Omar Haddad"
+    },
+    "text": {
+      "callUs": "Call us on <phone></phone> or email <email></email>.",
+      "sku": "Product code: <sku></sku>",
+      "next": "Next",
+      "previous": "Previous",
+      "iconNote": "Arrows point in the reading direction."
+    }
+  }
+}

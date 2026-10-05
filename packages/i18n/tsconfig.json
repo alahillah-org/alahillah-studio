@@ -2,7 +2,9 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2023"],
-    "types": []
+    // Node types for the catalog tests, which read the JSON files from disk. src/index.ts stays
+    // runtime-neutral (Workers, browsers); lint and the apps' type checks keep it that way.
+    "types": ["node"]
   },
-  "include": ["src"]
+  "include": ["src", "test"]
 }

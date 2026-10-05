@@ -1,9 +1,9 @@
 import { isLocale, type Locale } from "@alahillah/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Section } from "../../../components/sections";
 import { SiteHeader } from "../../../components/site-header";
-import { MESSAGES } from "../../../lib/messages";
 import { findPage, localizeSections, pageHref, publishedPages, siteName } from "../../../lib/site";
 import { getReleaseId, getSnapshot } from "../../../lib/snapshot";
 import { NOT_FOUND_SLUG } from "../../../lib/snapshot-schema";
@@ -38,20 +38,22 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const release = getReleaseId();
   const stamp = release ? { other: { release } } : {};
   if (!page) {
-    const title = `${MESSAGES[locale].notFoundTitle} · ${siteName(snapshot, locale) ?? ""}`;
+    const t = await getTranslations("site.notFound");
+    const title = `${t("title")} · ${siteName(snapshot, locale) ?? ""}`;
     return { title, robots: { index: false }, ...stamp };
   }
   return { title: page.title, description: page.description, ...stamp };
 }
 
-function NotFound({ locale }: { locale: Locale }) {
-  const messages = MESSAGES[locale];
+// The text matches the router's built-in page (apps/router/src/pages.ts); keep them alike.
+async function NotFound({ locale }: { locale: Locale }) {
+  const t = await getTranslations("site.notFound");
   return (
     <section className="py-16 text-start">
-      <h1 className="text-4xl font-bold text-slate-900">{messages.notFoundTitle}</h1>
-      <p className="mt-4 text-lg text-slate-700">{messages.notFoundBody}</p>
+      <h1 className="text-4xl font-bold text-slate-900">{t("title")}</h1>
+      <p className="mt-4 text-lg text-slate-700">{t("body")}</p>
       <a href={pageHref(locale, [])} className="mt-8 inline-block text-sky-800 underline">
-        {messages.notFoundHome}
+        {t("home")}
       </a>
     </section>
   );

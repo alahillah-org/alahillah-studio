@@ -1,0 +1,14 @@
+/*
+ * Font pair "cairo" (registry: FONT_PAIRS in @alahillah/engine). Self-hosted Fontsource files;
+ * the browser downloads only the faces a page uses (unicode-range), e.g. Arabic + Latin.
+ * Keep the variables equal to fontPairCssVariables("cairo") (checked by fonts.test.ts).
+ */
+@import "@fontsource-variable/cairo/wght.css";
+
+:root {
+  --font-latin-body: "Cairo Variable";
+  --font-latin-heading: "Cairo Variable";
+  --font-arabic-body: "Cairo Variable";
+  --font-arabic-heading: "Cairo Variable";
+  --text-scale-ar: 1.1;
+}

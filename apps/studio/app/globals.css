@@ -1,1 +1,4 @@
 @import "tailwindcss";
+@import "@alahillah/ui/theme.css";
+/* Font stacks, Arabic size and line height (the font pair file is imported by each root layout). */
+@import "@alahillah/ui/fonts/typography.css";

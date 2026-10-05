@@ -3,14 +3,49 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Shared RTL-ready UI components (shadcn/ui) and catalog editors for studio and portal.",
+  "description": "Shared RTL-ready UI components (shadcn/ui on Radix), the font pair registry and catalog editors for studio and portal.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./components/*": "./src/components/*.tsx",
+    "./hooks/*": "./src/hooks/*.ts",
+    "./lib/*": "./src/lib/*.ts",
+    "./fonts/*.css": "./fonts/*.css",
+    "./theme.css": "./src/styles/theme.css"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@alahillah/i18n": "workspace:*",
+    "@fontsource-variable/alexandria": "catalog:",
+    "@fontsource-variable/cairo": "catalog:",
+    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/noto-kufi-arabic": "catalog:",
+    "@fontsource-variable/readex-pro": "catalog:",
+    "@fontsource/ibm-plex-sans-arabic": "catalog:",
+    "class-variance-authority": "catalog:",
+    "clsx": "catalog:",
+    "lucide-react": "catalog:",
+    "radix-ui": "catalog:",
+    "sonner": "catalog:",
+    "tailwind-merge": "catalog:",
+    "tw-animate-css": "catalog:",
+    "use-intl": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
-    "typescript": "catalog:"
+    "@alahillah/engine": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "shadcn": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

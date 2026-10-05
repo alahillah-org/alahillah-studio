@@ -7,7 +7,7 @@
 import { useRef, useState } from "react";
 import { Puck, type Data, type Overrides, type Viewports } from "@puckeditor/core";
 import type { Locale } from "@alahillah/i18n";
-import { merge, project, type PageData } from "../../../lib/bilingual";
+import { merge, project, type PageData } from "../../../../lib/bilingual";
 import { configA } from "./config-a";
 import { configB } from "./config-b";
 import {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  appLocaleOf,
   directionOf,
   formatAed,
   formatDate,
@@ -25,6 +26,15 @@ describe("locale basics", () => {
 
   it("pins Arabic to Western digits", () => {
     expect(intlLocale("ar")).toBe("ar-AE-u-nu-latn");
+  });
+
+  it("maps a pinned Intl tag back to its app locale", () => {
+    expect(appLocaleOf(intlLocale("ar"))).toBe("ar");
+    expect(appLocaleOf(intlLocale("en"))).toBe("en");
+  });
+
+  it("refuses a tag that isn't pinned instead of guessing English", () => {
+    expect(() => appLocaleOf("ar" as never)).toThrow(/pinned Intl locale tag/);
   });
 });
 

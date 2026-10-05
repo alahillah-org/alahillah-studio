@@ -1,0 +1,64 @@
+/*
+ * Font stacks and Arabic typography for every app (plan §22). Import after `@import "tailwindcss";`
+ * and after one font pair file (`@alahillah/ui/fonts/<pair>.css`), which defines the --font-*
+ * variables (or a site theme does, through themeToCssVariables).
+ *
+ * - English pages: the Latin family first, Arabic words fall through to the Arabic family.
+ * - Arabic pages: the Arabic family first. Its own Latin glyphs match its Arabic ones, and the
+ *   Latin-only file is then not downloaded at all.
+ * - Arabic text is --text-scale-ar times larger (Tailwind's text-* sizes are variables), has a
+ *   line height of about 1.7 and is never letter-spaced (letter-spacing breaks Arabic joining).
+ */
+@theme inline {
+  --font-sans: var(--ah-font-body);
+  --font-heading: var(--ah-font-heading);
+}
+
+:root {
+  --ah-font-fallback: ui-sans-serif, system-ui, sans-serif;
+  --ah-font-body: var(--font-latin-body), var(--font-arabic-body), var(--ah-font-fallback);
+  --ah-font-heading: var(--font-latin-heading), var(--font-arabic-heading), var(--ah-font-fallback);
+}
+
+:root:lang(ar) {
+  --ah-font-body: var(--font-arabic-body), var(--font-latin-body), var(--ah-font-fallback);
+  --ah-font-heading:
+    var(--font-arabic-heading), var(--font-arabic-body), var(--font-latin-heading),
+    var(--ah-font-fallback);
+  --text-xs: calc(0.75rem * var(--text-scale-ar, 1.1));
+  --text-sm: calc(0.875rem * var(--text-scale-ar, 1.1));
+  --text-base: calc(1rem * var(--text-scale-ar, 1.1));
+  --text-lg: calc(1.125rem * var(--text-scale-ar, 1.1));
+  --text-xl: calc(1.25rem * var(--text-scale-ar, 1.1));
+  --text-2xl: calc(1.5rem * var(--text-scale-ar, 1.1));
+  --text-3xl: calc(1.875rem * var(--text-scale-ar, 1.1));
+  --text-4xl: calc(2.25rem * var(--text-scale-ar, 1.1));
+  --text-5xl: calc(3rem * var(--text-scale-ar, 1.1));
+  --text-6xl: calc(3.75rem * var(--text-scale-ar, 1.1));
+}
+
+@layer base {
+  html {
+    font-family: var(--ah-font-body);
+  }
+  /* Text without a text-* class follows the scale too (17.6px instead of 16px in Arabic). */
+  body {
+    font-size: var(--text-base, 1rem);
+  }
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--ah-font-heading);
+  }
+}
+
+/*
+ * Unlayered, so these win over Tailwind's layered utilities (text-*, leading-*, tracking-*):
+ * diacritics need the room, and no utility may letter-space Arabic.
+ */
+:lang(ar) {
+  line-height: 1.7;
+  letter-spacing: normal;
+}
+
+:lang(ar) :is(h1, h2, h3) {
+  line-height: 1.6;
+}

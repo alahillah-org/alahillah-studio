@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { pageFile } from "./schemas.ts";
 import { pageSlug, phone } from "./text.ts";
-import { theme, THEME_PRESETS, themeToCssVariables, themeValues } from "./theme.ts";
+import {
+  FONT_PAIR_IDS,
+  FONT_PAIRS,
+  fontPairCssVariables,
+  theme,
+  THEME_PRESETS,
+  themeToCssVariables,
+  themeValues,
+} from "./theme.ts";
 
 describe("theme tokens", () => {
   it("has three starter presets, each a valid theme", () => {
@@ -17,8 +25,48 @@ describe("theme tokens", () => {
       "--color-accent": "#9BBF4D",
       "--radius": "0",
       "--font-pair": "cairo",
-      "--font-latin": '"Cairo"',
-      "--font-arabic": '"Cairo"',
+      "--font-latin-body": '"Cairo Variable"',
+      "--font-latin-heading": '"Cairo Variable"',
+      "--font-arabic-body": '"Cairo Variable"',
+      "--font-arabic-heading": '"Cairo Variable"',
+      "--text-scale-ar": "1.1",
+    });
+  });
+
+  it("offers the approved font pairs of plan §22, with Inter for Latin in the default pair", () => {
+    expect(FONT_PAIR_IDS).toEqual(["alexandria-noto-kufi", "ibm-plex", "cairo", "readex-pro"]);
+    expect(fontPairCssVariables("alexandria-noto-kufi")).toEqual({
+      "--font-latin-body": '"Inter Variable"',
+      "--font-latin-heading": '"Inter Variable"',
+      "--font-arabic-body": '"Noto Kufi Arabic Variable"',
+      "--font-arabic-heading": '"Alexandria Variable"',
+      "--text-scale-ar": "1.1",
+    });
+    for (const id of FONT_PAIR_IDS) {
+      const scale = FONT_PAIRS[id].arabicScale;
+      expect(scale >= 1.1 && scale <= 1.15, id).toBe(true);
+    }
+  });
+
+  it("keeps every pair as delivered: a change needs a new id (frozen sites, rule 2)", () => {
+    const families = (id: (typeof FONT_PAIR_IDS)[number]) => {
+      const { latin, arabic, arabicScale } = FONT_PAIRS[id];
+      return [latin.body, latin.heading, arabic.body, arabic.heading]
+        .map((family) => `${family.family} ${family.weights.join("-")}`)
+        .concat(String(arabicScale));
+    };
+    const same = (name: string, weights: string) => Array(4).fill(`${name} ${weights}`);
+    expect(Object.fromEntries(FONT_PAIR_IDS.map((id) => [id, families(id)]))).toEqual({
+      "alexandria-noto-kufi": [
+        "Inter Variable 100-900",
+        "Inter Variable 100-900",
+        "Noto Kufi Arabic Variable 100-900",
+        "Alexandria Variable 100-900",
+        "1.1",
+      ],
+      "ibm-plex": [...same("IBM Plex Sans Arabic", "400-700"), "1.1"],
+      cairo: [...same("Cairo Variable", "200-900"), "1.1"],
+      "readex-pro": [...same("Readex Pro Variable", "200-700"), "1.1"],
     });
   });
 

@@ -1,0 +1,83 @@
+/*
+ * @alahillah/ui theme: shadcn/ui tokens for the studio and portal chrome. Customer sites don't use
+ * it (their colours come from the site theme, P1-02). Import it right after `@import "tailwindcss";`.
+ * Base colour: shadcn "neutral" (registry r/colors/neutral.json), light only.
+ */
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Scan this package for class names; the path is relative to this file. */
+@source "../";
+
+/*
+ * Only a `.dark` ancestor turns on `dark:` classes (none is set yet), so an OS in dark mode never
+ * mixes dark component styles with these light tokens.
+ */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  /*
+   * Tailwind red-700 instead of shadcn's red-600: destructive buttons and badges put this colour on
+   * a 10% tint of itself, and red-600 measured below 4.5:1 there (axe, P1-03).
+   */
+  --destructive: oklch(0.505 0.213 27.518);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  /*
+   * Darker than shadcn's oklch(0.708 0 0): components draw the focus ring at 50% opacity, and this
+   * keeps it at 3:1 or more against white (WCAG 1.4.11; P1-03 acceptance criterion 4).
+   */
+  --ring: oklch(0.205 0 0);
+  --radius: 0.625rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
