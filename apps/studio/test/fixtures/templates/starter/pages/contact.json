@@ -1,0 +1,91 @@
+{
+  "id": "contact",
+  "slug": {
+    "en": "contact",
+    "ar": "contact"
+  },
+  "nav": {
+    "en": "Contact",
+    "ar": "تواصل معنا"
+  },
+  "seo": {
+    "en": {
+      "title": "Contact",
+      "description": ""
+    },
+    "ar": {
+      "title": "تواصل معنا",
+      "description": ""
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          }
+        }
+      },
+      {
+        "type": "HoursContactMap",
+        "props": {
+          "id": "hours",
+          "_v": 1,
+          "variant": "split",
+          "heading": {
+            "en": "Visit or contact us",
+            "ar": "زرنا أو تواصل معنا"
+          },
+          "intro": {
+            "en": "We reply to calls and WhatsApp messages every day.",
+            "ar": "نرد على المكالمات ورسائل واتساب يوميًا."
+          },
+          "location": {
+            "lat": 25.2048,
+            "lng": 55.2708
+          }
+        }
+      },
+      {
+        "type": "ContactForm",
+        "props": {
+          "id": "form",
+          "_v": 1,
+          "variant": "standard",
+          "heading": {
+            "en": "Send us a message",
+            "ar": "أرسل لنا رسالة"
+          },
+          "intro": {
+            "en": "We reply within one working day.",
+            "ar": "نرد خلال يوم عمل واحد."
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "footer",
+          "_v": 1,
+          "variant": "columns",
+          "tagline": {
+            "en": "Spotless homes and offices across Dubai.",
+            "ar": "منازل ومكاتب نظيفة في جميع أنحاء دبي."
+          }
+        }
+      }
+    ]
+  }
+}

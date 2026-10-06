@@ -6,9 +6,18 @@
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**", "out/**", "dist/**"]
     },
+    // Only the studio inlines public Supabase settings at build time (P1-07); customer sites never
+    // get them (CLAUDE.md rule 9).
+    "@alahillah/studio#build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**"],
+      "env": ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"]
+    },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      // The studio's local settings: public Supabase settings and, in tests, a scratch design root.
+      "passThroughEnv": ["NEXT_PUBLIC_SUPABASE_*", "STUDIO_REPO_ROOT"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"]
@@ -28,7 +37,13 @@
     // through without changing any hash.
     "e2e": {
       "cache": false,
-      "passThroughEnv": ["PW_TEST_CONNECT_*", "E2E_*", "PLAYWRIGHT_*"]
+      "passThroughEnv": [
+        "PW_TEST_CONNECT_*",
+        "E2E_*",
+        "PLAYWRIGHT_*",
+        "NEXT_PUBLIC_SUPABASE_*",
+        "STUDIO_REPO_ROOT"
+      ]
     },
     "clean": {
       "cache": false

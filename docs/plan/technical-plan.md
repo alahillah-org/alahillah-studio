@@ -459,6 +459,8 @@ A studio button (also a CLI command, `pnpm site:new --from cleaning --slug brigh
 4. Removes customer-specific items: domains, company ID, requests.
 5. Records the source site and commit.
 
+The studio refuses "Save as template" while any customer detail (email, phone number, the company name, domains or company id) remains in the page text or catalog, and shows each one (P1-07).
+
 ### 14.3 Editing a template
 
 Edit the template folder on a `template/<name>` branch and merge it. Git history is the template's version history. Existing sites are separate folders and separate catalog rows, so they never change.

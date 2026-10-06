@@ -10,19 +10,24 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "clean": "rm -rf .next"
+    "clean": "rm -rf .next",
+    "test:db": "vitest run --config vitest.db.config.ts"
   },
   "dependencies": {
+    "@alahillah/data": "workspace:*",
     "@alahillah/engine": "workspace:*",
     "@alahillah/i18n": "workspace:*",
+    "@alahillah/modules": "workspace:*",
     "@alahillah/sections": "workspace:*",
     "@alahillah/ui": "workspace:*",
     "@puckeditor/core": "catalog:",
+    "@supabase/supabase-js": "catalog:",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "next-intl": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@alahillah/config": "workspace:*",

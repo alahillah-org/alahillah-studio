@@ -30,8 +30,8 @@ export const faq = defineSection({
         id: "q2",
         question: { en: "How do I book?", ar: "كيف أحجز؟" },
         answer: {
-          en: "Call us or send a WhatsApp message on +971 50 123 4567.",
-          ar: "اتصل بنا أو أرسل رسالة واتساب على +971 50 123 4567.",
+          en: "Call us or send us a WhatsApp message.",
+          ar: "اتصل بنا أو أرسل لنا رسالة واتساب.",
         },
       },
       {

@@ -132,6 +132,8 @@ export type PageFile = z.infer<typeof pageFile>;
 export const templateFile = z.strictObject({
   schemaVersion: z.literal(SITE_SCHEMA_VERSION),
   template: slug,
+  /** Industry or kind of business, e.g. "cleaning", "salon" (library filter). */
+  category: slug,
   title: localizedText,
   description: localizedText,
   profile,

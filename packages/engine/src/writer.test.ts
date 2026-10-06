@@ -80,6 +80,20 @@ describe("writeSite", () => {
     expect(existsSync(dir)).toBe(false);
   });
 
+  it("writes site.json only for settings, leaving the stored pages untouched (rule 2)", async () => {
+    const dir = scratch();
+    await writeSite(dir, doc, { sectionRegistry });
+    writeFileSync(
+      join(dir, "pages", "home.json"),
+      readFileSync(join(dir, "pages", "home.json"), "utf8") + "\n",
+    );
+    const before = readFileSync(join(dir, "pages", "home.json"), "utf8");
+    const site = { ...doc.site, theme: { ...doc.site.theme, preset: "forest" as const } };
+    const result = await writeSite(dir, { ...doc, site }, { sectionRegistry, siteJsonOnly: true });
+    expect(result).toEqual({ written: ["site.json"], orphans: [] });
+    expect(readFileSync(join(dir, "pages", "home.json"), "utf8")).toBe(before);
+  });
+
   it("reports page files that site.json no longer lists, without deleting them", async () => {
     const dir = scratch();
     await writeSite(dir, doc, { sectionRegistry });

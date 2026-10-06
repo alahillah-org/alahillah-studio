@@ -2,7 +2,8 @@ name: e2e
 
 # Browser tests in English and Arabic at 360 and 1280 px against the pinned Playwright image
 # (docs/testing.md). It runs on every pull request so the `e2e` check always reports; the steps
-# are skipped when nothing the tests cover changed (scripts/ci/affected.sh). No secrets.
+# are skipped when nothing the tests cover changed (scripts/ci/affected.sh). No secrets: the studio
+# shell tests (P1-07) use the local Supabase stack started here, with its well-known local keys.
 on:
   pull_request:
   push:
@@ -32,7 +33,8 @@ jobs:
     # GitHub reports a job's `name` as the status check (docs/runbooks/ruleset-main.json).
     name: e2e
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # The local Supabase stack (studio shell, P1-07) adds a few minutes of image pulls.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -40,7 +42,7 @@ jobs:
           persist-credentials: false
       - name: Check what changed
         id: scope
-        run: scripts/ci/affected.sh '^(apps/(studio|site-renderer)/|packages/|scripts/ci/|\.github/workflows/e2e\.yml$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|tsconfig\.base\.json$|\.nvmrc$|\.npmrc$)' | tee -a "$GITHUB_OUTPUT"
+        run: scripts/ci/affected.sh '^(apps/(studio|site-renderer)/|packages/|supabase/|scripts/(ci/|local-supabase|totp)|\.github/workflows/e2e\.yml$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|tsconfig\.base\.json$|\.nvmrc$|\.npmrc$)' | tee -a "$GITHUB_OUTPUT"
       - if: steps.scope.outputs.run == 'true'
         uses: pnpm/action-setup@v6
       - if: steps.scope.outputs.run == 'true'
@@ -50,10 +52,21 @@ jobs:
           cache: pnpm
       - if: steps.scope.outputs.run == 'true'
         run: pnpm install --frozen-lockfile
+      # The studio shell signs staff in (P1-07): same slim stack as db-tests.
+      - name: Start the local Supabase stack (slim)
+        if: steps.scope.outputs.run == 'true'
+        env:
+          SUPABASE_REALTIME_ENABLED: "false"
+        run: |
+          # The key table goes to stdout: keep it out of the log.
+          pnpm exec supabase start --agent no \
+            -x studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta > /dev/null
       # Starts the browser server from the pinned image, then runs every app's e2e suite.
       - name: Run the browser tests
         if: steps.scope.outputs.run == 'true'
         env:
+          # A missing stack fails the studio shell tests here instead of skipping them.
+          E2E_REQUIRE_SUPABASE: "1"
           UPDATE_BASELINES: ${{ inputs.update_baselines }}
           NEXT_TELEMETRY_DISABLED: "1"
           TURBO_TELEMETRY_DISABLED: "1"
