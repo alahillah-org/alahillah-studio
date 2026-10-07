@@ -1,0 +1,42 @@
+{
+  "catalogFormat": 1,
+  "categories": [
+    {
+      "id": "home",
+      "name": {
+        "en": "Home",
+        "ar": "المنزل"
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "standard-visit",
+      "name": {
+        "en": "Standard visit",
+        "ar": "زيارة عادية"
+      },
+      "priceLabel": {
+        "en": "Price on request",
+        "ar": "السعر عند الطلب"
+      },
+      "category": "home",
+      "featured": true,
+      "sort": 1
+    },
+    {
+      "id": "deep-service",
+      "name": {
+        "en": "Deep service",
+        "ar": "خدمة شاملة"
+      },
+      "priceLabel": {
+        "en": "Price on request",
+        "ar": "السعر عند الطلب"
+      },
+      "category": "home",
+      "featured": true,
+      "sort": 2
+    }
+  ]
+}

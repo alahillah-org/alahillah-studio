@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "template": "starter",
+  "category": "salon",
   "title": {
     "en": "Starter",
     "ar": "البداية"

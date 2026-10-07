@@ -4,6 +4,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: ["**/*.test.ts", "**/*.test.tsx"],
-    exclude: ["node_modules/**", ".next/**", "e2e/**"],
+    // e2e/ is Playwright's; *.db.test.ts need the local stack (pnpm db:test:studio).
+    exclude: ["node_modules/**", ".next/**", "e2e/**", "**/*.db.test.ts"],
   },
 });

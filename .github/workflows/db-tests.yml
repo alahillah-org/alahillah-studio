@@ -39,7 +39,7 @@ jobs:
           persist-credentials: false
       - name: Check what changed
         id: scope
-        run: scripts/ci/affected.sh '^(supabase/|scripts/db/|scripts/ci/|packages/data/|packages/modules/|apps/api/|\.github/workflows/db-tests\.yml$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.nvmrc$|\.npmrc$)' | tee -a "$GITHUB_OUTPUT"
+        run: scripts/ci/affected.sh '^(supabase/|scripts/db/|scripts/ci/|scripts/(local-supabase|totp)|packages/data/|packages/modules/|apps/api/|apps/studio/|\.github/workflows/db-tests\.yml$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.nvmrc$|\.npmrc$)' | tee -a "$GITHUB_OUTPUT"
       - if: steps.scope.outputs.run == 'true'
         uses: pnpm/action-setup@v6
       - if: steps.scope.outputs.run == 'true'
@@ -83,6 +83,9 @@ jobs:
       - name: api Worker against the database
         if: ${{ !cancelled() && steps.start.outcome == 'success' }}
         run: pnpm db:test:api
+      - name: Studio staff checks (P1-07)
+        if: ${{ !cancelled() && steps.start.outcome == 'success' }}
+        run: pnpm db:test:studio
       - name: plpgsql_check
         if: ${{ !cancelled() && steps.start.outcome == 'success' }}
         run: pnpm db:lint

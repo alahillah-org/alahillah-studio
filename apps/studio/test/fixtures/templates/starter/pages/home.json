@@ -1,0 +1,200 @@
+{
+  "id": "home",
+  "slug": {
+    "en": "",
+    "ar": ""
+  },
+  "nav": {
+    "en": "Home",
+    "ar": "الرئيسية"
+  },
+  "seo": {
+    "en": {
+      "title": "Home",
+      "description": ""
+    },
+    "ar": {
+      "title": "الرئيسية",
+      "description": ""
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "hero",
+          "_v": 1,
+          "variant": "split",
+          "eyebrow": {
+            "en": "Welcome",
+            "ar": "أهلًا بكم"
+          },
+          "title": {
+            "en": "Quality service, close to you",
+            "ar": "خدمة متميزة بالقرب منك"
+          },
+          "subtitle": {
+            "en": "Friendly experts, fair prices and quick answers. Call or message us today.",
+            "ar": "خبراء ودودون وأسعار عادلة وردود سريعة. اتصل بنا أو راسلنا اليوم."
+          },
+          "image": {
+            "photoId": "placeholder:hero",
+            "alt": {
+              "en": "",
+              "ar": ""
+            }
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "WhatsApp",
+              "ar": "واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "ServicesGrid",
+        "props": {
+          "id": "services",
+          "_v": 1,
+          "variant": "cards",
+          "heading": {
+            "en": "Our services",
+            "ar": "خدماتنا"
+          },
+          "intro": {
+            "en": "Choose a service or ask us for a custom quote.",
+            "ar": "اختر خدمة أو اطلب عرض سعر مخصصًا."
+          },
+          "source": "all",
+          "showPrices": true,
+          "action": {
+            "label": {
+              "en": "All services",
+              "ar": "جميع الخدمات"
+            },
+            "kind": "page",
+            "pageId": "services"
+          }
+        }
+      },
+      {
+        "type": "FAQ",
+        "props": {
+          "id": "faq",
+          "_v": 1,
+          "variant": "accordion",
+          "heading": {
+            "en": "Questions and answers",
+            "ar": "أسئلة وأجوبة"
+          },
+          "exclusive": true,
+          "items": [
+            {
+              "id": "q1",
+              "question": {
+                "en": "Do you bring your own equipment?",
+                "ar": "هل تحضرون معداتكم الخاصة؟"
+              },
+              "answer": {
+                "en": "Yes. We bring all equipment and cleaning products.",
+                "ar": "نعم، نحضر جميع المعدات ومواد التنظيف."
+              }
+            },
+            {
+              "id": "q2",
+              "question": {
+                "en": "How do I book?",
+                "ar": "كيف أحجز؟"
+              },
+              "answer": {
+                "en": "Call us or send us a WhatsApp message.",
+                "ar": "اتصل بنا أو أرسل لنا رسالة واتساب."
+              }
+            },
+            {
+              "id": "q3",
+              "question": {
+                "en": "Which areas do you cover?",
+                "ar": "ما المناطق التي تغطونها؟"
+              },
+              "answer": {
+                "en": "All of Dubai and Sharjah.",
+                "ar": "جميع مناطق دبي والشارقة."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "cta",
+          "_v": 1,
+          "variant": "primary",
+          "heading": {
+            "en": "Ready to book?",
+            "ar": "هل أنت جاهز للحجز؟"
+          },
+          "body": {
+            "en": "Call or message us and get a quote in minutes.",
+            "ar": "اتصل بنا أو راسلنا واحصل على عرض سعر خلال دقائق."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "WhatsApp",
+              "ar": "واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "footer",
+          "_v": 1,
+          "variant": "columns",
+          "tagline": {
+            "en": "Spotless homes and offices across Dubai.",
+            "ar": "منازل ومكاتب نظيفة في جميع أنحاء دبي."
+          }
+        }
+      }
+    ]
+  }
+}
