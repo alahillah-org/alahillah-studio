@@ -13,7 +13,7 @@ Date: 2026-10-06 · Prompt: [P1-07](../prompts/phase-1/P1-07-studio-shell.md) ·
 ## Findings while building
 
 - `templateFile` gains a required `category` (the prompt's "category"; library filter). No template existed yet, so nothing breaks.
-- "Save as template" also scans **page text and the catalog** for customer details (emails, phone numbers, the company name, domains, company id) and refuses to save while any remain. The profile isn't the only place owners write their details; the first manual run found a phone number in an FAQ answer. The FAQ section's default answer no longer contains a phone number (affects only new FAQ sections; the 4 FAQ gallery baselines change).
+- "Save as template" also scans **page text and the catalog** for customer details (emails, phone numbers, the company name, domains, company id) and refuses to save while any remain. The profile isn't the only place owners write their details; the first manual run found a phone number in an FAQ answer. The FAQ section's default answer no longer contains a phone number (affects only new FAQ sections; the gallery baselines don't change, because the answers are collapsed in the screenshots).
 - Two bugs found by trying the real flow: React reused the password field as the TOTP field (the password showed in the code box) — each step now has its own form; Supabase returns the QR code already as a `data:` URL.
 - TOTP codes typed in the last moment of their 30 s window can expire before the server checks them; the test helpers wait for a fresh window (`scripts/totp.mjs`).
 - Turborepo filters environment variables: the studio's public Supabase settings are in the `build` hash and passed through for `dev` and `e2e`.
