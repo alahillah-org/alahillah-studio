@@ -17,6 +17,7 @@ export default defineConfig([
     "**/.next/**",
     "**/out/**",
     "**/dist/**",
+    "**/dist-harness/**",
     "**/.turbo/**",
     "**/.wrangler/**",
     "**/coverage/**",

@@ -380,6 +380,9 @@ importers:
 
   apps/portal:
     dependencies:
+      '@alahillah/data':
+        specifier: workspace:*
+        version: link:../../packages/data
       '@alahillah/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -399,9 +402,18 @@ importers:
         specifier: 'catalog:'
         version: 4.14.9(@types/react@19.3.0)(react@19.3.0)
     devDependencies:
+      '@alahillah/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.63.0
       '@tailwindcss/vite':
         specifier: 'catalog:'
         version: 4.3.3(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.1)(jiti@2.7.0))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.1
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.0
@@ -728,6 +740,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@alahillah/data':
+        specifier: workspace:*
+        version: link:../data
       '@alahillah/i18n':
         specifier: workspace:*
         version: link:../i18n

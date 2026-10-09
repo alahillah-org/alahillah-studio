@@ -1,4 +1,5 @@
 import { UiLocaleProvider } from "@alahillah/ui/components/direction";
+import { Toaster } from "@alahillah/ui/components/sonner";
 import "@alahillah/ui/fonts/alexandria-noto-kufi.css";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
@@ -21,7 +22,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-screen antialiased">
         <NextIntlClientProvider messages={MESSAGES.en}>
           <StrictIntl>
-            <UiLocaleProvider locale="en">{children}</UiLocaleProvider>
+            <UiLocaleProvider locale="en">
+              {children}
+              <Toaster />
+            </UiLocaleProvider>
           </StrictIntl>
         </NextIntlClientProvider>
       </body>

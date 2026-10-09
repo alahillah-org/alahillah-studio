@@ -175,7 +175,8 @@
     "problems": "{count, plural, one {# problem} other {# problems}}",
     "useTemplate": "Use template",
     "settings": "Settings",
-    "saveAsTemplate": "Save as template"
+    "saveAsTemplate": "Save as template",
+    "catalog": "Catalog"
   },
   "newSite": {
     "title": "New site from a template",
@@ -248,5 +249,10 @@
     "previewTitle": "What will be written",
     "save": "Save template",
     "findingsTitle": "The template would still contain customer details. Remove them from the site's text first:"
+  },
+  "catalogPage": {
+    "title": "Catalog",
+    "loading": "Loading…",
+    "noCompany": "This site has no company yet, so it has no catalog."
   }
 }

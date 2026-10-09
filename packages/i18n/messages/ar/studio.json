@@ -175,7 +175,8 @@
     "problems": "{count, plural, zero {لا مشكلات} one {مشكلة واحدة} two {مشكلتان} few {# مشكلات} many {# مشكلة} other {# مشكلة}}",
     "useTemplate": "استخدام القالب",
     "settings": "الإعدادات",
-    "saveAsTemplate": "حفظ كقالب"
+    "saveAsTemplate": "حفظ كقالب",
+    "catalog": "الكتالوج"
   },
   "newSite": {
     "title": "موقع جديد من قالب",
@@ -248,5 +249,10 @@
     "previewTitle": "ما سيتم حفظه",
     "save": "حفظ القالب",
     "findingsTitle": "سيحتوي القالب على بيانات خاصة بالعميل. أزلها من نصوص الموقع أولًا:"
+  },
+  "catalogPage": {
+    "title": "الكتالوج",
+    "loading": "جارٍ التحميل…",
+    "noCompany": "لا توجد شركة لهذا الموقع بعد، لذلك لا يوجد كتالوج."
   }
 }

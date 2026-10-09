@@ -71,7 +71,8 @@ describe("prepareTemplate", () => {
     expect(removed).toContain("companyId");
     expect(removed).toContain("sidr.example.ae");
     expect(added).not.toMatch(/companyId|sidr\.example\.ae|\+971/);
-    expect(JSON.stringify(prepared.doc)).not.toMatch(/900|AED 9/);
+    // The price text itself: a bare /900/ also matched the random section ids now and then.
+    expect(JSON.stringify(prepared.doc)).not.toMatch(/AED 900|900 د\.إ/);
   });
 
   it("finds customer details left in the page text and catalog (acceptance criterion 3)", () => {
