@@ -5,43 +5,15 @@
 import { loadSite } from "@alahillah/engine/node";
 import { sectionRegistry } from "@alahillah/sections";
 import { expect, test } from "@alahillah/config/playwright";
-import type { Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { freshWindow, totp } from "../../../scripts/totp.mjs";
-import { admin, createUser, type TestUser } from "../test/staff";
+import { admin, createUser } from "../test/staff";
+import { alert, companies, createSite, signIn, signInWithPassword, unique } from "./support";
 
 test.skip(!process.env["E2E_SUPABASE"], "needs the local Supabase stack (pnpm db:start)");
 
 const root = () => process.env["E2E_STUDIO_ROOT"] ?? "";
-
-/** The studio's own alerts (Next's route announcer is a role="alert" too). */
-const alert = (page: Page, text: string) => page.getByRole("alert").filter({ hasText: text });
-const unique = () => `e2e-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-
-async function signInWithPassword(page: Page, user: TestUser) {
-  await page.goto("/sign-in");
-  await page.getByLabel("Email").fill(user.email);
-  await page.getByLabel("Password").fill(user.password);
-  await page.getByRole("button", { name: "Continue" }).click();
-}
-
-/** Password, then TOTP enrolment (first sign-in): the session is aal2. */
-async function signIn(page: Page, user: TestUser) {
-  await signInWithPassword(page, user);
-  const secret = (await page.getByTestId("totp-secret").textContent())?.trim() ?? "";
-  await expect(page.getByLabel("6-digit code")).toHaveValue("");
-  await freshWindow();
-  await page.getByLabel("6-digit code").fill(totp(secret));
-  await page.getByRole("button", { name: "Verify" }).click();
-  await expect(page).toHaveURL("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Library" })).toBeVisible();
-}
-
-async function companies(slug: string) {
-  return (await admin(`/rest/v1/companies?slug=eq.${slug}&select=id`)) as { id: string }[];
-}
 
 /** SQL on the local stack's database container (publishing a release is P1-11's). */
 function sql(statement: string) {
@@ -62,17 +34,6 @@ function sql(statement: string) {
       stdio: "pipe",
     },
   );
-}
-
-async function createSite(page: Page, slug: string) {
-  await page.goto("/new?template=starter");
-  // The template list loads from the server first.
-  await expect(page.getByLabel("Template")).toHaveValue("starter");
-  await page.getByLabel("Company name (English)").fill("Bright Clean");
-  await page.getByLabel("Company name (Arabic)").fill("برايت كلين");
-  await page.getByLabel("Site address name (slug)").fill(slug);
-  await page.getByLabel("Phone").fill("+971 4 123 4567");
-  await page.getByRole("button", { name: "Create site" }).click();
 }
 
 test("signed out, every studio screen sends you to sign-in", async ({ page }) => {

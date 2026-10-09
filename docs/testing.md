@@ -28,7 +28,8 @@ Test titles state behaviour ("the language switch opens the same page in the oth
   - axe's colour-contrast rule silently skips most Arabic text. In `ar-*` projects pass `disableRules: ["color-contrast"]` and say why; contrast is checked in the `en-*` projects, which show the same colours.
   - axe never checks keyboard use. Tab through the page and call `expectVisibleFocus(page.locator(":focus"))` at each stop.
   - `settle(page)` waits for running CSS animations. Call it before reading an overlay's box: `boundingBox()` during a slide-in is off by tens of pixels. The shared overflow check skips fixed layers (dialogs, sheets, toasts), so assert that each overlay is inside the viewport.
-- Apps are tested as production builds on their own port, never `next dev`. Ports: studio 3110 (`next start`), site renderer 3210 (static export).
+- Apps are tested as production builds on their own port, never `next dev`. Ports: studio 3110 (`next start`), portal harness 3120 (`vite preview`), site renderer 3210 (static export).
+- The portal's catalog tests (P1-08) run against a test-only harness (`apps/portal/harness.html`, built by `vite.harness.config.ts` into `dist-harness/`, never into the production `dist/`). The test signs an owner in on the local stack and hands the harness only that session (`e2e/owner.ts`). Specs that need the local stack skip without it (`E2E_SUPABASE`); CI sets `E2E_REQUIRE_SUPABASE` so they fail instead.
 - Tag a test `@desktop-only` only when it needs laptop-sized editor chrome, and say why in the test. The mobile projects skip it.
 - No real calls to third parties. Use fixed dates in Asia/Dubai.
 

@@ -186,6 +186,14 @@ export default function LibraryPage() {
                         {t("settings")}
                       </Link>
                     ) : null}
+                    {kind === "sites" && item.companyId ? (
+                      <Link
+                        className="underline underline-offset-4"
+                        href={`/sites/${item.name}/catalog`}
+                      >
+                        {t("catalog")}
+                      </Link>
+                    ) : null}
                     {kind === "sites" && item.live ? (
                       <Link
                         className="underline underline-offset-4"
