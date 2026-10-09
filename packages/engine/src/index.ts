@@ -3,6 +3,14 @@
 // can import it. The loader and writer, which use the file system, are in "@alahillah/engine/node".
 export { canonicalize, canonicalJson, type Json } from "./canonical-json.ts";
 export {
+  checkDesign,
+  passesChecks,
+  type Check,
+  type CheckCode,
+  type CheckInput,
+  type CheckLevel,
+} from "./checks.ts";
+export {
   catalogSeedFromRows,
   customerPhotoIds,
   PLACEHOLDER_PHOTO,
@@ -16,6 +24,20 @@ export {
   type NewSiteInput,
   type NewTemplateInput,
 } from "./clone.ts";
+export {
+  addPage,
+  deletePage,
+  isHomePage,
+  movePage,
+  renamePage,
+  SEO_HINTS,
+  SEO_LIMITS,
+  setPageSeo,
+  setPageSlug,
+  type PageProblem,
+  type PageResult,
+  type SiteDesign,
+} from "./pages.ts";
 export * from "./schemas.ts";
 export {
   buildSnapshot,

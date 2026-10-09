@@ -186,6 +186,14 @@ export default function LibraryPage() {
                         {t("settings")}
                       </Link>
                     ) : null}
+                    {kind === "sites" && item.problems.length === 0 && item.firstPage ? (
+                      <Link
+                        className="underline underline-offset-4"
+                        href={`/sites/${item.name}/pages/${item.firstPage}/edit`}
+                      >
+                        {t("editPages")}
+                      </Link>
+                    ) : null}
                     {kind === "sites" && item.companyId ? (
                       <Link
                         className="underline underline-offset-4"

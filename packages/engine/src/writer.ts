@@ -23,6 +23,7 @@ import {
   type SiteFile,
   type TemplateFile,
 } from "./schemas.ts";
+import { SLUG } from "./text.ts";
 import type { SectionRegistry } from "./upgrades.ts";
 
 export type SiteDocument = { site: SiteFile; pages: readonly PageFile[] };
@@ -40,6 +41,18 @@ export type WriteOptions = {
    * stored sections (CLAUDE.md rule 2).
    */
   siteJsonOnly?: boolean;
+  /**
+   * Write these pages (by id) and `site.json` only: the studio editor saves the pages it edited and
+   * never rewrites the others (rule 2). Every page is still validated.
+   */
+  onlyPages?: readonly string[];
+  /**
+   * Page ids the developer deleted: their files are removed after `site.json` stops listing them.
+   * Each must be absent from `site.pages`.
+   */
+  removePages?: readonly string[];
+  /** False leaves site.json as it is (an editor save that kept the page list). Default true. */
+  writeSiteJson?: boolean;
 };
 
 export type WriteResult = {
@@ -98,17 +111,49 @@ export async function writeSite(
   options: WriteOptions,
 ): Promise<WriteResult> {
   const { site, pages } = validateSite(dir, doc.site, doc.pages, options.sectionRegistry);
+  const only = options.siteJsonOnly ? [] : options.onlyPages;
+  const removed = options.removePages ?? [];
+  // Page ids become file names: never trust a caller with them (security review P1-09 L1).
+  const badIds = [...(options.onlyPages ?? []), ...removed].filter((id) => !SLUG.test(id));
+  if (badIds.length > 0) {
+    throw new DesignError(
+      dir,
+      badIds.map((id) => `pages: "${id}" is not a valid page id`),
+    );
+  }
+  const listedAndRemoved = removed.filter((id) => site.pages.includes(id));
+  if (listedAndRemoved.length > 0) {
+    throw new DesignError(
+      dir,
+      listedAndRemoved.map((id) => `site.json: pages: "${id}" is listed but marked for removal`),
+    );
+  }
+  const unknown = (only ?? []).filter((id) => !site.pages.includes(id));
+  if (unknown.length > 0) {
+    throw new DesignError(
+      dir,
+      unknown.map((id) => `pages/${id}.json: not listed in site.json`),
+    );
+  }
   const files = new Map<string, unknown>();
-  if (!options.siteJsonOnly) for (const page of pages) files.set(`pages/${page.id}.json`, page);
-  files.set("site.json", site);
+  for (const page of pages) {
+    if (only === undefined || only.includes(page.id)) files.set(`pages/${page.id}.json`, page);
+  }
+  if (options.writeSiteJson !== false) files.set("site.json", site);
   const result = await writeFiles(dir, files);
-  // With siteJsonOnly every page counts as unlisted here; they are listed in site.json.
-  return options.siteJsonOnly
-    ? {
-        ...result,
-        orphans: result.orphans.filter((file) => !site.pages.includes(file.slice(6, -5))),
-      }
-    : result;
+  // site.json is written by now and no longer lists them.
+  for (const id of removed) {
+    const file = `pages/${id}.json`;
+    if (existsSync(join(dir, file))) {
+      rmSync(join(dir, file));
+      result.written.push(file);
+    }
+  }
+  // Pages left out on purpose are listed in site.json: they are not orphans.
+  const orphans = result.orphans.filter(
+    (file) => !removed.includes(file.slice(6, -5)) && !site.pages.includes(file.slice(6, -5)),
+  );
+  return { ...result, orphans };
 }
 
 /** Like writeSite for `templates/<name>/`, with its `catalog-seed.json` (before site.json). */

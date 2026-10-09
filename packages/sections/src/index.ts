@@ -11,7 +11,8 @@ export type {
   SocialNetwork,
   Weekday,
 } from "./core/context.ts";
-export type { Projected, SectionCategory, SectionModule } from "./core/define.ts";
+export { defineSection } from "./core/define.ts";
+export type { Projected, SectionCategory, SectionModule, SupersededBy } from "./core/define.ts";
 export { PLACEHOLDER_NAMES, placeholderResolver } from "./core/image.tsx";
 export { labelsFor, type SectionLabels } from "./core/labels.ts";
 export { formatPhone, telHref, whatsappHref } from "./core/phone.ts";

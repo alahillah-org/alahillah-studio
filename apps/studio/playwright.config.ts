@@ -46,7 +46,8 @@ const config = defineE2EConfig({
     // Call `next` directly (node_modules/.bin is on PATH): through `pnpm exec` the stop signal
     // never reached `next start`, so the run never exited.
     command: `next build && next start --hostname 127.0.0.1 --port ${port}`,
-    env: { ...supabaseEnv, STUDIO_REPO_ROOT: designRoot },
+    // The test-only fixture sections for "Upgrade section" (test/fixtures/sections.tsx).
+    env: { ...supabaseEnv, STUDIO_REPO_ROOT: designRoot, NEXT_PUBLIC_STUDIO_E2E_FIXTURES: "1" },
     gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
     url: origin,
     reuseExistingServer: false,

@@ -18,7 +18,8 @@ Test titles state behaviour ("the language switch opens the same page in the oth
 
 - Each app with UI has a `playwright.config.ts` built with `defineE2EConfig()` from `@alahillah/config/playwright` and an `e2e` script (`playwright test`).
   - Projects: `en-mobile` and `ar-mobile` (360 px), `en-desktop` and `ar-desktop` (1280 px), with browser locale `en-AE`/`ar-AE` and timezone Asia/Dubai.
-  - The studio interface stays in English (plan §15.4), so its `ar-*` projects run only `e2e/dev-ui.spec.ts`, the UI kit gallery, which has real Arabic pages (`/dev/ui/ar`).
+  - The studio interface stays in English (plan §15.4), so its `ar-*` projects run only the UI kit gallery and the section gallery, which have real Arabic pages (`/dev/ui/ar`, `/gallery/ar`).
+  - The visual editor's tests (`apps/studio/e2e/editor.spec.ts`) are `@desktop-only`: the editor's three panels need a laptop-wide window. The Arabic canvas and the 360/768/1280 widths are tested through Puck's own viewports. The studio build for these tests registers test-only fixture sections (`NEXT_PUBLIC_STUDIO_E2E_FIXTURES=1`).
 - Import `test` and `expect` from `@alahillah/config/playwright`. The fixtures:
   - `siteLocale` is the project's locale.
   - `checkPage()` asserts `html[lang]` and `html[dir]` for that locale, and that nothing overflows sideways. It fails when the document is wider than the viewport, or when any element sticks out past either edge, which catches RTL bugs that `scrollWidth` misses. Content inside a box that scrolls or clips is allowed.

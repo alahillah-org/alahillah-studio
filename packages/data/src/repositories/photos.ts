@@ -75,15 +75,17 @@ export async function uploadPhoto(client: DataClient, upload: PhotoUpload) {
   }
 }
 
-export async function getPhotos(client: DataClient, ids: readonly string[]) {
+/**
+ * Photos by id. With `companyId`, only that company's: a design referring to another company's
+ * photo then doesn't resolve (staff can read every company; security review P1-09 L3).
+ */
+export async function getPhotos(client: DataClient, ids: readonly string[], companyId?: string) {
   if (ids.length === 0) return [];
-  return many(
-    "getPhotos",
-    await client
-      .from("photos")
-      .select(PHOTO_COLUMNS)
-      .in("id", [...ids]),
-  );
+  const query = client
+    .from("photos")
+    .select(PHOTO_COLUMNS)
+    .in("id", [...ids]);
+  return many("getPhotos", await (companyId ? query.eq("company_id", companyId) : query));
 }
 
 export async function updatePhoto(

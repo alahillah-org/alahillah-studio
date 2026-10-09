@@ -17,6 +17,8 @@ export type LibraryEntry = {
   label: string;
   websiteType: WebsiteType | "custom";
   companyId: string | null;
+  /** The first page in navigation order (the editor opens it), or null. */
+  firstPage: string | null;
   change: "changed" | "new" | null;
   problems: string[];
 };
@@ -65,6 +67,7 @@ export function readLibrary(
             label: template.category,
             websiteType: websiteTypeOf(template.modules),
             companyId: null,
+            firstPage: template.pages[0] ?? null,
             change,
             problems: [],
           });
@@ -77,6 +80,7 @@ export function readLibrary(
             label: site.status,
             websiteType: websiteTypeOf(site.modules),
             companyId: site.companyId,
+            firstPage: site.pages[0] ?? null,
             change,
             problems: [],
           });
@@ -89,6 +93,7 @@ export function readLibrary(
           label: "invalid",
           websiteType: "custom",
           companyId: null,
+          firstPage: null,
           change,
           problems: error instanceof DesignError ? [...error.problems] : [String(error)],
         });

@@ -5,7 +5,7 @@ import type { Field, Fields } from "@puckeditor/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import type { SectionModule } from "./core/define.ts";
+import { defineSection, type SectionModule } from "./core/define.ts";
 import { daysLabel, timeLabel } from "./core/hours.tsx";
 import {
   bilingualSpec,
@@ -253,5 +253,27 @@ describe("hours", () => {
     expect(daysLabel(["fri"], "ar")).toBe("الجمعة");
     expect(timeLabel("08:00", "en")).toBe("8:00 AM");
     expect(timeLabel("20:00", "ar")).toMatch(/^8:00\s?م$/);
+  });
+});
+
+describe("superseded sections (plan §13.3 major visual)", () => {
+  it("are hidden from the palette and say which section replaces them", () => {
+    const convert = (props: Record<string, unknown>) => ({ ...props, layout: "new" });
+    const old = defineSection({
+      type: "NoteV1Test",
+      version: 1,
+      label: "Note",
+      category: "content",
+      schema: z.object({ id: z.string(), _v: z.number() }),
+      defaultProps: { _v: 1 },
+      fields: {},
+      supersededBy: { type: "NoteV2Test", convert },
+      Component: () => null,
+    });
+    expect(old.hidden).toBe(true);
+    expect(old.supersededBy?.type).toBe("NoteV2Test");
+    expect(old.supersededBy?.convert({ id: "a" })).toEqual({ id: "a", layout: "new" });
+    // Nothing in the Phase 1 library is superseded yet.
+    expect(SECTIONS.filter((section) => section.supersededBy !== null)).toEqual([]);
   });
 });
