@@ -5,7 +5,6 @@
 // from designDir(). Errors come back as values, so the form can show them.
 import "server-only";
 import {
-  DesignError,
   loadSite,
   loadTemplate,
   writeSite,
@@ -16,10 +15,12 @@ import { LOCALES } from "@alahillah/i18n";
 import { modulesForWebsiteType, WEBSITE_TYPES, type WebsiteType } from "@alahillah/modules";
 import { sectionRegistry } from "@alahillah/sections";
 import { z } from "zod";
-import { NotStaffError, requireStaff } from "../../../lib/server/auth";
+import { requireStaff } from "../../../lib/server/auth";
 import { currentCommit } from "../../../lib/server/commit";
 import type { DiffLine } from "../../../lib/server/diff";
 import { changeHints } from "../../../lib/server/git";
+import { editorRegistry } from "../../../lib/editor/sections";
+import { attempt, type Result } from "../../../lib/server/result";
 import { readLibrary, type LibraryEntry } from "../../../lib/server/library";
 import {
   assertNoSymlinks,
@@ -34,37 +35,10 @@ import {
   prepareTemplate,
   type CustomerDataFinding,
 } from "../../../lib/server/save-template";
-import { StepError } from "../../../lib/server/steps";
 import { siteFolders, supabaseStore } from "../../../lib/server/stores";
 import { createSiteFromTemplate } from "../../../lib/server/use-template";
 
-export type Result<T> = { ok: true; data: T } | { ok: false; error: string; problems?: string[] };
-
-async function attempt<T>(work: () => Promise<T>): Promise<Result<T>> {
-  try {
-    return { ok: true, data: await work() };
-  } catch (error) {
-    if (error instanceof DesignError)
-      return { ok: false, error: "The design is not valid.", problems: [...error.problems] };
-    if (
-      error instanceof NotStaffError ||
-      error instanceof UnsafePathError ||
-      error instanceof StepError
-    ) {
-      return { ok: false, error: error.message };
-    }
-    if (error instanceof z.ZodError) {
-      return {
-        ok: false,
-        error: "Check the form.",
-        problems: error.issues.map((i) => `${i.path.join(".")}: ${i.message}`),
-      };
-    }
-    // Details (file paths, database messages) stay in the studio's terminal.
-    console.error("studio action failed", error);
-    return { ok: false, error: "Something went wrong. The studio's terminal shows the details." };
-  }
-}
+export type { Result } from "../../../lib/server/result";
 
 const name = z
   .string()
@@ -82,7 +56,8 @@ export async function libraryAction(token: string): Promise<Result<LibraryItem[]
   return attempt(async () => {
     const { client } = await requireStaff(token);
     const root = repoRoot();
-    const entries = readLibrary(root, sectionRegistry, await changeHints(root));
+    // The editor's registry: the library also lists sites using the e2e fixture sections.
+    const entries = readLibrary(root, editorRegistry, await changeHints(root));
     const [companies, sites] = await Promise.all([
       client.from("companies").select("id, name, status"),
       client.from("sites").select("slug, mode, live_release_id"),

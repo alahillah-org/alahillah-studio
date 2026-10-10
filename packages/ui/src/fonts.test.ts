@@ -100,6 +100,15 @@ describe.each(FONT_PAIR_IDS)("font pair %s", (id) => {
   });
 });
 
+describe("all-faces.css (the editor canvas)", () => {
+  it("imports every pair's faces and sets no variables", () => {
+    const css = read(new URL("all-faces.css", FONTS));
+    const pairs = FONT_PAIR_IDS.flatMap((id) => imports(read(new URL(`${id}.css`, FONTS))));
+    expect(new Set(imports(css))).toEqual(new Set(pairs));
+    expect(rootVariables(css)).toEqual({});
+  });
+});
+
 describe("typography.css", () => {
   const css = read(new URL("typography.css", FONTS));
 

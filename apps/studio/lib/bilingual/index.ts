@@ -14,6 +14,7 @@ import type { Locale } from "@alahillah/i18n";
 export type FieldSpec =
   | { readonly kind: "text" }
   | { readonly kind: "array"; readonly item: ComponentSpec }
+  | { readonly kind: "object"; readonly fields: ComponentSpec }
   | { readonly kind: "slot" };
 
 /** Which props of a component hold translatable text, arrays or slots. Other props are shared. */
@@ -79,6 +80,8 @@ export function project(doc: PageData, locale: Locale, schema: BilingualSchema):
         return Array.isArray(value)
           ? value.map((item) => (isRecord(item) ? projectProps(item, field.item) : item))
           : value;
+      case "object":
+        return isRecord(value) ? projectProps(value, field.fields) : value;
       case "slot":
         return Array.isArray(value)
           ? value.map((entry: unknown) => (isComponent(entry) ? projectComponent(entry) : entry))
@@ -133,6 +136,11 @@ export function merge(
   locale: Locale,
   schema: BilingualSchema,
   createId: () => string,
+  /**
+   * Stored props for a component that is not in `doc` yet: the source of a duplicate, or the
+   * section's default props for a fresh insert, so the other language keeps that text.
+   */
+  sourceOf?: (component: ComponentData) => Props | undefined,
 ): PageData {
   const other = otherLocale(locale);
   const stored = indexComponents(doc, schema);
@@ -183,7 +191,11 @@ export function merge(
     const nth = occurrences.get(component.props.id) ?? 0;
     occurrences.set(component.props.id, nth + 1);
     const match = stored.get(component.props.id)?.[nth];
-    const source = match?.type === component.type ? match.props : undefined;
+    const source = match
+      ? match.type === component.type
+        ? match.props
+        : undefined
+      : sourceOf?.(component);
     return {
       type: component.type,
       props: {
@@ -205,6 +217,13 @@ export function merge(
         case "array":
           result[key] = mergeArray(storedValue, props[key], field.item);
           break;
+        case "object": {
+          const value = props[key];
+          result[key] = isRecord(value)
+            ? mergeProps(isRecord(storedValue) ? storedValue : undefined, value, field.fields)
+            : value;
+          break;
+        }
         case "slot": {
           const value = props[key];
           result[key] = Array.isArray(value)

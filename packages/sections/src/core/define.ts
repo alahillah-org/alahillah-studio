@@ -25,6 +25,9 @@ export type Projected<T> = T extends readonly (infer U)[]
 /** Palette groups in the studio. */
 export type SectionCategory = "header" | "content" | "services" | "contact" | "footer";
 
+/** The section that replaces a superseded one, and how one instance's stored props carry over. */
+export type SupersededBy = { type: string; convert: (props: Props) => Props };
+
 export type SectionArgs<P> = { props: P; ctx: SectionContext };
 
 type ObjectSchema = z.ZodObject<z.ZodRawShape>;
@@ -47,6 +50,11 @@ export type SectionSpec<S extends ObjectSchema> = {
   /** upgrades[N] turns version N props into version N+1 (none yet: everything is at 1). */
   upgrades?: Readonly<Record<number, (props: Props) => Props>>;
   slots?: readonly string[];
+  /**
+   * A major visual version replaced this section (plan §13.3): the studio's "Upgrade section" swaps
+   * one instance for `type`, with props from `convert`. Such a section is hidden from the palette.
+   */
+  supersededBy?: SupersededBy;
   Component: (args: SectionArgs<Projected<z.output<S>>>) => ReactNode;
 };
 
@@ -63,6 +71,7 @@ export type SectionModule = {
   hidden: boolean;
   upgrades: Readonly<Record<number, (props: Props) => Props>>;
   slots: readonly string[];
+  supersededBy: SupersededBy | null;
   /** Optional props (text, image, button…): missing text in a locale hides only that element. */
   optionalText: readonly string[];
   /** The variants of the section's `variant` field, in order. */
@@ -88,9 +97,11 @@ export function defineSection<S extends ObjectSchema>(spec: SectionSpec<S>): Sec
     defaultProps: spec.defaultProps,
     fields: spec.fields,
     requiresModules: spec.requiresModules ?? [],
-    hidden: spec.hidden ?? false,
+    // A superseded version keeps rendering for the pages that use it, but new ones can't add it.
+    hidden: (spec.hidden ?? false) || spec.supersededBy !== undefined,
     upgrades: spec.upgrades ?? {},
     slots: spec.slots ?? [],
+    supersededBy: spec.supersededBy ?? null,
     // Any optional prop (optional text, an optional image or action) hides only its own element
     // when its text is missing in a locale; required text hides the section.
     optionalText: Object.entries(spec.schema.shape)
