@@ -1,19 +1,24 @@
-// Customer domains through the Cloudflare API (P0-04 spike; runbook docs/runbooks/domain-onboarding.md).
+// Customer domains through the Cloudflare API (P0-04 spike, hardened in P1-12; runbook
+// docs/runbooks/domain-onboarding.md). Entry points: scripts/domains/{add,status,remove}.mjs.
 //
-//   node apps/router/scripts/domains.ts create --hostname www.example.ae [--validation txt|http]
-//   node apps/router/scripts/domains.ts status --hostname www.example.ae
-//   node apps/router/scripts/domains.ts list
+//   add    --path a --zone example.ae [--apply]           apex + www as Workers Custom Domains
+//   add    --path b --hostname www.example.ae [--validation txt|http] [--apply]
+//                                                        a Cloudflare for SaaS custom hostname
+//   remove --path a|b --hostname <hostname> [--apply]
+//   status --hostname <hostname>                         both paths; the records still missing
+//   list
 //
-// `create` and `status` manage Cloudflare for SaaS custom hostnames (path B: the customer keeps
-// their DNS) and print the records the customer must add. `list` shows those and the Workers
-// Custom Domains (path A: the customer's zone is on our account).
+// `add` and `remove` are dry runs unless `--apply` is given: they read what exists, print the
+// writes they would send, and send nothing. Customer hostnames are never put in wrangler.jsonc
+// (a deploy replaces the Worker's routes and takes over Custom Domains; research P1-12 §6).
 //
 // Environment (the token is read here and never printed):
-//   CLOUDFLARE_API_TOKEN  SSL and Certificates Edit on the SaaS zone (Read is enough for status
-//                         and list), plus Workers Scripts Read on the account for `list`
-//   SAAS_ZONE_ID          zone that holds the custom hostnames (a-hillah.com in the spike)
-//   SAAS_CNAME_TARGET     what customers point `www` at, for example sites.a-hillah.com
-//   CLOUDFLARE_ACCOUNT_ID account of the router Worker (for `list`)
+//   CLOUDFLARE_API_TOKEN  path A: Workers Scripts Edit (account) and Zone Read; path B: SSL and
+//                         Certificates Edit on the SaaS zone (Read is enough for status and list)
+//   CLOUDFLARE_ACCOUNT_ID account of the router Worker
+//   ROUTER_WORKER         the router Worker's name (default alahillah-router)
+//   SAAS_ZONE_ID          zone that holds the custom hostnames (path B, status, list)
+//   SAAS_CNAME_TARGET     what customers point `www` at, for example sites.alahillah.com
 import { parseArgs } from "node:util";
 import { HOSTNAME } from "../src/route.ts";
 
@@ -42,7 +47,23 @@ export type CustomHostname = {
   verification_errors?: string[];
 };
 
-export type WorkersDomain = { hostname: string; service: string; zone_name?: string };
+export type WorkersDomain = {
+  id: string;
+  hostname: string;
+  service: string;
+  zone_id?: string;
+  zone_name?: string;
+};
+
+/** One API write that `add` or `remove` would send; printed in a dry run. */
+export type Write = {
+  method: "PUT" | "POST" | "DELETE";
+  path: string;
+  body?: Record<string, unknown>;
+  what: string;
+};
+
+export const DEFAULT_ROUTER_WORKER = "alahillah-router";
 
 type Envelope<T> = {
   success: boolean;
@@ -78,23 +99,9 @@ async function call<T>(api: Api, path: string, init: RequestInit = {}): Promise<
   return body;
 }
 
-/** Creates a custom hostname with a DV certificate (minimum TLS 1.2). */
-export async function createHostname(
-  api: Api,
-  zoneId: string,
-  hostname: string,
-  validation: "txt" | "http",
-): Promise<CustomHostname> {
-  const created = await call<CustomHostname>(api, `/zones/${zoneId}/custom_hostnames`, {
-    method: "POST",
-    body: JSON.stringify({
-      hostname: assertHostname(hostname),
-      ssl: { method: validation, type: "dv", settings: { min_tls_version: "1.2" } },
-    }),
-  });
-  // The creation response may not carry the validation tokens yet; read the hostname again.
-  return (await call<CustomHostname>(api, `/zones/${zoneId}/custom_hostnames/${created.result.id}`))
-    .result;
+/** The certificate settings of every custom hostname: a DV certificate, minimum TLS 1.2. */
+export function customHostnameSsl(validation: "txt" | "http") {
+  return { method: validation, type: "dv", settings: { min_tls_version: "1.2" } };
 }
 
 /** The custom hostname with this exact name, or null. */
@@ -126,6 +133,127 @@ export async function listHostnames(api: Api, zoneId: string): Promise<CustomHos
 export async function listWorkersDomains(api: Api, accountId: string): Promise<WorkersDomain[]> {
   return (await call<WorkersDomain[]>(api, `/accounts/${accountId}/workers/domains`)).result;
 }
+
+/** The id of the active zone with exactly this name in the account, or an error. */
+export async function zoneId(api: Api, accountId: string, zone: string): Promise<string> {
+  const query = new URLSearchParams({ name: assertHostname(zone), "account.id": accountId });
+  const found = await call<{ id: string; name: string; status: string }[]>(api, `/zones?${query}`);
+  const match = found.result.find((z) => z.name === zone);
+  if (!match) throw new Error(`Zone ${zone} is not in this account (path A needs it there)`);
+  if (match.status !== "active") {
+    throw new Error(`Zone ${zone} is ${match.status}: change the nameservers first (runbook §3)`);
+  }
+  return match.id;
+}
+
+/**
+ * Path A: the apex and `www` of a customer zone on our account, each a Workers Custom Domain of
+ * the router. A hostname already attached to the router is skipped; one attached to another
+ * Worker stops the run (never take a hostname over silently).
+ */
+export async function planAddPathA(
+  api: Api,
+  accountId: string,
+  zone: string,
+  worker: string,
+): Promise<Write[]> {
+  const id = await zoneId(api, accountId, zone);
+  const existing = await listWorkersDomains(api, accountId);
+  const writes: Write[] = [];
+  for (const hostname of [zone, `www.${zone}`]) {
+    const attached = existing.find((d) => d.hostname === hostname);
+    if (attached && attached.service !== worker) {
+      throw new Error(`${hostname} already serves Worker ${attached.service}; remove it first`);
+    }
+    if (attached) continue;
+    writes.push({
+      method: "PUT",
+      path: `/accounts/${accountId}/workers/domains`,
+      body: { hostname, service: worker, zone_id: id },
+      what: `attach ${hostname} to ${worker}`,
+    });
+  }
+  return writes;
+}
+
+/** Path B: one custom hostname (the customer's `www`), unless it already exists. */
+export async function planAddPathB(
+  api: Api,
+  saasZoneId: string,
+  hostname: string,
+  validation: "txt" | "http",
+): Promise<Write[]> {
+  if (await findHostname(api, saasZoneId, hostname)) return [];
+  return [
+    {
+      method: "POST",
+      path: `/zones/${saasZoneId}/custom_hostnames`,
+      body: { hostname: assertHostname(hostname), ssl: customHostnameSsl(validation) },
+      what: `create custom hostname ${hostname}`,
+    },
+  ];
+}
+
+/** Path A: detach the hostname, only if it is attached to the router. */
+export async function planRemovePathA(
+  api: Api,
+  accountId: string,
+  hostname: string,
+  worker: string,
+): Promise<Write[]> {
+  assertHostname(hostname);
+  const attached = (await listWorkersDomains(api, accountId)).find((d) => d.hostname === hostname);
+  if (!attached) return [];
+  if (attached.service !== worker) {
+    throw new Error(
+      `${hostname} serves Worker ${attached.service}, not ${worker}; not touching it`,
+    );
+  }
+  return [
+    {
+      method: "DELETE",
+      path: `/accounts/${accountId}/workers/domains/${attached.id}`,
+      what: `detach ${hostname} from ${worker}`,
+    },
+  ];
+}
+
+/** Path B: delete the custom hostname, if it exists. */
+export async function planRemovePathB(
+  api: Api,
+  saasZoneId: string,
+  hostname: string,
+): Promise<Write[]> {
+  const found = await findHostname(api, saasZoneId, hostname);
+  if (!found) return [];
+  return [
+    {
+      method: "DELETE",
+      path: `/zones/${saasZoneId}/custom_hostnames/${found.id}`,
+      what: `delete custom hostname ${hostname}`,
+    },
+  ];
+}
+
+/** Sends the planned writes in order; stops at the first refusal. */
+export async function applyWrites(api: Api, writes: Write[]): Promise<void> {
+  for (const write of writes) {
+    await call<unknown>(api, write.path, {
+      method: write.method,
+      ...(write.body ? { body: JSON.stringify(write.body) } : {}),
+    });
+  }
+}
+
+/** Zone settings a path A zone needs (research P1-12 §1, §3, §8); printed by `add --path a`. */
+export const PATH_A_ZONE_SETTINGS = [
+  "SSL/TLS encryption mode: Full (strict)",
+  "Always Use HTTPS: on",
+  "Automatic HTTPS Rewrites: on",
+  "Minimum TLS version: 1.2",
+  "Browser Cache TTL: Respect Existing Headers (the router sets Cache-Control)",
+  "HTTP Strict Transport Security (zone setting): off (the router sends HSTS)",
+];
 
 /**
  * Every record the customer must add for path B: the `www` CNAME, the ownership TXT and any
@@ -185,39 +313,85 @@ function env(name: string): string {
   return value;
 }
 
-async function main(argv: string[]) {
+function validationOf(value: string | undefined): "txt" | "http" {
+  if (value !== "txt" && value !== "http") throw new Error("--validation must be txt or http");
+  return value;
+}
+
+function pathOf(value: string | undefined): "a" | "b" {
+  if (value !== "a" && value !== "b") throw new Error("--path must be a or b");
+  return value;
+}
+
+async function showStatus(api: Api, name: string): Promise<unknown> {
+  assertHostname(name);
+  const [domains, hostname] = await Promise.all([
+    listWorkersDomains(api, env("CLOUDFLARE_ACCOUNT_ID")),
+    process.env["SAAS_ZONE_ID"] ? findHostname(api, env("SAAS_ZONE_ID"), name) : null,
+  ]);
+  const domain = domains.find((d) => d.hostname === name);
+  return {
+    hostname: name,
+    pathA: domain ? { worker: domain.service, zone: domain.zone_name ?? null } : null,
+    pathB: hostname
+      ? { ...summarize(hostname), records: customerRecords(hostname, env("SAAS_CNAME_TARGET")) }
+      : null,
+  };
+}
+
+export async function main(argv: string[], fetchImpl: Fetch = fetch): Promise<void> {
   const { positionals, values } = parseArgs({
     args: argv,
     allowPositionals: true,
     options: {
+      path: { type: "string" },
+      zone: { type: "string" },
       hostname: { type: "string" },
       validation: { type: "string", default: "txt" },
+      apply: { type: "boolean", default: false },
     },
   });
-  const api: Api = { fetch, token: env("CLOUDFLARE_API_TOKEN") };
-  const command = positionals[0];
+  // `create` is the P0-04 name of `add --path b`.
+  const command = positionals[0] === "create" ? "add" : positionals[0];
+  const path = positionals[0] === "create" ? "b" : values.path;
+  // Check the arguments before reading the token, so a typo never reaches the API.
+  const validation = validationOf(values.validation);
+  if (command === "add" || command === "remove") pathOf(path);
+  const api: Api = { fetch: fetchImpl, token: env("CLOUDFLARE_API_TOKEN") };
+  const worker = process.env["ROUTER_WORKER"] || DEFAULT_ROUTER_WORKER;
+  const print = (value: unknown) => console.log(JSON.stringify(value, null, 2));
 
-  if (command === "create" || command === "status") {
-    const zoneId = env("SAAS_ZONE_ID");
-    const target = env("SAAS_CNAME_TARGET");
-    const name = values.hostname ?? "";
-    let hostname: CustomHostname | null;
-    if (command === "create") {
-      if (values.validation !== "txt" && values.validation !== "http") {
-        throw new Error("--validation must be txt or http");
-      }
-      hostname = await createHostname(api, zoneId, name, values.validation);
+  if (command === "add" || command === "remove") {
+    let writes: Write[];
+    if (command === "add" && path === "a") {
+      writes = await planAddPathA(api, env("CLOUDFLARE_ACCOUNT_ID"), values.zone ?? "", worker);
+    } else if (command === "add") {
+      writes = await planAddPathB(api, env("SAAS_ZONE_ID"), values.hostname ?? "", validation);
+    } else if (path === "a") {
+      writes = await planRemovePathA(
+        api,
+        env("CLOUDFLARE_ACCOUNT_ID"),
+        values.hostname ?? "",
+        worker,
+      );
     } else {
-      hostname = await findHostname(api, zoneId, name);
-      if (!hostname) throw new Error(`No custom hostname ${name} in this zone`);
+      writes = await planRemovePathB(api, env("SAAS_ZONE_ID"), values.hostname ?? "");
     }
-    console.log(
-      JSON.stringify(
-        { ...summarize(hostname), records: customerRecords(hostname, target) },
-        null,
-        2,
-      ),
-    );
+    if (values.apply) await applyWrites(api, writes);
+    const name = command === "add" && path === "a" ? (values.zone ?? "") : (values.hostname ?? "");
+    print({
+      dryRun: !values.apply,
+      writes: writes.map((w) => w.what),
+      ...(values.apply && command === "add" && path === "b"
+        ? { status: await showStatus(api, name) }
+        : {}),
+      ...(command === "add" && path === "a" ? { zoneSettings: PATH_A_ZONE_SETTINGS } : {}),
+      ...(values.apply ? {} : { next: "Nothing was sent. Run again with --apply to send it." }),
+    });
+    return;
+  }
+  if (command === "status") {
+    print(await showStatus(api, values.hostname ?? ""));
     return;
   }
   if (command === "list") {
@@ -225,19 +399,13 @@ async function main(argv: string[]) {
       listHostnames(api, env("SAAS_ZONE_ID")),
       listWorkersDomains(api, env("CLOUDFLARE_ACCOUNT_ID")),
     ]);
-    console.log(
-      JSON.stringify(
-        {
-          customHostnames: hostnames.map(summarize),
-          workersCustomDomains: domains.map((d) => ({ hostname: d.hostname, worker: d.service })),
-        },
-        null,
-        2,
-      ),
-    );
+    print({
+      customHostnames: hostnames.map(summarize),
+      workersCustomDomains: domains.map((d) => ({ hostname: d.hostname, worker: d.service })),
+    });
     return;
   }
-  throw new Error("Usage: domains.ts create|status --hostname <hostname> | list");
+  throw new Error("Usage: domains.ts add|remove --path a|b ... [--apply] | status | list");
 }
 
 if (import.meta.main) {

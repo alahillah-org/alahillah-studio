@@ -25,6 +25,16 @@ export const BUILT_IN_TEXT = {
       body: "انتهت صلاحية رابط المعاينة هذا. يُرجى التواصل معنا للحصول على رابط جديد.",
     },
   },
+  suspended: {
+    en: {
+      title: "Site unavailable",
+      body: "This website is currently unavailable. Please check back later.",
+    },
+    ar: {
+      title: "الموقع غير متاح",
+      body: "هذا الموقع غير متاح حاليًا. يُرجى العودة لاحقًا.",
+    },
+  },
   unavailable: {
     en: {
       title: "Site unavailable",
@@ -47,6 +57,7 @@ export const PASSWORD_TEXT = {
     label: "Password",
     submit: "View preview",
     wrong: "That password is not correct. Please try again.",
+    tooMany: "Too many attempts. Please wait a minute and try again.",
   },
   ar: {
     title: "معاينة خاصة",
@@ -54,6 +65,7 @@ export const PASSWORD_TEXT = {
     label: "كلمة المرور",
     submit: "عرض المعاينة",
     wrong: "كلمة المرور غير صحيحة. يُرجى المحاولة مرة أخرى.",
+    tooMany: "عدد كبير جدًا من المحاولات. يُرجى الانتظار دقيقة واحدة ثم المحاولة مرة أخرى.",
   },
 } satisfies Record<Locale, Record<string, string>>;
 
@@ -70,6 +82,21 @@ function languageOrder(first: Locale): Locale[] {
   return [first, ...LOCALES.filter((l) => l !== first)];
 }
 
+/**
+ * The one stylesheet of the built-in pages. Their CSP allows exactly this text by its hash
+ * (headers.ts PAGE_STYLE_HASH; a test fails when one changes without the other).
+ */
+export const PAGE_STYLE = [
+  "body{margin:0;font-family:system-ui,sans-serif;line-height:1.7;color:#0f172a}",
+  "main{max-width:40rem;margin:4rem auto;padding:0 1rem}section+section{margin-top:2.5rem}",
+  "h1{font-size:1.75rem;margin:0 0 .5rem}p{margin:0;color:#334155}",
+  "form{margin-top:2.5rem;display:grid;gap:.75rem;max-width:20rem}",
+  "input{font:inherit;padding:.5rem .75rem;border:1px solid #94a3b8;border-radius:.375rem;text-align:start}",
+  "label span,button span,[role=alert] span{display:block}",
+  "button{font:inherit;padding:.5rem .75rem;border:0;border-radius:.375rem;background:#0369a1;color:#fff}",
+  "[role=alert]{color:#b91c1c}",
+].join("");
+
 function document(first: Locale, title: string, main: string): string {
   return [
     "<!doctype html>",
@@ -77,14 +104,7 @@ function document(first: Locale, title: string, main: string): string {
     '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
     '<meta name="robots" content="noindex">',
     `<title>${title}</title>`,
-    "<style>body{margin:0;font-family:system-ui,sans-serif;line-height:1.7;color:#0f172a}",
-    "main{max-width:40rem;margin:4rem auto;padding:0 1rem}section+section{margin-top:2.5rem}",
-    "h1{font-size:1.75rem;margin:0 0 .5rem}p{margin:0;color:#334155}",
-    "form{margin-top:2.5rem;display:grid;gap:.75rem;max-width:20rem}",
-    "input{font:inherit;padding:.5rem .75rem;border:1px solid #94a3b8;border-radius:.375rem;text-align:start}",
-    "label span,button span,[role=alert] span{display:block}",
-    "button{font:inherit;padding:.5rem .75rem;border:0;border-radius:.375rem;background:#0369a1;color:#fff}",
-    "[role=alert]{color:#b91c1c}</style></head>",
+    `<style>${PAGE_STYLE}</style></head>`,
     `<body><main>${main}</main></body></html>`,
   ].join("");
 }
@@ -108,7 +128,7 @@ export function builtInPage(page: BuiltInPage, first: Locale): string {
  */
 export function passwordPage(
   first: Locale,
-  options: { action: string; returnTo: string; wrong: boolean },
+  options: { action: string; returnTo: string; error: "wrong" | "tooMany" | null },
 ): string {
   const order = languageOrder(first);
   const both = (key: keyof (typeof PASSWORD_TEXT)["en"]) =>
@@ -122,9 +142,12 @@ export function passwordPage(
         `<section lang="${l}" dir="${directionOf(l)}"><h1>${PASSWORD_TEXT[l].title}</h1><p>${PASSWORD_TEXT[l].body}</p></section>`,
     )
     .join("");
-  // A wrong password: the field is marked invalid and described by the alert just before it.
-  const alert = options.wrong ? `<p id="password-error" role="alert">${both("wrong")}</p>` : "";
-  const invalid = options.wrong ? ' aria-invalid="true" aria-describedby="password-error"' : "";
+  // A wrong password (or too many tries): the field is marked invalid and described by the
+  // alert just before it.
+  const alert = options.error
+    ? `<p id="password-error" role="alert">${both(options.error)}</p>`
+    : "";
+  const invalid = options.error ? ' aria-invalid="true" aria-describedby="password-error"' : "";
   const form = [
     `<form method="post" action="${escapeAttribute(options.action)}">`,
     `<input type="hidden" name="return_to" value="${escapeAttribute(options.returnTo)}">`,

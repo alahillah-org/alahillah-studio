@@ -14,6 +14,7 @@ import {
   setRedirect,
   siteSlugOf,
   valueUrl,
+  withPrevious,
   type KvTarget,
 } from "./pointer.ts";
 
@@ -82,7 +83,14 @@ describe("pointer", () => {
     const result = await setPointer(kv.target, "a.workers.dev", r2, context);
 
     expect(kv.store.get("host:a.workers.dev")).toBe(
-      JSON.stringify({ slug: "sample", release: r2.release, mode: "demo", defaultLocale: "en" }),
+      JSON.stringify({
+        slug: "sample",
+        release: r2.release,
+        mode: "demo",
+        defaultLocale: "en",
+        // P1-12: the replaced release, for the router's _next/static fallback.
+        previous: "r1",
+      }),
     );
     expect(result.previous).toBe(old);
     expect(result.previousRelease).toBe("r1");
@@ -192,6 +200,52 @@ describe("pointer", () => {
     const kv = fakeKv();
     await setPointer(kv.target, "a.workers.dev", { ...r2, defaultLocale: "ar" }, context);
     expect(JSON.parse(kv.store.get("host:a.workers.dev") ?? "{}").defaultLocale).toBe("ar");
+  });
+});
+
+describe("previous release for the _next/static fallback (P1-12)", () => {
+  const stored = (value: object) => JSON.stringify(value);
+
+  it("records the replaced release on a publish or rollback of the same site", async () => {
+    const kv = fakeKv({ "host:a.workers.dev": stored({ ...r2, release: "r1", previous: "r0" }) });
+    await setPointer(kv.target, "a.workers.dev", r2, context);
+    expect(JSON.parse(kv.store.get("host:a.workers.dev") ?? "{}").previous).toBe("r1");
+  });
+
+  it("keeps the recorded previous release when the live release is set again", () => {
+    const before = stored({ ...r2, previous: "r0" });
+    expect(withPrevious(r2, before).previous).toBe("r0");
+  });
+
+  it("names no previous release for a new host, another site or a corrupt pointer", () => {
+    expect(withPrevious(r2, null).previous).toBeUndefined();
+    expect(withPrevious(r2, stored({ ...r2, slug: "other", release: "r1" })).previous).toBe(
+      undefined,
+    );
+    expect(withPrevious(r2, "not json").previous).toBeUndefined();
+    expect(withPrevious(r2, stored({ redirect: "www.a.dev" })).previous).toBeUndefined();
+  });
+
+  it("ignores a previous release passed in, so only the stored history decides", () => {
+    expect(withPrevious({ ...r2, previous: "forged" }, null).previous).toBeUndefined();
+  });
+
+  it("refuses to suspend a demo, which would drop its password and expiry (code review)", async () => {
+    const demo = stored(r2);
+    const kv = fakeKv({ "host:a.workers.dev": demo });
+    await expect(
+      setPointer(kv.target, "a.workers.dev", { ...r2, mode: "suspended" }, context),
+    ).rejects.toThrow("demos are not suspended");
+    expect(kv.store.get("host:a.workers.dev")).toBe(demo);
+  });
+
+  it("writes a suspended pointer that keeps the release", async () => {
+    const kv = fakeKv({ "host:a.workers.dev": stored({ ...r2, mode: "live" }) });
+    await setPointer(kv.target, "a.workers.dev", { ...r2, mode: "suspended" }, context);
+    expect(JSON.parse(kv.store.get("host:a.workers.dev") ?? "{}")).toMatchObject({
+      mode: "suspended",
+      release: r2.release,
+    });
   });
 });
 

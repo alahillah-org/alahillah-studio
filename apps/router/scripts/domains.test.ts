@@ -1,8 +1,13 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
-  createHostname,
+  applyWrites,
+  main,
+  planAddPathA,
+  planAddPathB,
+  planRemovePathA,
+  planRemovePathB,
   customerRecords,
   findHostname,
   listHostnames,
@@ -57,15 +62,14 @@ function fakeApi(routes: Record<string, (url: URL) => { status?: number; body: u
 const ok = (result: unknown, extra = {}) => ({ body: { success: true, result, ...extra } });
 
 describe("custom hostnames (path B)", () => {
-  it("creates a hostname with a DV certificate, then reads it back for the validation records", async () => {
+  it("creates a hostname with a DV certificate (minimum TLS 1.2)", async () => {
     const { api, calls } = fakeApi({
+      "GET /client/v4/zones/z1/custom_hostnames": () => ok([]),
       "POST /client/v4/zones/z1/custom_hostnames": () =>
         ok({ id: "ch1", hostname: "www.customer.ae", status: "pending" }),
-      "GET /client/v4/zones/z1/custom_hostnames/ch1": () => ok(pending),
     });
-    const result = await createHostname(api, "z1", "www.customer.ae", "txt");
-    expect(result).toEqual(pending);
-    expect(calls[0]?.body).toEqual({
+    await applyWrites(api, await planAddPathB(api, "z1", "www.customer.ae", "txt"));
+    expect(calls.find((c) => c.method === "POST")?.body).toEqual({
       hostname: "www.customer.ae",
       ssl: { method: "txt", type: "dv", settings: { min_tls_version: "1.2" } },
     });
@@ -80,7 +84,7 @@ describe("custom hostnames (path B)", () => {
       "customer",
       "www.customer.ae/",
     ]) {
-      await expect(createHostname(api, "z1", bad, "txt")).rejects.toThrow("Not a valid hostname");
+      await expect(planAddPathB(api, "z1", bad, "txt")).rejects.toThrow("Not a valid hostname");
     }
     expect(calls).toHaveLength(0);
   });
@@ -95,9 +99,13 @@ describe("custom hostnames (path B)", () => {
         },
       }),
     });
-    const error = await createHostname(api, "z1", "www.customer.ae", "txt").catch(
-      (e: unknown) => e,
-    );
+    const write = {
+      method: "POST" as const,
+      path: "/zones/z1/custom_hostnames",
+      body: { hostname: "www.customer.ae" },
+      what: "create",
+    };
+    const error = await applyWrites(api, [write]).catch((e: unknown) => e);
     expect(String(error)).toContain("1406 Duplicate custom hostname found.");
     expect(String(error)).not.toContain("secret-token");
   });
@@ -191,5 +199,162 @@ describe("domains CLI", () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("--validation must be txt or http");
     expect(result.stderr + result.stdout).not.toContain("Bearer");
+  });
+});
+
+describe("path A: Workers Custom Domains (P1-12)", () => {
+  const zone = ok([{ id: "zA", name: "customer.ae", status: "active" }]);
+
+  it("plans the apex and www on the router, with the zone's id", async () => {
+    const { api, calls } = fakeApi({
+      "GET /client/v4/zones": () => zone,
+      "GET /client/v4/accounts/acc/workers/domains": () => ok([]),
+    });
+    const writes = await planAddPathA(api, "acc", "customer.ae", "alahillah-router");
+    expect(writes.map((w) => [w.method, w.path, w.body])).toEqual([
+      [
+        "PUT",
+        "/accounts/acc/workers/domains",
+        { hostname: "customer.ae", service: "alahillah-router", zone_id: "zA" },
+      ],
+      [
+        "PUT",
+        "/accounts/acc/workers/domains",
+        { hostname: "www.customer.ae", service: "alahillah-router", zone_id: "zA" },
+      ],
+    ]);
+    // Planning only reads.
+    expect(calls.every((c) => c.method === "GET")).toBe(true);
+    expect(new URL(calls[0]?.url ?? "").searchParams.get("name")).toBe("customer.ae");
+  });
+
+  it("skips a hostname already on the router and refuses one on another Worker", async () => {
+    const attached = (service: string) =>
+      fakeApi({
+        "GET /client/v4/zones": () => zone,
+        "GET /client/v4/accounts/acc/workers/domains": () =>
+          ok([{ id: "d1", hostname: "customer.ae", service }]),
+      }).api;
+    const writes = await planAddPathA(
+      attached("alahillah-router"),
+      "acc",
+      "customer.ae",
+      "alahillah-router",
+    );
+    expect(writes.map((w) => w.what)).toEqual(["attach www.customer.ae to alahillah-router"]);
+    await expect(
+      planAddPathA(attached("someone-else"), "acc", "customer.ae", "alahillah-router"),
+    ).rejects.toThrow("already serves Worker someone-else");
+  });
+
+  it("refuses a zone that is not in the account or not active yet", async () => {
+    const missing = fakeApi({ "GET /client/v4/zones": () => ok([]) }).api;
+    await expect(planAddPathA(missing, "acc", "customer.ae", "r")).rejects.toThrow(
+      "not in this account",
+    );
+    const pending = fakeApi({
+      "GET /client/v4/zones": () => ok([{ id: "zA", name: "customer.ae", status: "pending" }]),
+    }).api;
+    await expect(planAddPathA(pending, "acc", "customer.ae", "r")).rejects.toThrow("is pending");
+  });
+
+  it("removes only a hostname attached to the router", async () => {
+    const { api } = fakeApi({
+      "GET /client/v4/accounts/acc/workers/domains": () =>
+        ok([
+          { id: "d1", hostname: "www.customer.ae", service: "alahillah-router" },
+          { id: "d2", hostname: "shop.customer.ae", service: "shop-worker" },
+        ]),
+    });
+    expect(
+      (await planRemovePathA(api, "acc", "www.customer.ae", "alahillah-router")).map((w) => [
+        w.method,
+        w.path,
+      ]),
+    ).toEqual([["DELETE", "/accounts/acc/workers/domains/d1"]]);
+    expect(await planRemovePathA(api, "acc", "gone.customer.ae", "alahillah-router")).toEqual([]);
+    await expect(
+      planRemovePathA(api, "acc", "shop.customer.ae", "alahillah-router"),
+    ).rejects.toThrow("not touching it");
+  });
+});
+
+describe("path B plans and writes (P1-12)", () => {
+  it("plans a custom hostname only when it does not exist yet", async () => {
+    const none = fakeApi({ "GET /client/v4/zones/z1/custom_hostnames": () => ok([]) });
+    expect((await planAddPathB(none.api, "z1", "www.customer.ae", "txt"))[0]?.body).toEqual({
+      hostname: "www.customer.ae",
+      ssl: { method: "txt", type: "dv", settings: { min_tls_version: "1.2" } },
+    });
+    const exists = fakeApi({ "GET /client/v4/zones/z1/custom_hostnames": () => ok([pending]) });
+    expect(await planAddPathB(exists.api, "z1", "www.customer.ae", "txt")).toEqual([]);
+    expect((await planRemovePathB(exists.api, "z1", "www.customer.ae"))[0]?.path).toBe(
+      "/zones/z1/custom_hostnames/ch1",
+    );
+  });
+
+  it("sends planned writes in order with the token", async () => {
+    const { api, calls } = fakeApi({
+      "DELETE /client/v4/zones/z1/custom_hostnames/ch1": () => ok({ id: "ch1" }),
+    });
+    await applyWrites(api, [
+      { method: "DELETE", path: "/zones/z1/custom_hostnames/ch1", what: "delete" },
+    ]);
+    expect(calls.map((c) => [c.method, c.auth])).toEqual([["DELETE", "Bearer secret-token"]]);
+  });
+});
+
+describe("dry run by default (P1-12)", () => {
+  const withEnv = async (vars: Record<string, string>, run: () => Promise<void>) => {
+    const saved = { ...process.env };
+    Object.assign(process.env, vars);
+    const lines: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: string) => {
+      lines.push(line);
+    });
+    try {
+      await run();
+    } finally {
+      spy.mockRestore();
+      process.env = saved;
+    }
+    return lines.join("\n");
+  };
+  const vars = { CLOUDFLARE_API_TOKEN: "secret-token", CLOUDFLARE_ACCOUNT_ID: "acc" };
+  const routes = {
+    "GET /client/v4/zones": () => ok([{ id: "zA", name: "customer.ae", status: "active" }]),
+    "GET /client/v4/accounts/acc/workers/domains": () => ok([]),
+    "PUT /client/v4/accounts/acc/workers/domains": () => ok({ id: "new" }),
+  };
+
+  it("reads and prints the plan without sending a write, and never prints the token", async () => {
+    const { api, calls } = fakeApi(routes);
+    const out = await withEnv(vars, () =>
+      main(["add", "--path", "a", "--zone", "customer.ae"], api.fetch),
+    );
+    expect(calls.filter((c) => c.method !== "GET")).toEqual([]);
+    expect(JSON.parse(out)).toMatchObject({
+      dryRun: true,
+      writes: [
+        "attach customer.ae to alahillah-router",
+        "attach www.customer.ae to alahillah-router",
+      ],
+    });
+    expect(out).toContain("Full (strict)");
+    expect(out).not.toContain("secret-token");
+  });
+
+  it("sends the writes with --apply", async () => {
+    const { api, calls } = fakeApi(routes);
+    await withEnv(vars, () =>
+      main(["add", "--path", "a", "--zone", "customer.ae", "--apply"], api.fetch),
+    );
+    expect(calls.filter((c) => c.method === "PUT")).toHaveLength(2);
+  });
+
+  it("refuses an unknown path before reading the token", async () => {
+    await expect(main(["add", "--path", "c", "--zone", "customer.ae"])).rejects.toThrow(
+      "--path must be a or b",
+    );
   });
 });

@@ -1,0 +1,184 @@
+name: deploy-router
+
+# Deploys the router Worker (P1-12; runbook docs/runbooks/workers.md section 8). This is the only
+# way it is deployed: laptops hold no deploy credential (ADR-0012). Replaces the P0-03
+# spike-deploy-router workflow. DEMO_COOKIE_SECRET is set by a human in the Cloudflare dashboard
+# and survives deploys; this workflow never sets or reads it.
+#
+#   dev         alahillah-router-dev (development account: demos and dev live sites on
+#               *.a-hillah.com), after `validate` passes on a push to main, and on request
+#   production  alahillah-router (production account), on request only: from main, by a
+#               developer, with a typed confirmation. Until the launch gate (ADR-0011) GitHub
+#               holds no production Cloudflare token and production has no KV namespace or R2
+#               bucket, so the job fails at its credentials check. At the gate it gains
+#               `environment: production` with required reviewers (runbook section 8).
+#
+# Customer hostnames are never in wrangler.jsonc: `wrangler deploy` replaces the Worker's routes
+# (research P1-12 §6). Domains are added with scripts/domains/*.mjs.
+on:
+  # GitHub Free has no required checks (ADR-0011): wait for validate on main, so a pull request
+  # merged on red never reaches the dev router.
+  workflow_run:
+    workflows: [validate]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which Worker
+        required: true
+        type: choice
+        options: [dev, production]
+        default: dev
+      dry_run:
+        description: Bundle only, do not deploy
+        type: boolean
+        default: true
+      confirm:
+        description: 'production only: type "deploy alahillah-router"'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash # -eo pipefail
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+  # A dispatch defaults to a dry run; a run after validate deploys.
+  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+
+jobs:
+  dev:
+    # After validate: only a successful run of this repository's validate.yml for a push to main
+    # (never a pull request's run). The commit itself is checked against main below: head_branch
+    # is only a name.
+    if: >-
+      (github.event_name == 'workflow_run'
+        && github.event.workflow_run.path == '.github/workflows/validate.yml'
+        && github.event.workflow_run.event == 'push'
+        && github.event.workflow_run.conclusion == 'success'
+        && github.event.workflow_run.head_branch == 'main'
+        && github.event.workflow_run.head_repository.full_name == github.repository)
+      || (github.event_name == 'workflow_dispatch' && inputs.target == 'dev')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # One deploy at a time; a running deploy is never cancelled.
+    concurrency:
+      group: router-dev
+      cancel-in-progress: false
+    env:
+      # The commit validate tested (main may have moved on since), or main's head on a dispatch.
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      # People only on manual runs: the dispatch App (whose token can start any workflow) must not.
+      - name: Check the actor
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ACTOR_ID: ${{ github.actor_id }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: |
+          [[ " 270724081 84614604 " == *" $ACTOR_ID "* ]] || { echo "::error::actor $ACTOR_ID may not run this"; exit 1; }
+          [[ " alahillah MayPhoo-GitHub " == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::this re-run's actor may not run this"; exit 1; }
+      - name: Check the commit is on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ $GITHUB_REF == refs/heads/main ]] || { echo "::error::the router is deployed from main only"; exit 1; }
+          [[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected commit $COMMIT"; exit 1; }
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$COMMIT...main" --jq .status)
+          [[ $status == ahead || $status == identical ]] ||
+            { echo "::error::$COMMIT is not on main ($status)"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck and test the router
+        run: |
+          pnpm --filter @alahillah/router typecheck
+          pnpm --filter @alahillah/router test
+      - name: Bundle (dry run)
+        if: env.DRY_RUN == 'true'
+        run: pnpm --filter @alahillah/router exec wrangler deploy --env dev --dry-run --outdir dist
+      - name: Deploy alahillah-router-dev
+        if: env.DRY_RUN != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_DEV_API_TOKEN }}
+        run: |
+          [[ -n $CLOUDFLARE_API_TOKEN ]] || { echo "::error::the CF_DEV_API_TOKEN secret is missing"; exit 1; }
+          pnpm --filter @alahillah/router exec wrangler deploy --env dev
+      - name: Smoke test
+        if: env.DRY_RUN != 'true'
+        run: scripts/ci/smoke-router.sh https://alahillah-router-dev.alahillah-dev.workers.dev
+
+  production:
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'production'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: router-production
+      cancel-in-progress: false
+    # At the launch gate: environment: production (required reviewers, prevent self-review,
+    # deployment branch main; the token stored there). Runbook docs/runbooks/workers.md section 8.
+    steps:
+      - name: Check the actor
+        env:
+          ACTOR_ID: ${{ github.actor_id }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: |
+          [[ " 270724081 84614604 " == *" $ACTOR_ID "* ]] || { echo "::error::actor $ACTOR_ID may not run this"; exit 1; }
+          [[ " alahillah MayPhoo-GitHub " == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::this re-run's actor may not run this"; exit 1; }
+      - name: Check the branch and the confirmation
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          [[ $GITHUB_REF == refs/heads/main ]] || { echo "::error::production is deployed from main only"; exit 1; }
+          if [[ $DRY_RUN != "true" && $CONFIRM != "deploy alahillah-router" ]]; then
+            echo "::error::A real deploy needs confirm = \"deploy alahillah-router\""
+            exit 1
+          fi
+      # Fails closed before the launch gate: no production token may be stored in GitHub until then
+      # (ADR-0011), and production has no storage bindings yet (wrangler.jsonc).
+      - name: Check the credentials
+        if: env.DRY_RUN != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_TOKEN_DEPLOY_WORKERS }}
+          SMOKE_HOST: ${{ vars.ROUTER_PRODUCTION_SMOKE_HOST }}
+        run: |
+          [[ -n $CLOUDFLARE_API_TOKEN ]] ||
+            { echo "::error::no production Cloudflare token: production deploys start at the launch gate (ADR-0011)"; exit 1; }
+          [[ $SMOKE_HOST =~ ^[a-z0-9.-]+$ ]] ||
+            { echo "::error::set the ROUTER_PRODUCTION_SMOKE_HOST variable to a router hostname with no site"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck and test the router
+        run: |
+          pnpm --filter @alahillah/router typecheck
+          pnpm --filter @alahillah/router test
+      - name: Bundle (dry run)
+        if: env.DRY_RUN == 'true'
+        run: pnpm --filter @alahillah/router exec wrangler deploy --dry-run --outdir dist
+      - name: Deploy alahillah-router
+        if: env.DRY_RUN != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_TOKEN_DEPLOY_WORKERS }}
+        run: pnpm --filter @alahillah/router exec wrangler deploy
+      - name: Smoke test
+        if: env.DRY_RUN != 'true'
+        env:
+          SMOKE_HOST: ${{ vars.ROUTER_PRODUCTION_SMOKE_HOST }}
+        run: scripts/ci/smoke-router.sh "https://$SMOKE_HOST"

@@ -102,7 +102,7 @@ Done once by a developer. Steps 1 and 2 are in the Cloudflare dashboard, account
 2. **Bucket lock on the dev bucket (ADR-0016).** **R2 Object Storage** → `alahillah-sites-dev` → **Settings** → **Bucket lock rules** → **Add rule**:
    - **Rule name** `sites-7-days`, **Prefix** `sites/`, **Retention** Age, 7 days;
    - **Save**.
-3. **Deploy the dev router with its route.** **Actions** → **spike-deploy-router** → **Run workflow**. The deploy token needs **Workers Routes Edit** on `a-hillah.com` besides its Workers permission. If the deploy says the route can't be created, add that permission to the token (**My Profile** → **API Tokens**), then run it again.
+3. **Deploy the dev router with its route.** **Actions** → **spike-deploy-router** → **Run workflow** (replaced by **deploy-router** in P1-12, which deploys the dev router after every `validate` on `main`; docs/runbooks/workers.md section 9.3). The deploy token needs **Workers Routes Edit** on `a-hillah.com` besides its Workers permission. If the deploy says the route can't be created, add that permission to the token (**My Profile** → **API Tokens**), then run it again.
 4. **Rehearse.** These steps cover acceptance criteria 1–5:
    1. Push a change to `sites/p0-05-test/` on a branch with a pull request. Check the comment, `https://p0-05-test.a-hillah.com/en/` and `/ar/`.
    2. Merge. Set `status` to `approved` and `companyId` to the dev company's id; the demo run's "Read the catalog" step prints it.

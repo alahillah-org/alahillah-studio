@@ -34,12 +34,25 @@ Prefer **Path A** whenever possible: it is the only path where the bare domain (
 1. **Add the zone** in the Cloudflare account that serves the site: production for customers, dev for spikes. Use Websites → Add a domain → Free plan. Cloudflare imports the existing records: **compare them line by line with step 2**, and add anything missing, mail records first.
 2. **Customer, at the registrar:** turn off DNSSEC, then replace the nameservers with exactly the two Cloudflare nameservers shown. Expect 15–60 minutes in the UAE and up to 24 hours elsewhere (_to confirm_ per registrar).
 3. Wait until the zone shows **Active**.
-4. **Attach the router** as a Workers Custom Domain for both `example.ae` and `www.example.ae`. Delete any existing `A`/`AAAA`/`CNAME` record on those two names first, or Cloudflare refuses.
-5. **Pointers** (the release workflow does this; by hand only in a spike):
+4. **Zone settings** (research P1-12 §1, §3, §8). In the zone: **SSL/TLS** → **Overview** → **Full (strict)**; **SSL/TLS** → **Edge Certificates** → **Always Use HTTPS** on, **Automatic HTTPS Rewrites** on, **Minimum TLS Version** 1.2, **HTTP Strict Transport Security (HSTS)** left **off** (the router sends it; two sources would send two headers); **Caching** → **Configuration** → **Browser Cache TTL** → **Respect Existing Headers** (otherwise a longer zone value would keep old pages in browsers after a rollback).
+5. **Attach the router** as a Workers Custom Domain for both `example.ae` and `www.example.ae`. Delete any existing `A`/`AAAA`/`CNAME` record on those two names first, or Cloudflare refuses. Check first, then send:
+
+   ```bash
+   node scripts/domains/add.mjs --path a --zone example.ae
+   ```
+
+   ```bash
+   node scripts/domains/add.mjs --path a --zone example.ae --apply
+   ```
+
+   The first run only reads and prints what it would attach (and the zone settings of step 4). It stops if a name already serves another Worker. Never add customer hostnames to `apps/router/wrangler.jsonc`: a deploy would replace them.
+
+6. **Pointers** (the release workflow does this; by hand only in a spike):
    - the canonical host (usually `www`) → the site pointer;
    - the other host → `pointer.ts redirect --host example.ae --to www.example.ae`.
-6. **Check:**
+7. **Check:**
    - `https://www.example.ae/` serves the site;
+   - `http://www.example.ae/` redirects to `https://`;
    - `https://example.ae/any/path/?q=1` answers **301** to the same path on `www`;
    - the certificate is valid on both. Record how long issuance took.
 
@@ -48,10 +61,14 @@ Prefer **Path A** whenever possible: it is the only path where the bare domain (
 1. **Create the custom hostname:**
 
    ```bash
-   node apps/router/scripts/domains.ts create --hostname www.example.ae
+   node scripts/domains/add.mjs --path b --hostname www.example.ae
    ```
 
-   The tool prints the records to send to the customer:
+   ```bash
+   node scripts/domains/add.mjs --path b --hostname www.example.ae --apply
+   ```
+
+   The first run only checks and prints the planned write. With `--apply` it creates the hostname and prints the records to send to the customer:
    - `www` **CNAME** → our target (`sites.alahillah.com`; `sites.a-hillah.com` in the spike);
    - **TXT** `_cf-custom-hostname.www` (proves ownership);
    - possibly a **TXT** for the certificate (`_acme-challenge.www`).
@@ -61,7 +78,7 @@ Prefer **Path A** whenever possible: it is the only path where the bare domain (
 4. **Check until live:**
 
    ```bash
-   node apps/router/scripts/domains.ts status --hostname www.example.ae
+   node scripts/domains/status.mjs --hostname www.example.ae
    ```
 
    `live: true` means the hostname and its certificate are both active. `problems` shows what Cloudflare still waits for.
@@ -69,7 +86,25 @@ Prefer **Path A** whenever possible: it is the only path where the bare domain (
 5. **Pointer:** `www.example.ae` → the site pointer. The apex isn't served by us in path B.
 6. **Check:** `https://www.example.ae/` serves the site with a valid certificate, and `example.ae` reaches it through the registrar's redirect. Record the timings.
 
-Token for the tool: SSL and Certificates **Edit** on the SaaS zone only (Read is enough for `status` and `list`), plus Workers Scripts Read on the account for `list`. Keep it in the environment, never in a file in this repo.
+Token for the tool: SSL and Certificates **Edit** on the SaaS zone only (Read is enough for `status` and `list`), plus Workers Scripts Read on the account for `list`. Keep it in the environment, never in a file in this repo. Path A also needs Workers Scripts **Edit** on the account and Zone **Read** on the customer zone.
+
+**SaaS zone settings (unproven, P0-04 live proof):** the same values as path A step 4 on the SaaS zone, then `curl -I http://www.example.ae/` once the first hostname is live: it must redirect to `https://`. If the zone setting does not reach custom hostnames, record it in the P1-12 research note: the router then needs an `http:` → `https:` redirect for customer hosts.
+
+**Our own hostnames on the SaaS zone:** the router's `*/*` route there would also catch our own hostnames (the api, the agency site). How to exclude them (script-less routes, or a separate zone for customer CNAMEs) is decided when the path B live proof runs (P1-12 decision, 2026-10-11). No production SaaS route exists until then.
+
+### Removing a domain
+
+When a customer leaves or moves away: first switch their pointer off (suspend or delete it; publishing.md), then detach the domain. Dry run, then send:
+
+```bash
+node scripts/domains/remove.mjs --path a --hostname www.example.ae
+```
+
+```bash
+node scripts/domains/remove.mjs --path a --hostname www.example.ae --apply
+```
+
+Repeat for the apex on path A. On path B use `--path b --hostname www.example.ae` (this deletes the custom hostname and its certificate). The tool never touches a hostname that serves another Worker. Afterwards, tell the customer which DNS records they can delete.
 
 ## 5. Troubleshooting
 

@@ -1,6 +1,6 @@
-# Workers runbook: the api Worker
+# Workers runbook: the api and router Workers
 
-Status: **from P1-05** (2026-10-05). Evidence and decisions: [P1-05 research note](../research/2026-10-05-P1-05-api-worker.md). Code: `apps/api`. Secret names: [secrets-inventory.md](secrets-inventory.md). Account and zone ids: [environments.md](environments.md) section 4. The router Worker gets its own sections in P1-12.
+Status: **from P1-05** (2026-10-05). Evidence and decisions: [P1-05 research note](../research/2026-10-05-P1-05-api-worker.md). Code: `apps/api`. Secret names: [secrets-inventory.md](secrets-inventory.md). Account and zone ids: [environments.md](environments.md) section 4. The router Worker is section 9 (P1-12).
 
 The api Worker takes website form submissions (plan §20.1) and runs the scheduled jobs (plan §20.5). It is the only place, besides CI, that holds the Supabase secret key. The translate endpoint is deferred (decision 2026-10-05): Arabic is written by people in Phase 1.
 
@@ -181,3 +181,88 @@ The page's CSP must allow `connect-src` to the api address and `script-src`/`fra
 | A new hostname answers 403 `origin_not_allowed`          | `sites.hostnames` doesn't list it yet (publish mirrors `site.json`), or the company is suspended. Answers are cached for a minute per Worker instance                            |
 | All forms answer 503                                     | Logs: `forms_not_configured` names the missing setting; `form_refused` with `database_…` means Supabase is unreachable                                                           |
 | Owner edits never reach the live site                    | `catalog_updates_disabled` (expected until the launch gate in production), or an `alert_catalog_update`; then the catalog-update runs ([publishing.md](publishing.md) section 6) |
+
+## 9. The router Worker (P1-12)
+
+Evidence and decisions: [P1-12 research note](../research/2026-10-11-P1-12-router-worker.md). Code: `apps/router`. It serves every customer site and demo, read-only: hostname → KV pointer → that release's files in R2 (plan §19.2).
+
+### 9.1 Deployments
+
+| Deployment             | Account          | Serves                                                                                            | Storage                                             | Deployed                                              |
+| ---------------------- | ---------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------- |
+| `alahillah-router-dev` | `Al Ahillah Dev` | Demos `<slug>.a-hillah.com`, dev live sites `live-<slug>.a-hillah.com` (route `*.a-hillah.com/*`) | KV `alahillah-routes-dev`, R2 `alahillah-sites-dev` | After `validate` passes on `main`, by `deploy-router` |
+| `alahillah-router`     | `Al Ahillah`     | Customer domains (path A Custom Domains, path B SaaS hostnames; domain-onboarding.md)             | Created at the launch gate (ADR-0011)               | By hand, from the launch gate on: section 9.3         |
+
+Customer hostnames are **never** listed in `apps/router/wrangler.jsonc`: `wrangler deploy` replaces the Worker's routes and, in CI, takes over Custom Domains. They are added with `scripts/domains/add.mjs` (domain-onboarding.md). A test (`test/wrangler-config.test.ts`) fails if a customer hostname appears there.
+
+### 9.2 Configuration
+
+- **Vars:** `FORMS_API_ORIGIN`, the api Worker the deployment's sites post their forms to; the CSP allows only it in `connect-src`. It must equal the target's `formsApiUrl` in `scripts/release/targets.ts` (a test checks both deployments). `FORCE_NOINDEX` (dev only): every response is `noindex`.
+- **Secret:** `DEMO_COOKIE_SECRET` (dev; [secrets-inventory.md](secrets-inventory.md) section 3b), set in the dashboard. Without it, password-protected demos answer 503 (fail closed).
+- **Rate limits:** `UNLOCK_LIMIT`, 5 password attempts per minute per demo host and client (an IPv6 client by its /64; namespace `1003`), and `UNLOCK_HOST_LIMIT`, 30 per minute per demo host whatever the address (namespace `1004`), so rotating addresses cannot multiply the guessing rate. The api Worker uses `1001` and `1002`. Past either limit the attempt answers 429 with the bilingual password page. Trade-off: anyone can keep one demo's form at 429 by sending 30 attempts a minute; acceptable for previews (the visitor retries a minute later, or we send a new link). If a binding fails, attempts are allowed and `rate_limit_failed` is logged.
+- **Headers:** every response carries the security headers. Site files get the site CSP (Turnstile, the OpenStreetMap embed, the forms api); the router's own pages and redirects get a strict CSP that allows only their stylesheet. HSTS is one year on sites and one day on demos and on everything the dev deployment serves; the zone HSTS setting stays **off** (research §3). `X-Release` names the release that answered; `X-Release-Fallback` names the previous release when a build file came from it.
+- **Modes** (the KV pointer's `mode`): `live`; `demo` (noindex, optional expiry → 410, optional password); `suspended` (the neutral bilingual page, 503 with `Retry-After: 3600`, on every path). A pointer may name the release it replaced (`previous`): browsers still showing an old page get its `_next/static/` files from there (version skew).
+
+### 9.3 Deploying
+
+- **Dev:** automatic after `validate` passes on `main`. By hand: **Actions** → **deploy-router** → **Run workflow** → branch `main`, target `dev`, untick **dry run** → **Run workflow**. It uses the repository secret `CF_DEV_API_TOKEN` (Workers Scripts Edit and Workers Routes Edit on `a-hillah.com`). The smoke test checks that `https://alahillah-router-dev.alahillah-dev.workers.dev/en/` answers the router's own 404 page with its headers.
+- **Production, before the launch gate:** the job fails at **Check the credentials** on purpose.
+- **Production, at the launch gate** (with [environments.md](environments.md) section 7):
+  1. Create the KV namespace and R2 bucket: Cloudflare dashboard → **Al Ahillah** → **Storage & databases** → **Workers KV** → **Create instance** → name `alahillah-routes` → **Create**; copy its ID. Then **R2 Object Storage** → **Create bucket** → name `alahillah-sites`, location hint **Western Europe** → **Create bucket**; **Settings** → **Public access**: leave **r2.dev** disabled.
+  2. In a reviewed pull request, add to the top level of `apps/router/wrangler.jsonc`: `"kv_namespaces": [{ "binding": "ROUTES", "id": "<the ID>" }]` and `"r2_buckets": [{ "binding": "SITES", "bucket_name": "alahillah-sites" }]`, and add `environment: production` to the `production` job of `deploy-router.yml`.
+  3. Extend the deploy token `gha-prod-deploy-workers` (section 5, step 1): **Manage Account** → **Account API tokens** → the token → **Edit** → add **Zone → Workers Routes: Edit** on each zone the router has routes on (the SaaS zone once path B is proven) → **Update token**.
+  4. In GitHub: **Settings** → **Environments** → `production` → **Required reviewers**: add the other developer, tick **Prevent self-review** → **Save protection rules** (a private repository needs GitHub Team for this; research P1-12 §7). Then **Settings** → **Secrets and variables** → **Actions** → **Variables** → **New repository variable** → name `ROUTER_PRODUCTION_SMOKE_HOST`, value a hostname routed to the router that has no site (for example `router-check.alahillah.com` once it exists) → **Add variable**.
+  5. **Actions** → **deploy-router** → **Run workflow** → branch `main`, target `production`, untick **dry run**, confirm `deploy alahillah-router` → **Run workflow**. A reviewer approves the run in the run's page (**Review deployments** → tick `production` → **Approve and deploy**).
+
+### 9.4 Logs
+
+Invocation logs are off (they would record every visitor's URL), query strings are redacted, and traces are off. The router prints one JSON line per event with only `hostname`, `slug`, `release`, `key` (a path inside a release) or `error`, never a visitor's address, cookie or query (`src/log.ts`).
+
+Find them: Cloudflare dashboard → the account → **Workers & Pages** → the router → **Observability** → **Logs**; filter on an `event`.
+
+| Event                  | Level | Meaning and action                                                                                                                                                                                      |
+| ---------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `router_error`         | error | An unexpected error; the visitor saw the 503 page. Reproduce with the logged `error`                                                                                                                    |
+| `invalid_route`        | error | The hostname's KV pointer is malformed (503). Rewrite it with a publish or rollback                                                                                                                     |
+| `demo_secret_missing`  | error | `DEMO_COOKIE_SECRET` is missing or shorter than 32 characters; protected demos answer 503. Set it in the dashboard (secrets-inventory.md section 3b). Production serves no demos and has no such secret |
+| `unlock_rate_limited`  | warn  | A visitor passed 5 password attempts in a minute on that demo. Many in a row: someone is guessing; consider a new password                                                                              |
+| `rate_limit_failed`    | error | The Rate Limiting binding failed; attempts are allowed meanwhile                                                                                                                                        |
+| `skew_fallback`        | info  | A build file came from the previous release (a browser kept an old page open across a publish). Expected after publishes                                                                                |
+| `forms_origin_invalid` | error | `FORMS_API_ORIGIN` is missing or malformed: every form is blocked by the CSP. Fix `wrangler.jsonc` and redeploy                                                                                         |
+
+### 9.5 Alerts
+
+Two checks, because the router answers its own errors with a 503 page and Cloudflare counts those invocations as successful (P1-12 code review):
+
+- **Workers Issues** (Cloudflare, open beta, free; `observability.issues` in `wrangler.jsonc`) records every 5xx answer and every error line (`router_error`, `invalid_route`, `demo_secret_missing`, …) and groups them into issues. An **automation** sends an issue to a destination when it crosses a threshold. Issues keep occurrence details, including request details, for 7 days (the same kind of data the invocation logs would hold; recorded under PDPL in the research note, section 11).
+- **`router-health.yml`** runs every hour (at :17): it reads the last hour of the router's invocations from the GraphQL Analytics API and **fails when more than 2 % failed** (uncaught exceptions or exceeded resources such as CPU; at least 50 requests). GitHub emails the failure to whoever last changed the workflow's schedule. Without its token a deployment is skipped with a warning.
+
+Set up the Issues automation (once per deployment, after its first deploy with P1-12):
+
+1. Cloudflare dashboard → the account → **Workers & Pages** → the router (`alahillah-router-dev`, later `alahillah-router`) → **Issues**. If it shows **Enable issues**, the deploy has not run yet: run `deploy-router` first.
+2. **Automations** → **Add automation** → trigger **Occurrence threshold**, value `10` → **Destination** → **Create destination**: choose **Chat** for the team's channel (or **Generic webhook** with an HTTPS URL and a webhook secret) → name `router-alerts` → **Create destination**.
+3. Turn on **Enabled** → **Create**.
+4. Add a second automation on the same destination: trigger **Recurrence after inactivity**, `1 day`, so a fixed issue that comes back is reported again.
+5. Test it: open any issue (or wait for one) → its actions → send to `router-alerts`, and check the message arrives.
+6. **Suspended sites answer 503 on purpose** (section 9.2), so Issues records them too. When a site is suspended, open its issue (the neutral "site unavailable" 503 on that hostname) and check its status options: ignore it if the dashboard offers that, otherwise expect the recurrence automation to report it once a day while the site stays suspended; note the hostname in the suspension record.
+
+Create the dev token now:
+
+1. Cloudflare dashboard → **Al Ahillah Dev** → **Manage Account** → **Account API tokens** → **Create token** → **Create Custom Token**.
+2. Name `gha-dev-analytics-read`; **Permissions**: **Account** → **Account Analytics** → **Read**; nothing else. **TTL**: 12 months → **Continue to summary** → **Create token** → copy it once.
+3. GitHub → **Settings** → **Secrets and variables** → **Actions** → **New repository secret** → name `CF_DEV_ANALYTICS_TOKEN` → paste → **Add secret**.
+4. **Actions** → **router-health** → **Run workflow** → **Run workflow**. The "Development router" step prints the counts.
+
+At the launch gate, repeat on **Al Ahillah** with the name `gha-prod-analytics-read` and store it as the `production` **environment** secret `CF_TOKEN_ANALYTICS_READ`, then add `environment: production` to the job.
+
+If the check fails: open the router's **Observability** → **Logs** for the hour, then **Metrics** for the status breakdown; `exceededResources` usually means CPU (a large password hash or file).
+
+### 9.6 Checks after the first dev deploy of P1-12
+
+1. **Unlock rate limit on Free:** on a password-protected demo, enter a wrong password 6 times within a minute. The 6th answer must be "Too many attempts" (HTTP 429). If it is a normal "wrong password" page, the binding does not enforce on Free: record it in the research note and add the WAF rule instead (**Security** → **WAF** → **Rate limiting rules** → **Create rule** on `a-hillah.com`: URI Path equals `/__demo/unlock`, 5 requests per 10 seconds per IP, action Block).
+2. **Headers:** `curl -sI https://<demo host>/en/` shows one `strict-transport-security: max-age=86400`, the site CSP with the dev api in `connect-src`, and `x-robots-tag: noindex, nofollow`.
+3. **ETag under compression:** `curl -s -o /dev/null -D - -H 'Accept-Encoding: gzip, br' https://<demo host>/en/` and repeat with `-H 'If-None-Match: <the ETag>'`: the second answers 304.
+
+### 9.7 Suspending a site
+
+Write the site's pointer with `mode: suspended` (it keeps the release, so resuming is a publish or rollback of the same release). Only the release workflows hold a KV write token, and none of them suspends yet: a suspend/resume workflow (or the portal's company suspension) is a follow-up. Until then, in an emergency, a developer with dashboard access edits the value in **Storage & databases** → **Workers KV** → the namespace → the `host:<hostname>` key: change `"mode"` to `"suspended"` → **Save**, and back to `"live"` to resume.
