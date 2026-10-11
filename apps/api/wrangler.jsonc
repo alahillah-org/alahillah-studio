@@ -2,7 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // Deployed only by GitHub Actions (.github/workflows/deploy-api.yml; runbook docs/runbooks/workers.md).
   // Secrets are set by a human in the Cloudflare dashboard, never in this file: SUPABASE_SECRET_KEY,
-  // TURNSTILE_SECRET_<GROUP> (one per Turnstile widget) and GITHUB_APP_PRIVATE_KEY. Their names are
+  // TURNSTILE_SECRET_<GROUP> (one per Turnstile widget), GITHUB_APP_PRIVATE_KEY, RESEND_API_KEY and
+  // RESEND_WEBHOOK_SECRET. Their names are
   // in .dev.vars.example. Run `pnpm --filter @alahillah/api types` after changing bindings or vars.
   //
   // One codebase, two deployments (ADR-0012):
@@ -49,6 +50,12 @@
     // catalog-update dispatch is off.
     "GITHUB_APP_CLIENT_ID": "",
     "GITHUB_APP_INSTALLATION_ID": "",
+    // Email (P1-13; runbook workers.md section 10). Off while the RESEND_API_KEY secret is unset;
+    // with it, every one of these must be valid. Agency addresses only, on one sending domain.
+    "EMAIL_FROM": "Al Ahillah <notifications@mail.alahillah.com>",
+    "TEST_INBOX": "test-inbox@alahillah.com",
+    "STAFF_ALERT_EMAIL": "alerts@alahillah.com",
+    "PORTAL_URL": "https://portal.alahillah.com",
   },
   "env": {
     "dev": {
@@ -82,6 +89,12 @@
         // client ID (App ID 5166466) and installation (docs/runbooks/environments.md section 4).
         "GITHUB_APP_CLIENT_ID": "Iv23liZp1QV0mVib9wiv",
         "GITHUB_APP_INSTALLATION_ID": "167293185",
+        // Email (P1-13): the dev sending domain. Outside production every email goes to TEST_INBOX.
+        // No dev portal yet (P1-14): the owner's email has no button.
+        "EMAIL_FROM": "Al Ahillah <notifications@mail.a-hillah.com>",
+        "TEST_INBOX": "test-inbox@alahillah.com",
+        "STAFF_ALERT_EMAIL": "alerts@alahillah.com",
+        "PORTAL_URL": "",
       },
     },
   },

@@ -1,6 +1,6 @@
-// api Worker entry (plan §6, §20; P1-05): website forms over HTTP, and the scheduled jobs. This file
-// only wires real dependencies from the Worker's env; the logic and its tests live in app.ts,
-// forms.ts and scheduled.ts. Only the default export: workerd treats every export of the entry
+// api Worker entry (plan §6, §20, §21; P1-05, P1-13): website forms and Resend's webhook over HTTP,
+// and the scheduled jobs. This file only wires real dependencies from the Worker's env; the logic
+// and its tests live in app.ts, forms.ts, outbox.ts, webhook.ts and scheduled.ts. Only the default export: workerd treats every export of the entry
 // module as a handler.
 import {
   createServerRpc,
@@ -14,6 +14,7 @@ import { readFormsConfig, readSupabase } from "./config";
 import type { Bindings } from "./env";
 import { INTERNAL_ERROR, setSecurityHeaders } from "./http";
 import { createLogger, errorName } from "./log";
+import { buildNotifications, type NotificationsResult } from "./notify";
 import { runScheduled } from "./scheduled";
 
 // The generated Env (wrangler.jsonc vars and bindings, and the secret names in .dev.vars.example)
@@ -44,7 +45,17 @@ function services(env: Bindings): ServicesResult {
   };
 }
 
-const app = createApp({ services, log });
+function notifications(env: Bindings): NotificationsResult {
+  return buildNotifications({
+    env,
+    rpcFor: (url, secretKey) => createServerRpc(url, secretKey, fetchFn),
+    fetch: fetchFn,
+    now,
+    log,
+  });
+}
+
+const app = createApp({ services, notifications, now, log });
 
 function supabaseClients(env: Bindings): {
   rpc: Rpc | null;
@@ -79,7 +90,7 @@ export default {
       await runScheduled(controller.cron, {
         env,
         ...supabaseClients(env),
-        outbox: null,
+        notifications: notifications(env),
         fetch: fetchFn,
         now,
         log,

@@ -796,7 +796,7 @@ The module registry (`@alahillah/modules`) is the definition; the database mirro
 ### 20.5 Scheduled jobs (API Worker cron)
 
 - Trigger catalog-update builds for sites with pending changes (every minute), at most 20 per site in 24 hours.
-- Retry failed notifications (every 5 minutes; the sender arrives in P1-13).
+- Send due notifications and retry failed ones (every 5 minutes; P1-13), besides the send right after each submission.
 - Permanently delete catalog items removed more than 30 days ago, then delete the queued photo files through the Storage API and confirm them (daily).
 - Delete test submissions (demos, test mode) older than 7 days, and report sites whose catalog builds failed 3 times in a row or hit the cap (daily, P1-05).
 - Purge personal data past the retention period (daily; P2-06).
@@ -805,18 +805,25 @@ Each job has its own cron trigger (`* * * * *`, `*/5 * * * *`, `0 23 * * *`, whi
 
 ## 21. Notifications
 
-| Channel                           | Use                                                                              | Phase               |
-| --------------------------------- | -------------------------------------------------------------------------------- | ------------------- |
-| Email (Resend, React Email EN/AR) | New request → owner; confirmation → customer (optional per site)                 | 1                   |
-| WhatsApp click-to-chat (`wa.me`)  | Owners reply to customers from their own WhatsApp; visitors contact the business | 1                   |
-| Web Push                          | New request → owner's installed portal                                           | 2                   |
-| WhatsApp Business Cloud API       | Automated confirmations (paid per message since July 2025)                       | 3, as a paid add-on |
+| Channel                                                 | Use                                                                              | Phase               |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------- |
+| Email (Resend, EN/AR templates in TypeScript, ADR-0017) | New request → owner; confirmation → customer (optional per site)                 | 1                   |
+| WhatsApp click-to-chat (`wa.me`)                        | Owners reply to customers from their own WhatsApp; visitors contact the business | 1                   |
+| Web Push                                                | New request → owner's installed portal                                           | 2                   |
+| WhatsApp Business Cloud API                             | Automated confirmations (paid per message since July 2025)                       | 3, as a paid add-on |
 
 Rules:
 
 - **Sender:** one agency domain, with `Reply-To` set to the business, or to the customer for owner alerts.
 - **Delivery:** notifications are queued in `notification_outbox` inside the same transaction as the request, then sent by the API Worker, with retries.
 - **Demo mode:** in demo and test mode every recipient is rewritten to our test inbox. No module can bypass this.
+- **How it works (P1-13):**
+  - The api Worker sends right after `submit_request` (`waitUntil`) and every 5 minutes. Each row is claimed with a lease, and its id is Resend's idempotency key.
+  - Retries come after 1, 5, 15, 60 and 240 minutes; after the sixth attempt the row is `dead` and staff are alerted.
+  - The owner's email uses the company language. The visitor's confirmation uses the visitor's page language and is sent only when `site.json` `notifications.visitorConfirmation` is on (publish mirrors it, with `profile.email` as Reply-To).
+  - The recipient is decided by the dispatcher, never at insert: test rows, and every row outside production, go to the test inbox.
+  - Hard bounces and spam complaints arrive on a signed Resend webhook and are recorded against the row.
+  - Templates are plain TypeScript functions (HTML and plain text), previewed at the studio's `/dev/emails` (ADR-0017). Runbook: `docs/runbooks/workers.md` section 10.
 - **Avoid SMS:** it needs TDRA sender-ID registration in the UAE.
 
 ## 22. English and Arabic

@@ -190,3 +190,82 @@ export function catalogUpdatesDisabled(env: Bindings): boolean {
   const empty = (value: unknown) => value === undefined || value === "";
   return empty(env.GITHUB_APP_CLIENT_ID) && empty(env.GITHUB_APP_INSTALLATION_ID);
 }
+
+// Email (P1-13) -----------------------------------------------------------------------------------
+
+export type EmailConfig = {
+  apiKey: string;
+  /** `Al Ahillah <notifications@mail.alahillah.com>`: one agency sending domain (plan §21). */
+  from: string;
+  /** Where every test and demo notification goes, and, outside production, every notification. */
+  testInbox: string;
+  /** Who hears about dead notifications and bounced addresses. */
+  staffAlertEmail: string;
+  /** My Business, for the owner's link (`<url>/requests/<id>`); null leaves the button out. */
+  portalUrl: string | null;
+  /** Outside production every email goes to the test inbox, whatever its row says. */
+  forceTestInbox: boolean;
+  /** The bounce webhook's signing secret; null keeps the webhook closed (503). */
+  webhookSecret: string | null;
+};
+
+export type EmailConfigResult =
+  | { status: "disabled" }
+  | { status: "invalid"; problems: string[] }
+  | { status: "ready"; config: EmailConfig };
+
+// Resend key format: `re_` and a token (the exact alphabet is unverified; research note section 7).
+const RESEND_API_KEY = /^re_[A-Za-z0-9_-]{8,200}$/;
+const RESEND_WEBHOOK_SECRET = /^whsec_[A-Za-z0-9+/=]{16,200}$/;
+const EMAIL_ADDRESS =
+  /^[^@\s<>"(),;:]{1,64}@[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
+/** A plain address: no display name, quotes, brackets or query (`a@x.com?body=` is refused). */
+export function isEmailAddress(value: string): boolean {
+  return EMAIL_ADDRESS.test(value);
+}
+/** A display name without characters that would need quoting, and an address. */
+const FROM = /^([A-Za-z0-9][A-Za-z0-9 .'-]{0,63}) <([^<>\s]+)>$/;
+const PORTAL_URL = /^https:\/\/[a-z0-9.-]+(:[0-9]{2,5})?$/;
+const LOCAL_PORTAL_URL = /^http:\/\/(127\.0\.0\.1|localhost):[0-9]{2,5}$/;
+
+/**
+ * Email is off on purpose while RESEND_API_KEY is empty (no sending domain yet, or a laptop): rows
+ * stay pending and nothing is logged. With a key, every other setting must be valid.
+ */
+export function readEmailConfig(env: Bindings): EmailConfigResult {
+  const apiKey = env.RESEND_API_KEY ?? "";
+  if (apiKey === "") return { status: "disabled" };
+  const problems: string[] = [];
+  if (!RESEND_API_KEY.test(apiKey)) problems.push("RESEND_API_KEY");
+
+  const from = env.EMAIL_FROM ?? "";
+  const fromAddress = FROM.exec(from)?.[2];
+  if (fromAddress === undefined || !EMAIL_ADDRESS.test(fromAddress)) problems.push("EMAIL_FROM");
+  const testInbox = env.TEST_INBOX ?? "";
+  if (!EMAIL_ADDRESS.test(testInbox)) problems.push("TEST_INBOX");
+  const staffAlertEmail = env.STAFF_ALERT_EMAIL ?? "";
+  if (!EMAIL_ADDRESS.test(staffAlertEmail)) problems.push("STAFF_ALERT_EMAIL");
+
+  const portal = env.PORTAL_URL ?? "";
+  const local = env.API_ENV === "local";
+  if (portal !== "" && !(PORTAL_URL.test(portal) || (local && LOCAL_PORTAL_URL.test(portal)))) {
+    problems.push("PORTAL_URL");
+  }
+  const secret = env.RESEND_WEBHOOK_SECRET ?? "";
+  if (secret !== "" && !RESEND_WEBHOOK_SECRET.test(secret)) problems.push("RESEND_WEBHOOK_SECRET");
+  if (!API_ENVS.some((name) => name === env.API_ENV)) problems.push("API_ENV");
+
+  if (problems.length > 0) return { status: "invalid", problems };
+  return {
+    status: "ready",
+    config: {
+      apiKey,
+      from,
+      testInbox,
+      staffAlertEmail,
+      portalUrl: portal === "" ? null : portal,
+      forceTestInbox: env.API_ENV !== "production",
+      webhookSecret: secret === "" ? null : secret,
+    },
+  };
+}

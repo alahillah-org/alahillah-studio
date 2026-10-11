@@ -35,9 +35,11 @@ describe("the real message catalogs", () => {
     }
   });
 
+  // Formats every message in both languages (ICU parsing): about half a second alone, and over
+  // 5 seconds under a full `pnpm verify`, where every package's tests run at once (P1-13).
   it("have the same keys and placeholders in English and Arabic, and no empty message", () => {
     expect(checkDirectory(MESSAGES, REAL_OPTIONS)).toEqual([]);
-  });
+  }, 30_000);
 
   it("name each language in that language, for the language switch", () => {
     for (const locale of LOCALES) {

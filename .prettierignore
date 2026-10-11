@@ -23,3 +23,6 @@ apps/site-renderer/.cache
 apps/site-renderer/public/_img
 apps/site-renderer/public/placeholders
 apps/site-renderer/fixtures/sample-snapshot.json
+
+# Byte-exact email snapshots (P1-13): exactly what renderEmail returns
+packages/notifications/src/__snapshots__/

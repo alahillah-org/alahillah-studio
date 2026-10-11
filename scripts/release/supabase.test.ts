@@ -397,7 +397,12 @@ describe("record", () => {
     engineVersion: "0123456",
     sections: ["Hero@1", "ServicesGrid@1"],
     note: "Approved by the customer",
-    settings: { hostnames: ["live-p0-05-test.a-hillah.com"], modules: {}, turnstileGroup: null },
+    settings: {
+      hostnames: ["live-p0-05-test.a-hillah.com"],
+      modules: {},
+      turnstileGroup: null,
+      notifications: { visitorConfirmation: false, replyTo: null },
+    },
   };
   const answer = {
     release: RELEASE_A,

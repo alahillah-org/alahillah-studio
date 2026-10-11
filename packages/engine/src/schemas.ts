@@ -161,6 +161,9 @@ export const siteFile = z
     }),
     // Page ids in navigation order; each is pages/<id>.json.
     pages: z.array(slug).min(1),
+    // Email to the visitor after a form (P1-13): "We received your request", with Reply-To the
+    // business (profile.email, which publish requires when this is on). Absent: off.
+    notifications: z.strictObject({ visitorConfirmation: z.boolean() }).exactOptional(),
   })
   .superRefine((site, ctx) => {
     if (site.companyId === null && site.status !== "draft") {

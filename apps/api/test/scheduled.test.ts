@@ -5,6 +5,7 @@ import { RpcError, type Rpc, type Storage } from "@alahillah/data/server";
 import { describe, expect, it } from "vitest";
 import type { Bindings } from "../src/env";
 import { CRONS, runScheduled, type ScheduledDeps } from "../src/scheduled";
+import { EMAIL_CONFIG, fakeStore, item } from "./notifications-support";
 import { fakeLog, NOW } from "./support";
 
 type Call = { fn: string; args: Record<string, unknown> };
@@ -42,7 +43,7 @@ function deps(overrides: Partial<ScheduledDeps> & { log: ScheduledDeps["log"] })
     rpc: null,
     storage: null,
     configProblems: [],
-    outbox: null,
+    notifications: { status: "disabled" },
     fetch: async () => {
       throw new Error("no network in tests");
     },
@@ -86,10 +87,47 @@ describe("runScheduled", () => {
     expect(lines[0]).toContain("GITHUB_APP_INSTALLATION_ID");
   });
 
-  it("does nothing with the outbox until P1-13", async () => {
+  it("does nothing with the outbox while email is off on purpose (no Resend key)", async () => {
     const { lines, log } = fakeLog();
     await runScheduled(CRONS.outbox, deps({ log }));
     expect(lines).toEqual([]);
+  });
+
+  it("reports half-configured email by name every 5 minutes, and sends nothing", async () => {
+    const { lines, log } = fakeLog();
+    await runScheduled(
+      CRONS.outbox,
+      deps({ log, notifications: { status: "invalid", problems: ["TEST_INBOX", "EMAIL_FROM"] } }),
+    );
+    expect(lines).toEqual([
+      '{"level":"error","event":"email_not_configured","problems":"TEST_INBOX,EMAIL_FROM"}',
+    ]);
+  });
+
+  it("dispatches a batch of 15 every 5 minutes and logs the tick", async () => {
+    const { lines, log } = fakeLog();
+    const { store, claims, sent } = fakeStore([item("a")]);
+    await runScheduled(
+      CRONS.outbox,
+      deps({
+        log,
+        notifications: {
+          status: "ready",
+          services: {
+            config: EMAIL_CONFIG,
+            rpc: fakeRpc({}).rpc,
+            store,
+            sender: { send: async () => ({ kind: "sent", providerId: "p-1" }) },
+            alerts: { notificationDead: async () => {}, send: async () => {} },
+          },
+        },
+      }),
+    );
+    expect(claims).toEqual([{ limit: 15, maxAttempts: 6 }]);
+    expect(sent).toEqual([{ id: "a", providerId: "p-1" }]);
+    expect(lines).toEqual([
+      '{"level":"info","event":"outbox_tick","claimed":1,"sent":1,"retrying":0,"dead":0,"blocked":0}',
+    ]);
   });
 });
 
@@ -223,6 +261,8 @@ describe("the daily job", () => {
     ]);
     expect(lines).toEqual([
       '{"level":"warn","event":"catalog_updates_disabled"}',
+      // Email off on purpose (no Resend key): reported once a day, like the catalog updates.
+      '{"level":"warn","event":"email_disabled"}',
       '{"level":"info","event":"daily_catalog_purge","services":2,"categories":1,"photos":1,"filesQueued":1,"filesDeleted":1,"filesConfirmed":1}',
       '{"level":"info","event":"daily_test_request_purge","requests":3}',
       '{"level":"error","event":"alert_catalog_update","site":"company-a","reason":"failing","count":3}',

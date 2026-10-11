@@ -16,6 +16,7 @@
     "@alahillah/data": "workspace:*",
     "@alahillah/i18n": "workspace:*",
     "@alahillah/modules": "workspace:*",
+    "@alahillah/notifications": "workspace:*",
     "hono": "catalog:",
     "zod": "catalog:"
   },

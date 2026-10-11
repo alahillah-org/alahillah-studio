@@ -17,8 +17,10 @@ TURNSTILE_TEST_MODE=true
 # One secret per Turnstile widget group: TURNSTILE_SECRET_<GROUP> (sites.turnstile_group in upper
 # case). Demo hosts always use PREVIEW. Locally: the always-pass test secret, never a real one.
 TURNSTILE_SECRET_PREVIEW=
-# P1-13. Leave empty locally: email is mocked in tests.
+# P1-13. Leave both empty locally: email stays off (rows wait as pending) and the tests mock Resend.
+# Hosted: Sending access keys limited to the sending domain, and the webhook's signing secret.
 RESEND_API_KEY=
+RESEND_WEBHOOK_SECRET=
 # The GitHub App's private key in PKCS#8 (P0-05, ADR-0013). There is no local or development
 # copy: never put the real key on a laptop. The cron's tests generate throwaway keys.
 GITHUB_APP_PRIVATE_KEY=

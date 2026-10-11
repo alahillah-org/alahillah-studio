@@ -3,7 +3,7 @@
 // job with it. Every job is idempotent: Cloudflare doesn't document overlap or retries.
 //
 //   * * * * *    catalog updates: dispatch rebuilds for idle pending sites (P0-05, ADR-0013)
-//   */5 * * * *  notification outbox retries (the sender arrives in P1-13)
+//   */5 * * * *  notification outbox: send what is due, retry what failed (P1-13)
 //   0 23 * * *   daily at 03:00 in Dubai: purge removed catalog items and their photo files, purge
 //                test submissions older than 7 days, report sites whose builds keep failing
 import type { Fetch, Rpc, Storage } from "@alahillah/data/server";
@@ -11,7 +11,8 @@ import { CATALOG_UPDATE_CRON, createDispatcher, runCatalogUpdates } from "./cata
 import { catalogUpdatesDisabled, readConfig } from "./config";
 import type { Bindings } from "./env";
 import { errorName, type Logger } from "./log";
-import { runOutbox, type NotificationSender, type OutboxStore } from "./outbox";
+import { dispatchNotifications, type NotificationsResult } from "./notify";
+import { OUTBOX_BATCH } from "./outbox";
 
 export const CRONS = {
   catalogUpdates: CATALOG_UPDATE_CRON,
@@ -29,8 +30,8 @@ export type ScheduledDeps = {
   storage: Storage | null;
   /** Names of the settings that are missing or invalid (logged when rpc is null). */
   configProblems: string[];
-  /** Null until P1-13 wires the outbox functions and the email sender. */
-  outbox: { store: OutboxStore; sender: NotificationSender } | null;
+  /** The email notification services, or why there are none (notify.ts). */
+  notifications: NotificationsResult;
   fetch: Fetch;
   now: () => number;
   log: Logger;
@@ -77,13 +78,16 @@ async function catalogUpdates(deps: ScheduledDeps): Promise<void> {
 }
 
 async function outbox(deps: ScheduledDeps): Promise<void> {
-  const summary = await runOutbox({
-    store: deps.outbox?.store ?? null,
-    sender: deps.outbox?.sender ?? null,
-    now: deps.now,
-    log: (event, fields) => deps.log(event, fields, "error"),
-  });
-  if (summary !== null && summary.claimed > 0) deps.log("outbox_tick", summary);
+  const { notifications, log } = deps;
+  // Off on purpose (no Resend key): silent here, reported once a day by the daily job.
+  if (notifications.status === "disabled") return;
+  if (notifications.status === "invalid") {
+    // Names only, never values. Rows wait as pending until it is fixed.
+    log("email_not_configured", { problems: notifications.problems.join(",") }, "error");
+    return;
+  }
+  const summary = await dispatchNotifications(notifications.services, OUTBOX_BATCH, deps.now, log);
+  if (summary.claimed > 0) log("outbox_tick", summary);
 }
 
 type PurgeResult = {
@@ -98,6 +102,7 @@ const count = (value: unknown): number => (typeof value === "number" ? value : 0
 async function daily(deps: ScheduledDeps): Promise<void> {
   const { rpc, storage, log } = deps;
   if (catalogUpdatesDisabled(deps.env)) log("catalog_updates_disabled", {}, "warn");
+  if (deps.notifications.status === "disabled") log("email_disabled", {}, "warn");
   if (rpc === null || storage === null) {
     log("daily_not_configured", { problems: deps.configProblems.join(",") }, "error");
     return;

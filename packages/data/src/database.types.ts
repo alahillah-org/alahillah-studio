@@ -220,13 +220,13 @@ isOneToOne: false
                   ]
                 },"sites": {
                   Row: {
-                    "build_catalog_version": number | null,"build_window_started_at": string | null,"builds_in_window": number,"catalog_version": number,"changes_pending_since": string | null,"company_id": string,"consecutive_build_failures": number,"created_at": string,"hostnames": NonNullable<Json>,"id": string,"last_build_run_id": number | null,"last_build_status": string,"last_build_status_at": string,"last_change_at": string | null,"live_catalog_version": number | null,"live_commit_sha": string | null,"live_release_id": string | null,"mode": string,"modules": NonNullable<Json>,"slug": string,"turnstile_group": string | null,"updated_at": string
+                    "build_catalog_version": number | null,"build_window_started_at": string | null,"builds_in_window": number,"catalog_version": number,"changes_pending_since": string | null,"company_id": string,"consecutive_build_failures": number,"created_at": string,"hostnames": NonNullable<Json>,"id": string,"last_build_run_id": number | null,"last_build_status": string,"last_build_status_at": string,"last_change_at": string | null,"live_catalog_version": number | null,"live_commit_sha": string | null,"live_release_id": string | null,"mode": string,"modules": NonNullable<Json>,"notify_visitor": boolean,"reply_to_email": string | null,"slug": string,"turnstile_group": string | null,"updated_at": string
                   }
                   Insert: {
-                    "build_catalog_version"?: number | null,"build_window_started_at"?: string | null,"builds_in_window"?: number,"catalog_version"?: number,"changes_pending_since"?: string | null,"company_id": string,"consecutive_build_failures"?: number,"created_at"?: string,"hostnames"?: NonNullable<Json>,"id"?: string,"last_build_run_id"?: number | null,"last_build_status"?: string,"last_build_status_at"?: string,"last_change_at"?: string | null,"live_catalog_version"?: number | null,"live_commit_sha"?: string | null,"live_release_id"?: string | null,"mode"?: string,"modules"?: NonNullable<Json>,"slug": string,"turnstile_group"?: string | null,"updated_at"?: string
+                    "build_catalog_version"?: number | null,"build_window_started_at"?: string | null,"builds_in_window"?: number,"catalog_version"?: number,"changes_pending_since"?: string | null,"company_id": string,"consecutive_build_failures"?: number,"created_at"?: string,"hostnames"?: NonNullable<Json>,"id"?: string,"last_build_run_id"?: number | null,"last_build_status"?: string,"last_build_status_at"?: string,"last_change_at"?: string | null,"live_catalog_version"?: number | null,"live_commit_sha"?: string | null,"live_release_id"?: string | null,"mode"?: string,"modules"?: NonNullable<Json>,"notify_visitor"?: boolean,"reply_to_email"?: string | null,"slug": string,"turnstile_group"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "build_catalog_version"?: number | null,"build_window_started_at"?: string | null,"builds_in_window"?: number,"catalog_version"?: number,"changes_pending_since"?: string | null,"company_id"?: string,"consecutive_build_failures"?: number,"created_at"?: string,"hostnames"?: NonNullable<Json>,"id"?: string,"last_build_run_id"?: number | null,"last_build_status"?: string,"last_build_status_at"?: string,"last_change_at"?: string | null,"live_catalog_version"?: number | null,"live_commit_sha"?: string | null,"live_release_id"?: string | null,"mode"?: string,"modules"?: NonNullable<Json>,"slug"?: string,"turnstile_group"?: string | null,"updated_at"?: string
+                    "build_catalog_version"?: number | null,"build_window_started_at"?: string | null,"builds_in_window"?: number,"catalog_version"?: number,"changes_pending_since"?: string | null,"company_id"?: string,"consecutive_build_failures"?: number,"created_at"?: string,"hostnames"?: NonNullable<Json>,"id"?: string,"last_build_run_id"?: number | null,"last_build_status"?: string,"last_build_status_at"?: string,"last_change_at"?: string | null,"live_catalog_version"?: number | null,"live_commit_sha"?: string | null,"live_release_id"?: string | null,"mode"?: string,"modules"?: NonNullable<Json>,"notify_visitor"?: boolean,"reply_to_email"?: string | null,"slug"?: string,"turnstile_group"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -275,6 +275,11 @@ isOneToOne: false
               "commit_sha": string,"site_id": string,"slug": string
             }[]
                            },
+"claim_due_notifications":
+{ Args: { "p_lease_seconds"?: number,"p_limit": number,"p_max_attempts": number }; Returns: {
+              "attempts": number,"business_email": string,"company_name": Json,"customer_email": string,"customer_name": string,"customer_phone": string,"is_test": boolean,"locale": string,"message": string,"outbox_id": string,"recipient": string,"request_created_at": string,"request_id": string,"request_locale": string,"request_number": number,"request_type": string,"service_name": Json,"template": string
+            }[]
+                           },
 "confirm_photo_files_deleted":
 { Args: { "p_paths": (string)[] }; Returns: number
                            },
@@ -286,6 +291,12 @@ isOneToOne: false
               "mode": string,"modules": Json,"site_id": string,"slug": string,"turnstile_group": string
             }[]
                            },
+"mark_notification_failed":
+{ Args: { "p_count_attempt"?: boolean,"p_error": string,"p_outbox_id": string,"p_retry_at"?: string }; Returns: string
+                           },
+"mark_notification_sent":
+{ Args: { "p_outbox_id": string,"p_provider_message_id": string }; Returns: boolean
+                           },
 "purge_deleted_catalog_items":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -294,6 +305,11 @@ isOneToOne: false
                            },
 "record_catalog_update_dispatch":
 { Args: { "p_run_id": number,"p_site_id": string }; Returns: boolean
+                           },
+"record_email_bounce":
+{ Args: { "p_bounce_type"?: string,"p_event_id": string,"p_kind": string,"p_provider_message_id": string }; Returns: {
+              "company_slug": string,"is_test": boolean,"matched": boolean,"recorded": boolean,"template": string
+            }[]
                            },
 "record_release":
 { Args: { "p_actor": string,"p_catalog_version": number,"p_commit_sha": string,"p_component_manifest": Json,"p_engine_version": string,"p_kind": string,"p_metrics"?: Json,"p_note"?: string,"p_release_id": string,"p_run_id": number,"p_site"?: Json,"p_slug": string }; Returns: Json

@@ -1,0 +1,24 @@
+Subject: New quote request QT-0042 for Palm Grooming
+
+You have a new quote request
+
+A visitor sent this through the website of Palm Grooming.
+
+Reference: QT-0042
+Received: 11 October 2026 at 12:30 PM
+Name: مريم الهاشمي
+Phone: +971 55 555 0142
+Email: mariam@example.com
+Service: Haircut
+Website language: Arabic
+Message:
+أحتاج موعدًا يوم السبت.
+هل يتوفر Haircut + beard trim؟
+
+Open it in My Business:
+https://portal.alahillah.com/requests/00000000-0000-4000-f000-000000000042
+
+Reply to this email to write to the visitor directly.
+
+-- 
+You receive this email because you manage this business in My Business by Al Ahillah.

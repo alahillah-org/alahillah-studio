@@ -118,6 +118,18 @@
       "iconNote": "Arrows point in the reading direction."
     }
   },
+  "devEmails": {
+    "title": "Request emails",
+    "intro": "Exactly what the api Worker sends, rendered with made-up sample requests. Each email is shown in English and Arabic, with its plain-text part.",
+    "sampleQuote": "A quote request from the Arabic website",
+    "sampleTestEnquiry": "A test enquiry from a demo website",
+    "ownerTemplate": "To the owner: new request",
+    "visitorTemplate": "To the visitor: we received your request",
+    "english": "English",
+    "arabic": "Arabic",
+    "subject": "Subject:",
+    "plainText": "Plain text"
+  },
   "sectionGallery": {
     "documentTitle": "Section gallery · Al Ahillah Studio",
     "title": "Section gallery",

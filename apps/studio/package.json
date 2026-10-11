@@ -18,6 +18,7 @@
     "@alahillah/engine": "workspace:*",
     "@alahillah/i18n": "workspace:*",
     "@alahillah/modules": "workspace:*",
+    "@alahillah/notifications": "workspace:*",
     "@alahillah/sections": "workspace:*",
     "@alahillah/ui": "workspace:*",
     "@puckeditor/core": "catalog:",

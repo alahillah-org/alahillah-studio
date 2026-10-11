@@ -364,6 +364,9 @@ importers:
       '@alahillah/modules':
         specifier: workspace:*
         version: link:../../packages/modules
+      '@alahillah/notifications':
+        specifier: workspace:*
+        version: link:../../packages/notifications
       hono:
         specifier: 'catalog:'
         version: 4.13.12
@@ -548,6 +551,9 @@ importers:
       '@alahillah/modules':
         specifier: workspace:*
         version: link:../../packages/modules
+      '@alahillah/notifications':
+        specifier: workspace:*
+        version: link:../../packages/notifications
       '@alahillah/sections':
         specifier: workspace:*
         version: link:../../packages/sections
@@ -714,10 +720,17 @@ importers:
         version: 5.0.3(@opentelemetry/api@1.9.1)(@types/node@24.19.1)(happy-dom@20.14.5)(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.1)(jiti@2.7.0))
 
   packages/notifications:
+    dependencies:
+      '@alahillah/i18n':
+        specifier: workspace:*
+        version: link:../i18n
     devDependencies:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.3(@opentelemetry/api@1.9.1)(@types/node@24.19.1)(happy-dom@20.14.5)(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.1)(jiti@2.7.0))
 
   packages/sections:
     dependencies:

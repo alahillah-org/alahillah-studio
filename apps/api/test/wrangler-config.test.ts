@@ -35,7 +35,12 @@ describe.each([
 
   it("keeps secrets out of vars, and Turnstile test mode off", () => {
     const names = Object.keys(config.vars);
-    for (const secret of ["SUPABASE_SECRET_KEY", "GITHUB_APP_PRIVATE_KEY", "RESEND_API_KEY"]) {
+    for (const secret of [
+      "SUPABASE_SECRET_KEY",
+      "GITHUB_APP_PRIVATE_KEY",
+      "RESEND_API_KEY",
+      "RESEND_WEBHOOK_SECRET",
+    ]) {
       expect(names).not.toContain(secret);
     }
     expect(names.filter((name) => name.startsWith("TURNSTILE_SECRET"))).toEqual([]);

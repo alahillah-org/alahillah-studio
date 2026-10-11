@@ -126,7 +126,45 @@ describe("planRelease: publish", () => {
       hostnames: ["live-palm-grooming.a-hillah.com"],
       modules: { display: { enabled: true }, services: { enabled: true } },
       turnstileGroup: "preview",
+      notifications: { visitorConfirmation: false, replyTo: null },
     });
+  });
+
+  it("mirrors the visitor's confirmation and the business address replies go to (P1-13)", () => {
+    const plan = planRelease({
+      site: site({
+        profile: {
+          name: { en: "Palm", ar: "بالم" },
+          email: "hello@palm.ae",
+          hours: [],
+          location: {},
+          social: {},
+        },
+        notifications: { visitorConfirmation: true },
+      }),
+      kind: "production",
+      target: TARGETS.production,
+      siteKeys: keys,
+      devFormsEnabled: false,
+    });
+    expect(plan.settings?.notifications).toEqual({
+      visitorConfirmation: true,
+      replyTo: "hello@palm.ae",
+    });
+    expect(plan.problems).toEqual([]);
+  });
+
+  it("stops a publish that confirms to visitors without a business address to reply to", () => {
+    const plan = planRelease({
+      site: site({ notifications: { visitorConfirmation: true } }),
+      kind: "production",
+      target: TARGETS.production,
+      siteKeys: keys,
+      devFormsEnabled: false,
+    });
+    expect(plan.problems).toEqual([
+      "notifications.visitorConfirmation is on but site.json has no profile.email to reply to",
+    ]);
   });
 
   it("in production, points the canonical host at the site and redirects the others", () => {

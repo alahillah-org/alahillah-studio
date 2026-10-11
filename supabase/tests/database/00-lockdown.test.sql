@@ -17,7 +17,7 @@ select tables_are(
 );
 select tables_are(
   'private',
-  array['notification_outbox', 'photo_file_deletions', 'request_counters', 'request_status_transitions', 'site_release_events', 'site_releases'],
+  array['email_bounces', 'notification_outbox', 'photo_file_deletions', 'request_counters', 'request_status_transitions', 'site_release_events', 'site_releases'],
   'private has exactly the operational tables'
 );
 select is_empty(
@@ -142,9 +142,13 @@ select set_eq(
     'record_release(text,text,text,text,bigint,bigint,text,text,jsonb,text,jsonb,jsonb)',
     'release_history(text,integer)',
     'record_rollback(text,text,bigint,text,text)',
-    'record_release_failure(text,text,bigint,text,text,text)'
+    'record_release_failure(text,text,bigint,text,text,text)',
+    'claim_due_notifications(integer,integer,integer)',
+    'mark_notification_sent(uuid,text)',
+    'mark_notification_failed(uuid,text,timestamp with time zone,boolean)',
+    'record_email_bounce(text,text,text,text)'
   ],
-  'service_role can execute only the check helpers, submit_request, the purges and the photo confirmation, the transitions, the catalog-update and release functions and the Worker''s form lookup'
+  'service_role can execute only the check helpers, submit_request, the purges and the photo confirmation, the transitions, the catalog-update and release functions, the Worker''s form lookup and the notification functions'
 );
 
 -- security definer functions in public are RPC endpoints with the owner's rights: exactly these.
@@ -173,7 +177,11 @@ select set_eq(
     'record_release(text,text,text,text,bigint,bigint,text,text,jsonb,text,jsonb,jsonb)',
     'release_history(text,integer)',
     'record_rollback(text,text,bigint,text,text)',
-    'record_release_failure(text,text,bigint,text,text,text)'
+    'record_release_failure(text,text,bigint,text,text,text)',
+    'claim_due_notifications(integer,integer,integer)',
+    'mark_notification_sent(uuid,text)',
+    'mark_notification_failed(uuid,text,timestamp with time zone,boolean)',
+    'record_email_bounce(text,text,text,text)'
   ],
   'the security definer functions in public are exactly the reviewed RPCs'
 );
