@@ -360,6 +360,11 @@ export const siteSettingsSchema = z.strictObject({
   hostnames: z.array(z.string()).min(1),
   modules: z.record(z.string(), z.strictObject({ enabled: z.boolean() })),
   turnstileGroup: z.string().nullable(),
+  // P1-13: record_release mirrors these into sites.notify_visitor and sites.reply_to_email.
+  notifications: z.strictObject({
+    visitorConfirmation: z.boolean(),
+    replyTo: z.email().nullable(),
+  }),
 });
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 

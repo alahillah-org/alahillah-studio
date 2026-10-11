@@ -13,7 +13,7 @@ One codebase, two deployments (ADR-0012), both from `apps/api/wrangler.jsonc`:
 | `alahillah-api-dev` | `Al Ahillah Dev` | `https://alahillah-api-dev.alahillah-dev.workers.dev` | `alahillah-dev`  | Demo hosts `<slug>.a-hillah.com` (always test submissions), and dev sites' hostnames | After `validate` passes on `main`, by `deploy-api`     |
 | `alahillah-api`     | `Al Ahillah`     | `https://api.alahillah.com` (Custom Domain)           | `alahillah-prod` | Registered production hostnames (`sites.hostnames`) only                             | By hand, from the launch gate on (ADR-0011): section 5 |
 
-Endpoints: `GET /health`, `OPTIONS` and `POST /v1/forms/enquiry` and `/v1/forms/quote`. Everything else answers a JSON 404.
+Endpoints: `GET /health`, `OPTIONS` and `POST /v1/forms/enquiry` and `/v1/forms/quote`, and `POST /v1/webhooks/resend` (section 10). Everything else answers a JSON 404.
 
 ## 2. Configuration
 
@@ -32,18 +32,19 @@ Endpoints: `GET /health`, `OPTIONS` and `POST /v1/forms/enquiry` and `/v1/forms/
 
 **Secrets** (set by a human in the dashboard, never in git; they survive deploys):
 
-| Secret                     | Production                          | Dev                                                    |
-| -------------------------- | ----------------------------------- | ------------------------------------------------------ |
-| `SUPABASE_SECRET_KEY`      | key `api-worker` (launch gate)      | key `api-worker-dev` (exists since P0-05)              |
-| `TURNSTILE_SECRET_<GROUP>` | one per production widget group     | `TURNSTILE_SECRET_PREVIEW` (section 3.1)               |
-| `GITHUB_APP_PRIVATE_KEY`   | production App or key (launch gate) | exists since P0-05; unused while the App ids are empty |
+| Secret                                    | Production                          | Dev                                                    |
+| ----------------------------------------- | ----------------------------------- | ------------------------------------------------------ |
+| `SUPABASE_SECRET_KEY`                     | key `api-worker` (launch gate)      | key `api-worker-dev` (exists since P0-05)              |
+| `TURNSTILE_SECRET_<GROUP>`                | one per production widget group     | `TURNSTILE_SECRET_PREVIEW` (section 3.1)               |
+| `GITHUB_APP_PRIVATE_KEY`                  | production App or key (launch gate) | exists since P0-05; unused while the App ids are empty |
+| `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` | launch gate (section 10.4)          | section 10.3                                           |
 
 **Cron triggers** (UTC; 3 of the 5 a Free account allows):
 
 | Schedule      | Job                                                                                                                                        |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `* * * * *`   | Catalog updates: dispatch a rebuild for each idle pending site (2-minute debounce, none while a build runs, at most 20 per site a day)     |
-| `*/5 * * * *` | Notification outbox retries. Does nothing until P1-13 adds the sender                                                                      |
+| `*/5 * * * *` | Notification outbox: send what is due, retry what failed (section 10)                                                                      |
 | `0 23 * * *`  | 03:00 in Dubai: purge removed catalog items and their photo files, delete test submissions older than 7 days, log build alerts (section 6) |
 
 `test/wrangler-config.test.ts` fails if the schedules and `CRONS` in `src/scheduled.ts` differ, if `env.dev` would inherit production's Custom Domain, or if a secret appears among the vars.
@@ -137,7 +138,7 @@ Find them: Cloudflare dashboard → the account → **Workers & Pages** → the 
 | `scheduled_failed`                                      | error | A scheduled job failed outside the daily steps (`cron`, `error` class name), for example the catalog claim with the database down                                         |
 | `unhandled_error`                                       | error | A bug (`error` is the class name only). Reproduce locally                                                                                                                 |
 
-Nothing notifies a person yet: until P1-13 can mail the agency, check the error filter after each deploy and weekly.
+Dead notifications and bounced addresses are emailed to `STAFF_ALERT_EMAIL` (section 10). Everything else: check the error filter after each deploy and weekly.
 
 ## 7. The forms API (for the site renderer, P1-10)
 
@@ -268,3 +269,72 @@ If the check fails: open the router's **Observability** → **Logs** for the hou
 ### 9.7 Suspending a site
 
 Write the site's pointer with `mode: suspended` (it keeps the release, so resuming is a publish or rollback of the same release). Only the release workflows hold a KV write token, and none of them suspends yet: a suspend/resume workflow (or the portal's company suspension) is a follow-up. Until then, in an emergency, a developer with dashboard access edits the value in **Storage & databases** → **Workers KV** → the namespace → the `host:<hostname>` key: change `"mode"` to `"suspended"` → **Save**, and back to `"live"` to resume.
+
+## 10. Email notifications (P1-13)
+
+Evidence and decisions: [ADR-0017](../adr/0017-email-templates-as-typescript-functions.md), research notes [Resend](../research/2026-10-11-P1-13-resend.md) and [React Email and RTL](../research/2026-10-11-P1-13-react-email.md). Code: `apps/api/src/outbox.ts` (dispatcher), `email.ts` (recipient, Reply-To, alerts), `resend.ts`, `webhook.ts`; templates in `packages/notifications`; preview at the studio's `/dev/emails`.
+
+### 10.1 How it works
+
+- `submit_request` queues one row per email in `private.notification_outbox`, in the same transaction as the request: the owner's alert, in the company's language, to each confirmed and unbanned owner; and the visitor's confirmation, in the visitor's page language, when the site has `notifications.visitorConfirmation` on and the visitor left an address (at most one per address and site, and 20 per site, a day, so a form can't mail strangers in bulk; the confirmation carries nothing the visitor typed). A test or demo request's rows hold no address. Each row keeps the company name and reply-to address it was queued with, so a retry sends the same bytes.
+- The api Worker sends a batch of 5 right after answering the form (`waitUntil`), and a batch of 15 every 5 minutes (the `*/5` cron). Each row is claimed with a 2-minute lease, owners' alerts first; its id is Resend's `Idempotency-Key`, so a resend after a lost answer never delivers twice. A run stops sending after 60 seconds and hands the rest back.
+- **Who receives it is decided when sending:** a test row, and every row outside production (`API_ENV` not `production`), goes to `TEST_INBOX`. The row's own address is never used for those.
+- Reply-To: the visitor's address on the owner's alert; the business's `profile.email` on the visitor's confirmation; none on anything sent to the test inbox (a reply from there must not reach a real visitor). From: `EMAIL_FROM`, the agency's sending domain only.
+- Outcomes: sent; a passing failure (5xx, 429, network) is retried after 1, 5, 15, 60 and 240 minutes, then the row is `dead`; a refusal of the email itself (400, 422) is `dead` at once. Our own key or domain refused (401, 403) or the sending quota used up: the attempt is given back to every row in the batch, and they wait (5 minutes; the daily quota until 00:05 UTC).
+- A `dead` row is logged (`alert_notification_dead`) and emailed to `STAFF_ALERT_EMAIL`.
+- Resend's webhook (`POST /v1/webhooks/resend`, Svix signature) records hard bounces and spam complaints against the row (`private.email_bounces`) and alerts staff. Resend stops sending to that address by itself.
+
+### 10.2 Settings
+
+| Setting                 | Kind   | Production                                      | Dev                                            | Meaning                                                                                              |
+| ----------------------- | ------ | ----------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `RESEND_API_KEY`        | secret | `api-worker-prod` (launch gate)                 | `api-worker-dev`                               | Empty: email is **off on purpose**; rows wait as `pending` (logged once a day as `email_disabled`)   |
+| `RESEND_WEBHOOK_SECRET` | secret | at the launch gate (10.4)                       | the webhook's signing secret (`whsec_…`)       | Empty: the webhook answers 503                                                                       |
+| `EMAIL_FROM`            | var    | `Al Ahillah <notifications@mail.alahillah.com>` | `Al Ahillah <notifications@mail.a-hillah.com>` | A verified Resend domain's address                                                                   |
+| `TEST_INBOX`            | var    | `test-inbox@alahillah.com`                      | `test-inbox@alahillah.com`                     | An agency mailbox; every test and demo email, and everything the dev Worker sends                    |
+| `STAFF_ALERT_EMAIL`     | var    | `alerts@alahillah.com`                          | `alerts@alahillah.com`                         | An agency mailbox both developers read                                                               |
+| `PORTAL_URL`            | var    | `https://portal.alahillah.com`                  | empty (no dev portal yet)                      | The owner's button: `<PORTAL_URL>/requests/<request id>` (P1-14 serves this route). Empty: no button |
+
+With a key set, a missing or malformed var is logged every 5 minutes as `email_not_configured` with its name, and nothing is sent.
+
+### 10.3 Turning email on in dev (once)
+
+Prerequisites: [environments.md](environments.md) section 6.4 steps 1 to 4 (the Resend account, team MFA, and the **dev** sending domain `mail.a-hillah.com` verified in region Ireland, with its DNS records in the dev account's `a-hillah.com` zone, **DNS only**).
+
+1. **The two inboxes** (done 2026-10-12): Zoho groups `test-inbox@alahillah.com` (`TEST_INBOX`) and `alerts@alahillah.com` (`STAFF_ALERT_EMAIL`), both developers as members, accepting mail from everyone. Set in `apps/api/wrangler.jsonc` for both deployments; to change one, edit it there in a pull request (it deploys with `deploy-api`).
+2. **API key:** Resend dashboard → **API Keys** → **Create API Key** → Name `api-worker-dev`, Permission **Sending access**, Domain `mail.a-hillah.com` → **Add**. Copy the key (`re_…`); it is shown once.
+3. **Worker secret:** Cloudflare dashboard → account **Al Ahillah Dev** → **Workers & Pages** → `alahillah-api-dev` → **Settings** → **Variables and Secrets** → **Add** → Type **Secret**, Variable name `RESEND_API_KEY`, Value: paste the key → **Deploy**.
+4. **Webhook:** Resend dashboard → **Webhooks** → **Add Webhook** → Endpoint URL `https://alahillah-api-dev.alahillah-dev.workers.dev/v1/webhooks/resend` → events **email.bounced** and **email.complained** (others are acknowledged and ignored) → **Add**. Open the new webhook and copy its **Signing Secret** (`whsec_…`).
+5. **Webhook secret:** as step 3, Variable name `RESEND_WEBHOOK_SECRET`, Type **Secret**, Value: the signing secret → **Deploy**.
+6. **Check:** submit an enquiry on a demo site (or the dev live host of a test site). Within a minute the test inbox gets the owner's alert (and the visitor's confirmation if the site has it on), subject starting `[TEST]`/`[تجريبي]`. Worker logs: `form_submitted`, then `outbox_after_submit` with `sent` ≥ 1. Resend → **Emails** shows the send; open it and check SPF, DKIM and DMARC pass.
+7. **Bounce check:** in Resend → **Webhooks** → the webhook → **Send test event** is not signed for our data; instead watch the next real bounce, or send to `bounced@resend.dev` from Resend's dashboard and confirm the webhook delivery shows **200** (an unmatched bounce is logged `email_bounce_unmatched`, no alert).
+
+Cleanup when rotating: create the new key, set the secret, confirm a send in Resend's logs, then delete the old key ([environments.md](environments.md) section 8).
+
+### 10.4 At the launch gate
+
+- Repeat 10.3 for production with the **production** domain `mail.alahillah.com` and key `api-worker-prod` on `alahillah-api`.
+- **Move the webhook:** Resend Free allows one webhook endpoint per team. Change its URL to `https://api.alahillah.com/v1/webhooks/resend`, set `RESEND_WEBHOOK_SECRET` on the production Worker, and remove it from the dev Worker (dev bounces are then not recorded; demos only reach the test inbox). With Resend Pro (5 endpoints), keep both.
+- Check the quota: Free is 100 emails a day and 3,000 a month, shared with login codes (environments.md section 7).
+
+### 10.5 Log events
+
+| Event                                | Level | Meaning and action                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------ | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `outbox_after_submit`, `outbox_tick` | info  | A batch ran (`claimed`, `sent`, `retrying`, `dead`, `blocked`)                                                                                                                                                                                                                                                                                                                                                                                |
+| `outbox_retry`                       | warn  | One attempt failed and will be retried (`id`, `template`, `attempt`, `error`)                                                                                                                                                                                                                                                                                                                                                                 |
+| `alert_notification_dead`            | error | A row gave up (`error`: `resend_422_…` the email was refused; `invalid_recipient` not a plain address; `resend_500` after six attempts; `lease_expired` the last attempt never reported back, so it may or may not have arrived; `idempotency_window` the row was more than 23 hours old, past Resend's duplicate protection). Staff got an email. Look up the row by `id`; tell the owner by phone if a real request may have gone unnoticed |
+| `alert_email_blocked`                | error | Our key, domain or quota (`error`: `resend_401_…`, `resend_403_…`, `resend_429_daily_quota_exceeded`). Nothing is sent until fixed; rows keep their attempts. Check the key and the domain in Resend, or upgrade the plan                                                                                                                                                                                                                     |
+| `alert_email_bounced`                | error | A hard bounce or complaint (`template`, `company`). For `request_received_owner`: ask the owner for a working address and update their login; the row is in `private.email_bounces`                                                                                                                                                                                                                                                           |
+| `email_bounce_unmatched`             | warn  | A bounce for an email no outbox row sent (a staff alert, or the other environment's mail)                                                                                                                                                                                                                                                                                                                                                     |
+| `email_not_configured`               | error | Every 5 minutes: a key is set but `problems` names a missing or malformed setting                                                                                                                                                                                                                                                                                                                                                             |
+| `email_disabled`                     | warn  | Daily: email is off on purpose (no key)                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `webhook_refused`                    | warn  | A webhook call failed the signature check (`reason`). Many in a row: the secret is wrong, or someone is probing                                                                                                                                                                                                                                                                                                                               |
+| `webhook_not_configured`             | error | The webhook was called without `RESEND_WEBHOOK_SECRET` (503; Resend retries for about a day, then disables the endpoint)                                                                                                                                                                                                                                                                                                                      |
+| `webhook_store_failed`               | error | The database refused or was unreachable (503; Resend retries)                                                                                                                                                                                                                                                                                                                                                                                 |
+| `outbox_store_failed`                | error | A database write failed; the row comes back after its lease and is sent again with the same key (Resend answers with the first id). No staff alert until a dead row is recorded                                                                                                                                                                                                                                                               |
+| `staff_alert_failed`                 | error | Only the staff email was lost (the row's outcome is recorded). For a bounce it is gone for good, because the webhook already answered 200: look at `alert_email_bounced` lines                                                                                                                                                                                                                                                                |
+| `outbox_batch_time`                  | warn  | A run reached its 60-second budget; the rest went back to the queue without losing an attempt                                                                                                                                                                                                                                                                                                                                                 |
+| `alert_notification_invalid_row`     | error | The database returned a row the Worker can't read (a bug): it is marked dead                                                                                                                                                                                                                                                                                                                                                                  |
+
+Find a row: `select id, template, status, attempts, last_error, next_attempt_at from private.notification_outbox where id = '<id>';` in the project's SQL editor (staff only). Rows never hold the email text; `recipient` is null for test rows.

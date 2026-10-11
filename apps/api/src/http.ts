@@ -141,13 +141,10 @@ export function setSecurityHeaders(headers: Headers): void {
 }
 
 /**
- * Reads a JSON body of at most `maxBytes`: the declared length is checked first, then the bytes
- * are counted as they arrive (a chunked body has no length). Not JSON → 415, too big → 413,
- * unreadable → 400.
+ * The body's bytes, at most `maxBytes`: the declared length is checked first, then the bytes are
+ * counted as they arrive (a chunked body has no length). Too big → 413, no body → 400.
  */
-export async function readJson(request: Request, maxBytes: number): Promise<unknown> {
-  const type = (request.headers.get("Content-Type") ?? "").split(";")[0]?.trim().toLowerCase();
-  if (type !== "application/json") throw new ApiError("unsupported_media_type");
+async function readBytes(request: Request, maxBytes: number): Promise<Uint8Array> {
   const declared = request.headers.get("Content-Length");
   if (declared !== null && !(/^\d+$/.test(declared) && Number(declared) <= maxBytes)) {
     throw new ApiError("too_large", "content_length");
@@ -173,6 +170,25 @@ export async function readJson(request: Request, maxBytes: number): Promise<unkn
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
+  return bytes;
+}
+
+function decodeUtf8(bytes: Uint8Array): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(bytes);
+  } catch (_notUtf8) {
+    throw new ApiError("invalid_request", "not_utf8");
+  }
+}
+
+/**
+ * Reads a JSON body of at most `maxBytes` (readBytes). Not JSON → 415, too big → 413, unreadable
+ * → 400.
+ */
+export async function readJson(request: Request, maxBytes: number): Promise<unknown> {
+  const type = (request.headers.get("Content-Type") ?? "").split(";")[0]?.trim().toLowerCase();
+  if (type !== "application/json") throw new ApiError("unsupported_media_type");
+  const bytes = await readBytes(request, maxBytes);
   try {
     return JSON.parse(
       new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(bytes),
@@ -180,4 +196,9 @@ export async function readJson(request: Request, maxBytes: number): Promise<unkn
   } catch (_notJson) {
     throw new ApiError("invalid_request", "malformed_json");
   }
+}
+
+/** The raw text of a body of at most `maxBytes` (a signed webhook is verified on these bytes). */
+export async function readText(request: Request, maxBytes: number): Promise<string> {
+  return decodeUtf8(await readBytes(request, maxBytes));
 }

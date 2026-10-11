@@ -37,6 +37,8 @@ export type ReleasePlan = {
     hostnames: string[];
     modules: SiteFile["modules"];
     turnstileGroup: string | null;
+    /** The visitor's confirmation email (P1-13), and the business address replies go to. */
+    notifications: { visitorConfirmation: boolean; replyTo: string | null };
   } | null;
   /** Reasons the release must not go ahead. Empty when it may. */
   problems: string[];
@@ -137,6 +139,12 @@ export function planRelease(args: {
     if (site.status !== "approved" && site.status !== "live") {
       problems.push(`site.json status is "${site.status}"; publish needs "approved" or "live"`);
     }
+    // A visitor's confirmation must have somewhere for the reply to go (plan §21).
+    if (site.notifications?.visitorConfirmation === true && site.profile.email === undefined) {
+      problems.push(
+        "notifications.visitorConfirmation is on but site.json has no profile.email to reply to",
+      );
+    }
   }
 
   const siteHosts = pointers.map((p) => p.host);
@@ -151,7 +159,15 @@ export function planRelease(args: {
     forms,
     settings:
       kind === "production"
-        ? { hostnames: siteHosts, modules: site.modules, turnstileGroup }
+        ? {
+            hostnames: siteHosts,
+            modules: site.modules,
+            turnstileGroup,
+            notifications: {
+              visitorConfirmation: site.notifications?.visitorConfirmation ?? false,
+              replyTo: site.profile.email ?? null,
+            },
+          }
         : null,
     problems,
   };

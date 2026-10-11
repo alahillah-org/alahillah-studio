@@ -24,6 +24,17 @@ export type Bindings = {
   GITHUB_APP_CLIENT_ID?: string;
   GITHUB_APP_INSTALLATION_ID?: string;
   GITHUB_APP_PRIVATE_KEY?: string;
+  // Email (P1-13): secrets RESEND_API_KEY and RESEND_WEBHOOK_SECRET; the rest are vars.
+  RESEND_API_KEY?: string;
+  RESEND_WEBHOOK_SECRET?: string;
+  /** `Al Ahillah <notifications@…>` on the agency's sending domain. */
+  EMAIL_FROM?: string;
+  /** The agency inbox for test and demo notifications (and every one outside production). */
+  TEST_INBOX?: string;
+  /** The agency inbox for staff alerts: dead notifications, bounced addresses. */
+  STAFF_ALERT_EMAIL?: string;
+  /** My Business (https://portal.…), for the owner's link to the request. Empty: no link. */
+  PORTAL_URL?: string;
   /** One secret per Turnstile widget group: TURNSTILE_SECRET_PREVIEW, TURNSTILE_SECRET_PROD_01, … */
   [turnstileSecret: `TURNSTILE_SECRET_${string}`]: string | undefined;
 };

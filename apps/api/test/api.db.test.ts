@@ -342,7 +342,7 @@ describe("the daily job against the local database", () => {
         fetch(input, init),
       ),
       configProblems: [],
-      outbox: null,
+      notifications: { status: "disabled" },
       fetch: (input, init) => fetch(input, init),
       now: () => Date.now(),
       log,

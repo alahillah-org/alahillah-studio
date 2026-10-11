@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   catalogUpdatesDisabled,
   readConfig,
+  readEmailConfig,
   readFormsConfig,
   turnstileSecret,
 } from "../src/config";
@@ -185,5 +186,87 @@ describe("catalogUpdatesDisabled", () => {
         GITHUB_APP_INSTALLATION_ID: "",
       }),
     ).toBe(false);
+  });
+});
+
+describe("readEmailConfig", () => {
+  // Assembled at run time (the secrets scanner flags literal keys).
+  const key = ["re", "TESTKEY", "abc123def456"].join("_");
+  const webhookSecret = ["whsec", "plJ3nmyCDGBKInavdOK15jsl"].join("_");
+  const email = {
+    API_ENV: "production",
+    RESEND_API_KEY: key,
+    RESEND_WEBHOOK_SECRET: webhookSecret,
+    EMAIL_FROM: "Al Ahillah <notifications@mail.alahillah.com>",
+    TEST_INBOX: "test-inbox@alahillah.com",
+    STAFF_ALERT_EMAIL: "alerts@alahillah.com",
+    PORTAL_URL: "https://portal.alahillah.com",
+  };
+
+  it("is off on purpose without a Resend key", () => {
+    expect(readEmailConfig({ ...email, RESEND_API_KEY: "" })).toEqual({ status: "disabled" });
+    expect(readEmailConfig({})).toEqual({ status: "disabled" });
+  });
+
+  it("reads production's settings", () => {
+    expect(readEmailConfig(email)).toEqual({
+      status: "ready",
+      config: {
+        apiKey: key,
+        from: email.EMAIL_FROM,
+        testInbox: email.TEST_INBOX,
+        staffAlertEmail: email.STAFF_ALERT_EMAIL,
+        portalUrl: email.PORTAL_URL,
+        forceTestInbox: false,
+        webhookSecret,
+      },
+    });
+  });
+
+  it("sends everything to the test inbox outside production", () => {
+    for (const apiEnv of ["development", "local"]) {
+      expect(readEmailConfig({ ...email, API_ENV: apiEnv })).toMatchObject({
+        status: "ready",
+        config: { forceTestInbox: true },
+      });
+    }
+  });
+
+  it("leaves the portal link and the webhook out when they are empty", () => {
+    expect(readEmailConfig({ ...email, PORTAL_URL: "", RESEND_WEBHOOK_SECRET: "" })).toMatchObject({
+      status: "ready",
+      config: { portalUrl: null, webhookSecret: null },
+    });
+  });
+
+  it("names every invalid setting once a key is set, never its value", () => {
+    const result = readEmailConfig({
+      API_ENV: "staging",
+      RESEND_API_KEY: "sk_live_wrong",
+      RESEND_WEBHOOK_SECRET: "not-a-secret",
+      EMAIL_FROM: "notifications@mail.alahillah.com",
+      TEST_INBOX: "",
+      STAFF_ALERT_EMAIL: "alerts at alahillah",
+      PORTAL_URL: "http://portal.alahillah.com",
+    });
+    expect(result).toEqual({
+      status: "invalid",
+      problems: [
+        "RESEND_API_KEY",
+        "EMAIL_FROM",
+        "TEST_INBOX",
+        "STAFF_ALERT_EMAIL",
+        "PORTAL_URL",
+        "RESEND_WEBHOOK_SECRET",
+        "API_ENV",
+      ],
+    });
+    expect(JSON.stringify(result)).not.toContain("sk_live_wrong");
+  });
+
+  it("accepts a local portal only in local mode", () => {
+    const local = { ...email, PORTAL_URL: "http://127.0.0.1:5173" };
+    expect(readEmailConfig(local)).toMatchObject({ status: "invalid", problems: ["PORTAL_URL"] });
+    expect(readEmailConfig({ ...local, API_ENV: "local" })).toMatchObject({ status: "ready" });
   });
 });

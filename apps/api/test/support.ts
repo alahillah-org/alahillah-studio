@@ -5,6 +5,7 @@ import { createApp, type ServicesResult } from "../src/app";
 import type { FormsConfig } from "../src/config";
 import type { Bindings, RateLimiter } from "../src/env";
 import { createLogger } from "../src/log";
+import type { NotificationsResult } from "../src/notify";
 import { SITEVERIFY_URL } from "../src/turnstile";
 
 /** 2026-10-05 12:00 in Dubai. */
@@ -178,6 +179,7 @@ export function testApp(
     ipAllowed?: boolean;
     siteAllowed?: boolean;
     services?: (env: Bindings) => ServicesResult;
+    notifications?: (env: Bindings) => NotificationsResult;
   } = {},
 ) {
   const database = options.database ?? fakeDatabase();
@@ -197,7 +199,12 @@ export function testApp(
       now: () => NOW,
     },
   });
-  const app = createApp({ log, services: options.services ?? services });
+  const app = createApp({
+    log,
+    services: options.services ?? services,
+    now: () => NOW,
+    ...(options.notifications ? { notifications: options.notifications } : {}),
+  });
   return { app, services, database, siteverify, ipKeys: ip.keys, siteKeys: site.keys, lines, env };
 }
 

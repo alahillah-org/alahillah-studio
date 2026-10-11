@@ -114,7 +114,8 @@ select results_eq(
      from private.notification_outbox
      where request_id = tests.request_id(tests.id('company_a'), 'enquiry', 1, false) $$,
   $$ values ('request_received_owner'::text, 'owner-a@example.test'::text, 'en'::text,
-       '{"type": "enquiry", "number": 1}'::jsonb, false, 'pending'::text, 0) $$,
+       '{"type": "enquiry", "number": 1, "replyTo": null, "companyName": {"en": "Company A", "ar": "شركة أ"}}'::jsonb,
+       false, 'pending'::text, 0) $$,
   'a real request queues one email to the company''s owner (not its company staff), in the company language'
 );
 select results_eq(
