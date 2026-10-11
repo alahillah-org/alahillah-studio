@@ -9,17 +9,17 @@ packages:
 catalog:
   # Language and tooling
   typescript: 6.0.3 # typescript-eslint 8.71 supports TypeScript <6.1; do not move to 7.x yet
-  "@types/node": 24.19.0 # must match the Node major in .nvmrc (24); Dependabot ignores its majors
-  turbo: 2.11.5
-  eslint: 10.11.0
+  "@types/node": 24.19.1 # must match the Node major in .nvmrc (24); Dependabot ignores its majors
+  turbo: 2.11.7
+  eslint: 10.12.0
   "@eslint/js": 10.0.1
   typescript-eslint: 8.71.0
   eslint-plugin-react-hooks: 7.1.1
-  globals: 17.12.0
+  globals: 17.13.0
   prettier: 3.9.9
   prettier-plugin-tailwindcss: 0.8.1
-  lefthook: 2.1.14
-  vitest: 5.0.2
+  lefthook: 2.1.16
+  vitest: 5.0.3
   "@playwright/test": 1.63.0
   # Web
   next: 16.3.8 # security release (P1-10; docs/research/2026-10-06-P1-10-nextjs-export-seo.md section 1)
@@ -30,7 +30,7 @@ catalog:
   tailwindcss: 4.3.3
   "@tailwindcss/postcss": 4.3.3
   "@tailwindcss/vite": 4.3.3
-  vite: 8.3.1
+  vite: 8.3.2
   "@vitejs/plugin-react": 6.1.1
   zod: 4.6.5
   "@puckeditor/core": 0.23.0 # visual editor (ADR-0004); MIT; see docs/research/2026-09-30-P0-01-puck-arabic-editing.md
@@ -60,11 +60,11 @@ catalog:
   sharp: 0.35.5 # Apache-2.0; build-time image variants only. Its libvips binaries (optional @img/sharp-* deps, LGPL-3.0-or-later) run in CI and are never shipped. No install script since 0.35.0, so no allowBuilds entry
   lighthouse: 13.5.0 # Apache-2.0; CI performance check only; bundles axe-core (MPL-2.0, test-only, as for @axe-core/playwright)
   # Cloudflare
-  wrangler: 4.143.0
-  hono: 4.13.11
+  wrangler: 4.147.0
+  hono: 4.13.12
   # Supabase
   "@supabase/supabase-js": 2.117.2 # browser client for the portal (publishable key + RLS); MIT; see docs/research/2026-10-01-P0-05-owner-change-loop.md section 6
-  supabase: 2.118.0 # CLI for the local stack, migrations, pgTAP and type generation; MIT; no install script (binary via optionalDependencies); see docs/research/2026-09-30-P0-02-supabase-security.md
+  supabase: 2.119.0 # CLI for the local stack, migrations, pgTAP and type generation; MIT; no install script (binary via optionalDependencies); see docs/research/2026-09-30-P0-02-supabase-security.md
 
 # Supply-chain safety: only these packages may run install scripts.
 # Add an entry only after checking why the package needs it (see pnpm "allowBuilds").

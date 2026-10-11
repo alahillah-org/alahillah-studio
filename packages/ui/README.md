@@ -30,6 +30,10 @@ import "@alahillah/ui/fonts/alexandria-noto-kufi.css"; // one font pair, importe
 - **Mixed-direction text:** `<Bdi>` (default `dir="ltr"`) around phone numbers, emails and SKUs; `<Bdi dir="auto">` around names and `formatAed` prices, which carry their own direction marks.
 - **Sheets** open from a logical side: `side="start" | "end" | "top" | "bottom"` (default `end`: right in English, left in Arabic). **Toasts** sit in the bottom inline-end corner.
 
+## Catalog editors
+
+`@alahillah/ui/catalog` holds the service and category editors and the photo picker shared by the studio (staff) and the portal (owners) (P1-08). Mount `<CatalogEditor client companyId />` inside a use-intl or next-intl provider with the `catalog` and `common` messages, a `<UiLocaleProvider>` and a `<Toaster>`. They edit data only, never design (ADR-0006). Writes save at once, with Undo on removal; photos are checked by their bytes (JPEG, PNG, WebP), resized to 2560 px at most and stored as WebP under `companies/<id>/`. RLS decides what a session may change.
+
 ## Font pairs
 
 The registry is `FONT_PAIRS` in `@alahillah/engine` (theme tokens). Each id has `fonts/<id>.css`: Fontsource imports plus the `--font-*` variables that `fontPairCssVariables(id)` returns. `src/fonts.test.ts` fails when the two disagree (families, weights, Arabic and Latin coverage, variables). Add a pair in both places; ids are append-only.

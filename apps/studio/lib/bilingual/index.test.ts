@@ -429,3 +429,70 @@ function isDishSection(value: unknown): value is { dishes: unknown[] } {
     Array.isArray((value as { dishes?: unknown }).dishes)
   );
 }
+
+describe("object fields (P1-09: photos and buttons)", () => {
+  const objectSchema: BilingualSchema = {
+    components: {
+      Hero: {
+        image: { kind: "object", fields: { alt: { kind: "text" } } },
+        action: { kind: "object", fields: { label: { kind: "text" } } },
+      },
+    },
+  };
+  const doc: PageData = {
+    root: {},
+    content: [
+      {
+        type: "Hero",
+        props: {
+          id: "h",
+          image: { photoId: "placeholder:about", alt: { en: "Shop", ar: "المحل" } },
+          action: { label: { en: "Call", ar: "اتصل" }, kind: "call" },
+        },
+      },
+    ],
+  };
+
+  it("projects text inside objects and keeps their shared values", () => {
+    expect(project(doc, "ar", objectSchema).content[0]?.props).toEqual({
+      id: "h",
+      image: { photoId: "placeholder:about", alt: "المحل" },
+      action: { label: "اتصل", kind: "call" },
+    });
+  });
+
+  it("merges an edit inside an object into one language only", () => {
+    const edited = project(doc, "ar", objectSchema);
+    const hero = edited.content[0] as ComponentData;
+    hero.props["image"] = { photoId: "placeholder:hero", alt: "واجهة المحل" };
+    const merged = merge(doc, edited, "ar", objectSchema, createId);
+    expect(merged.content[0]?.props).toEqual({
+      id: "h",
+      image: { photoId: "placeholder:hero", alt: { en: "Shop", ar: "واجهة المحل" } },
+      action: { label: { en: "Call", ar: "اتصل" }, kind: "call" },
+    });
+    expect(merge(doc, project(doc, "en", objectSchema), "en", objectSchema, createId)).toEqual(doc);
+  });
+});
+
+describe("new components keep their default text in the other language", () => {
+  it("takes the other language from the type's defaults", () => {
+    const doc: PageData = { root: {}, content: [] };
+    const edited: PageData = {
+      root: {},
+      content: [{ type: "Hero", props: { id: "new", title: "عنوان", subtitle: "" } }],
+    };
+    const defaults = (component: ComponentData) =>
+      component.type === "Hero"
+        ? {
+            title: { en: "Default title", ar: "عنوان افتراضي" },
+            subtitle: { en: "Sub", ar: "فرعي" },
+          }
+        : undefined;
+    expect(merge(doc, edited, "ar", schema, createId, defaults).content[0]?.props).toEqual({
+      id: "new",
+      title: { en: "Default title", ar: "عنوان" },
+      subtitle: { en: "Sub", ar: "" },
+    });
+  });
+});

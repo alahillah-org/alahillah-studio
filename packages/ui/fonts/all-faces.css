@@ -1,0 +1,15 @@
+/*
+ * The font faces of every approved pair, without any --font-* variables: for the studio editor's
+ * canvas (P1-09), where the site theme sets the variables (themeToCssVariables) so the canvas
+ * shows the site's own pair while the studio chrome keeps its default. Keep the imports equal to
+ * the union of the pair files (checked by fonts.test.ts).
+ */
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/alexandria/wght.css";
+@import "@fontsource-variable/noto-kufi-arabic/wght.css";
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
+@import "@fontsource-variable/cairo/wght.css";
+@import "@fontsource-variable/readex-pro/wght.css";

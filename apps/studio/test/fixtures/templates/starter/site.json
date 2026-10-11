@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "template": "starter",
+  "category": "services",
+  "title": {
+    "en": "Starter (test fixture)",
+    "ar": "قالب البداية (للاختبار)"
+  },
+  "description": {
+    "en": "A two-page services site used by the studio tests.",
+    "ar": "موقع خدمات من صفحتين تستخدمه اختبارات الاستوديو."
+  },
+  "profile": {
+    "name": {
+      "en": "Your business",
+      "ar": "نشاطك التجاري"
+    },
+    "hours": [],
+    "location": {},
+    "social": {}
+  },
+  "theme": {
+    "tokenSchemaVersion": 1,
+    "preset": "fresh-blue",
+    "values": {
+      "primary": "#173B57",
+      "accent": "#D5A021",
+      "fontPair": "alexandria-noto-kufi",
+      "radius": "rounded"
+    }
+  },
+  "modules": {
+    "display": {
+      "enabled": true
+    },
+    "services": {
+      "enabled": true
+    }
+  },
+  "locales": {
+    "default": "en",
+    "en": {
+      "status": "draft"
+    },
+    "ar": {
+      "status": "draft",
+      "reviewed": false
+    }
+  },
+  "pages": ["home", "contact"]
+}

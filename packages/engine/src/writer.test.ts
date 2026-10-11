@@ -80,6 +80,96 @@ describe("writeSite", () => {
     expect(existsSync(dir)).toBe(false);
   });
 
+  it("writes site.json only for settings, leaving the stored pages untouched (rule 2)", async () => {
+    const dir = scratch();
+    await writeSite(dir, doc, { sectionRegistry });
+    writeFileSync(
+      join(dir, "pages", "home.json"),
+      readFileSync(join(dir, "pages", "home.json"), "utf8") + "\n",
+    );
+    const before = readFileSync(join(dir, "pages", "home.json"), "utf8");
+    const site = { ...doc.site, theme: { ...doc.site.theme, preset: "forest" as const } };
+    const result = await writeSite(dir, { ...doc, site }, { sectionRegistry, siteJsonOnly: true });
+    expect(result).toEqual({ written: ["site.json"], orphans: [] });
+    expect(readFileSync(join(dir, "pages", "home.json"), "utf8")).toBe(before);
+  });
+
+  it("writes only the pages the editor saved, leaving the others untouched (rule 2)", async () => {
+    const dir = scratch();
+    await writeSite(dir, doc, { sectionRegistry });
+    const aboutPath = join(dir, "pages", "about.json");
+    writeFileSync(aboutPath, readFileSync(aboutPath, "utf8") + "\n");
+    const before = readFileSync(aboutPath, "utf8");
+    const pages = doc.pages.map((page) =>
+      page.id === "home" ? { ...page, nav: { en: "Start", ar: "البداية" } } : page,
+    );
+    const result = await writeSite(
+      dir,
+      { ...doc, pages },
+      { sectionRegistry, onlyPages: ["home"] },
+    );
+    expect(result).toEqual({ written: ["pages/home.json"], orphans: [] });
+    expect(readFileSync(aboutPath, "utf8")).toBe(before);
+    expect(readFileSync(join(dir, "pages", "home.json"), "utf8")).toContain("البداية");
+  });
+
+  it("can leave site.json alone when only page content changed", async () => {
+    const dir = scratch();
+    await writeSite(dir, doc, { sectionRegistry });
+    const sitePath = join(dir, "site.json");
+    writeFileSync(sitePath, readFileSync(sitePath, "utf8") + "\n");
+    const before = readFileSync(sitePath, "utf8");
+    const pages = doc.pages.map((page) =>
+      page.id === "home" ? { ...page, nav: { en: "Start", ar: "البداية" } } : page,
+    );
+    const result = await writeSite(
+      dir,
+      { ...doc, pages },
+      { sectionRegistry, onlyPages: ["home"], writeSiteJson: false },
+    );
+    expect(result.written).toEqual(["pages/home.json"]);
+    expect(readFileSync(sitePath, "utf8")).toBe(before);
+  });
+
+  it("deletes a removed page's file only after site.json stops listing it", async () => {
+    const dir = scratch();
+    await writeSite(dir, doc, { sectionRegistry });
+    const site = { ...doc.site, pages: doc.site.pages.filter((id) => id !== "offers") };
+    const pages = doc.pages.filter((page) => page.id !== "offers");
+    const result = await writeSite(
+      dir,
+      { site, pages },
+      { sectionRegistry, onlyPages: [], removePages: ["offers"] },
+    );
+    expect(result).toEqual({ written: ["site.json", "pages/offers.json"], orphans: [] });
+    expect(existsSync(join(dir, "pages", "offers.json"))).toBe(false);
+  });
+
+  it("refuses page ids that are not slugs, so no file outside pages/ is touched", async () => {
+    const dir = scratch();
+    await writeSite(dir, doc, { sectionRegistry });
+    writeFileSync(join(dir, "victim.json"), "{}\n");
+    await expect(
+      writeSite(dir, doc, { sectionRegistry, removePages: ["../victim"] }),
+    ).rejects.toThrow(DesignError);
+    await expect(
+      writeSite(dir, doc, { sectionRegistry, onlyPages: ["../victim"] }),
+    ).rejects.toThrow(DesignError);
+    expect(existsSync(join(dir, "victim.json"))).toBe(true);
+  });
+
+  it("refuses to remove a page site.json still lists, or to save an unlisted one", async () => {
+    const dir = scratch();
+    await writeSite(dir, doc, { sectionRegistry });
+    await expect(writeSite(dir, doc, { sectionRegistry, removePages: ["home"] })).rejects.toThrow(
+      DesignError,
+    );
+    await expect(writeSite(dir, doc, { sectionRegistry, onlyPages: ["nope"] })).rejects.toThrow(
+      DesignError,
+    );
+    expect(existsSync(join(dir, "pages", "home.json"))).toBe(true);
+  });
+
   it("reports page files that site.json no longer lists, without deleting them", async () => {
     const dir = scratch();
     await writeSite(dir, doc, { sectionRegistry });

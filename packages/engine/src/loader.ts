@@ -355,6 +355,19 @@ export function validateSite(
   return { site: result.main, pages: result.pages };
 }
 
+/** Validates a template the studio is about to write ("Save as template"), like validateSite. */
+export function validateTemplate(
+  dir: string,
+  template: unknown,
+  pages: readonly unknown[],
+  sectionRegistry: SectionRegistry,
+): { template: TemplateFile; pages: PageFile[] } {
+  const problems: string[] = [];
+  const result = validateDesign("template", dir, template, pages, sectionRegistry, problems);
+  if (!result) throw new DesignError(dir, problems);
+  return { template: result.main, pages: result.pages };
+}
+
 function load<K extends Kind>(kind: K, dir: string, options: LoadOptions) {
   const problems: string[] = [];
   const upgrades: UpgradeStep[] = [];

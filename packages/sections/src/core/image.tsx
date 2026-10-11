@@ -1,7 +1,7 @@
 // Photos in sections. A section stores a reference; the host resolves it to files (the renderer to
 // pre-generated variants in P1-10, the studio to the placeholder set below).
 import type { LocalizedPhoto, ResolvedImage, SectionContext } from "./context.ts";
-import PLACEHOLDERS from "./placeholders.json";
+import PLACEHOLDERS from "./placeholders.json" with { type: "json" };
 
 export type PlaceholderName = keyof typeof PLACEHOLDERS;
 export const PLACEHOLDER_NAMES = Object.keys(PLACEHOLDERS) as PlaceholderName[];

@@ -18,7 +18,8 @@ Test titles state behaviour ("the language switch opens the same page in the oth
 
 - Each app with UI has a `playwright.config.ts` built with `defineE2EConfig()` from `@alahillah/config/playwright` and an `e2e` script (`playwright test`).
   - Projects: `en-mobile` and `ar-mobile` (360 px), `en-desktop` and `ar-desktop` (1280 px), with browser locale `en-AE`/`ar-AE` and timezone Asia/Dubai.
-  - The studio interface stays in English (plan §15.4), so its `ar-*` projects run only `e2e/dev-ui.spec.ts`, the UI kit gallery, which has real Arabic pages (`/dev/ui/ar`).
+  - The studio interface stays in English (plan §15.4), so its `ar-*` projects run only the UI kit gallery and the section gallery, which have real Arabic pages (`/dev/ui/ar`, `/gallery/ar`).
+  - The visual editor's tests (`apps/studio/e2e/editor.spec.ts`) are `@desktop-only`: the editor's three panels need a laptop-wide window. The Arabic canvas and the 360/768/1280 widths are tested through Puck's own viewports. The studio build for these tests registers test-only fixture sections (`NEXT_PUBLIC_STUDIO_E2E_FIXTURES=1`).
 - Import `test` and `expect` from `@alahillah/config/playwright`. The fixtures:
   - `siteLocale` is the project's locale.
   - `checkPage()` asserts `html[lang]` and `html[dir]` for that locale, and that nothing overflows sideways. It fails when the document is wider than the viewport, or when any element sticks out past either edge, which catches RTL bugs that `scrollWidth` misses. Content inside a box that scrolls or clips is allowed.
@@ -28,7 +29,8 @@ Test titles state behaviour ("the language switch opens the same page in the oth
   - axe's colour-contrast rule silently skips most Arabic text. In `ar-*` projects pass `disableRules: ["color-contrast"]` and say why; contrast is checked in the `en-*` projects, which show the same colours.
   - axe never checks keyboard use. Tab through the page and call `expectVisibleFocus(page.locator(":focus"))` at each stop.
   - `settle(page)` waits for running CSS animations. Call it before reading an overlay's box: `boundingBox()` during a slide-in is off by tens of pixels. The shared overflow check skips fixed layers (dialogs, sheets, toasts), so assert that each overlay is inside the viewport.
-- Apps are tested as production builds on their own port, never `next dev`. Ports: studio 3110 (`next start`), site renderer 3210 (static export).
+- Apps are tested as production builds on their own port, never `next dev`. Ports: studio 3110 (`next start`), portal harness 3120 (`vite preview`), site renderer 3210 (static export).
+- The portal's catalog tests (P1-08) run against a test-only harness (`apps/portal/harness.html`, built by `vite.harness.config.ts` into `dist-harness/`, never into the production `dist/`). The test signs an owner in on the local stack and hands the harness only that session (`e2e/owner.ts`). Specs that need the local stack skip without it (`E2E_SUPABASE`); CI sets `E2E_REQUIRE_SUPABASE` so they fail instead.
 - Tag a test `@desktop-only` only when it needs laptop-sized editor chrome, and say why in the test. The mobile projects skip it.
 - No real calls to third parties. Use fixed dates in Asia/Dubai.
 

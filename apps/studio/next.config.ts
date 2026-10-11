@@ -8,6 +8,7 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   transpilePackages: [
+    "@alahillah/data",
     "@alahillah/engine",
     "@alahillah/i18n",
     "@alahillah/modules",

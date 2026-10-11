@@ -1,0 +1,213 @@
+import { describe, expect, it } from "vitest";
+import { checkDesign, passesChecks, type Check, type CheckInput } from "./checks.ts";
+import type { PageFile, SiteFile } from "./schemas.ts";
+import { createSectionRegistry } from "./upgrades.ts";
+
+const registry = createSectionRegistry(
+  [
+    { type: "Header", version: 1 },
+    { type: "Hero", version: 1, optionalText: ["subtitle", "image"] },
+    { type: "FAQ", version: 1 },
+    { type: "Columns", version: 1, slots: ["left"] },
+    { type: "ServicesGrid", version: 1 },
+    { type: "Footer", version: 1 },
+  ],
+  { allowUnknown: true },
+);
+
+const site: SiteFile = {
+  schemaVersion: 1,
+  slug: "bright-clean",
+  companyId: null,
+  status: "draft",
+  provenance: { template: null, commit: null },
+  profile: { name: { en: "Bright", ar: "برايت" }, hours: [], location: {}, social: {} },
+  theme: {
+    tokenSchemaVersion: 1,
+    preset: "fresh-blue",
+    values: {
+      primary: "#173B57",
+      accent: "#D5A021",
+      fontPair: "alexandria-noto-kufi",
+      radius: "rounded",
+    },
+  },
+  modules: { services: { enabled: false } },
+  locales: { default: "en", en: { status: "ready" }, ar: { status: "draft", reviewed: false } },
+  domains: { production: [], canonical: null },
+  pages: ["home", "about"],
+};
+
+const section = (type: string, id: string, props: Record<string, unknown> = {}) => ({
+  type,
+  props: { id, _v: 1, ...props },
+});
+const seo = (title: string, description = "A clear description of the page.") => ({
+  title,
+  description,
+});
+
+function page(id: string, overrides: Partial<PageFile> = {}): PageFile {
+  return {
+    id,
+    slug: { en: id === "home" ? "" : id, ar: id === "home" ? "" : id },
+    nav: { en: id, ar: "صفحة" },
+    seo: { en: seo("Title"), ar: seo("عنوان", "وصف واضح للصفحة.") },
+    puck: {
+      root: {},
+      content: [
+        section("Header", `${id}-header`),
+        section("Hero", `${id}-hero`, { title: { en: "Hello", ar: "مرحبا" } }),
+        section("Footer", `${id}-footer`),
+      ],
+    },
+    ...overrides,
+  };
+}
+
+const input = (pages: PageFile[], extra: Partial<CheckInput> = {}): CheckInput => ({
+  site,
+  pages,
+  registry,
+  requiresModules: (type) => (type === "ServicesGrid" ? ["services"] : []),
+  enabledModules: new Set(["business-display"]),
+  pinned: { first: "Header", last: "Footer" },
+  ...extra,
+});
+
+const codes = (checks: Check[]) =>
+  checks.map((check) =>
+    [check.level, check.code, check.pageId ?? "site", check.locale ?? "-"].join(" "),
+  );
+
+describe("checkDesign (P1-09 Checks panel)", () => {
+  it("passes a complete bilingual site", () => {
+    const checks = checkDesign(input([page("home"), page("about")]));
+    expect(checks).toEqual([]);
+    expect(passesChecks(checks)).toBe(true);
+  });
+
+  it("flags a section hidden on the Arabic page, and the parts Arabic hides", () => {
+    const about = page("about");
+    about.puck.content[1] = section("Hero", "about-hero", {
+      title: { en: "Hello" },
+      subtitle: { en: "More" },
+    });
+    about.puck.content.splice(
+      2,
+      0,
+      section("Hero", "about-hero-2", { title: { en: "Hi", ar: "أهلا" }, subtitle: { en: "x" } }),
+      section("FAQ", "about-faq", {
+        items: [
+          { id: "a", q: { en: "Q1", ar: "س1" } },
+          { id: "b", q: { en: "Q2" } },
+        ],
+      }),
+    );
+    const checks = checkDesign(input([page("home"), about]));
+    expect(checks).toEqual([
+      expect.objectContaining({
+        level: "warning",
+        code: "section-text-missing",
+        sectionId: "about-hero",
+        locale: "ar",
+      }),
+      expect.objectContaining({
+        code: "section-text-partial",
+        sectionId: "about-hero-2",
+        locale: "ar",
+        detail: "subtitle",
+      }),
+      expect.objectContaining({
+        code: "section-text-partial",
+        sectionId: "about-faq",
+        locale: "ar",
+        detail: "items",
+      }),
+    ]);
+    expect(passesChecks(checks)).toBe(true); // hiding is allowed (ADR-0007), so it only warns
+  });
+
+  it("blocks a duplicate slug in one language", () => {
+    const about = page("about", { slug: { en: "about", ar: "" } });
+    expect(codes(checkDesign(input([page("home"), about])))).toEqual([
+      "blocking duplicate-slug about ar",
+    ]);
+  });
+
+  it("warns on a missing SEO description; a ready language without an SEO title blocks", () => {
+    const about = page("about", { seo: { en: seo("About", ""), ar: seo("من نحن") } });
+    const noTitle = page("about", { seo: { ar: seo("من نحن") } });
+    expect(codes(checkDesign(input([page("home"), about])))).toEqual([
+      "warning seo-description-missing about en",
+    ]);
+    expect(codes(checkDesign(input([page("home"), noTitle])))).toEqual([
+      "blocking page-hidden about en",
+    ]);
+  });
+
+  it("flags long SEO text against the search-result hints", () => {
+    const about = page("about", {
+      seo: { en: seo("T".repeat(61), "d".repeat(161)), ar: seo("عنوان", "وصف") },
+    });
+    expect(codes(checkDesign(input([page("home"), about])))).toEqual([
+      "warning seo-description-long about en",
+      "warning seo-title-long about en",
+    ]);
+  });
+
+  it("blocks sections whose module is off, broken page links and misplaced header or footer", () => {
+    const home = page("home");
+    home.puck.content = [
+      section("Hero", "h-hero", {
+        title: { en: "Hi", ar: "أهلا" },
+        primaryAction: { label: { en: "Go", ar: "اذهب" }, kind: "page", pageId: "offers" },
+      }),
+      section("Header", "h-header"),
+      section("ServicesGrid", "h-grid", { source: "featured" }),
+      section("Footer", "h-footer"),
+    ];
+    expect(codes(checkDesign(input([home, page("about")])))).toEqual([
+      "blocking broken-link home -",
+      "blocking module-required home -",
+      // The Header is second; the Footer is still last.
+      "blocking pinned-position home -",
+    ]);
+  });
+
+  it("checks sections inside slots, and photos without alt text per language", () => {
+    const home = page("home");
+    home.puck.content.splice(
+      1,
+      0,
+      section("Columns", "cols", {
+        left: [
+          section("Hero", "inner", {
+            title: { en: "Inner", ar: "داخلي" },
+            image: { photoId: "placeholder:about", alt: { en: "A shop" } },
+          }),
+        ],
+      }),
+    );
+    const checks = checkDesign(input([home, page("about")]));
+    expect(checks).toEqual([
+      expect.objectContaining({
+        code: "section-text-partial",
+        sectionId: "inner",
+        detail: "image",
+      }),
+      expect.objectContaining({ code: "photo-alt-missing", sectionId: "inner", locale: "ar" }),
+    ]);
+  });
+
+  it("blocks a ready language without a home page", () => {
+    const ready = {
+      ...site,
+      locales: { ...site.locales, ar: { status: "ready" as const, reviewed: true } },
+    };
+    const home = page("home", { slug: { en: "" } });
+    const checks = checkDesign(input([home, page("about")], { site: ready }));
+    expect(codes(checks)).toContain("blocking home-missing site ar");
+    expect(codes(checks)).toContain("blocking page-hidden home ar");
+  });
+});

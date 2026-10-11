@@ -3,6 +3,7 @@ pnpm-lock.yaml
 .next
 out
 dist
+dist-harness
 .turbo
 .wrangler
 coverage

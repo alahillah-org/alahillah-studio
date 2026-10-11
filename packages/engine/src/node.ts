@@ -6,8 +6,16 @@ export {
   loadSite,
   loadTemplate,
   validateSite,
+  validateTemplate,
   type LoadedSite,
   type LoadedTemplate,
   type LoadOptions,
 } from "./loader.ts";
-export { writeSite, type SiteDocument, type WriteOptions, type WriteResult } from "./writer.ts";
+export {
+  writeSite,
+  writeTemplate,
+  type SiteDocument,
+  type TemplateDocument,
+  type WriteOptions,
+  type WriteResult,
+} from "./writer.ts";
