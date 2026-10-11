@@ -3,7 +3,25 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "activity_log": {
                   Row: {
@@ -250,7 +268,7 @@ isOneToOne: false
 { Args: { "p_run_id": number,"p_slug": string }; Returns: boolean
                            },
 "catalog_update_finish":
-{ Args: { "p_catalog_version": number,"p_commit_sha": string,"p_metrics"?: Json,"p_release_id": string,"p_run_id": number,"p_slug": string }; Returns: Json
+{ Args: { "p_actor"?: string,"p_catalog_version": number,"p_commit_sha": string,"p_metrics"?: Json,"p_release_id": string,"p_run_id": number,"p_slug": string }; Returns: Json
                            },
 "claim_due_catalog_updates":
 { Args: { "p_limit"?: number }; Returns: {
@@ -277,8 +295,28 @@ isOneToOne: false
 "record_catalog_update_dispatch":
 { Args: { "p_run_id": number,"p_site_id": string }; Returns: boolean
                            },
+"record_release":
+{ Args: { "p_actor": string,"p_catalog_version": number,"p_commit_sha": string,"p_component_manifest": Json,"p_engine_version": string,"p_kind": string,"p_metrics"?: Json,"p_note"?: string,"p_release_id": string,"p_run_id": number,"p_site"?: Json,"p_slug": string }; Returns: Json
+                           },
+"record_release_failure":
+{ Args: { "p_actor": string,"p_kind": string,"p_note"?: string,"p_release_id"?: string,"p_run_id": number,"p_slug": string }; Returns: boolean
+                           },
+"record_rollback":
+{ Args: { "p_actor": string,"p_note"?: string,"p_release_id": string,"p_run_id": number,"p_slug": string }; Returns: Json
+                           },
 "release_catalog_update_claim":
 { Args: { "p_site_id": string }; Returns: boolean
+                           },
+"release_history":
+{ Args: { "p_limit"?: number,"p_slug": string }; Returns: {
+              "catalog_version": number,"commit_sha": string,"created_at": string,"is_live": boolean,"kind": string,"publish_number": number,"release_id": string
+            }[]
+                           },
+"release_hostname_conflicts":
+{ Args: { "p_hostnames": Json,"p_slug": string }; Returns: (string)[]
+                           },
+"release_read":
+{ Args: { "p_slug": string }; Returns: Json
                            },
 "reorder_service_categories":
 { Args: { "p_company_id": string,"p_ids": (string)[] }; Returns: number
@@ -415,10 +453,13 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
           Enums: {
             
           }
         }
 } as const
-

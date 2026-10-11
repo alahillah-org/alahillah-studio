@@ -125,6 +125,12 @@ export const profile = z.strictObject({
   social: socialLinks.default({}),
 });
 
+/** A Turnstile widget group, as the api Worker names its secrets (TURNSTILE_SECRET_<GROUP>). */
+export const turnstileGroup = z
+  .string()
+  .max(32)
+  .regex(/^[a-z0-9]+(_[a-z0-9]+)*$/, "lower-case letters and digits, groups joined by _");
+
 /** Per-site module switches. Which keys exist and their dependencies: @alahillah/modules. */
 export const modulesConfig = z.record(slug, z.strictObject({ enabled: z.boolean() }));
 
@@ -149,6 +155,9 @@ export const siteFile = z
     domains: z.strictObject({
       production: z.array(hostname),
       canonical: hostname.nullable(),
+      // The Turnstile widget group whose hostnames include these domains (P1-05, P1-11). Publish
+      // mirrors it to sites.turnstile_group and builds the forms with that group's site key.
+      turnstileGroup: turnstileGroup.exactOptional(),
     }),
     // Page ids in navigation order; each is pages/<id>.json.
     pages: z.array(slug).min(1),

@@ -17,7 +17,7 @@ select tables_are(
 );
 select tables_are(
   'private',
-  array['notification_outbox', 'photo_file_deletions', 'request_counters', 'request_status_transitions', 'site_releases'],
+  array['notification_outbox', 'photo_file_deletions', 'request_counters', 'request_status_transitions', 'site_release_events', 'site_releases'],
   'private has exactly the operational tables'
 );
 select is_empty(
@@ -132,13 +132,19 @@ select set_eq(
     'release_catalog_update_claim(uuid)',
     'fail_catalog_update_claim(uuid)',
     'catalog_update_begin(text,text,bigint)',
-    'catalog_update_finish(text,bigint,text,text,bigint,jsonb)',
+    'catalog_update_finish(text,bigint,text,text,bigint,jsonb,text)',
     'catalog_update_fail(text,bigint)',
     'catalog_update_alerts(integer)',
     'form_site(text,text)',
-    'purge_test_requests()'
+    'purge_test_requests()',
+    'release_read(text)',
+    'release_hostname_conflicts(text,jsonb)',
+    'record_release(text,text,text,text,bigint,bigint,text,text,jsonb,text,jsonb,jsonb)',
+    'release_history(text,integer)',
+    'record_rollback(text,text,bigint,text,text)',
+    'record_release_failure(text,text,bigint,text,text,text)'
   ],
-  'service_role can execute only the check helpers, submit_request, the purges and the photo confirmation, the transitions, the catalog-update functions and the Worker''s form lookup'
+  'service_role can execute only the check helpers, submit_request, the purges and the photo confirmation, the transitions, the catalog-update and release functions and the Worker''s form lookup'
 );
 
 -- security definer functions in public are RPC endpoints with the owner's rights: exactly these.
@@ -157,11 +163,17 @@ select set_eq(
     'release_catalog_update_claim(uuid)',
     'fail_catalog_update_claim(uuid)',
     'catalog_update_begin(text,text,bigint)',
-    'catalog_update_finish(text,bigint,text,text,bigint,jsonb)',
+    'catalog_update_finish(text,bigint,text,text,bigint,jsonb,text)',
     'catalog_update_fail(text,bigint)',
     'catalog_update_alerts(integer)',
     'form_site(text,text)',
-    'purge_test_requests()'
+    'purge_test_requests()',
+    'release_read(text)',
+    'release_hostname_conflicts(text,jsonb)',
+    'record_release(text,text,text,text,bigint,bigint,text,text,jsonb,text,jsonb,jsonb)',
+    'release_history(text,integer)',
+    'record_rollback(text,text,bigint,text,text)',
+    'record_release_failure(text,text,bigint,text,text,text)'
   ],
   'the security definer functions in public are exactly the reviewed RPCs'
 );

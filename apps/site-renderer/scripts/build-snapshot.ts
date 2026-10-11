@@ -22,7 +22,7 @@ import { sectionRegistry } from "@alahillah/sections/definitions";
 import { z } from "zod";
 
 /**
- * The catalog file, format 1 (written by apps/router/scripts/catalog-update.ts, P0-05, and by the
+ * The catalog file, format 1 (written by scripts/release/supabase.ts, P0-05, and by the
  * P1-11 workflow). It may come from newer tooling than this commit, so unknown fields are ignored;
  * the detail fields arrived with P1-10 and are optional. A new format number is a deliberate break.
  */

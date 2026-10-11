@@ -87,6 +87,27 @@ describe("loadSite", () => {
     ]);
   });
 
+  it("accepts an optional Turnstile group under domains and reports a malformed one", () => {
+    const dir = join(mkdtempSync(join(tmpdir(), "engine-")), "valid-site");
+    cpSync(site("valid-site"), dir, { recursive: true });
+    const file = join(dir, "site.json");
+    const json = JSON.parse(readFileSync(file, "utf8")) as { domains: Record<string, unknown> };
+    const withGroup = (turnstileGroup: string) =>
+      writeFileSync(
+        file,
+        JSON.stringify({ ...json, domains: { ...json.domains, turnstileGroup } }),
+      );
+
+    withGroup("prod_01");
+    expect(loadSite(dir, { sectionRegistry: structureOnly }).site.domains.turnstileGroup).toBe(
+      "prod_01",
+    );
+    withGroup("Prod-01");
+    expect(problemsOf(() => loadSite(dir, { sectionRegistry: structureOnly }))).toEqual([
+      "site.json: domains.turnstileGroup: lower-case letters and digits, groups joined by _",
+    ]);
+  });
+
   it("refuses page ids that could leave the pages folder, before reading anything", () => {
     const dir = join(mkdtempSync(join(tmpdir(), "engine-")), "escape");
     cpSync(site("valid-site"), dir, { recursive: true });

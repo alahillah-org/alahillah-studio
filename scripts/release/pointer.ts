@@ -2,13 +2,17 @@
 // (P0-03 spike; P1-11 reuses it for publish and rollback). Runs in CI only: laptops hold no
 // write token (docs/runbooks/environments.md).
 //
-//   node apps/router/scripts/pointer.ts get --host <hostname>
-//   node apps/router/scripts/pointer.ts set --host <hostname> --slug <slug> --release <id> \
+//   node scripts/release/pointer.ts get --host <hostname>
+//   node scripts/release/pointer.ts set --host <hostname> --slug <slug> --release <id> \
 //        --mode demo|live [--default-locale en|ar] [--note=<text>] \
 //        [--expires-at <ISO date>] [--password-from-env]          (demos only, P0-04)
-//        [--allow-unconfirmed]
-//   node apps/router/scripts/pointer.ts redirect --host <non-canonical> --to <canonical host> \
-//        [--allow-unconfirmed]
+//        [--allow-unconfirmed] [--dry-run]
+//   node scripts/release/pointer.ts redirect --host <non-canonical> --to <canonical host> \
+//        [--slug <site>] [--allow-unconfirmed]
+//
+// A hostname that serves another site is never switched (or redirected) unless `--take-over` is
+// given; the release workflows never pass it. `redirect --slug` also requires the target host to
+// serve that site.
 //
 // A demo's expiry and password are kept when `set` runs without them (a new release or a
 // rollback); `--expires-at` or `--password-from-env` replace one of them, `--drop-gate` removes
@@ -17,6 +21,10 @@
 //
 // `--password-from-env` reads the demo password from DEMO_PASSWORD (never from the command line,
 // which would leave it in shell history and CI logs) and stores only its PBKDF2 hash.
+//
+// A demo pointer with an expiry is also stored with a KV expiration 30 days after it, so KV
+// cleans up old demo hosts by itself (the router already answers 410 from `expiresAt`). With
+// `--dry-run` nothing is sent: the write is printed (password hash redacted) instead.
 //
 // Pass the note as `--note=<text>`: a value that starts with "-" is otherwise read as an option.
 //
@@ -28,8 +36,8 @@
 // Environment: CLOUDFLARE_API_TOKEN (Workers KV Storage Edit), CLOUDFLARE_ACCOUNT_ID,
 // KV_NAMESPACE_ID. Prints one JSON line.
 import { parseArgs } from "node:util";
-import { hashPassword } from "../src/demo.ts";
-import { HOSTNAME, parsePointer, parseRoute, routeKey, type Route } from "../src/route.ts";
+import { hashPassword } from "@alahillah/router/demo";
+import { HOSTNAME, parsePointer, parseRoute, routeKey, type Route } from "@alahillah/router/route";
 
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -80,6 +88,13 @@ type SwitchContext = {
    * the release workflows rewrite the whole pointer and must never make a private demo public.
    */
   dropGate?: boolean;
+  /**
+   * Allow switching a hostname that currently serves ANOTHER site (security review M1). Never set
+   * by the release workflows: a site.json naming another company's domain must stop the run.
+   */
+  takeOver?: boolean;
+  /** For redirects: the site the redirect belongs to; its target must serve this slug. */
+  slug?: string;
   /** Return `confirmed: false` instead of failing when the read-back never matches. */
   allowUnconfirmed?: boolean;
 };
@@ -145,12 +160,48 @@ export async function setPointer(
     throw new Error(`Refusing to write an invalid pointer: ${redactPointer(requested)}`);
   }
   const previous = await getPointer(target, host);
-  const next = context.dropGate ? route : keepGate(route, previous);
+  const owner = siteSlugOf(previous);
+  if (owner !== null && owner !== route.slug && !context.takeOver) {
+    throw new Error(`${host} serves site ${owner}; refusing to switch it to ${route.slug}`);
+  }
+  // Another site's demo gate is never carried over (only with --take-over can that happen).
+  const next = context.dropGate || owner !== route.slug ? route : keepGate(route, previous);
   const value = serializeRoute(next);
   const valid = parseRoute(JSON.parse(value));
   if (!valid) throw new Error(`Refusing to write an invalid pointer: ${redactPointer(value)}`);
-  const { wroteAt, confirmed } = await writeAndReadBack(target, host, value, previous, context);
+  const { wroteAt, confirmed } = await writeAndReadBack(
+    target,
+    host,
+    value,
+    previous,
+    context,
+    kvExpiration(valid),
+  );
   return { host, previous, previousRelease: releaseOf(previous), next: valid, wroteAt, confirmed };
+}
+
+/**
+ * How long KV keeps a demo pointer (P0-04, P0-05): the router answers an expired demo with 410
+ * from `expiresAt`; KV deletes the key 30 days later so old demo hosts don't pile up. Live
+ * pointers and redirects never expire. Seconds since the epoch, as the KV API expects.
+ */
+export const DEMO_KV_GRACE_MS = 30 * 24 * 60 * 60 * 1000;
+
+export function kvExpiration(route: Route): number | undefined {
+  const expiresAt = route.demo?.expiresAt;
+  if (route.mode !== "demo" || expiresAt === undefined) return undefined;
+  return Math.floor((expiresAt + DEMO_KV_GRACE_MS) / 1000);
+}
+
+/** The site a stored pointer serves, or null (missing, a redirect, or not a valid pointer). */
+export function siteSlugOf(stored: string | null): string | null {
+  if (stored === null) return null;
+  try {
+    const pointer = parsePointer(JSON.parse(stored));
+    return pointer?.kind === "site" ? pointer.route.slug : null;
+  } catch (_notJson) {
+    return null;
+  }
 }
 
 /** "site", "redirect", or null when the stored value is missing or not a valid pointer. */
@@ -184,10 +235,32 @@ export async function setRedirect(
     throw new Error(`Refusing to write an invalid redirect: ${value}`);
   }
   // Only ever redirect to a host that serves a site: no chains, no loops (apex ⇄ www).
-  if (pointerKind(await getPointer(target, to)) !== "site") {
+  // The canonical host may have been switched seconds ago by the same run: REST reads can lag
+  // writes by up to about a minute (P0-05), so wait for it like the read-back does (review #11).
+  const sleep = context.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  let destination = await getPointer(target, to);
+  for (const pause of READ_BACK_PAUSES_MS) {
+    if (
+      pointerKind(destination) === "site" &&
+      (context.slug === undefined || siteSlugOf(destination) === context.slug)
+    )
+      break;
+    await sleep(pause);
+    destination = await getPointer(target, to);
+  }
+  if (pointerKind(destination) !== "site") {
     throw new Error(`${to} must already serve a site (its pointer is missing or a redirect)`);
   }
   const previous = await getPointer(target, host);
+  if (context.slug !== undefined) {
+    if (siteSlugOf(destination) !== context.slug) {
+      throw new Error(`${to} does not serve site ${context.slug}`);
+    }
+    const owner = siteSlugOf(previous);
+    if (owner !== null && owner !== context.slug && !context.takeOver) {
+      throw new Error(`${host} serves site ${owner}; refusing to redirect it for ${context.slug}`);
+    }
+  }
   const { wroteAt, confirmed } = await writeAndReadBack(target, host, value, previous, context);
   return { host, previous, redirect: to, wroteAt, confirmed };
 }
@@ -198,6 +271,7 @@ async function writeAndReadBack(
   value: string,
   previous: string | null,
   context: SwitchContext,
+  expiration?: number,
 ): Promise<{ wroteAt: number; confirmed: boolean }> {
   const key = routeKey(assertHostname(host));
 
@@ -214,7 +288,13 @@ async function writeAndReadBack(
   );
   const now = context.now ?? Date.now;
   const sleep = context.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
-  const res = await target.fetch(valueUrl(target, key), {
+  // `expiration` (epoch seconds) goes in the query string, beside the multipart value and
+  // metadata (Cloudflare KV "Write key-value pair with metadata").
+  const url =
+    expiration === undefined
+      ? valueUrl(target, key)
+      : `${valueUrl(target, key)}?expiration=${expiration}`;
+  const res = await target.fetch(url, {
     method: "PUT",
     headers: { Authorization: `Bearer ${target.token}` },
     body,
@@ -249,6 +329,35 @@ export function redactPointer(stored: string | null): string | null {
   return JSON.stringify({ ...value, passwordHash: "set" });
 }
 
+/**
+ * A KV namespace that exists only in memory (--dry-run): reads start empty, writes are logged
+ * (password hashes redacted) and read back, so `set` and `redirect` run their whole path.
+ */
+export function dryRunKv(log: (line: string) => void): KvTarget {
+  const store = new Map<string, string>();
+  const fetchFn: Fetch = async (input, init) => {
+    const url = new URL(input);
+    const key = decodeURIComponent(url.pathname.split("/values/")[1] ?? "");
+    if (init?.method === "PUT") {
+      const value = String((init.body as FormData).get("value"));
+      store.set(key, value);
+      log(
+        JSON.stringify({
+          dryRun: true,
+          kv: "put",
+          key,
+          value: JSON.parse(redactPointer(value) ?? "null") as unknown,
+          expiration: url.searchParams.get("expiration"),
+        }),
+      );
+      return new Response(JSON.stringify({ success: true }), { status: 200 });
+    }
+    const value = store.get(key);
+    return value === undefined ? new Response("", { status: 404 }) : new Response(value);
+  };
+  return { fetch: fetchFn, token: "dry-run", accountId: "dry-run", namespaceId: "dry-run" };
+}
+
 function env(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is not set`);
@@ -269,16 +378,20 @@ async function main(argv: string[]) {
       "expires-at": { type: "string" },
       "password-from-env": { type: "boolean", default: false },
       "drop-gate": { type: "boolean", default: false },
+      "take-over": { type: "boolean", default: false },
       "allow-unconfirmed": { type: "boolean", default: false },
+      "dry-run": { type: "boolean", default: false },
       to: { type: "string" },
     },
   });
-  const target: KvTarget = {
-    fetch,
-    token: env("CLOUDFLARE_API_TOKEN"),
-    accountId: env("CLOUDFLARE_ACCOUNT_ID"),
-    namespaceId: env("KV_NAMESPACE_ID"),
-  };
+  const target: KvTarget = values["dry-run"]
+    ? dryRunKv((line) => console.error(line))
+    : {
+        fetch,
+        token: env("CLOUDFLARE_API_TOKEN"),
+        accountId: env("CLOUDFLARE_ACCOUNT_ID"),
+        namespaceId: env("KV_NAMESPACE_ID"),
+      };
   const host = values.host ?? "";
   if (positionals[0] === "get") {
     console.log(JSON.stringify({ host, value: redactPointer(await getPointer(target, host)) }));
@@ -289,6 +402,8 @@ async function main(argv: string[]) {
     actor: process.env.GITHUB_ACTOR ?? "unknown",
     run: process.env.GITHUB_RUN_ID ?? "local",
     dropGate: values["drop-gate"],
+    takeOver: values["take-over"],
+    ...(values.slug === undefined ? {} : { slug: values.slug }),
     allowUnconfirmed: values["allow-unconfirmed"],
   };
   if (positionals[0] === "set") {

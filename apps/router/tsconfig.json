@@ -3,7 +3,7 @@
   "compilerOptions": {
     "lib": ["ES2023"],
     "types": [],
-    // route.ts is also imported by Node scripts (pointer.ts), which need explicit extensions.
+    // route.ts is also imported by Node scripts (scripts/release), which need explicit extensions.
     "allowImportingTsExtensions": true
   },
   "include": ["src", "worker-configuration.d.ts"]

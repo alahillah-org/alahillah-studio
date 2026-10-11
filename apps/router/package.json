@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "description": "Cloudflare Worker: maps hostname to the live release (KV) and serves static files from R2.",
+  "exports": {
+    "./route": "./src/route.ts",
+    "./demo": "./src/demo.ts",
+    "./domains": "./scripts/domains.ts"
+  },
   "scripts": {
     "dev": "wrangler dev --env dev",
     "types": "wrangler types --env dev",

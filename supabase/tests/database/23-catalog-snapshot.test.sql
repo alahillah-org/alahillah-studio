@@ -1,5 +1,5 @@
 -- catalog_update_begin (P0-05) after P1-04: catalog builds leave out hidden and removed services,
--- and the result keeps the P0-05 shape that the catalog-update tooling validates strictly.
+-- and the result is catalog format 1 (since P1-11 the full file: texts, photo, category, featured).
 begin;
 \ir _helpers.psql
 
@@ -26,8 +26,9 @@ select is(
   'the build reads only visible, not removed services, in sort order'
 );
 select ok(
-  (select bool_and(s - array['id', 'name', 'sort'] = '{}'::jsonb) from jsonb_array_elements(:'begun'::jsonb -> 'services') as t(s)),
-  'each service still carries exactly id, name and sort (the P0-05 catalog format)'
+  (select bool_and(s - array['id', 'name', 'description', 'priceLabel', 'photo', 'category', 'featured', 'sort'] = '{}'::jsonb)
+   from jsonb_array_elements(:'begun'::jsonb -> 'services') as t(s)),
+  'each service carries only the fields of catalog format 1 (P1-11: the full catalog file)'
 );
 
 select * from finish();

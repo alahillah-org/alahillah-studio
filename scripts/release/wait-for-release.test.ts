@@ -92,3 +92,34 @@ describe("waitForRelease", () => {
     expect(() => positive("--timeout", value)).toThrow(/--timeout must be a positive number/);
   });
 });
+
+describe("password-protected demos (--header-only)", () => {
+  const gate = (release: string) =>
+    new Response("<form>password</form>", { status: 200, headers: { "X-Release": release } });
+
+  it("accepts the router's X-Release on the password form", async () => {
+    const s = scripted([() => gate("r1"), () => gate("r2")]);
+    const result = await waitForRelease({
+      ...s,
+      url: "https://a.test/en/",
+      release: "r2",
+      timeoutMs: 60_000,
+      intervalMs: 1000,
+      headerOnly: true,
+    });
+    expect(result.attempts).toBe(2);
+  });
+
+  it("without it, a password form never counts as the release", async () => {
+    const s = scripted([() => gate("r2")]);
+    await expect(
+      waitForRelease({
+        ...s,
+        url: "https://a.test/en/",
+        release: "r2",
+        timeoutMs: 3_000,
+        intervalMs: 1000,
+      }),
+    ).rejects.toThrow("not served");
+  });
+});

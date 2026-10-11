@@ -2,6 +2,7 @@
 // are tested without touching R2: refuse a used prefix, refuse a mismatched upload, write the
 // completion marker only with If-None-Match: *, and refuse symbolic links.
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   chmodSync,
   existsSync,
@@ -70,11 +71,12 @@ function upload(env: Record<string, string> = {}) {
       MARKER_COPY: join(root, "marker.json"),
       STUB_OUT: join(root, "out"),
       GITHUB_OUTPUT: "",
+      RELEASE_KIND: "demo",
       ...env,
     },
   });
   const log = existsSync(join(root, "aws.log")) ? readFileSync(join(root, "aws.log"), "utf8") : "";
-  return { status: result.status, stderr: result.stderr, log };
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr, log };
 }
 
 beforeEach(() => {
@@ -106,8 +108,34 @@ describe("upload-release.sh", () => {
       release: "r1",
       defaultLocale: "ar",
       note: "first release",
+      kind: "demo",
       files: 2,
     });
+    expect(marker.manifest).toEqual([
+      {
+        path: "_next/static/chunks/__next.$d$locale.txt",
+        size: 9,
+        sha256: createHash("sha256").update("1:payload").digest("hex"),
+      },
+      {
+        path: "en/index.html",
+        size: 15,
+        sha256: createHash("sha256").update("<html>en</html>").digest("hex"),
+      },
+    ]);
+  });
+
+  it("prints the marker in a dry run without any aws call or credential", () => {
+    const { status, stdout, log } = upload({
+      DRY_RUN: "1",
+      AWS_ACCESS_KEY_ID: "",
+      AWS_SECRET_ACCESS_KEY: "",
+      RELEASE_KIND: "production",
+    });
+    expect(status).toBe(0);
+    expect(log).toBe("");
+    expect(stdout).toContain("Dry run: would upload 2 files");
+    expect(stdout).toContain('"kind": "production"');
   });
 
   it("refuses a release prefix that already has objects, before uploading anything", () => {
@@ -139,13 +167,13 @@ describe("upload-release.sh", () => {
     expect(log).toBe("");
   });
 
-  it.each([["an unknown default locale", { DEFAULT_LOCALE: "fr" }, "invalid default locale"]])(
-    "refuses %s",
-    (_label, env, message) => {
-      const { status, stderr, log } = upload(env);
-      expect(status).toBe(1);
-      expect(stderr).toContain(message);
-      expect(log).toBe("");
-    },
-  );
+  it.each([
+    ["an unknown default locale", { DEFAULT_LOCALE: "fr" }, "invalid default locale"],
+    ["an unknown release kind", { RELEASE_KIND: "live" }, "invalid release kind"],
+  ])("refuses %s", (_label, env, message) => {
+    const { status, stderr, log } = upload(env);
+    expect(status).toBe(1);
+    expect(stderr).toContain(message);
+    expect(log).toBe("");
+  });
 });

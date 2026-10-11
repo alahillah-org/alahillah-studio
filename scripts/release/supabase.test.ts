@@ -2,15 +2,25 @@ import { describe, expect, it } from "vitest";
 import {
   begin,
   computeMetrics,
+  dryRunTarget,
   fail,
+  failure,
   finish,
+  history,
+  hostnameConflicts,
   parseRunId,
+  read,
+  record,
+  rollback,
+  rollbackTarget,
   rpc,
   supabaseTarget,
   validateInputs,
+  validateNote,
   type BeginResult,
+  type RecordArgs,
   type SupabaseTarget,
-} from "./catalog-update.ts";
+} from "./supabase.ts";
 
 const SHA = "0123456789abcdef0123456789abcdef01234567";
 const KEY = "sb_secret_dummy";
@@ -49,9 +59,12 @@ const started: BeginResult = {
     {
       id: "22222222-2222-4222-8222-222222222222",
       name: { en: "Haircut", ar: "قص الشعر" },
+      category: null,
+      featured: false,
       sort: 1,
     },
   ],
+  photos: [],
 };
 
 describe("validateInputs (workflow dispatch inputs)", () => {
@@ -272,6 +285,7 @@ describe("finish and fail", () => {
       commit: SHA,
       runId: 42,
       release: "20261002T080300Z-0123456-42-1",
+      actor: "alahillah-catalog-dispatch[bot]",
       started,
       timings: { jobStartedAt: 1_000, kvWrittenAt: 61_000, servedSeconds: { en: 1, ar: 1 } },
     });
@@ -283,6 +297,7 @@ describe("finish and fail", () => {
       p_release_id: "20261002T080300Z-0123456-42-1",
       p_commit_sha: SHA,
       p_catalog_version: 7,
+      p_actor: "alahillah-catalog-dispatch[bot]",
     });
     expect(body.p_metrics).toEqual(result.metrics);
   });
@@ -295,6 +310,7 @@ describe("finish and fail", () => {
         commit: SHA,
         runId: 42,
         release: "../escape",
+        actor: "alahillah",
         started,
         timings: { jobStartedAt: 1_000, kvWrittenAt: 61_000, servedSeconds: { en: 1, ar: 1 } },
       }),
@@ -306,5 +322,232 @@ describe("finish and fail", () => {
     const { calls, target: t } = target([{ status: 200, body: false }]);
     await expect(fail(t, "p0-05-test", 42)).resolves.toBe(false);
     expect(JSON.parse(String(calls[0]?.init.body))).toEqual({ p_slug: "p0-05-test", p_run_id: 42 });
+  });
+});
+
+const RELEASE_A = "20261011T080000Z-0123456-100-1";
+const RELEASE_B = "20261012T080000Z-0123456-101-1";
+const RELEASE_C = "20261013T080000Z-0123456-102-1";
+
+describe("read (demo and publish builds)", () => {
+  const answer = {
+    siteId: "11111111-1111-4111-8111-111111111111",
+    slug: "p0-05-test",
+    companyId: "44444444-4444-4444-8444-444444444444",
+    catalogVersion: 3,
+    mode: "demo",
+    liveReleaseId: null,
+    liveCommitSha: null,
+    hostnames: [],
+    services: [
+      {
+        id: "22222222-2222-4222-8222-222222222222",
+        name: { en: "Haircut", ar: "قص الشعر" },
+        description: { en: "Wash, cut and style." },
+        photo: {
+          id: "33333333-3333-4333-8333-333333333333",
+          alt: null,
+          focal: { x: 0.25, y: 0.75 },
+        },
+        category: null,
+        featured: true,
+        sort: 1,
+      },
+    ],
+    photos: [
+      {
+        id: "33333333-3333-4333-8333-333333333333",
+        storagePath:
+          "companies/44444444-4444-4444-8444-444444444444/33333333-3333-4333-8333-333333333333.jpg",
+        sha256: null,
+      },
+    ],
+  };
+
+  it("returns the full catalog with photo paths", async () => {
+    const { calls, target: t } = target([{ status: 200, body: answer }]);
+    await expect(read(t, "p0-05-test")).resolves.toEqual(answer);
+    expect(calls[0]?.url).toBe(`${URL_OK}/rest/v1/rpc/release_read`);
+  });
+
+  it("refuses a photo path outside the company folders", async () => {
+    const bad = {
+      ...answer,
+      photos: [{ ...answer.photos[0], storagePath: "../../etc/passwd" }],
+    };
+    const { target: t } = target([{ status: 200, body: bad }]);
+    await expect(read(t, "p0-05-test")).rejects.toThrow(/photo path/);
+  });
+
+  it("refuses an answer for another site", async () => {
+    const { target: t } = target([{ status: 200, body: { ...answer, slug: "other" } }]);
+    await expect(read(t, "p0-05-test")).rejects.toThrow("release_read returned another site");
+  });
+});
+
+describe("record", () => {
+  const base: RecordArgs = {
+    site: "p0-05-test",
+    release: RELEASE_A,
+    kind: "production",
+    commit: SHA,
+    catalogVersion: 3,
+    runId: 100,
+    actor: "alahillah",
+    engineVersion: "0123456",
+    sections: ["Hero@1", "ServicesGrid@1"],
+    note: "Approved by the customer",
+    settings: { hostnames: ["live-p0-05-test.a-hillah.com"], modules: {}, turnstileGroup: null },
+  };
+  const answer = {
+    release: RELEASE_A,
+    kind: "production",
+    publishNumber: 4,
+    previousRelease: null,
+    stillPending: false,
+  };
+
+  it("sends the release, approval note, actor, manifest and site settings", async () => {
+    const { calls, target: t } = target([{ status: 200, body: answer }]);
+    await expect(record(t, base)).resolves.toEqual(answer);
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({
+      p_slug: "p0-05-test",
+      p_release_id: RELEASE_A,
+      p_kind: "production",
+      p_commit_sha: SHA,
+      p_catalog_version: 3,
+      p_run_id: 100,
+      p_actor: "alahillah",
+      p_engine_version: "0123456",
+      p_component_manifest: ["Hero@1", "ServicesGrid@1"],
+      p_note: "Approved by the customer",
+      p_site: base.settings,
+    });
+  });
+
+  it("refuses a production release without a note or settings, before calling the database", async () => {
+    const { calls, target: t } = target([]);
+    await expect(record(t, { ...base, note: null })).rejects.toThrow("approval note");
+    await expect(record(t, { ...base, settings: null })).rejects.toThrow("site settings");
+    await expect(record(t, { ...base, kind: "demo" })).rejects.toThrow("production only");
+    await expect(record(t, { ...base, actor: "not a login" })).rejects.toThrow("invalid actor");
+    expect(calls).toHaveLength(0);
+  });
+});
+
+describe("rollbackTarget", () => {
+  const row = (release_id: string, is_live: boolean) => ({
+    release_id,
+    kind: "production" as const,
+    commit_sha: SHA,
+    catalog_version: 1,
+    publish_number: 1,
+    is_live,
+    created_at: "2026-10-11T08:00:00Z",
+  });
+  const releases = [row(RELEASE_C, false), row(RELEASE_B, true), row(RELEASE_A, false)];
+
+  it("defaults to the release just before the live one, not the newest", () => {
+    expect(rollbackTarget(releases, null).release_id).toBe(RELEASE_A);
+  });
+
+  it("accepts a named earlier or later release, never the live one or an unknown one", () => {
+    expect(rollbackTarget(releases, RELEASE_C).release_id).toBe(RELEASE_C);
+    expect(() => rollbackTarget(releases, RELEASE_B)).toThrow("already live");
+    expect(() => rollbackTarget(releases, "unknown-1")).toThrow("not a published release");
+  });
+
+  it("refuses when there is nothing to go back to", () => {
+    expect(() => rollbackTarget([row(RELEASE_A, true)], null)).toThrow("no earlier release");
+    expect(() => rollbackTarget([row(RELEASE_A, false)], null)).toThrow("no live release");
+  });
+});
+
+describe("rollback, history and failure", () => {
+  it("records a rollback with the actor and note", async () => {
+    const answer = { release: RELEASE_A, previousRelease: RELEASE_B, commitSha: SHA };
+    const { calls, target: t } = target([{ status: 200, body: answer }]);
+    await expect(
+      rollback(t, {
+        site: "p0-05-test",
+        release: RELEASE_A,
+        runId: 7,
+        actor: "alahillah",
+        note: "menu broke",
+      }),
+    ).resolves.toEqual(answer);
+    expect(JSON.parse(String(calls[0]?.init.body))).toMatchObject({
+      p_release_id: RELEASE_A,
+      p_actor: "alahillah",
+      p_note: "menu broke",
+    });
+  });
+
+  it("reads the history with a fixed limit (the 100 newest)", async () => {
+    const { calls, target: t } = target([{ status: 200, body: [] }]);
+    await expect(history(t, "p0-05-test")).resolves.toEqual([]);
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({ p_slug: "p0-05-test", p_limit: 100 });
+  });
+
+  it("logs a failure, naming the release only when there is one", async () => {
+    const { calls, target: t } = target([{ status: 200, body: true }]);
+    await expect(
+      failure(t, {
+        site: "p0-05-test",
+        kind: "publish",
+        runId: 9,
+        actor: "alahillah",
+        release: null,
+      }),
+    ).resolves.toBe(true);
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({
+      p_slug: "p0-05-test",
+      p_kind: "publish",
+      p_run_id: 9,
+      p_actor: "alahillah",
+      p_release_id: null,
+    });
+  });
+});
+
+describe("validateNote", () => {
+  it("trims and requires a note when asked", () => {
+    expect(validateNote("  Approved  ", true)).toBe("Approved");
+    expect(validateNote("   ", false)).toBeNull();
+    expect(() => validateNote(undefined, true)).toThrow("a note is required");
+  });
+
+  it("refuses control characters and very long notes, keeping newlines", () => {
+    expect(validateNote("line one\nline two", true)).toBe("line one\nline two");
+    expect(() => validateNote("bad\u0007bell", true)).toThrow("control characters");
+    expect(() => validateNote("x".repeat(1001), true)).toThrow("longer than 1000");
+  });
+});
+
+describe("dryRunTarget", () => {
+  it("sends nothing and logs the call it would make", async () => {
+    const lines: string[] = [];
+    const t = dryRunTarget({ record_release_failure: true }, (line) => lines.push(line));
+    await expect(
+      failure(t, { site: "p0-05-test", kind: "demo", runId: 1, actor: "alahillah", release: null }),
+    ).resolves.toBe(true);
+    expect(JSON.parse(lines[0] ?? "{}")).toMatchObject({
+      dryRun: true,
+      rpc: "record_release_failure",
+      args: { p_slug: "p0-05-test", p_kind: "demo" },
+    });
+  });
+});
+
+describe("hostnameConflicts", () => {
+  it("asks the database which planned hosts another site owns", async () => {
+    const { calls, target: t } = target([{ status: 200, body: ["www.other.ae"] }]);
+    await expect(hostnameConflicts(t, "palm", ["www.palm.ae", "www.other.ae"])).resolves.toEqual([
+      "www.other.ae",
+    ]);
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({
+      p_slug: "palm",
+      p_hostnames: ["www.palm.ae", "www.other.ae"],
+    });
   });
 });

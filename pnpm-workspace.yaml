@@ -1,6 +1,8 @@
 packages:
   - "apps/*"
   - "packages/*"
+  # Release tooling run by the GitHub workflows (P1-11).
+  - "scripts/release"
 
 # Single source of truth for dependency versions.
 # Workspaces reference these with "catalog:". Versions were verified against
