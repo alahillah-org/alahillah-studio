@@ -181,6 +181,29 @@ Still unverified until the first hosted runs:
 - Whether the dev deploy token can create the `*.a-hillah.com/*` route (Workers Routes Edit).
 - The push-event `GITHUB_TOKEN` commenting on a pull request in this private repository (section 4).
 
+## 12. Dev rehearsal: acceptance criteria 1–5 (2026-10-11)
+
+Runbook [publishing.md](../runbooks/publishing.md) section 7 step 4, on `p0-05-test` in the development account (company `6067ce90-…`, `target: dev`).
+
+| #   | Criterion                           | Run                                                                                       | Evidence                                                                                                                                                                                                                                                                                                    |
+| --- | ----------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Demo and PR link                    | [38153732318](https://github.com/alahillah-org/alahillah-studio/actions/runs/38153732318) | `p0-05-test.a-hillah.com` `/en/` and `/ar/`: 200, `X-Robots-Tag: noindex, nofollow`, `<html lang="ar" dir="rtl">`, served 0.74 s after the switch; link comment on #33                                                                                                                                      |
+| 2   | Publish                             | [38157013267](https://github.com/alahillah-org/alahillah-studio/actions/runs/38157013267) | Publish 1 (`20261011T164919Z-f87d44c-…`) on `live-p0-05-test.a-hillah.com`, served in 0.71 s; actor allowlist and required note passed, recorded with note and actor; tag `site/p0-05-test-dev/v1`                                                                                                          |
+| 3   | Rollback, byte for byte             | [38157933535](https://github.com/alahillah-org/alahillah-studio/actions/runs/38157933535) | Publish 2 (`67f03bc`, newer subtitle, [38157672712](https://github.com/alahillah-org/alahillah-studio/actions/runs/38157672712)) rolled back to publish 1: served in 0.57 s (P0-03: 5–18 s), 50 of 50 files match their SHA-256, old subtitle back, live commit moved to `f87d44c`                          |
+| 4   | Catalog update uses the live commit | [38158024257](https://github.com/alahillah-org/alahillah-studio/actions/runs/38158024257) | Built `f87d44c` while `main` (`67f03bc`) had the newer subtitle; the old subtitle is served                                                                                                                                                                                                                 |
+| 5   | Forced failure                      | [38158226624](https://github.com/alahillah-org/alahillah-studio/actions/runs/38158226624) | `RELEASE_FORCE_FAIL=after-upload`: failed before the switch, live release unchanged, `failed` job recorded it, issue #38 opened. The variable was deleted; the next catalog update ([38158498176](https://github.com/alahillah-org/alahillah-studio/actions/runs/38158498176)) succeeded and #38 was closed |
+
+Criterion 6: security-reviewer "Safe to merge" on #32; the runbook was reviewed by Muhammad Basith on 2026-10-11.
+
+Environment approval (criterion 2) is not wired in dev: `environment: production` with required reviewers is added at the launch gate (ADR-0016, runbook section 8). Until then, publish is gated by the actor allowlist and the required approval note.
+
+Bugs the rehearsal found, each fixed with a regression test:
+
+- #34: `apps/site-renderer/public/` doesn't exist in a fresh checkout, so writing `favicon.svg` failed.
+- #35: the demo publish job loaded the target into `$GITHUB_ENV` and read `$PREVIEW_DOMAIN` in the same step, where it is still empty ("unexpected demo host"; it failed closed).
+
+Items from section 11 now settled: the dev token created the `*.a-hillah.com/*` route (the router served every host); the push-event `GITHUB_TOKEN` comments on pull requests; `queue: max` on the matrix job was accepted; a demo pointer with `expiration` and `metadata` was written. Still unverified: Supabase Storage downloads with the `sb_secret_` key (the test site has no photos) and the KV expiry read latency.
+
 ## Sources
 
 GitHub docs (fetched 2026-10-11, no dates shown): `actions/reference/workflows-and-actions/{metadata-syntax,reusing-workflow-configurations,contexts,workflow-syntax,workflow-commands,events-that-trigger-workflows,dependency-caching}`; `actions/reference/{security/secure-use,limits}`; `actions/how-tos/reuse-automations/reuse-workflows`; `actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency`; `actions/how-tos/deploy/configure-and-manage-deployments/manage-environments`; `actions/tutorials/create-actions/create-a-composite-action`; `actions/tutorials/authenticate-with-github_token`; `actions/concepts/security/github_token`; `rest/{issues/comments,commits/commits,git/refs,authentication/permissions-required-for-fine-grained-personal-access-tokens}`; `webhooks/webhook-events-and-payloads#push`; `repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/{about-rulesets,available-rules-for-rulesets}`; `get-started/learning-about-github/githubs-plans`. Changelog: https://github.blog/changelog/2026-05-07-github-actions-concurrency-groups-now-allow-larger-queues. Git: https://git-scm.com/docs/git-check-ref-format.
