@@ -52,7 +52,8 @@ describe("loadSite", () => {
 
   it("loads the repo's own test site", () => {
     const dir = join(import.meta.dirname, "..", "..", "..", "sites", "p0-05-test");
-    expect(loadSite(dir, { sectionRegistry: structureOnly }).site.status).toBe("draft");
+    // Its status moves with the dev release rehearsal (runbook publishing.md section 7).
+    expect(loadSite(dir, { sectionRegistry: structureOnly }).site.slug).toBe("p0-05-test");
   });
 
   it("rejects an invalid site with one readable line per problem, prefixed by file and path", () => {

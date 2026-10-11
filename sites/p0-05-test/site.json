@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "slug": "p0-05-test",
-  "companyId": null,
-  "status": "draft",
+  "companyId": "6067ce90-0890-4dc2-a084-7e143e128291",
+  "status": "approved",
   "provenance": { "template": null, "commit": null },
   "profile": {
     "name": { "en": "Palm Grooming", "ar": "بالم للعناية" }
