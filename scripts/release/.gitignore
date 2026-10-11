@@ -1,0 +1,4 @@
+# Local runs of the screenshot check (CI keeps these as artifacts).
+shots/
+screenshot-results/
+screenshot-report/

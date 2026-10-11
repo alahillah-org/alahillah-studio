@@ -1,0 +1,322 @@
+name: demo
+
+# Builds a demo release of every site a branch push changed and serves it at
+# <slug>.<preview domain> with an expiry (plan §12, §18.1, §19.3; P1-11). Development account and
+# dev Supabase project only (ADR-0012): branch workflows never hold a production credential.
+#
+# Jobs, so that no secret reaches a runner that runs build code (P0-03 security review M2):
+#   sites    which sites changed (no secret)
+#   prepare  catalog, photos and image cache (trusted release tooling + dev secrets)
+#   build    snapshot, images, export, screenshots (no secret, no token)
+#   publish  upload, switch, check what is served, record, comment on the pull request
+# Runbook: docs/runbooks/publishing.md.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["sites/**"]
+
+permissions: {}
+
+# bash -eo pipefail: a failing `node … | tee …` must fail its step.
+defaults:
+  run:
+    shell: bash
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  TURBO_TELEMETRY_DISABLED: "1"
+  # Days a demo link works (plan §19.3); the router answers 410 after it.
+  DEMO_DAYS: "14"
+
+jobs:
+  sites:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      sites: ${{ steps.changed.outputs.sites }}
+      any: ${{ steps.changed.outputs.any }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Against main, not the push's `before`: right for a branch's first push, force pushes and
+      # rebases alike (research note P1-11 section 2).
+      - name: Find the changed sites
+        id: changed
+        run: |
+          git diff --name-only -z origin/main...HEAD -- sites/ |
+            node scripts/release/changed-sites.ts >"$RUNNER_TEMP/sites.json"
+          echo "sites=$(cat "$RUNNER_TEMP/sites.json")" >> "$GITHUB_OUTPUT"
+          echo "any=$(jq -r 'length > 0' "$RUNNER_TEMP/sites.json")" >> "$GITHUB_OUTPUT"
+          echo "Changed sites: $(cat "$RUNNER_TEMP/sites.json")"
+
+  prepare:
+    needs: sites
+    if: needs.sites.outputs.any == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        site: ${{ fromJSON(needs.sites.outputs.sites) }}
+    env:
+      SITE: ${{ matrix.site }}
+    steps:
+      # `runner` is not available in a job's env, so the folders are set here.
+      - name: Folders
+        run: |
+          echo "IN=$RUNNER_TEMP/inputs" >> "$GITHUB_ENV"
+          echo "OUT=$RUNNER_TEMP/release" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Plan the release (host, forms) and name it
+        env:
+          # Off until docs/runbooks/workers.md section 3.1 step 0 is recorded.
+          DEMO_FORMS_ENABLED: ${{ vars.DEMO_FORMS_ENABLED }}
+          JOB_INDEX: ${{ strategy.job-index }}
+        run: |
+          mkdir -p "$IN"
+          node scripts/release/targets.ts dev >> "$GITHUB_ENV"
+          node scripts/release/plan.ts --site-dir "sites/$SITE" --kind demo --target dev --out "$IN/plan.json"
+          # The matrix index keeps two sites of one run apart (release ids are one table's key).
+          node scripts/release/release-id.ts "$GITHUB_SHA" "$JOB_INDEX" >"$IN/release.txt"
+          echo "$GITHUB_SHA" >"$IN/commit.txt"
+      - name: Read the catalog (dev project)
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_DEV_SECRET_KEY }}
+        run: |
+          node scripts/release/supabase.ts read --site "$SITE" --out "$IN/catalog.json" \
+            --expect-company "$(jq -r .companyId "sites/$SITE/site.json")"
+      - name: Download the photos
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_DEV_SECRET_KEY }}
+        run: |
+          node scripts/release/photos.ts --site-dir "sites/$SITE" --catalog "$IN/catalog.json" \
+            --out-dir "$IN/photos" --hashes "$IN/photo-hashes.txt"
+      - name: Pull the image cache
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_DEV_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_DEV_SECRET_ACCESS_KEY }}
+        run: bash scripts/release/image-cache.sh pull "$IN/image-cache" "$IN/photo-hashes.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: inputs-${{ matrix.site }}
+          path: ${{ runner.temp }}/inputs
+          retention-days: 1
+          if-no-files-found: error
+
+  build:
+    needs: [sites, prepare]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        site: ${{ fromJSON(needs.sites.outputs.sites) }}
+    env:
+      SITE: ${{ matrix.site }}
+    steps:
+      # `runner` is not available in a job's env, so the folders are set here.
+      - name: Folders
+        run: |
+          echo "IN=$RUNNER_TEMP/inputs" >> "$GITHUB_ENV"
+          echo "OUT=$RUNNER_TEMP/release" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: inputs-${{ matrix.site }}
+          path: ${{ runner.temp }}/inputs
+      - name: Read the release id
+        run: |
+          release=$(cat "$IN/release.txt")
+          [[ $release =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$ ]] || { echo "::error::invalid release id"; exit 1; }
+          echo "RELEASE=$release" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/build-site
+        with:
+          root: .
+          site: ${{ matrix.site }}
+          inputs-dir: ${{ runner.temp }}/inputs
+          release: ${{ env.RELEASE }}
+          commit: ${{ github.sha }}
+          out-dir: ${{ runner.temp }}/release
+      - name: Keep the image cache with the release
+        run: mv "$IN/image-cache" "$OUT/image-cache" 2>/dev/null || mkdir -p "$OUT/image-cache"
+      # The baseline that publish compares against (research note P1-11 section 7).
+      - name: Screenshots (EN and AR, 360 and 1280 px)
+        env:
+          SHOTS_SITE_DIR: ${{ runner.temp }}/release/out
+          SHOTS_MODE: capture
+          SHOTS_DIR: ${{ runner.temp }}/shots
+        run: |
+          pnpm --filter @alahillah/release exec playwright install --with-deps chromium
+          pnpm --filter @alahillah/release screenshots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ matrix.site }}
+          path: ${{ runner.temp }}/release
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-shots-${{ matrix.site }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 14
+          if-no-files-found: error
+
+  # Runs for every site even when its build failed, so the failure is recorded for that site (a
+  # missing artifact fails the job before any upload). One failing site skips no other site's
+  # publish, but a failed `prepare` leg holds back every site's build (matrix needs are joint).
+  publish:
+    needs: [sites, build]
+    if: always() && needs.sites.outputs.any == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        site: ${{ fromJSON(needs.sites.outputs.sites) }}
+    # One group per site across demo, publish, rollback and catalog-update; queued, never dropped.
+    concurrency:
+      group: site-${{ matrix.site }}
+      cancel-in-progress: false
+      queue: max
+    env:
+      SITE: ${{ matrix.site }}
+    steps:
+      # `runner` is not available in a job's env, so the folders are set here.
+      - name: Folders
+        run: |
+          echo "IN=$RUNNER_TEMP/inputs" >> "$GITHUB_ENV"
+          echo "OUT=$RUNNER_TEMP/release" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: inputs-${{ matrix.site }}
+          path: ${{ runner.temp }}/inputs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-${{ matrix.site }}
+          path: ${{ runner.temp }}/release
+      # Jobs of one run can tamper with each other's artifacts: check again what is uploaded.
+      - name: Check the build again (no links, no secrets) and load the plan
+        id: plan
+        run: |
+          node scripts/release/targets.ts dev >> "$GITHUB_ENV"
+          [[ -z $(find "$OUT" -type l -print -quit) ]] || { echo "::error::the build contains symbolic links"; exit 1; }
+          find "$OUT/out" -type f -print0 | xargs -0 node scripts/check-no-secrets.mjs
+          release=$(cat "$IN/release.txt")
+          [[ $release =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$ ]] || { echo "::error::invalid release id"; exit 1; }
+          host=$(jq -r .checkHost "$IN/plan.json")
+          [[ $host == "$SITE.$PREVIEW_DOMAIN" ]] || { echo "::error::unexpected demo host"; exit 1; }
+          locale=$(jq -r .defaultLocale "$IN/plan.json")
+          [[ $locale =~ ^(en|ar)$ ]] || { echo "::error::invalid default locale"; exit 1; }
+          {
+            echo "RELEASE=$release"
+            echo "HOST=$host"
+            echo "DEFAULT_LOCALE=$locale"
+            echo "EXPIRES_AT=$(date -u -d "+$DEMO_DAYS days" +%Y-%m-%dT20:00:00Z)"
+          } >> "$GITHUB_ENV"
+      - name: Upload the release (write-once)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_DEV_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_DEV_SECRET_ACCESS_KEY }}
+          RELEASE_KIND: demo
+        run: |
+          bash scripts/release/upload-release.sh "$OUT/out" "$SITE" "$RELEASE" "demo of $GITHUB_REF_NAME"
+          bash scripts/release/image-cache.sh push "$OUT/image-cache"
+      - name: Switch the demo host
+        id: switch
+        env:
+          # KV write only (P0-03 security review M2), never the Workers deploy token.
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_DEV_KV_TOKEN }}
+        run: |
+          echo "started=true" >> "$GITHUB_OUTPUT"
+          # A demo's password survives a new release (pointer.ts keeps the gate); the expiry moves.
+          node scripts/release/pointer.ts set --host "$HOST" --slug "$SITE" --release "$RELEASE" \
+            --mode demo --default-locale "$DEFAULT_LOCALE" --expires-at "$EXPIRES_AT" \
+            --allow-unconfirmed --note="demo of $GITHUB_REF_NAME" | tee "$RUNNER_TEMP/switch.json"
+          echo "WROTE_AT=$(jq -r .wroteAt "$RUNNER_TEMP/switch.json")" >> "$GITHUB_ENV"
+          # A password-protected demo answers with its password form (X-Release, no page).
+          if [[ -n $(jq -r '.next.passwordHash // empty' "$RUNNER_TEMP/switch.json") ]]; then
+            echo "GATED=--header-only" >> "$GITHUB_ENV"
+          fi
+      # The proof of a switch is what the router serves, not a KV read-back (P0-05).
+      - name: Wait until the router serves the demo
+        run: |
+          node scripts/release/wait-for-release.ts --url "https://$HOST/$DEFAULT_LOCALE/" \
+            --release "$RELEASE" --since "$WROTE_AT" --timeout 180 ${GATED:-} | tee "$RUNNER_TEMP/wait.json"
+      - name: Record the demo release
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_DEV_SECRET_KEY }}
+        run: |
+          node scripts/release/supabase.ts record --site "$SITE" --release "$RELEASE" --kind demo \
+            --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --catalog "$IN/catalog.json" \
+            --snapshot "$OUT/snapshot.json"
+      # The demo is served and recorded by now: a comment that can't be posted is a warning only.
+      - name: Post the demo link on the pull request
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node scripts/release/github.ts demo-comment --site "$SITE" --branch "$GITHUB_REF_NAME" \
+            --url "https://$HOST/" --release "$RELEASE" --expires-at "$EXPIRES_AT" --run-url "$RUN_URL"
+      - name: Record the failure
+        if: failure() || cancelled()
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_DEV_SECRET_KEY }}
+          SWITCH_STARTED: ${{ steps.switch.outputs.started }}
+        run: |
+          [[ $SWITCH_STARTED == true ]] && echo "::error::the switch started but a later step failed: the demo may already serve $RELEASE"
+          # The target may not be loaded yet (an earlier step failed).
+          SUPABASE_URL=$(node scripts/release/targets.ts dev | sed -n 's/^SUPABASE_URL=//p')
+          export SUPABASE_URL
+          node scripts/release/supabase.ts failure --site "$SITE" --kind demo --run-id "$GITHUB_RUN_ID" \
+            ${RELEASE:+--release "$RELEASE"} || echo "::warning::could not record the failure"
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Demo \`$SITE\`"
+            echo
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| Link | https://${HOST:-?}/ |"
+            echo "| Release | \`${RELEASE:-none}\` |"
+            echo "| Expires | ${EXPIRES_AT:-?} |"
+            echo "| Switch → served | $(jq -r '.seconds // "n/a"' "$RUNNER_TEMP/wait.json" 2>/dev/null || echo n/a) s |"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
-# Uploads a site export to R2 as a new, write-once release (P0-03 spike; P1-11 reuses it).
+# Uploads a site export to R2 as a new, write-once release (P0-03 spike; P1-11 release workflows).
 #
 #   upload-release.sh <out-dir> <slug> <release-id> <note>
 #
 # Environment: R2_ACCOUNT_ID, R2_BUCKET, AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY (an R2 token
-# with Object Read & Write on that one bucket); DEFAULT_LOCALE (en|ar, default en) is recorded in
-# the marker so a rollback restores it. Uses the aws-cli preinstalled on GitHub's Ubuntu
-# runners (docs/research/2026-10-01-P0-03-static-release-pipeline.md section 4).
+# with Object Read & Write on that one bucket); RELEASE_KIND (demo|production|catalog_update);
+# DEFAULT_LOCALE (en|ar, default en) is recorded in the marker so a rollback restores it. Uses the
+# aws-cli preinstalled on GitHub's Ubuntu runners (docs/research/2026-10-01-P0-03-*.md section 4).
+# With DRY_RUN=1 nothing is sent: the marker that would be written is printed instead.
+#
+# The marker lists every file with its size and SHA-256 (manifest.ts), so rollback can prove that
+# the router serves the release byte for byte.
 #
 # A release folder is never overwritten:
 #   1. the release id is unique per run and validated (same patterns as the router);
@@ -30,10 +34,14 @@ OUT=$1 SLUG=$2 RELEASE=$3 NOTE=$4
 [[ $RELEASE =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$ ]] || die "invalid release id"
 DEFAULT_LOCALE=${DEFAULT_LOCALE:-en}
 [[ $DEFAULT_LOCALE =~ ^(en|ar)$ ]] || die "invalid default locale"
-: "${R2_ACCOUNT_ID:?}" "${R2_BUCKET:?}" "${AWS_ACCESS_KEY_ID:?}" "${AWS_SECRET_ACCESS_KEY:?}"
+[[ ${RELEASE_KIND:-} =~ ^(demo|production|catalog_update)$ ]] || die "invalid release kind"
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+if [[ ${DRY_RUN:-} != 1 ]]; then
+  : "${R2_ACCOUNT_ID:?}" "${R2_BUCKET:?}" "${AWS_ACCESS_KEY_ID:?}" "${AWS_SECRET_ACCESS_KEY:?}"
+fi
 
 export AWS_DEFAULT_REGION=auto
-export AWS_ENDPOINT_URL_S3="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+export AWS_ENDPOINT_URL_S3="https://${R2_ACCOUNT_ID:-dry-run}.r2.cloudflarestorage.com"
 # R2 supports the newer default checksums, but only send them when an operation requires them.
 export AWS_REQUEST_CHECKSUM_CALCULATION=when_required
 export AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
@@ -49,6 +57,28 @@ list_local() {
     printf '%s\t%s\n' "$file" "$(wc -c <"$file" | tr -d ' ')"
   done) | LC_ALL=C sort
 }
+
+marker_json() {
+  jq -n --arg slug "$SLUG" --arg release "$RELEASE" --arg kind "$RELEASE_KIND" --arg note "$NOTE" \
+    --arg locale "$DEFAULT_LOCALE" --arg sha "${GITHUB_SHA:-local}" --arg run "${GITHUB_RUN_ID:-local}" \
+    --arg actor "${GITHUB_ACTOR:-unknown}" --argjson files "$1" --argjson bytes "$2" \
+    --slurpfile manifest "$WORK/manifest.json" \
+    '{slug: $slug, release: $release, kind: $kind, defaultLocale: $locale, note: $note, sha: $sha,
+      run: $run, actor: $actor, files: $files, bytes: $bytes, manifest: $manifest[0],
+      uploadedAt: (now | todate)}'
+}
+
+# 0. The manifest: path, size and SHA-256 of every file (refuses symbolic links again).
+node "$HERE/manifest.ts" "$OUT" >"$WORK/manifest.json"
+
+if [[ ${DRY_RUN:-} == 1 ]]; then
+  list_local >"$WORK/local.tsv"
+  files=$(wc -l <"$WORK/local.tsv" | tr -d ' ')
+  bytes=$(awk -F'\t' '{ total += $2 } END { print total + 0 }' "$WORK/local.tsv")
+  echo "Dry run: would upload $files files ($bytes bytes) to $PREFIX/ and write $MARKER:"
+  marker_json "$files" "$bytes"
+  exit 0
+fi
 
 # 1. The release prefix must be empty.
 first=$(aws s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix "$PREFIX/" \
@@ -72,11 +102,7 @@ files=$(wc -l <"$WORK/local.tsv" | tr -d ' ')
 bytes=$(awk -F'\t' '{ total += $2 } END { print total + 0 }' "$WORK/local.tsv")
 
 # 4. Completion marker, outside the served prefix (the router never serves dot folders).
-jq -n --arg slug "$SLUG" --arg release "$RELEASE" --arg note "$NOTE" --arg locale "$DEFAULT_LOCALE" \
-  --arg sha "${GITHUB_SHA:-local}" --arg run "${GITHUB_RUN_ID:-local}" \
-  --arg actor "${GITHUB_ACTOR:-unknown}" --argjson files "$files" --argjson bytes "$bytes" \
-  '{slug: $slug, release: $release, defaultLocale: $locale, note: $note, sha: $sha, run: $run, actor: $actor,
-    files: $files, bytes: $bytes, uploadedAt: (now | todate)}' >"$WORK/marker.json"
+marker_json "$files" "$bytes" >"$WORK/marker.json"
 aws s3api put-object --bucket "$R2_BUCKET" --key "$MARKER" --body "$WORK/marker.json" \
   --content-type application/json --if-none-match '*' >/dev/null ||
   die "could not write $MARKER (it may already exist)"

@@ -19,6 +19,10 @@
       "account_id": "488b79677e487128ef355c3e54b2faed",
       "workers_dev": true,
       "preview_urls": false,
+      // Demos and dev live sites: <slug>.a-hillah.com and live-<slug>.a-hillah.com (P1-11; plan
+      // §19.3). Needs the proxied wildcard record *.a-hillah.com (P0-04) and a deploy token with
+      // Workers Routes Edit on the zone. The apex is not matched; keep hosts one level deep.
+      "routes": [{ "pattern": "*.a-hillah.com/*", "zone_id": "e95945e81fcd66e5e5060fd5828598d0" }],
       // Every response of the dev deployment is noindex, whatever mode a pointer claims.
       "vars": { "FORCE_NOINDEX": "true" },
       // Signs demo unlock cookies (P0-04). Set by a person in the dashboard; never in git.

@@ -1,0 +1,25 @@
+{
+  "name": "@alahillah/release",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Release tooling for the demo, publish, rollback and catalog-update workflows (P1-11). Runs in CI only.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "screenshots": "playwright test --config screenshots.config.ts"
+  },
+  "dependencies": {
+    "@alahillah/engine": "workspace:*",
+    "@alahillah/modules": "workspace:*",
+    "@alahillah/router": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@alahillah/config": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

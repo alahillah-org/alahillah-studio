@@ -78,12 +78,10 @@
         "GITHUB_REPOSITORY": "alahillah-org/alahillah-studio",
         "GITHUB_WORKFLOW": "catalog-update.yml",
         "GITHUB_REF": "main",
-        // Off until P1-11's catalog-update workflow: the P0-05 spike workflow only runs on its old
-        // branch, so a dispatch on main would leave sites queued (research note section 6). To turn
-        // it on: client ID Iv23liZp1QV0mVib9wiv (App ID 5166466), installation 167293185
-        // (docs/runbooks/environments.md section 4).
-        "GITHUB_APP_CLIENT_ID": "",
-        "GITHUB_APP_INSTALLATION_ID": "",
+        // On since P1-11: catalog-update.yml on main is the real workflow (dev target). The App's
+        // client ID (App ID 5166466) and installation (docs/runbooks/environments.md section 4).
+        "GITHUB_APP_CLIENT_ID": "Iv23liZp1QV0mVib9wiv",
+        "GITHUB_APP_INSTALLATION_ID": "167293185",
       },
     },
   },

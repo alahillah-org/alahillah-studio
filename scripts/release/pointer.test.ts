@@ -1,14 +1,18 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { hashPassword } from "../src/demo.ts";
-import { parseRoute } from "../src/route.ts";
+import { hashPassword } from "@alahillah/router/demo";
+import { parseRoute } from "@alahillah/router/route";
 import {
+  DEMO_KV_GRACE_MS,
+  dryRunKv,
   getPointer,
+  kvExpiration,
   redactPointer,
   releaseOf,
   setPointer,
   setRedirect,
+  siteSlugOf,
   valueUrl,
   type KvTarget,
 } from "./pointer.ts";
@@ -32,7 +36,8 @@ function fakeKv(
       const method = init?.method ?? "GET";
       const body = init?.body instanceof FormData ? init.body : null;
       calls.push({ url, method, body, auth: new Headers(init?.headers).get("Authorization") });
-      const key = decodeURIComponent(url.split("/values/")[1] ?? "");
+      // The query string (KV `expiration`) is not part of the key.
+      const key = decodeURIComponent(new URL(url).pathname.split("/values/")[1] ?? "");
       if (method === "PUT") {
         if (options.failWrite) return new Response("denied", { status: 403 });
         before = store.get(key);
@@ -396,5 +401,116 @@ describe("review fixes (P0-04)", () => {
     });
     expect(noZone.status).toBe(1);
     expect(noZone.stderr).toContain("--expires-at (an ISO date)");
+  });
+});
+
+describe("KV expiration of demo pointers (P1-11)", () => {
+  const expiresAt = Date.parse("2026-10-25T20:00:00Z");
+
+  it("sends an expiration 30 days after a demo's expiry, in epoch seconds", async () => {
+    const { target, calls } = fakeKv();
+    await setPointer(target, "demo.a-hillah.com", { ...r2, demo: { expiresAt } }, context);
+    const put = calls.find((call) => call.method === "PUT");
+    expect(new URL(put?.url ?? "").searchParams.get("expiration")).toBe(
+      String(Math.floor((expiresAt + DEMO_KV_GRACE_MS) / 1000)),
+    );
+  });
+
+  it("keeps the expiration of a kept gate when a new release is switched in", async () => {
+    const { target, calls } = fakeKv({
+      "host:demo.a-hillah.com": JSON.stringify({
+        ...r2,
+        expiresAt: new Date(expiresAt).toISOString(),
+      }),
+    });
+    await setPointer(target, "demo.a-hillah.com", { ...r2, release: "next-1" }, context);
+    const put = calls.find((call) => call.method === "PUT");
+    expect(new URL(put?.url ?? "").searchParams.get("expiration")).toBe(
+      String(Math.floor((expiresAt + DEMO_KV_GRACE_MS) / 1000)),
+    );
+  });
+
+  it("never expires a live pointer or a demo without an expiry", () => {
+    expect(kvExpiration({ ...r2, mode: "live" })).toBeUndefined();
+    expect(kvExpiration(r2)).toBeUndefined();
+  });
+});
+
+describe("dry run", () => {
+  it("writes nothing, logs the redacted value and reads it back", async () => {
+    const lines: string[] = [];
+    const target = dryRunKv((line) => lines.push(line));
+    const result = await setPointer(target, "demo.a-hillah.com", r2, context);
+    expect(result.confirmed).toBe(true);
+    expect(JSON.parse(lines[0] ?? "{}")).toMatchObject({
+      dryRun: true,
+      kv: "put",
+      key: "host:demo.a-hillah.com",
+      value: { slug: "sample", mode: "demo" },
+    });
+  });
+
+  it("runs from the command line without any credentials", () => {
+    const script = fileURLToPath(new URL("./pointer.ts", import.meta.url));
+    const result = spawnSync(
+      process.execPath,
+      [
+        script,
+        "set",
+        "--dry-run",
+        "--host",
+        "live-sample.a-hillah.com",
+        "--slug",
+        "sample",
+        "--release",
+        "r1",
+        "--mode",
+        "live",
+        "--default-locale",
+        "ar",
+      ],
+      { encoding: "utf8", env: { PATH: process.env.PATH ?? "" } },
+    );
+    expect(result.status).toBe(0);
+    expect(result.stderr).toContain('"dryRun":true');
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      next: { mode: "live", defaultLocale: "ar" },
+    });
+  });
+});
+
+describe("another site's hostname (security review M1)", () => {
+  const other = JSON.stringify({ ...r2, slug: "other-site", expiresAt: "2026-12-01T00:00:00Z" });
+
+  it("never switches a hostname that serves another site, unless --take-over", async () => {
+    const { target, store } = fakeKv({ "host:www.other.ae": other });
+    await expect(
+      setPointer(target, "www.other.ae", { ...r2, mode: "live" }, context),
+    ).rejects.toThrow("www.other.ae serves site other-site; refusing to switch it to sample");
+    expect(store.get("host:www.other.ae")).toBe(other);
+    const taken = await setPointer(target, "www.other.ae", r2, { ...context, takeOver: true });
+    // The other site's demo gate is not carried over to this site.
+    expect(taken.next.demo).toBeUndefined();
+  });
+
+  it("redirects only to a host that serves the same site, and never takes another site's host", async () => {
+    const { target } = fakeKv({
+      "host:www.palm.ae": JSON.stringify({ ...r2, mode: "live" }),
+      "host:www.other.ae": other,
+      "host:palm.ae": other,
+    });
+    await expect(
+      setRedirect(target, "palm.ae", "www.other.ae", { ...context, slug: "sample" }),
+    ).rejects.toThrow("www.other.ae does not serve site sample");
+    await expect(
+      setRedirect(target, "palm.ae", "www.palm.ae", { ...context, slug: "sample" }),
+    ).rejects.toThrow("palm.ae serves site other-site");
+  });
+
+  it("reads which site a stored pointer serves", () => {
+    expect(siteSlugOf(other)).toBe("other-site");
+    expect(siteSlugOf(JSON.stringify({ redirect: "www.palm.ae" }))).toBeNull();
+    expect(siteSlugOf("not json")).toBeNull();
+    expect(siteSlugOf(null)).toBeNull();
   });
 });

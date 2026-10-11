@@ -1,0 +1,182 @@
+name: rollback
+
+# Switches a site back to an earlier release (plan §18.1, §18.2; P1-11). No build: the release's
+# files are still in R2 (write-once), so this is a KV switch, then proof that the router serves
+# that release byte for byte against its completion marker, then a recorded event. The live design
+# commit moves with it, so the next catalog update rebuilds the design that is actually live.
+#
+# Targets as publish.yml: dev until the launch gate; production fails at its first check.
+# Runbook: docs/runbooks/publishing.md.
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Site slug
+        required: true
+        type: string
+      release:
+        description: Release id to go back to (empty = the one before the live release)
+        required: false
+        default: ""
+        type: string
+      note:
+        description: Why (stored with the event)
+        required: true
+        type: string
+      target:
+        description: dev until the launch gate
+        required: true
+        default: dev
+        type: choice
+        options: [dev, production]
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: site-${{ inputs.site }}
+  cancel-in-progress: false
+  queue: max
+
+env:
+  SITE: ${{ inputs.site }}
+  REQUESTED: ${{ inputs.release }}
+  TARGET: ${{ inputs.target }}
+  TURBO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  rollback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # At the launch gate: environment: production (deployment branch main).
+    permissions:
+      contents: read
+    steps:
+      - name: Check the actor, the branch and the inputs
+        env:
+          ACTOR_ID: ${{ github.actor_id }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          NOTE: ${{ inputs.note }}
+        run: |
+          [[ " 270724081 84614604 " == *" $ACTOR_ID "* ]] || { echo "::error::actor $ACTOR_ID may not roll back"; exit 1; }
+          [[ " alahillah MayPhoo-GitHub " == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::this re-run's actor may not roll back"; exit 1; }
+          [[ $GITHUB_REF == refs/heads/main ]] || { echo "::error::rollback runs from main only"; exit 1; }
+          [[ $SITE =~ ^[a-z0-9]+(-[a-z0-9]+)*$ && ${#SITE} -le 63 ]] || { echo "::error::invalid site"; exit 1; }
+          [[ -z $REQUESTED || $REQUESTED =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$ ]] || { echo "::error::invalid release"; exit 1; }
+          [[ -n ${NOTE//[[:space:]]/} ]] || { echo "::error::a note is required"; exit 1; }
+          echo "JOB_STARTED_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Load the target
+        run: node scripts/release/targets.ts "$TARGET" >> "$GITHUB_ENV"
+      # The database is the trusted list of the site's releases and hostnames.
+      - name: Choose the release and read the site's hostnames
+        env:
+          SUPABASE_SECRET_KEY: ${{ inputs.target == 'production' && secrets.SUPABASE_SECRET_KEY || inputs.target == 'dev' && secrets.SUPABASE_DEV_SECRET_KEY || '' }}
+        run: |
+          node scripts/release/supabase.ts rollback-target --site "$SITE" --release "$REQUESTED" |
+            tee "$RUNNER_TEMP/target.json"
+          node scripts/release/supabase.ts read --site "$SITE" --out "$RUNNER_TEMP/catalog.json" |
+            jq -c '.hostnames' >"$RUNNER_TEMP/hosts.json"
+          jq -e 'length > 0' "$RUNNER_TEMP/hosts.json" >/dev/null || { echo "::error::$SITE has no published hostnames"; exit 1; }
+          release=$(jq -r .release "$RUNNER_TEMP/target.json")
+          [[ $release =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$ ]] || { echo "::error::invalid release"; exit 1; }
+          echo "RELEASE=$release" >> "$GITHUB_ENV"
+          echo "FROM=$(jq -r '.from // "none"' "$RUNNER_TEMP/target.json")" >> "$GITHUB_ENV"
+      - name: Read the release's completion marker
+        env:
+          AWS_ACCESS_KEY_ID: ${{ inputs.target == 'production' && secrets.R2_SITES_ACCESS_KEY_ID || inputs.target == 'dev' && secrets.R2_DEV_ACCESS_KEY_ID || '' }}
+          AWS_SECRET_ACCESS_KEY: ${{ inputs.target == 'production' && secrets.R2_SITES_SECRET_ACCESS_KEY || inputs.target == 'dev' && secrets.R2_DEV_SECRET_ACCESS_KEY || '' }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          export AWS_ENDPOINT_URL_S3="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          # No marker: the upload never finished, so the release is incomplete. Never switch to it.
+          aws s3api get-object --bucket "$R2_BUCKET" --key "sites/$SITE/.releases/$RELEASE.json" \
+            "$RUNNER_TEMP/marker.json" >/dev/null
+          jq -e --arg site "$SITE" --arg release "$RELEASE" \
+            '.slug == $site and .release == $release and (.manifest | length > 0)' "$RUNNER_TEMP/marker.json" >/dev/null ||
+            { echo "::error::the marker is for another release or has no file manifest (releases before P1-11)"; exit 1; }
+          locale=$(jq -r .defaultLocale "$RUNNER_TEMP/marker.json")
+          [[ $locale =~ ^(en|ar)$ ]] || { echo "::error::invalid default locale"; exit 1; }
+          echo "DEFAULT_LOCALE=$locale" >> "$GITHUB_ENV"
+      - name: Switch the site's hostnames
+        id: switch
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ inputs.target == 'production' && secrets.CF_TOKEN_PUBLISH_KV || inputs.target == 'dev' && secrets.CF_DEV_KV_TOKEN || '' }}
+          NOTE: ${{ inputs.note }}
+        run: |
+          # From the first write on, a failure means "possibly switched", never "nothing changed".
+          echo "started=true" >> "$GITHUB_OUTPUT"
+          echo "Switching from $FROM to $RELEASE"
+          switched=0
+          while IFS= read -r host; do
+            [[ $host =~ ^[a-z0-9.-]{1,253}$ ]] || { echo "::error::invalid hostname"; exit 1; }
+            current=$(node scripts/release/pointer.ts get --host "$host" | jq -r '.value // "null"')
+            # Redirect hosts (apex → www) keep pointing at the canonical host.
+            if jq -e 'has("redirect")' <<<"$current" >/dev/null 2>&1; then continue; fi
+            node scripts/release/pointer.ts set --host "$host" --slug "$SITE" --release "$RELEASE" \
+              --mode live --default-locale "$DEFAULT_LOCALE" --allow-unconfirmed --note="rollback: $NOTE" |
+              tee -a "$RUNNER_TEMP/switch.jsonl"
+            echo "$host" >>"$RUNNER_TEMP/site-hosts.txt"
+            switched=$((switched + 1))
+          done < <(jq -r '.[]' "$RUNNER_TEMP/hosts.json")
+          [[ $switched -gt 0 ]] || { echo "::error::no site hostname to switch"; exit 1; }
+          echo "WROTE_AT=$(head -1 "$RUNNER_TEMP/switch.jsonl" | jq -r .wroteAt)" >> "$GITHUB_ENV"
+          echo "HOST=$(head -1 "$RUNNER_TEMP/site-hosts.txt")" >> "$GITHUB_ENV"
+      - name: Wait until the router serves the release
+        run: |
+          node scripts/release/wait-for-release.ts --url "https://$HOST/$DEFAULT_LOCALE/" \
+            --release "$RELEASE" --since "$WROTE_AT" --timeout 180 | tee "$RUNNER_TEMP/wait.json"
+      # Acceptance criterion 3: the previous release, byte for byte, on every site hostname.
+      - name: Check what is served, byte for byte
+        run: |
+          while IFS= read -r host; do
+            node scripts/release/verify-release.ts --host "$host" --release "$RELEASE" \
+              --marker "$RUNNER_TEMP/marker.json" | tee -a "$RUNNER_TEMP/verify.jsonl"
+          done <"$RUNNER_TEMP/site-hosts.txt"
+      - name: Record the rollback
+        env:
+          SUPABASE_SECRET_KEY: ${{ inputs.target == 'production' && secrets.SUPABASE_SECRET_KEY || inputs.target == 'dev' && secrets.SUPABASE_DEV_SECRET_KEY || '' }}
+          ROLLBACK_NOTE: ${{ inputs.note }}
+        run: |
+          node scripts/release/supabase.ts rollback --site "$SITE" --release "$RELEASE" \
+            --run-id "$GITHUB_RUN_ID"
+      - name: Record the failure
+        if: failure() || cancelled()
+        env:
+          SUPABASE_SECRET_KEY: ${{ inputs.target == 'production' && secrets.SUPABASE_SECRET_KEY || inputs.target == 'dev' && secrets.SUPABASE_DEV_SECRET_KEY || '' }}
+          SWITCH_STARTED: ${{ steps.switch.outputs.started }}
+        run: |
+          if [[ $SWITCH_STARTED == true ]]; then
+            echo "::error::the switch started but a later step failed: $RELEASE MAY BE LIVE. Check the site (runbook publishing.md section 6)."
+          fi
+          node scripts/release/supabase.ts failure --site "$SITE" --kind rollback --run-id "$GITHUB_RUN_ID" \
+            ${RELEASE:+--release "$RELEASE"} || echo "::warning::could not record the failure"
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Rollback \`$SITE\` ($TARGET)"
+            echo
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| From | \`${FROM:-?}\` |"
+            echo "| To | \`${RELEASE:-?}\` |"
+            echo "| Switch → served here | $(jq -r '.seconds // "n/a"' "$RUNNER_TEMP/wait.json" 2>/dev/null || echo n/a) s |"
+            echo "| Files checked byte for byte | $(jq -s 'map(.checked) | add // "n/a"' "$RUNNER_TEMP/verify.jsonl" 2>/dev/null || echo n/a) |"
+            if [[ -n ${JOB_STARTED_MS:-} ]]; then
+              echo "| Job | $(( ($(date +%s%3N) - JOB_STARTED_MS) / 1000 )) s |"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

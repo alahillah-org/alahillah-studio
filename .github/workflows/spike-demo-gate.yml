@@ -19,7 +19,7 @@ on:
 permissions:
   contents: read
 
-# Shares the test hostname with spike-release and spike-rollback. Never cancel half-way.
+# Uses the P0-03 test hostname (its spike-release and spike-rollback were replaced by P1-11). Never cancel half-way.
 concurrency:
   group: spike-test-hostname
   cancel-in-progress: false
@@ -62,8 +62,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_DEV_API_TOKEN }}
         run: |
           # pointer.ts prints the stored value with any password hash redacted.
-          value=$(node apps/router/scripts/pointer.ts get --host "$TEST_HOSTNAME" | jq -r '.value // empty')
-          [[ -n $value ]] || { echo "::error::no pointer on $TEST_HOSTNAME: run spike-release first"; exit 1; }
+          value=$(node scripts/release/pointer.ts get --host "$TEST_HOSTNAME" | jq -r '.value // empty')
+          [[ -n $value ]] || { echo "::error::no pointer on $TEST_HOSTNAME (P1-11 removed spike-release; use a demo host with pointer.ts)"; exit 1; }
           slug=$(jq -r .slug <<<"$value")
           release=$(jq -r .release <<<"$value")
           locale=$(jq -r '.defaultLocale // "en"' <<<"$value")
@@ -79,7 +79,7 @@ jobs:
           DEMO_PASSWORD: ${{ secrets.DEMO_TEST_PASSWORD }}
         run: |
           [[ -n ${DEMO_PASSWORD:-} ]] || { echo "::error::repository secret DEMO_TEST_PASSWORD is not set"; exit 1; }
-          node apps/router/scripts/pointer.ts set --host "$TEST_HOSTNAME" --slug "$SLUG" \
+          node scripts/release/pointer.ts set --host "$TEST_HOSTNAME" --slug "$SLUG" \
             --release "$RELEASE" --mode demo --default-locale "$DEFAULT_LOCALE" \
             --password-from-env --note="P0-04 demo gate check" > /dev/null
           echo "Password set on $TEST_HOSTNAME (hash only stored)"
@@ -88,7 +88,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_DEV_API_TOKEN }}
         run: |
-          node apps/router/scripts/pointer.ts set --host "$TEST_HOSTNAME" --slug "$SLUG" \
+          node scripts/release/pointer.ts set --host "$TEST_HOSTNAME" --slug "$SLUG" \
             --release "$RELEASE" --mode demo --default-locale "$DEFAULT_LOCALE" \
             --drop-gate --note="P0-04 demo gate removed" > /dev/null
           echo "Password removed from $TEST_HOSTNAME"

@@ -26,7 +26,7 @@ Endpoints: `GET /health`, `OPTIONS` and `POST /v1/forms/enquiry` and `/v1/forms/
 | `DEMO_HOST_SUFFIX`                                   | empty                                         | `a-hillah.com`                             | A form from `<slug>.<suffix>` belongs to the site with that slug and is always a test. Refused in production |
 | `TURNSTILE_TEST_MODE`                                | `false`                                       | `false`                                    | `true` only on a laptop against the local stack (the Worker refuses it anywhere else)                        |
 | `GITHUB_REPOSITORY`, `GITHUB_WORKFLOW`, `GITHUB_REF` | this repository, `catalog-update.yml`, `main` | same                                       | The catalog-update dispatch (ADR-0013)                                                                       |
-| `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_INSTALLATION_ID` | empty (launch gate)                           | empty (until P1-11)                        | Both empty = the catalog-update dispatch is off on purpose (logged once a day as `catalog_updates_disabled`) |
+| `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_INSTALLATION_ID` | empty (launch gate)                           | set since P1-11 (2026-10-11)               | Both empty = the catalog-update dispatch is off on purpose (logged once a day as `catalog_updates_disabled`) |
 
 **Bindings:** `FORMS_IP_LIMIT` (10 requests a minute per IP or IPv6 /64) and `FORMS_SITE_LIMIT` (20 verified submissions a minute per site), Cloudflare's Rate Limiting binding. Counters are per Cloudflare location and approximate: a brake behind Turnstile, not an accounting system. If the binding fails, forms keep working and the Worker logs `rate_limit_error`.
 
@@ -175,9 +175,9 @@ The page's CSP must allow `connect-src` to the api address and `script-src`/`fra
 
 ## 8. Troubleshooting
 
-| Symptom                                                  | Check                                                                                                                                                 |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Every form on one site answers 403 `verification_failed` | The site's domain is missing from its widget's hostnames (section 3.3, step 6), or the page uses another group's site key                             |
-| A new hostname answers 403 `origin_not_allowed`          | `sites.hostnames` doesn't list it yet (publish mirrors `site.json`), or the company is suspended. Answers are cached for a minute per Worker instance |
-| All forms answer 503                                     | Logs: `forms_not_configured` names the missing setting; `form_refused` with `database_…` means Supabase is unreachable                                |
-| Owner edits never reach the live site                    | `catalog_updates_disabled` (expected until P1-11 on dev, the launch gate in production), or an `alert_catalog_update`                                 |
+| Symptom                                                  | Check                                                                                                                                                                            |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every form on one site answers 403 `verification_failed` | The site's domain is missing from its widget's hostnames (section 3.3, step 6), or the page uses another group's site key                                                        |
+| A new hostname answers 403 `origin_not_allowed`          | `sites.hostnames` doesn't list it yet (publish mirrors `site.json`), or the company is suspended. Answers are cached for a minute per Worker instance                            |
+| All forms answer 503                                     | Logs: `forms_not_configured` names the missing setting; `form_refused` with `database_…` means Supabase is unreachable                                                           |
+| Owner edits never reach the live site                    | `catalog_updates_disabled` (expected until the launch gate in production), or an `alert_catalog_update`; then the catalog-update runs ([publishing.md](publishing.md) section 6) |

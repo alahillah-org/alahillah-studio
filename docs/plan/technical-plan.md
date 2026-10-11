@@ -605,7 +605,7 @@ export const bookingModule = defineModule({
 | **migrate**        | `db-tests` passes on `main` (dev: whatever is pending); production by hand | Applies database migrations to Supabase                                                                                                                  |
 | **backup**         | Nightly schedule                                                           | `pg_dump` of Supabase to R2, on top of Supabase's daily backups                                                                                          |
 
-All site workflows use a concurrency group per site, so two builds of the same site never overlap.
+All site workflows share one concurrency group per site (`site-<slug>`, queued with `queue: max`), so two builds of the same site never overlap and a catalog update never replaces a pending publish. Until the launch gate, `publish`, `rollback` and `catalog-update` run with `target: dev` (the development account and project; a dev publish is served at `live-<slug>.<preview-domain>`). Their `production` target fails closed until then and gains `environment: production` at the gate (ADR-0016). Procedures: `docs/runbooks/publishing.md`.
 
 ### 18.2 How a version is built
 
@@ -619,9 +619,9 @@ All site workflows use a concurrency group per site, so two builds of the same s
 3. **Build.** Run `next build` of `apps/site-renderer`:
    - `generateStaticParams` lists every page, service page and product page × published language;
    - catalog search uses a per-site JSON index filtered in the browser.
-4. **Upload.** Write the build, photos and `_snapshot.json` to R2 at `sites/<slug>/<release>/`. That folder is write-once, so every release is self-contained.
-5. **Record.** Insert a `site_releases` row in Supabase and update the site's config (hostnames, mode, live release, price list).
-6. **Go live.** Write `hostname → { slug, release, mode, defaultLocale }` to KV. Cache keys include the release, so no cache purge is needed.
+4. **Upload.** Write the build, photos and `_snapshot.json` to R2 at `sites/<slug>/<release>/`. That folder is write-once, so every release is self-contained. The completion marker (`sites/<slug>/.releases/<release>.json`) lists every file with its SHA-256, so a rollback proves the router serves the release byte for byte.
+
+Steps 1–2 (reading Supabase and the photos), step 3 (the build, which decodes uploaded photos) and steps 4–6 run in **three separate jobs**, so no secret reaches a runner that runs build code (ADR-0016). Each account's bucket keeps its own image-variant cache (`image-cache/<spec>/<sha256>/`), so a branch's demo build can never change what a production build reads. 5. **Record.** Insert a `site_releases` row in Supabase and update the site's config (hostnames, mode, live release, price list). 6. **Go live.** Write `hostname → { slug, release, mode, defaultLocale }` to KV. Cache keys include the release, so no cache purge is needed.
 
 **Rollback** is the same KV switch pointing at an earlier release, and serves exactly the old files. It takes about a second where the switch is made and up to about a minute everywhere else, because each Cloudflare location keeps the pointer for up to 30 seconds (measured in P0-03: 5–18 seconds at a remote location).
 
@@ -629,7 +629,9 @@ All site workflows use a concurrency group per site, so two builds of the same s
 
 - Validation must pass before any build.
 - Arabic pages cannot be published until required fields are complete and `reviewed` is true.
-- The publish workflow records who ran it and the approval note.
+- The publish workflow records who ran it and the approval note, numbers the release and tags the commit `site/<slug>/v<N>`. Publish, rollback and catalog updates run from `main` only, and only for the two developers (catalog updates also for the dispatch App's bot, ADR-0013).
+- The design's `companyId` must be the site's company in the database, and production sites with forms need `domains.turnstileGroup` in `site.json` (mirrored to `sites.turnstile_group` with mode, hostnames and modules in one update).
+- Release folders are never overwritten or deleted while a `site_releases` row names them; an Age bucket lock on `sites/` (90 days in production, 7 in dev) backs this up (ADR-0016).
 - Production forms are active only on production hostnames.
 - Engine updates reach live sites **only** through the rebuild workflow and its screenshot check.
 
@@ -680,7 +682,8 @@ On the Cloudflare for SaaS zone the router runs on a `*/*` route, so our own hos
 - Every demo response sends `X-Robots-Tag: noindex, nofollow`. Do **not** block demos in robots.txt, or search engines never see the noindex.
 - Expiry is checked by the router from the pointer's `expiresAt` (410 page, EN/AR); the KV time-to-live only cleans up later. An optional password is checked by the router: a bilingual form, PBKDF2, and a signed cookie for that one demo host (P0-04; measured within the Workers Free CPU limit). Rate-limit the unlock before real customer demos.
 - A visible "Preview" notice appears on every demo page.
-- Forms on demos run in **test mode**: submissions are stored with `is_test = true`, and notifications go to our test inbox.
+- Forms on demos run in **test mode**: submissions are stored with `is_test = true`, and notifications go to our test inbox. They are switched on (repository variable `DEMO_FORMS_ENABLED`) only once the dev secrets precondition in `docs/runbooks/workers.md` §3.1 step 0 is met; until then demo forms render disabled.
+- Demos read the **dev** Supabase project's catalog (ADR-0016). Demo hosts are `<slug>.<preview-domain>` with a 14-day expiry (KV keeps the pointer 30 days longer, then deletes it); `live-<slug>.<preview-domain>` is reserved for dev publish rehearsals, so site slugs never start with `live-`.
 
 ## 20. Requests and Data Model (Supabase)
 

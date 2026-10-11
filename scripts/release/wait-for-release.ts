@@ -2,11 +2,13 @@
 // publish and rollback switch times). Needs no credentials, so anyone can run it, for example
 // from a laptop in the UAE to measure what visitors there see:
 //
-//   node apps/router/scripts/wait-for-release.ts --url https://<host>/en/ --release <id> \
+//   node scripts/release/wait-for-release.ts --url https://<host>/en/ --release <id> \
 //        [--since <epoch ms of the KV write>] [--timeout 300] [--interval 1]
 //
 // A release counts as served when the router's `X-Release` header AND the page's
 // `<meta name="release">` (stamped at build time) both name it: the pointer and the files agree.
+// `--header-only` accepts the header alone, for a password-protected demo: the router answers
+// with its password form, which carries `X-Release` but not the page (code review #6).
 import { parseArgs } from "node:util";
 
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
@@ -33,6 +35,7 @@ export type WaitOptions = {
   since?: number;
   timeoutMs: number;
   intervalMs: number;
+  headerOnly?: boolean;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
   log?: (line: string) => void;
@@ -52,7 +55,8 @@ export async function waitForRelease(options: WaitOptions): Promise<WaitResult> 
     let seen: string;
     try {
       const o = await observe(options.fetch, options.url);
-      if (o.status === 200 && o.header === options.release && o.meta === options.release) {
+      const pageMatches = options.headerOnly === true || o.meta === options.release;
+      if (o.status === 200 && o.header === options.release && pageMatches) {
         return {
           release: options.release,
           seconds: (now() - start) / 1000,
@@ -93,6 +97,7 @@ async function main(argv: string[]) {
       since: { type: "string" },
       timeout: { type: "string", default: "300" },
       interval: { type: "string", default: "1" },
+      "header-only": { type: "boolean", default: false },
     },
   });
   if (!values.url || !values.release) {
@@ -107,6 +112,7 @@ async function main(argv: string[]) {
     ...(values.since ? { since: positive("--since", values.since) } : {}),
     timeoutMs: timeout * 1000,
     intervalMs: interval * 1000,
+    headerOnly: values["header-only"],
     log: (line) => console.error(line),
   });
   console.log(JSON.stringify(result));
