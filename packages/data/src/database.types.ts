@@ -75,6 +75,37 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"quote_details": {
+                  Row: {
+                    "company_id": string,"created_at": string,"request_id": string,"service_id": string | null,"service_name": NonNullable<Json>
+                  }
+                  Insert: {
+                    "company_id": string,"created_at"?: string,"request_id": string,"service_id"?: string | null,"service_name": NonNullable<Json>
+                  }
+                  Update: {
+                    "company_id"?: string,"created_at"?: string,"request_id"?: string,"service_id"?: string | null,"service_name"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quote_details_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quote_details_request_fkey"
+      columns: ["request_id","company_id"]
+isOneToOne: false
+      referencedRelation: "requests"
+      referencedColumns: ["id","company_id"]
+    },{
+      foreignKeyName: "quote_details_service_fkey"
+      columns: ["service_id","company_id"]
+isOneToOne: false
+      referencedRelation: "services"
+      referencedColumns: ["id","company_id"]
+    }
+                  ]
                 },"request_events": {
                   Row: {
                     "actor_id": string | null,"at": string,"company_id": string,"from_status": string | null,"id": string,"note": string | null,"request_id": string,"to_status": string | null
@@ -264,7 +295,7 @@ isOneToOne: false
 { Args: { "p_note"?: string,"p_request_id": string,"p_to_status": string }; Returns: string
                            },
 "submit_request":
-{ Args: { "p_consent_text_version": string,"p_customer_name": string,"p_email"?: string,"p_is_test"?: boolean,"p_locale": string,"p_marketing_opt_in"?: boolean,"p_message"?: string,"p_phone"?: string,"p_site_id": string,"p_type": string }; Returns: {
+{ Args: { "p_consent_text_version": string,"p_customer_name": string,"p_email"?: string,"p_is_test"?: boolean,"p_locale": string,"p_marketing_opt_in"?: boolean,"p_message"?: string,"p_phone"?: string,"p_service_id"?: string,"p_site_id": string,"p_type": string }; Returns: {
               "request_id": string,"request_is_test": boolean,"request_number": number
             }[]
                            }

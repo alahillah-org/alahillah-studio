@@ -400,7 +400,11 @@ Each page file holds its navigation label, the Puck tree and SEO:
 }
 ```
 
-Page slugs may use Arabic letters (`"من-نحن"`); a page without a slug, SEO or text in a locale is left out of that locale's snapshot (never shown in the other language). A locale marked ready (Arabic: ready and reviewed) must have the site name and a home page, or the build fails. The snapshot builder (`buildSnapshot`, snapshot format 2) resolves text per published locale, catalog selections, theme CSS variables and a `section@_v` manifest into canonical JSON (sorted keys), so the same inputs give the same bytes.
+Page slugs may use Arabic letters (`"من-نحن"`); a page without a slug, SEO or text in a locale is left out of that locale's snapshot (never shown in the other language). A locale marked ready (Arabic: ready and reviewed) must have the site name and a home page, or the build fails. The snapshot builder (`buildSnapshot`, snapshot format 3) resolves text per published locale, catalog selections (services with their description, price label, photo and URL slug), theme CSS variables and a `section@_v` manifest into canonical JSON (sorted keys), so the same inputs give the same bytes. The renderer validates a snapshot with the engine's `parseSnapshot` before building (P1-10). Until Arabic slugs are tested end to end, the renderer publishes ASCII page slugs only.
+
+`profile.businessType` (optional) names the schema.org `LocalBusiness` subtype for structured data (a fixed list in `@alahillah/engine`, `BUSINESS_TYPES`); without it a site is a plain `LocalBusiness` (P1-10).
+
+**Service pages.** A page holding a `ServiceDetail` section is the site's service template: it is not published at its own slug, but once per service published in a language, at `/<locale>/services/<service slug>/` (the slug is the service id until services get a slug column, P1-08). Page slugs `404` and `services/…` are reserved (P1-10).
 
 Catalog sections (such as `ServicesGrid`) don't store services themselves. They say **which** services to show (featured, a category, all), and the data comes from Supabase at build time.
 
@@ -609,7 +613,7 @@ All site workflows use a concurrency group per site, so two builds of the same s
    - services and products;
    - the engine version;
    - the list of `section@_v` used.
-2. **Photos.** Download the referenced photos from Supabase Storage and resize them into several widths (WebP/AVIF). Resized files are cached in R2 by content hash, so each photo is only processed once.
+2. **Photos.** Download the referenced photos from Supabase Storage and resize them into several widths: AVIF, with a JPEG fallback (WebP for photos with transparency), plus a 1200×630 JPEG link preview cropped around the focal point (decision 2026-10-06: AVIF is 13–19% smaller than JPEG and WebP no smaller than JPEG). Resized files are cached in R2 by content hash, so each photo is only processed once (`apps/site-renderer/lib/images`, P1-10).
 3. **Build.** Run `next build` of `apps/site-renderer`:
    - `generateStaticParams` lists every page, service page and product page × published language;
    - catalog search uses a per-site JSON index filtered in the browser.
@@ -731,6 +735,8 @@ requests(id, company_id, site_id, release_id, type,   -- enquiry | quote | booki
          customer_name, phone, email, message, marketing_opt_in,
          consent_at, consent_text_version, created_at)
 request_counters(company_id, type, is_test, next_value)   -- test requests have their own numbers
+quote_details(request_id, company_id, service_id, service_name jsonb, created_at)   -- P1-10: the chosen
+                                                   -- service, its name copied as the visitor saw it
 booking_details(request_id, service_ref jsonb, preferred_date, preferred_time, notes)
 order_details(request_id, fulfilment, address jsonb, notes)
 order_items(request_id, product_ref, sku, name jsonb, unit_price, currency, quantity)
@@ -890,7 +896,7 @@ Sources disagree on whether the PDPL's executive regulations have been issued. C
 
 - Static HTML from Cloudflare's UAE locations; minimal JavaScript (only forms, gallery, filters and later the cart are interactive).
 - Mobile-first responsive sections.
-- Photos resized at build time in several widths (WebP/AVIF), with `srcset`, lazy loading and focal-point cropping. Visitors never download from Supabase.
+- Photos resized at build time in several widths (AVIF with a JPEG fallback in `<picture>`), with `srcset`, lazy loading and focal-point cropping. Visitors never download from Supabase.
 - Fonts self-hosted and subset, with `font-display: swap`.
 - Per-page titles and descriptions per language; Open Graph metadata.
 - XML sitemap with language alternates; `robots.txt`; canonical URLs.

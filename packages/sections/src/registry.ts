@@ -1,17 +1,13 @@
 // The section registry (plan §13.2): every section, the engine's SectionRegistry built from them,
 // palette filtering by module and the per-section bilingual field spec for the editor (ADR-0010).
-import {
-  createSectionRegistry,
-  localizeSection,
-  type LocalizedSection,
-  type SectionRegistry,
-} from "@alahillah/engine";
+import { localizeSection, type LocalizedSection } from "@alahillah/engine";
 import type { Locale } from "@alahillah/i18n";
 import { MODULE_KEYS, MODULES, type ModuleKey } from "@alahillah/modules";
 import type { Field, Fields } from "@puckeditor/core";
 import type { ReactNode } from "react";
 import type { SectionContext } from "./core/context.ts";
 import type { SectionModule } from "./core/define.ts";
+import { sectionRegistry } from "./definitions.ts";
 import { about } from "./about/index.ts";
 import { contactForm, quoteForm } from "./contact-form/index.ts";
 import { ctaBand } from "./cta-band/index.ts";
@@ -49,17 +45,8 @@ export function getSection(type: string): SectionModule | undefined {
   return BY_TYPE.get(type);
 }
 
-/** The engine's view of the sections: versions, upgrades, props validation, slots. */
-export const sectionRegistry: SectionRegistry = createSectionRegistry(
-  SECTIONS.map((section) => ({
-    type: section.type,
-    version: section.version,
-    schema: section.schema,
-    upgrades: section.upgrades,
-    slots: section.slots,
-    optionalText: section.optionalText,
-  })),
-);
+/** The engine's view of the sections (versions, upgrades, props validation): definitions.ts. */
+export { sectionRegistry } from "./definitions.ts";
 
 /** Modules switched on for a site, always-on ones included. */
 export function enabledModules(modules: Record<string, { enabled: boolean }>): Set<ModuleKey> {

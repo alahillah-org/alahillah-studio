@@ -1,0 +1,222 @@
+{
+  "id": "home",
+  "slug": {
+    "en": "",
+    "ar": ""
+  },
+  "nav": {
+    "en": "Home",
+    "ar": "الرئيسية"
+  },
+  "seo": {
+    "en": {
+      "title": "Bright Clean · Home and office cleaning in Dubai",
+      "description": "Trained cleaners for homes and offices across Dubai. Clear prices and quick replies on WhatsApp."
+    },
+    "ar": {
+      "title": "برايت كلين · تنظيف المنازل والمكاتب في دبي",
+      "description": "عمّال تنظيف مدرّبون للمنازل والمكاتب في دبي. أسعار واضحة وردود سريعة عبر واتساب."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "home-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "WhatsApp",
+              "ar": "واتساب"
+            },
+            "kind": "whatsapp"
+          },
+          "logo": {
+            "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f",
+            "alt": {}
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "home-hero",
+          "_v": 1,
+          "variant": "split",
+          "eyebrow": {
+            "en": "Welcome",
+            "ar": "أهلًا بكم"
+          },
+          "title": {
+            "en": "Quality service, close to you",
+            "ar": "خدمة متميزة بالقرب منك"
+          },
+          "subtitle": {
+            "en": "Friendly experts, fair prices and quick answers. Call or message us today."
+          },
+          "image": {
+            "photoId": "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b",
+            "alt": {
+              "en": "A bright, freshly cleaned living room",
+              "ar": "غرفة معيشة مشرقة ونظيفة"
+            },
+            "focal": {
+              "x": 0.6,
+              "y": 0.45
+            }
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "WhatsApp",
+              "ar": "واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "ServicesGrid",
+        "props": {
+          "id": "home-services",
+          "_v": 1,
+          "variant": "cards",
+          "heading": {
+            "en": "Our services",
+            "ar": "خدماتنا"
+          },
+          "intro": {
+            "en": "Choose a service or ask us for a custom quote.",
+            "ar": "اختر خدمة أو اطلب عرض سعر مخصصًا."
+          },
+          "source": "featured",
+          "showPrices": true,
+          "action": {
+            "label": {
+              "en": "All services",
+              "ar": "جميع الخدمات"
+            },
+            "kind": "page",
+            "pageId": "services"
+          }
+        }
+      },
+      {
+        "type": "Testimonials",
+        "props": {
+          "id": "home-testimonials",
+          "_v": 1,
+          "variant": "cards",
+          "heading": {
+            "en": "What our customers say",
+            "ar": "ماذا يقول عملاؤنا"
+          },
+          "items": [
+            {
+              "id": "t1",
+              "quote": {
+                "en": "On time, friendly and the flat has never looked better.",
+                "ar": "وصلوا في الموعد وكانوا ودودين، ولم تكن الشقة بهذه النظافة من قبل."
+              },
+              "author": {
+                "en": "Sara A.",
+                "ar": "سارة أ."
+              },
+              "detail": {
+                "en": "Dubai Marina",
+                "ar": "دبي مارينا"
+              },
+              "rating": 5
+            },
+            {
+              "id": "t2",
+              "quote": {
+                "en": "Clear price on WhatsApp and no surprises.",
+                "ar": "سعر واضح عبر واتساب ودون مفاجآت."
+              },
+              "author": {
+                "en": "Omar K.",
+                "ar": "عمر ك."
+              },
+              "detail": {
+                "en": "Al Barsha",
+                "ar": "البرشاء"
+              },
+              "rating": 5
+            },
+            {
+              "id": "t3",
+              "quote": {
+                "en": "They cleaned our office overnight before a big visit.",
+                "ar": "نظفوا مكتبنا خلال الليل قبل زيارة مهمة."
+              },
+              "author": {
+                "en": "Priya N.",
+                "ar": "بريا ن."
+              },
+              "detail": {
+                "en": "Business Bay",
+                "ar": "الخليج التجاري"
+              },
+              "rating": 4
+            }
+          ]
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "home-cta",
+          "_v": 1,
+          "variant": "primary",
+          "heading": {
+            "en": "Ready to book?",
+            "ar": "هل أنت جاهز للحجز؟"
+          },
+          "body": {
+            "en": "Call or message us and get a quote in minutes.",
+            "ar": "اتصل بنا أو راسلنا واحصل على عرض سعر خلال دقائق."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "WhatsApp",
+              "ar": "واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "home-footer",
+          "_v": 1,
+          "variant": "columns",
+          "tagline": {
+            "en": "Spotless homes and offices across Dubai.",
+            "ar": "منازل ومكاتب نظيفة في جميع أنحاء دبي."
+          }
+        }
+      }
+    ]
+  }
+}

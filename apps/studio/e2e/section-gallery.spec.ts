@@ -71,10 +71,13 @@ for (const item of ITEMS) {
   test(`screenshot: ${item}`, async ({ page }) => {
     const target = page.locator(`[data-gallery-item="${item}"]`);
     await target.scrollIntoViewIfNeeded();
-    // Lazy images below the fold: wait until every image in the item has loaded.
+    // Lazy images below the fold: wait until every image shown in the item has loaded. Images in
+    // a closed lightbox are lazy since P1-10 and never load until it opens (not in the shot).
     await target.evaluate((element) =>
       Promise.all(
-        [...element.querySelectorAll("img")].map((img) => img.decode().catch(() => undefined)),
+        [...element.querySelectorAll("img")]
+          .filter((img) => img.checkVisibility())
+          .map((img) => img.decode().catch(() => undefined)),
       ),
     );
     await expect(target).toHaveScreenshot(`${item.replace("/", "-")}.png`);

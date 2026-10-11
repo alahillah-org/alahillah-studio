@@ -1,0 +1,9 @@
+# Written by scripts/prepare.ts for each build (one site's files must never reach another's).
+.generated/
+public/_img/
+public/placeholders/
+public/favicon.svg
+# Image variants cache (synced with R2 by the release workflow, P1-11).
+.cache/
+# Lighthouse runs (scripts/lighthouse.ts).
+lighthouse-report/

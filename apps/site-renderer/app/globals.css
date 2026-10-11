@@ -1,3 +1,7 @@
 @import "tailwindcss";
 /* Font stacks, Arabic size and line height (the font pair file is imported by the layout). */
 @import "@alahillah/ui/fonts/typography.css";
+/* Website sections (P1-06): their class names. Tests and the studio-only Puck fields aren't scanned. */
+@source "../../../packages/sections/src";
+@source not "../../../packages/sections/src/**/*.test.tsx";
+@source not "../../../packages/sections/src/**/puck.ts";

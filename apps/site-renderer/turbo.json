@@ -5,11 +5,20 @@
     // A site build depends on a snapshot file that can live outside this package, so Turborepo
     // must never restore a cached out/ for it. The variables must reach next build (strict env mode).
     "build": {
-      "env": ["SITE_SNAPSHOT_PATH", "SITE_RELEASE_ID"],
+      "env": [
+        "SITE_SNAPSHOT_PATH",
+        "SITE_PHOTOS_DIR",
+        "SITE_IMAGE_CACHE_DIR",
+        "SITE_RELEASE_ID",
+        "SOURCE_DATE_EPOCH",
+        "PUBLIC_FORMS_API_URL",
+        "PUBLIC_TURNSTILE_SITE_KEY"
+      ],
       "outputs": [".next/**", "!.next/cache/**", "out/**"],
       "cache": false
     },
-    // scripts/build-snapshot.test.ts reads a design from the repository's sites/ folder.
+    // Release builds render the designs in the repository's sites/ folder: a design change re-runs
+    // the renderer's tests too.
     "test": {
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/sites/**"]
     }

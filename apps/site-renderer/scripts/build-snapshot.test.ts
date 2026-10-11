@@ -1,84 +1,94 @@
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { serializeSnapshot } from "@alahillah/engine";
 import { describe, expect, it } from "vitest";
-import { localizeSections, localizeServices } from "../lib/site.ts";
-import {
-  buildSnapshot,
-  ENGINE_VERSION,
-  parseCatalogFile,
-  readDesign,
-  type CatalogFile,
-} from "./build-snapshot.ts";
+import { FIXTURE_CATALOG, FIXTURE_SITE, FIXTURE_SNAPSHOT } from "../test/fixture.ts";
+import { parseCatalogFile, snapshotFromFiles, type CatalogFile } from "./build-snapshot.ts";
 
-const SITE_DIR = fileURLToPath(new URL("../../../sites/p0-05-test", import.meta.url));
+const catalog = (): CatalogFile =>
+  parseCatalogFile(JSON.parse(readFileSync(FIXTURE_CATALOG, "utf8")));
 
-function catalog(overrides: Partial<CatalogFile> = {}): CatalogFile {
-  return {
-    catalogFormat: 1,
-    slug: "p0-05-test",
-    services: [
-      { id: "22222222-2222-4222-8222-222222222222", name: { en: "Beard trim" }, sort: 2 },
-      {
-        id: "33333333-3333-4333-8333-333333333333",
-        name: { en: "Haircut", ar: "قص الشعر" },
-        sort: 1,
-      },
-    ],
-    ...overrides,
-  };
+/** A copy of the fixture design in a scratch folder named `folder`, after `edit`. */
+function scratchSite(folder: string, edit: (dir: string) => void = () => {}): string {
+  const dir = join(mkdtempSync(join(tmpdir(), "renderer-design-")), folder);
+  cpSync(FIXTURE_SITE, dir, { recursive: true });
+  edit(dir);
+  return dir;
 }
 
-describe("buildSnapshot", () => {
-  it("combines the test site's design with the catalog into a valid snapshot", () => {
-    const snapshot = buildSnapshot(readDesign(SITE_DIR), catalog());
-    expect(snapshot.engineVersion).toBe(ENGINE_VERSION);
-    expect(snapshot.site.slug).toBe("p0-05-test");
-    expect(snapshot.pages.map((p) => p.id)).toEqual(["home"]);
-    expect(snapshot.catalog?.services).toHaveLength(2);
+function editJson(file: string, edit: (json: Record<string, unknown>) => void) {
+  const json = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+  edit(json);
+  writeFileSync(file, JSON.stringify(json));
+}
+
+describe("snapshotFromFiles", () => {
+  it("freezes the fixture design and catalog into the committed sample snapshot, byte for byte", () => {
+    const fresh = serializeSnapshot(snapshotFromFiles(FIXTURE_SITE, catalog(), "fixture"));
+    // If this fails after a deliberate change: `pnpm --filter @alahillah/site-renderer snapshot:sample`.
+    expect(fresh).toBe(readFileSync(FIXTURE_SNAPSHOT, "utf8"));
   });
 
-  it("renders the services grid per locale: sorted, and hidden where a name is missing", () => {
-    const snapshot = buildSnapshot(readDesign(SITE_DIR), catalog());
-    const home = snapshot.pages[0];
-    if (!home) throw new Error("no home page");
-    const grid = (locale: "en" | "ar") =>
-      localizeSections(home, locale, snapshot.catalog).find((s) => s.type === "ServicesGrid");
-    expect(grid("en")).toMatchObject({
-      heading: "Our services",
-      services: [{ name: "Haircut" }, { name: "Beard trim" }],
-    });
-    // No Arabic name for "Beard trim": hidden on the Arabic page, never shown in English.
-    expect(grid("ar")).toMatchObject({ heading: "خدماتنا", services: [{ name: "قص الشعر" }] });
-  });
-
-  it("hides the grid in a locale with no named service", () => {
-    const snapshot = buildSnapshot(
-      readDesign(SITE_DIR),
-      catalog({
-        services: [
-          {
-            id: "22222222-2222-4222-8222-222222222222",
-            name: { en: "Beard trim", ar: "  " },
-            sort: 1,
-          },
-        ],
-      }),
-    );
-    expect(localizeServices(snapshot.catalog, "ar")).toEqual([]);
-    const home = snapshot.pages[0];
-    if (!home) throw new Error("no home page");
-    expect(localizeSections(home, "ar", snapshot.catalog).map((s) => s.type)).toEqual([
-      "Hero",
-      "TextBlock",
+  it("lists services per locale in sort order, leaving out a service without a name there", () => {
+    const { en, ar } = snapshotFromFiles(FIXTURE_SITE, catalog(), "x").locales;
+    expect(en?.catalog.services.map((s) => s.name)).toEqual([
+      "Deep cleaning",
+      "Sofa and carpet cleaning",
+      "Office cleaning",
+      "Window cleaning",
+      "Pest control",
+    ]);
+    // "Pest control" has no Arabic name: hidden on Arabic pages, never shown in English.
+    expect(ar?.catalog.services.map((s) => s.name)).toEqual([
+      "تنظيف عميق",
+      "تنظيف الكنب والسجاد",
+      "تنظيف المكاتب",
+      "تنظيف النوافذ",
     ]);
   });
 
+  it("hides a service's price or photo only in the locale that lacks its text", () => {
+    const { en, ar } = snapshotFromFiles(FIXTURE_SITE, catalog(), "x").locales;
+    // "On request" has no Arabic text: the Arabic office cleaning service shows no price.
+    expect(en?.catalog.services[2]?.priceLabel).toBe("On request");
+    expect(ar?.catalog.services[2]?.name).toBe("تنظيف المكاتب");
+    expect(ar?.catalog.services[2]).not.toHaveProperty("priceLabel");
+    // The sofa photo's alt text is English only: the Arabic page shows the service without it.
+    expect(en?.catalog.services[1]?.photo?.photoId).toBe("9c4d5e6f-7081-4c92-9dae-2f3a4b5c6d7e");
+    expect(ar?.catalog.services[1]).not.toHaveProperty("photo");
+  });
+
   it("refuses a catalog for another site", () => {
-    expect(() => buildSnapshot(readDesign(SITE_DIR), catalog({ slug: "other-site" }))).toThrow(
-      /catalog is for "other-site"/,
+    expect(() =>
+      snapshotFromFiles(FIXTURE_SITE, { ...catalog(), slug: "other-site" }, "x"),
+    ).toThrow(/catalog is for "other-site"/);
+  });
+
+  it("refuses a design whose folder and slug differ (the loader's own checks)", () => {
+    expect(() => snapshotFromFiles(scratchSite("another-folder"), catalog(), "x")).toThrow(
+      /must match its folder/,
     );
+  });
+
+  it("checks section props against the real section registry", () => {
+    const dir = scratchSite("sample-site", (site) =>
+      editJson(join(site, "pages", "home.json"), (page) => {
+        const content = (page["puck"] as { content: { props: Record<string, unknown> }[] }).content;
+        const hero = content[1];
+        if (hero) hero.props["variant"] = "spinning";
+      }),
+    );
+    expect(() => snapshotFromFiles(dir, catalog(), "x")).toThrow(/home-hero/);
+  });
+
+  it("refuses page ids that could escape the pages folder", () => {
+    const dir = scratchSite("sample-site", (site) =>
+      editJson(join(site, "site.json"), (json) => {
+        json["pages"] = ["../site"];
+      }),
+    );
+    expect(() => snapshotFromFiles(dir, catalog(), "x")).toThrow();
   });
 });
 
@@ -88,56 +98,26 @@ describe("parseCatalogFile", () => {
     expect(parsed).toEqual(catalog());
   });
 
+  it("accepts the P0-05 shape: id, name and sort only", () => {
+    const parsed = parseCatalogFile({
+      catalogFormat: 1,
+      slug: "sample-site",
+      services: [{ id: "22222222-2222-4222-8222-222222222222", name: { en: "Trim" }, sort: 1 }],
+    });
+    const snapshot = snapshotFromFiles(FIXTURE_SITE, parsed, "x");
+    expect(snapshot.locales.en?.catalog.services).toEqual([
+      {
+        id: "22222222-2222-4222-8222-222222222222",
+        slug: "22222222-2222-4222-8222-222222222222",
+        name: "Trim",
+        category: null,
+        featured: false,
+        sort: 1,
+      },
+    ]);
+  });
+
   it("refuses another catalog format", () => {
     expect(() => parseCatalogFile({ ...catalog(), catalogFormat: 2 })).toThrow();
-  });
-});
-
-describe("readDesign", () => {
-  function scratchSite(folder: string, site: object, pages: Record<string, object>) {
-    const dir = join(mkdtempSync(join(tmpdir(), "p0-05-design-")), folder);
-    mkdirSync(join(dir, "pages"), { recursive: true });
-    writeFileSync(join(dir, "site.json"), JSON.stringify(site));
-    for (const [id, page] of Object.entries(pages)) {
-      writeFileSync(join(dir, "pages", `${id}.json`), JSON.stringify(page));
-    }
-    return dir;
-  }
-
-  const site = {
-    schemaVersion: 1,
-    slug: "demo-site",
-    profile: { name: { en: "Demo" } },
-    locales: { default: "en", en: { status: "ready" }, ar: { status: "draft", reviewed: false } },
-    pages: ["home"],
-  };
-
-  it("refuses a site.json whose slug does not match its folder", () => {
-    const dir = scratchSite("another-folder", site, { home: {} });
-    expect(() => readDesign(dir)).toThrow(/does not match its folder/);
-  });
-
-  it("accepts the engine's full site.json and ignores the fields it does not use", () => {
-    const full = { ...site, companyId: null, status: "draft", modules: {}, pages: ["home"] };
-    const dir = scratchSite("demo-site", full, { home: {} });
-    expect(readDesign(dir).site).toEqual({
-      schemaVersion: 1,
-      slug: "demo-site",
-      profile: site.profile,
-      locales: site.locales,
-      pages: ["home"],
-    });
-  });
-
-  it("refuses page ids that could escape the pages folder", () => {
-    const dir = scratchSite("demo-site", { ...site, pages: ["../site"] }, {});
-    expect(() => readDesign(dir)).toThrow();
-  });
-
-  it("refuses a page file whose id differs from site.json", () => {
-    const real = readDesign(SITE_DIR);
-    const home = { ...(real.pages[0] as object), id: "landing" };
-    const dir = scratchSite("p0-05-test", { ...real.site }, { home });
-    expect(() => buildSnapshot(readDesign(dir), catalog())).toThrow(/has id "landing"/);
   });
 });

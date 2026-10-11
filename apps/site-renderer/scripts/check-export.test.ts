@@ -1,10 +1,11 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { parseSnapshot } from "../lib/snapshot-schema";
-import { checkExport, expectedFiles } from "./check-export";
+import { sampleSnapshot } from "../test/fixture.ts";
+import { checkExport, expectedFiles } from "./check-export.ts";
 
+const ORIGIN = "https://www.example.ae";
 const REQUIRED = ["en/index.html", "en/404/index.html", "ar/index.html", "ar/404/index.html"];
 
 let out: string;
@@ -15,14 +16,22 @@ function write(file: string, content: string) {
   writeFileSync(full, content);
 }
 
-const html = (lang: string, dir: string) =>
-  `<!DOCTYPE html><html lang="${lang}" dir="${dir}"><head><title>x</title></head><body><h1>x</h1></body></html>`;
+/** A page as React writes its head (attribute names such as hrefLang keep their case). */
+function html(lang: string, dir: string, head = "") {
+  return `<!DOCTYPE html><html lang="${lang}" dir="${dir}"><head><title>x</title>${head}</head><body><h1>x</h1></body></html>`;
+}
+
+const seo = (self: string, other: string) =>
+  `<link rel="canonical" href="${ORIGIN}${self}"/>` +
+  `<link rel="alternate" hrefLang="en" href="${ORIGIN}${self.startsWith("/en") ? self : other}"/>` +
+  `<link rel="alternate" hrefLang="ar" href="${ORIGIN}${self.startsWith("/ar") ? self : other}"/>` +
+  `<link rel="alternate" hrefLang="x-default" href="${ORIGIN}/en/"/>`;
 
 beforeEach(() => {
   out = mkdtempSync(join(tmpdir(), "check-export-"));
-  write("en/index.html", html("en", "ltr"));
+  write("en/index.html", html("en", "ltr", seo("/en/", "/ar/")));
   write("en/404/index.html", html("en", "ltr"));
-  write("ar/index.html", html("ar", "rtl"));
+  write("ar/index.html", html("ar", "rtl", seo("/ar/", "/en/")));
   write("ar/404/index.html", html("ar", "rtl"));
   write("ar/index.txt", "1:payload");
   write("_next/static/chunks/a.js", "console.log(1)");
@@ -31,11 +40,11 @@ beforeEach(() => {
 afterEach(() => rmSync(out, { recursive: true, force: true }));
 
 const check = (snapshotPath?: string) =>
-  checkExport(out, { required: REQUIRED, snapshotPath }).problems;
+  checkExport(out, { required: REQUIRED, snapshotPath, origin: ORIGIN }).problems;
 
 describe("checkExport", () => {
   it("passes a complete bilingual export and reports its size", () => {
-    const report = checkExport(out, { required: REQUIRED });
+    const report = checkExport(out, { required: REQUIRED, origin: ORIGIN });
     expect(report.problems).toEqual([]);
     expect(report.files).toBe(6);
     expect(report.bytes).toBeGreaterThan(0);
@@ -82,10 +91,14 @@ describe("checkExport", () => {
 
   it.each([
     ["sb_secret_" + "x".repeat(30), "Supabase secret key"],
+    ["sb_publishable_" + "x".repeat(30), "Supabase publishable key"],
     ['{"role":"service_role"}', "Supabase service role"],
     ["SUPABASE_SECRET_KEY", "Supabase secret variable"],
+    ["https://ulzacfzmhlvfbuttirsu.supabase.co/rest/v1", "Supabase project URL"],
+    ["eyJhbGciOiJIUzI1NiJ9", "JWT"],
     ["cfat_" + "A".repeat(40), "Cloudflare API token"],
     ["github_pat_" + "a".repeat(30), "GitHub token"],
+    ["TURNSTILE_SECRET_PREVIEW", "Turnstile secret variable"],
   ])("fails when a build file contains %j", (leak, label) => {
     write("_next/static/chunks/b.js", `const k = "${leak}";`);
     expect(check()).toEqual([`_next/static/chunks/b.js: contains a ${label}`]);
@@ -101,22 +114,65 @@ describe("checkExport", () => {
     expect(checkExport(join(out, "nope"), { required: REQUIRED }).problems).toHaveLength(1);
   });
 
-  it("requires every page the snapshot publishes, so a dropped Arabic page fails the gate", () => {
-    const snapshot = parseSnapshot(
-      JSON.parse(
-        readFileSync(new URL("../fixtures/sample-snapshot.json", import.meta.url), "utf8"),
+  it("requires every page, service page, 404 page, the sitemap and robots.txt", () => {
+    const required = expectedFiles(sampleSnapshot());
+    expect(required).toHaveLength(12 + 10 + 2);
+    expect(required).toEqual(
+      expect.arrayContaining([
+        "en/index.html",
+        "ar/about/index.html",
+        "ar/services/c1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a70/index.html",
+        "en/offers/index.html",
+        "ar/404/index.html",
+        "sitemap.xml",
+        "robots.txt",
+      ]),
+    );
+    // An Arabic page dropped from the build fails the gate.
+    expect(required).not.toContain("ar/offers/index.html");
+    expect(checkExport(out, { required }).problems).toContain("missing ar/about/index.html");
+  });
+});
+
+describe("checkExport: SEO links", () => {
+  it("fails on a relative, foreign or localhost canonical, hreflang or og: URL", () => {
+    write(
+      "en/about/index.html",
+      html(
+        "en",
+        "ltr",
+        '<link rel="canonical" href="/en/about/"/>' +
+          '<link rel="alternate" hrefLang="ar" href="https://evil.example/ar/about/"/>' +
+          '<meta property="og:image" content="http://localhost:3000/og.jpg"/>',
       ),
     );
-    const required = expectedFiles(snapshot);
-    expect(required).toEqual([
-      "en/index.html",
-      "en/about/index.html",
-      "en/404/index.html",
-      "ar/index.html",
-      "ar/about/index.html",
-      "ar/404/index.html",
+    expect(check()).toEqual([
+      "en/about/index.html: names localhost",
+      `en/about/index.html: canonical /en/about/ is not on ${ORIGIN}`,
+      `en/about/index.html: hreflang ar https://evil.example/ar/about/ is not on ${ORIGIN}`,
+      `en/about/index.html: og:image http://localhost:3000/og.jpg is not on ${ORIGIN}`,
+      `hreflang ar of /en/about/ points to https://evil.example/ar/about/, not a page here`,
     ]);
-    write("en/about/index.html", html("en", "ltr"));
-    expect(checkExport(out, { required }).problems).toEqual(["missing ar/about/index.html"]);
+  });
+
+  it("fails when hreflang isn't reciprocal", () => {
+    // The Arabic home page no longer names the English one.
+    write(
+      "ar/index.html",
+      html(
+        "ar",
+        "rtl",
+        `<link rel="canonical" href="${ORIGIN}/ar/"/><link rel="alternate" hrefLang="ar" href="${ORIGIN}/ar/"/>`,
+      ),
+    );
+    expect(check()).toEqual([
+      `hreflang isn't reciprocal: ${ORIGIN}/ar/ doesn't link back to ${ORIGIN}/en/`,
+    ]);
+  });
+
+  it("fails on SEO links in a build without a production host", () => {
+    expect(checkExport(out, { required: REQUIRED, origin: null }).problems).toContain(
+      "en/index.html: canonical without a production host",
+    );
   });
 });

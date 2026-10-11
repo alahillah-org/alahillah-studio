@@ -1,0 +1,254 @@
+{
+  "id": "about",
+  "slug": {
+    "en": "about",
+    "ar": "about"
+  },
+  "nav": {
+    "en": "About",
+    "ar": "من نحن"
+  },
+  "seo": {
+    "en": {
+      "title": "About Bright Clean",
+      "description": "A local team of trained cleaners since 2014."
+    },
+    "ar": {
+      "title": "عن برايت كلين",
+      "description": "فريق محلي من عمّال التنظيف المدرّبين منذ عام 2014."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "about-header",
+          "_v": 1,
+          "variant": "centered",
+          "action": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          },
+          "logo": {
+            "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f",
+            "alt": {}
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "about-hero",
+          "_v": 1,
+          "variant": "background",
+          "eyebrow": {
+            "en": "Welcome",
+            "ar": "أهلًا بكم"
+          },
+          "title": {
+            "en": "Quality service, close to you",
+            "ar": "خدمة متميزة بالقرب منك"
+          },
+          "subtitle": {
+            "en": "Friendly experts, fair prices and quick answers. Call or message us today.",
+            "ar": "خبراء ودودون وأسعار عادلة وردود سريعة. اتصل بنا أو راسلنا اليوم."
+          },
+          "image": {
+            "photoId": "7a2b3c4d-5e6f-4a70-9b8c-0d1e2f3a4b5c",
+            "alt": {
+              "en": "Our team at work",
+              "ar": "فريقنا أثناء العمل"
+            },
+            "focal": {
+              "x": 0.5,
+              "y": 0.4
+            }
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "WhatsApp",
+              "ar": "واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "about-story",
+          "_v": 1,
+          "variant": "text-image",
+          "eyebrow": {
+            "en": "About us",
+            "ar": "من نحن"
+          },
+          "heading": {
+            "en": "A local team you can trust",
+            "ar": "فريق محلي يمكنك الوثوق به"
+          },
+          "body": {
+            "en": "We have served families and businesses across the UAE for over ten years.\n\nOur trained team arrives on time, brings everything needed and leaves every place spotless.",
+            "ar": "نخدم العائلات والشركات في جميع أنحاء الإمارات منذ أكثر من عشر سنوات.\n\nيصل فريقنا المدرّب في الموعد ويحضر كل ما يلزم ويترك كل مكان نظيفًا تمامًا."
+          },
+          "image": {
+            "photoId": "a0b1c2d3-e4f5-4061-8728-394a5b6c7d8e",
+            "alt": {
+              "en": "A tidy reception desk",
+              "ar": "مكتب استقبال مرتب"
+            },
+            "focal": {
+              "x": 0.5,
+              "y": 0.3
+            }
+          },
+          "highlights": [
+            {
+              "id": "h1",
+              "title": {
+                "en": "Trained staff",
+                "ar": "فريق مدرّب"
+              },
+              "body": {
+                "en": "Background-checked and insured.",
+                "ar": "موظفون موثوقون ومؤمَّن عليهم."
+              }
+            },
+            {
+              "id": "h2",
+              "title": {
+                "en": "Fair prices",
+                "ar": "أسعار عادلة"
+              },
+              "body": {
+                "en": "Clear quotes before we start.",
+                "ar": "عروض أسعار واضحة قبل البدء."
+              }
+            },
+            {
+              "id": "h3",
+              "title": {
+                "en": "Fast replies",
+                "ar": "ردود سريعة"
+              },
+              "body": {
+                "en": "We answer within the hour.",
+                "ar": "نرد خلال ساعة."
+              }
+            },
+            {
+              "id": "h4",
+              "title": {
+                "en": "Satisfaction",
+                "ar": "رضا العملاء"
+              },
+              "body": {
+                "en": "Not happy? We come back free.",
+                "ar": "لست راضيًا؟ نعود مجانًا."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "about-highlights",
+          "_v": 1,
+          "variant": "highlights",
+          "eyebrow": {
+            "en": "About us",
+            "ar": "من نحن"
+          },
+          "heading": {
+            "en": "A local team you can trust",
+            "ar": "فريق محلي يمكنك الوثوق به"
+          },
+          "body": {
+            "en": "We have served families and businesses across the UAE for over ten years.\n\nOur trained team arrives on time, brings everything needed and leaves every place spotless.",
+            "ar": "نخدم العائلات والشركات في جميع أنحاء الإمارات منذ أكثر من عشر سنوات.\n\nيصل فريقنا المدرّب في الموعد ويحضر كل ما يلزم ويترك كل مكان نظيفًا تمامًا."
+          },
+          "image": {
+            "photoId": "placeholder:about",
+            "alt": {
+              "en": "",
+              "ar": ""
+            }
+          },
+          "highlights": [
+            {
+              "id": "h1",
+              "title": {
+                "en": "Trained staff",
+                "ar": "فريق مدرّب"
+              },
+              "body": {
+                "en": "Background-checked and insured.",
+                "ar": "موظفون موثوقون ومؤمَّن عليهم."
+              }
+            },
+            {
+              "id": "h2",
+              "title": {
+                "en": "Fair prices",
+                "ar": "أسعار عادلة"
+              },
+              "body": {
+                "en": "Clear quotes before we start.",
+                "ar": "عروض أسعار واضحة قبل البدء."
+              }
+            },
+            {
+              "id": "h3",
+              "title": {
+                "en": "Fast replies",
+                "ar": "ردود سريعة"
+              },
+              "body": {
+                "en": "We answer within the hour.",
+                "ar": "نرد خلال ساعة."
+              }
+            },
+            {
+              "id": "h4",
+              "title": {
+                "en": "Satisfaction",
+                "ar": "رضا العملاء"
+              },
+              "body": {
+                "en": "Not happy? We come back free.",
+                "ar": "لست راضيًا؟ نعود مجانًا."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "about-footer",
+          "_v": 1,
+          "variant": "columns",
+          "tagline": {
+            "en": "Spotless homes and offices across Dubai.",
+            "ar": "منازل ومكاتب نظيفة في جميع أنحاء دبي."
+          }
+        }
+      }
+    ]
+  }
+}

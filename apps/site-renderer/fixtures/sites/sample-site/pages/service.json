@@ -1,0 +1,88 @@
+{
+  "id": "service",
+  "slug": {
+    "en": "service-template",
+    "ar": "service-template"
+  },
+  "nav": {},
+  "seo": {
+    "en": {
+      "title": "Service",
+      "description": "One of our cleaning services."
+    },
+    "ar": {
+      "title": "خدمة",
+      "description": "إحدى خدمات التنظيف لدينا."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "service-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "WhatsApp",
+              "ar": "واتساب"
+            },
+            "kind": "whatsapp"
+          },
+          "logo": {
+            "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f",
+            "alt": {}
+          }
+        }
+      },
+      {
+        "type": "ServiceDetail",
+        "props": {
+          "id": "service-detail",
+          "_v": 1,
+          "variant": "standard",
+          "showPrice": true,
+          "action": {
+            "label": {
+              "en": "Ask on WhatsApp",
+              "ar": "اسأل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "QuoteForm",
+        "props": {
+          "id": "service-quote",
+          "_v": 1,
+          "variant": "standard",
+          "heading": {
+            "en": "Request a quote",
+            "ar": "اطلب عرض سعر"
+          },
+          "intro": {
+            "en": "Tell us what you need and we will send a price.",
+            "ar": "أخبرنا بما تحتاجه وسنرسل لك السعر."
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "service-footer",
+          "_v": 1,
+          "variant": "simple",
+          "tagline": {
+            "en": "Spotless homes and offices across Dubai.",
+            "ar": "منازل ومكاتب نظيفة في جميع أنحاء دبي."
+          }
+        }
+      }
+    ]
+  }
+}

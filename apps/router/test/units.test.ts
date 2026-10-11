@@ -146,6 +146,11 @@ describe("headers", () => {
     expect(browserCacheControl("_next/static/chunks/a.js")).toContain("immutable");
     expect(browserCacheControl("en/index.html")).toBe("public, max-age=0, must-revalidate");
     expect(browserCacheControl("en/index.txt")).toBe("public, max-age=0, must-revalidate");
+    // Image variants live under the content hash of their original (P1-10).
+    expect(browserCacheControl("_img/4bc9826f02675e348cb1/480.avif")).toBe(
+      "public, max-age=31536000, immutable",
+    );
+    expect(browserCacheControl("placeholders/hero.svg")).toBe("public, max-age=3600");
   });
 });
 

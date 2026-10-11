@@ -35,12 +35,15 @@ export const NOINDEX = "noindex, nofollow";
 
 /** Browser caching. The edge copy is keyed by release, so only the browser side varies. */
 export function browserCacheControl(key: string): string {
-  // Content-hashed build assets never change under the same name.
-  if (key.startsWith("_next/static/")) return "public, max-age=31536000, immutable";
+  // Content-hashed build assets and image variants (P1-10: _img/<hash of the original>/…) never
+  // change under the same name.
+  if (key.startsWith("_next/static/") || key.startsWith("_img/")) {
+    return "public, max-age=31536000, immutable";
+  }
   // Pages and RSC payloads revalidate every time (cheap 304s), so a switch or rollback reaches
   // browsers as soon as KV does.
   if (key.endsWith(".html") || key.endsWith(".txt")) return "public, max-age=0, must-revalidate";
-  // Unhashed files from public/ (placeholders). P1-10 fingerprints real images.
+  // Unhashed files from public/ (placeholders, favicon, robots.txt, sitemap.xml).
   return "public, max-age=3600";
 }
 

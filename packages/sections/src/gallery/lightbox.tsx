@@ -6,6 +6,7 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { Direction } from "@alahillah/i18n";
+import { Picture } from "../core/image.tsx";
 import type { GalleryImage, GalleryLabels } from "./types.ts";
 
 export function LightboxGrid({
@@ -76,15 +77,9 @@ export function LightboxGrid({
               }}
               className="group block aspect-square overflow-hidden rounded-(--radius) bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
             >
-              <img
-                src={image.src}
-                srcSet={image.srcSet}
-                width={image.width}
-                height={image.height}
-                alt={image.alt}
-                loading="lazy"
-                decoding="async"
-                style={{ objectPosition: image.position }}
+              <Picture
+                image={image}
+                sizes="(min-width: 768px) 33vw, 50vw"
                 className="size-full object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none"
               />
               <span className="sr-only">
@@ -124,12 +119,9 @@ export function LightboxGrid({
           <figure className="flex min-h-0 grow flex-col items-center justify-center gap-3 px-4">
             {current ? (
               <>
-                <img
-                  src={current.src}
-                  srcSet={current.srcSet}
-                  width={current.width}
-                  height={current.height}
-                  alt={current.alt}
+                <Picture
+                  image={current}
+                  sizes="100vw"
                   className="max-h-[75vh] w-auto max-w-full object-contain"
                 />
                 {current.caption ? (

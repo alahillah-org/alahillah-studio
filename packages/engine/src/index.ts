@@ -22,9 +22,12 @@ export {
   type Snapshot,
   type SnapshotLocale,
   type SnapshotPage,
+  type SnapshotPhoto,
+  type SnapshotProfile,
   type SnapshotSection,
   type SnapshotService,
 } from "./snapshot.ts";
+export { parseSnapshot, snapshotLocales, snapshotSchema } from "./snapshot-schema.ts";
 export {
   hostname,
   localizedText,

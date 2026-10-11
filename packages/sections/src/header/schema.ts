@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { action } from "../core/action.tsx";
-import { base, photo, variant } from "../core/schema.ts";
+import { action, base, photo, variant } from "../core/schema.ts";
 
 export const HEADER_VARIANTS = ["inline", "centered", "contact-bar"] as const;
 

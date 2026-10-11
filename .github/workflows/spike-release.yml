@@ -84,6 +84,8 @@ jobs:
         id: build
         env:
           SITE_SNAPSHOT_PATH: ${{ github.workspace }}/apps/site-renderer/fixtures/sample-snapshot.json
+          # P1-10: the fixture's photo originals (forms stay off: no api address or site key).
+          SITE_PHOTOS_DIR: ${{ github.workspace }}/apps/site-renderer/fixtures/photos
           SITE_RELEASE_ID: ${{ env.RELEASE }}
         run: |
           t0=$(date +%s%3N)

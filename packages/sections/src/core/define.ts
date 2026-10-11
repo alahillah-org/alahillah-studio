@@ -5,6 +5,7 @@ import type { Fields } from "@puckeditor/core";
 import { createElement, type ReactNode } from "react";
 import { z } from "zod";
 import type { SectionContext } from "./context.ts";
+import { optionalProps } from "./schema.ts";
 
 export type Props = Record<string, unknown>;
 
@@ -93,9 +94,7 @@ export function defineSection<S extends ObjectSchema>(spec: SectionSpec<S>): Sec
     slots: spec.slots ?? [],
     // Any optional prop (optional text, an optional image or action) hides only its own element
     // when its text is missing in a locale; required text hides the section.
-    optionalText: Object.entries(spec.schema.shape)
-      .filter(([, field]) => z.safeParse(field, undefined).success)
-      .map(([key]) => key),
+    optionalText: optionalProps(spec.schema),
     variants: variantsOf(spec.schema),
     // The engine localized and validated these props against `schema` (the load pipeline).
     render: (props, ctx) =>

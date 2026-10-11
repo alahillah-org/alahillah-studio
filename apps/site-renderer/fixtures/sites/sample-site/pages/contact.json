@@ -1,0 +1,119 @@
+{
+  "id": "contact",
+  "slug": {
+    "en": "contact",
+    "ar": "contact"
+  },
+  "nav": {
+    "en": "Contact",
+    "ar": "تواصل معنا"
+  },
+  "seo": {
+    "en": {
+      "title": "Contact Bright Clean",
+      "description": "Call, WhatsApp or send us a message. We reply within one working day."
+    },
+    "ar": {
+      "title": "تواصل مع برايت كلين",
+      "description": "اتصل بنا أو راسلنا عبر واتساب أو أرسل رسالة. نرد خلال يوم عمل واحد."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "contact-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          },
+          "logo": {
+            "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f",
+            "alt": {}
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "contact-hero",
+          "_v": 1,
+          "variant": "centered",
+          "title": {
+            "en": "Contact us",
+            "ar": "تواصل معنا"
+          }
+        }
+      },
+      {
+        "type": "ContactForm",
+        "props": {
+          "id": "contact-form",
+          "_v": 1,
+          "variant": "standard",
+          "heading": {
+            "en": "Send us a message",
+            "ar": "أرسل لنا رسالة"
+          },
+          "intro": {
+            "en": "We reply within one working day.",
+            "ar": "نرد خلال يوم عمل واحد."
+          }
+        }
+      },
+      {
+        "type": "HoursContactMap",
+        "props": {
+          "id": "contact-map",
+          "_v": 1,
+          "variant": "split",
+          "heading": {
+            "en": "Visit or contact us",
+            "ar": "زرنا أو تواصل معنا"
+          },
+          "intro": {
+            "en": "We reply to calls and WhatsApp messages every day.",
+            "ar": "نرد على المكالمات ورسائل واتساب يوميًا."
+          },
+          "location": {
+            "lat": 25.2048,
+            "lng": 55.2708
+          }
+        }
+      },
+      {
+        "type": "HoursContactMap",
+        "props": {
+          "id": "contact-hours",
+          "_v": 1,
+          "variant": "stacked",
+          "heading": {
+            "en": "Visit or contact us",
+            "ar": "زرنا أو تواصل معنا"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "contact-footer",
+          "_v": 1,
+          "variant": "simple",
+          "tagline": {
+            "en": "Spotless homes and offices across Dubai.",
+            "ar": "منازل ومكاتب نظيفة في جميع أنحاء دبي."
+          }
+        }
+      }
+    ]
+  }
+}

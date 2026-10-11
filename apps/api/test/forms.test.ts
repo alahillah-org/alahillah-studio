@@ -164,6 +164,20 @@ describe("a valid submission (acceptance criterion 1)", () => {
     expect(submitted(database)[0]?.args).toMatchObject({ p_type: "quote" });
   });
 
+  it("passes a quote's chosen service to the database, which checks it is the site's own", async () => {
+    const { app, database } = testApp();
+    const service = "00000000-0000-4000-d000-0000000000a1";
+    const res = await record(
+      post(
+        app,
+        QUOTE,
+        enquiry({ turnstile_token: "pass:www.company-a.example:quote", service_id: service }),
+      ),
+    );
+    expect(res.status).toBe(201);
+    expect(submitted(database)[0]?.args).toMatchObject({ p_type: "quote", p_service_id: service });
+  });
+
   it("looks the site up once a minute, not on every submission", async () => {
     const { app, database } = testApp();
     await record(post(app, ENQUIRY, enquiry()));
@@ -605,6 +619,40 @@ describe("refused submissions (acceptance criterion 2)", () => {
       const res = await record(post(app, ENQUIRY, enquiry()));
       expect(res.status).toBe(400);
       expect(await errorOf(res)).toMatchObject({ code: "invalid_request", fields: ["phone"] });
+    });
+
+    it("names the service when it isn't one the site shows (removed, hidden or another's)", async () => {
+      const database = fakeDatabase({
+        submitError: new RpcError(
+          "submit_request",
+          400,
+          "22023",
+          "submit_request: invalid service_id",
+        ),
+      });
+      const { app } = testApp({ database });
+      const res = await record(
+        post(
+          app,
+          QUOTE,
+          enquiry({
+            turnstile_token: "pass:www.company-a.example:quote",
+            service_id: "00000000-0000-4000-d000-0000000000b1",
+          }),
+        ),
+      );
+      expect(res.status).toBe(400);
+      expect(await errorOf(res)).toMatchObject({ code: "invalid_request", fields: ["service_id"] });
+    });
+
+    it("refuses a service on an enquiry before Turnstile, keeping the visitor's token", async () => {
+      const { app, database } = testApp();
+      const res = await record(
+        post(app, ENQUIRY, enquiry({ service_id: "00000000-0000-4000-d000-0000000000a1" })),
+      );
+      expect(res.status).toBe(400);
+      expect(await errorOf(res)).toMatchObject({ code: "invalid_request", fields: ["service_id"] });
+      expect(submitted(database)).toHaveLength(0);
     });
   });
 

@@ -10,8 +10,8 @@ select plan(19);
 select tables_are(
   'public',
   array[
-    'activity_log', 'companies', 'memberships', 'photos', 'request_events', 'requests',
-    'service_categories', 'services', 'sites', 'staff_profiles'
+    'activity_log', 'companies', 'memberships', 'photos', 'quote_details', 'request_events',
+    'requests', 'service_categories', 'services', 'sites', 'staff_profiles'
   ],
   'public has exactly the Phase 1 tables'
 );
@@ -123,7 +123,7 @@ select set_eq(
     'private.has_format_chars(text)',
     'private.is_localized_text(jsonb,integer,boolean)',
     'private.is_hostname_list(jsonb)',
-    'submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean)',
+    'submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean,uuid)',
     'purge_deleted_catalog_items()',
     'confirm_photo_files_deleted(text[])',
     'request_status_transitions()',
@@ -147,7 +147,7 @@ select set_eq(
      from pg_proc p
      where p.pronamespace = 'public'::regnamespace and p.prosecdef $$,
   array[
-    'submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean)',
+    'submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean,uuid)',
     'set_request_status(uuid,text,text)',
     'request_status_transitions()',
     'purge_deleted_catalog_items()',

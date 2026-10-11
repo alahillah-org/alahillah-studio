@@ -17,7 +17,8 @@ import { slug } from "./text.ts";
 import { themeToCssVariables } from "./theme.ts";
 import type { SectionRegistry } from "./upgrades.ts";
 
-export const SNAPSHOT_VERSION = 2;
+// 3 (P1-10): services carry their URL slug, description, price label and photo.
+export const SNAPSHOT_VERSION = 3;
 
 export type SnapshotSection = {
   type: string;
@@ -36,16 +37,30 @@ export type SnapshotPage = {
   content: SnapshotSection[];
 };
 
+/** A photo reference with its alt text in one locale (absent: decorative). */
+export type SnapshotPhoto = { photoId: string; alt?: string; focal: { x: number; y: number } };
+
 export type SnapshotService = {
   id: string;
+  /** The service page's URL segment: the service id until services get slugs (P1-08 follow-up). */
+  slug: string;
   name: string;
+  description?: string;
+  priceLabel?: string;
+  photo?: SnapshotPhoto;
   category: string | null;
   featured: boolean;
   sort: number;
 };
 
+/** The company profile in one locale: the site name and address resolved to that locale's text. */
+export type SnapshotProfile = Omit<SiteFile["profile"], "name" | "location"> & {
+  name: string;
+  location: { address?: string; mapUrl?: string };
+};
+
 export type SnapshotLocale = {
-  profile: Record<string, unknown>;
+  profile: SnapshotProfile;
   pages: SnapshotPage[];
   catalog: { services: SnapshotService[] };
 };
@@ -290,14 +305,48 @@ function resolveSections(
   return out;
 }
 
+/** Optional text of a catalog item: missing in this locale hides only that element. */
+function optionalCatalogText(value: unknown, locale: Locale, path: string): string | undefined {
+  if (value === null || value === undefined) return undefined;
+  const resolved = resolveText(value, locale, path);
+  return typeof resolved === "string" ? resolved : undefined;
+}
+
+/**
+ * A service photo in one locale. Alt text empty in both languages means a decorative photo; alt
+ * text only in the other language hides the photo here (never shown with the other language's).
+ */
+function resolveServicePhoto(
+  photo: CatalogInput["services"][number]["photo"],
+  locale: Locale,
+  path: string,
+): SnapshotPhoto | undefined {
+  if (!photo) return undefined;
+  const alt = photo.alt === null ? ABSENT : resolveText(photo.alt, locale, `${path}.alt`);
+  if (alt === DROP) return undefined;
+  return {
+    photoId: photo.id,
+    focal: { x: photo.focal.x, y: photo.focal.y },
+    ...(typeof alt === "string" ? { alt } : {}),
+  };
+}
+
 function resolveCatalog(catalog: CatalogInput, locale: Locale): SnapshotService[] {
   const services: SnapshotService[] = [];
   for (const service of catalog.services) {
-    const name = resolveText(service.name, locale, `catalog.services.${service.id}.name`);
+    const path = `catalog.services.${service.id}`;
+    const name = resolveText(service.name, locale, `${path}.name`);
     if (typeof name !== "string") continue; // missing in this locale: not shown
+    const description = optionalCatalogText(service.description, locale, `${path}.description`);
+    const priceLabel = optionalCatalogText(service.priceLabel, locale, `${path}.priceLabel`);
+    const photo = resolveServicePhoto(service.photo, locale, `${path}.photo`);
     services.push({
       id: service.id,
+      slug: service.id,
       name,
+      ...(description === undefined ? {} : { description }),
+      ...(priceLabel === undefined ? {} : { priceLabel }),
+      ...(photo === undefined ? {} : { photo }),
       category: service.category,
       featured: service.featured,
       sort: service.sort,
@@ -338,7 +387,7 @@ function resolvePage(
   };
 }
 
-function resolveProfile(profile: SiteFile["profile"], locale: Locale) {
+function resolveProfile(profile: SiteFile["profile"], locale: Locale): SnapshotProfile | null {
   const name = resolveText(profile.name, locale, "site.json: profile.name");
   if (typeof name !== "string") return null;
   // An address missing in this locale is left out; it never hides the whole site.

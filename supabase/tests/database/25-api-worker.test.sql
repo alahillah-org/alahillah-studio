@@ -137,9 +137,9 @@ select is(
 );
 reset role;
 select ok(
-  has_function_privilege('service_role', 'public.submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean)', 'execute')
-  and not has_function_privilege('anon', 'public.submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean)', 'execute')
-  and not has_function_privilege('authenticated', 'public.submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean)', 'execute'),
+  has_function_privilege('service_role', 'public.submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean,uuid)', 'execute')
+  and not has_function_privilege('anon', 'public.submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean,uuid)', 'execute')
+  and not has_function_privilege('authenticated', 'public.submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean,uuid)', 'execute'),
   'the recreated submit_request is still executable by the secret key only'
 );
 

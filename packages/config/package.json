@@ -6,7 +6,8 @@
   "description": "Shared tooling config: ESLint plugin (RTL rules), Playwright preset and runner, secrets scanner rules.",
   "exports": {
     "./eslint/plugin": "./eslint/plugin.js",
-    "./playwright": "./playwright/index.ts"
+    "./playwright": "./playwright/index.ts",
+    "./playwright/static-server": "./playwright/static-server.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -1,0 +1,104 @@
+{
+  "id": "offers",
+  "slug": {
+    "en": "offers"
+  },
+  "nav": {
+    "en": "Offers"
+  },
+  "seo": {
+    "en": {
+      "title": "Offers this month",
+      "description": "Two rooms for the price of one in October."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "offers-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          },
+          "logo": {
+            "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f",
+            "alt": {}
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "offers-hero",
+          "_v": 1,
+          "variant": "centered",
+          "title": {
+            "en": "October offer"
+          },
+          "subtitle": {
+            "en": "Two rooms for the price of one."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          }
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "offers-cta",
+          "_v": 1,
+          "variant": "primary",
+          "heading": {
+            "en": "Ready to book?",
+            "ar": "هل أنت جاهز للحجز؟"
+          },
+          "body": {
+            "en": "Call or message us and get a quote in minutes.",
+            "ar": "اتصل بنا أو راسلنا واحصل على عرض سعر خلال دقائق."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "WhatsApp",
+              "ar": "واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "offers-footer",
+          "_v": 1,
+          "variant": "simple",
+          "tagline": {
+            "en": "Spotless homes and offices across Dubai.",
+            "ar": "منازل ومكاتب نظيفة في جميع أنحاء دبي."
+          }
+        }
+      }
+    ]
+  }
+}

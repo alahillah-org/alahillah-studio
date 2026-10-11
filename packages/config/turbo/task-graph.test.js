@@ -44,6 +44,7 @@ describe("turbo test task graph", () => {
   it("hashes the sites/ folder and the package's own files into the site-renderer tests", () => {
     const files = Object.keys(byId.get("@alahillah/site-renderer#test")?.inputs ?? {});
     expect(files.some((file) => file.startsWith("../../sites/"))).toBe(true);
-    expect(files).toContain("lib/site.ts");
+    // lib/routes.ts replaced the P0-03 lib/site.ts in P1-10.
+    expect(files).toContain("lib/routes.ts");
   });
 });

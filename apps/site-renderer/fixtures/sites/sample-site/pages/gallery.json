@@ -1,0 +1,233 @@
+{
+  "id": "gallery",
+  "slug": {
+    "en": "our-work",
+    "ar": "our-work"
+  },
+  "nav": {
+    "en": "Our work",
+    "ar": "أعمالنا"
+  },
+  "seo": {
+    "en": {
+      "title": "Our work",
+      "description": "Photos of recent cleaning jobs in Dubai."
+    },
+    "ar": {
+      "title": "أعمالنا",
+      "description": "صور من أعمال التنظيف الأخيرة في دبي."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "gallery-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          },
+          "logo": {
+            "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f",
+            "alt": {}
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "gallery-hero",
+          "_v": 1,
+          "variant": "centered",
+          "title": {
+            "en": "Our work",
+            "ar": "أعمالنا"
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          }
+        }
+      },
+      {
+        "type": "Gallery",
+        "props": {
+          "id": "gallery-grid",
+          "_v": 1,
+          "variant": "grid",
+          "heading": {
+            "en": "Our work",
+            "ar": "أعمالنا"
+          },
+          "intro": {
+            "en": "A few recent jobs across Dubai.",
+            "ar": "بعض أعمالنا الأخيرة في دبي."
+          },
+          "items": [
+            {
+              "id": "g1",
+              "photo": {
+                "photoId": "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b",
+                "alt": {
+                  "en": "A living room after a deep clean",
+                  "ar": "غرفة معيشة بعد تنظيف عميق"
+                }
+              }
+            },
+            {
+              "id": "g2",
+              "photo": {
+                "photoId": "8b3c4d5e-6f70-4b81-8c9d-1e2f3a4b5c6d",
+                "alt": {
+                  "en": "A spotless kitchen",
+                  "ar": "مطبخ نظيف تمامًا"
+                }
+              },
+              "caption": {
+                "en": "Kitchen, Al Barsha",
+                "ar": "مطبخ، البرشاء"
+              }
+            },
+            {
+              "id": "g3",
+              "photo": {
+                "photoId": "a0b1c2d3-e4f5-4061-8728-394a5b6c7d8e",
+                "alt": {
+                  "en": "Clean office desks",
+                  "ar": "مكاتب نظيفة"
+                }
+              }
+            },
+            {
+              "id": "g4",
+              "photo": {
+                "photoId": "9c4d5e6f-7081-4c92-9dae-2f3a4b5c6d7e",
+                "alt": {
+                  "en": "A fresh sofa"
+                }
+              }
+            },
+            {
+              "id": "g5",
+              "photo": {
+                "photoId": "placeholder:gallery-5",
+                "alt": {
+                  "en": "Fresh carpets",
+                  "ar": "سجاد منعش"
+                }
+              }
+            },
+            {
+              "id": "g6",
+              "photo": {
+                "photoId": "placeholder:gallery-6",
+                "alt": {
+                  "en": "Clear windows",
+                  "ar": "نوافذ صافية"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Gallery",
+        "props": {
+          "id": "gallery-carousel",
+          "_v": 1,
+          "variant": "carousel",
+          "heading": {
+            "en": "Our work",
+            "ar": "أعمالنا"
+          },
+          "items": [
+            {
+              "id": "p1",
+              "photo": {
+                "photoId": "placeholder:gallery-1",
+                "alt": {
+                  "en": "A freshly cleaned living room",
+                  "ar": "غرفة معيشة نظيفة"
+                }
+              }
+            },
+            {
+              "id": "p2",
+              "photo": {
+                "photoId": "placeholder:gallery-2",
+                "alt": {
+                  "en": "A spotless kitchen",
+                  "ar": "مطبخ نظيف تمامًا"
+                }
+              }
+            },
+            {
+              "id": "p3",
+              "photo": {
+                "photoId": "placeholder:gallery-3",
+                "alt": {
+                  "en": "Clean office desks",
+                  "ar": "مكاتب نظيفة"
+                }
+              }
+            },
+            {
+              "id": "p4",
+              "photo": {
+                "photoId": "placeholder:gallery-4",
+                "alt": {
+                  "en": "A shining bathroom",
+                  "ar": "حمّام لامع"
+                }
+              }
+            },
+            {
+              "id": "p5",
+              "photo": {
+                "photoId": "placeholder:gallery-5",
+                "alt": {
+                  "en": "Fresh carpets",
+                  "ar": "سجاد منعش"
+                }
+              }
+            },
+            {
+              "id": "p6",
+              "photo": {
+                "photoId": "placeholder:gallery-6",
+                "alt": {
+                  "en": "Clear windows",
+                  "ar": "نوافذ صافية"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "gallery-footer",
+          "_v": 1,
+          "variant": "simple",
+          "tagline": {
+            "en": "Spotless homes and offices across Dubai.",
+            "ar": "منازل ومكاتب نظيفة في جميع أنحاء دبي."
+          }
+        }
+      }
+    ]
+  }
+}

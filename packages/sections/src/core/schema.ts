@@ -41,3 +41,26 @@ export const itemId = z.string().min(1);
 export function variant<const T extends readonly [string, ...string[]]>(values: T) {
   return z.enum(values);
 }
+
+export const ACTION_KINDS = ["call", "whatsapp", "email", "page"] as const;
+
+/**
+ * A call to action. A section stores what the button does; the link comes from the company
+ * profile (phone, WhatsApp, email) or the page list, so a changed number updates every button.
+ */
+export const action = z.strictObject({
+  label: text,
+  kind: z.enum(ACTION_KINDS),
+  /** For kind "page": the page id (its URL differs per language). */
+  pageId: z
+    .string()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .optional(),
+});
+
+/** Props a section can do without: missing text in a locale hides only that element. */
+export function optionalProps(schema: z.ZodObject<z.ZodRawShape>): string[] {
+  return Object.entries(schema.shape)
+    .filter(([, field]) => z.safeParse(field, undefined).success)
+    .map(([key]) => key);
+}

@@ -1,18 +1,22 @@
-// Post-build gate for a site export, run before anything is uploaded (P0-03; reused by P1-11).
+// Post-build gate for a site export, run before anything is uploaded (P0-03; P1-10; P1-11).
 //
 //   SITE_SNAPSHOT_PATH=<snapshot.json> node scripts/check-export.ts <out-dir>
 //
 // Fails when:
-// - a page the snapshot publishes (or a locale's 404 page) is missing;
+// - a page the snapshot publishes (pages, service pages, each locale's 404 page), the sitemap or
+//   robots.txt is missing;
 // - an HTML file has the wrong lang/dir, or not exactly one <h1>;
+// - a canonical, hreflang or og: URL is relative, on another host or on localhost, or hreflang
+//   isn't reciprocal (the site's production host comes from the snapshot);
 // - Next's built-in English-only 404 files are still present;
 // - a source map or a symbolic link is in the export;
-// - anything secret-looking, or the snapshot path, leaked into the output.
-import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
+// - anything secret-looking (Supabase keys or URLs included), or the snapshot path, leaked.
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { parseSnapshot, type Snapshot } from "@alahillah/engine";
 import { directionOf, isLocale } from "@alahillah/i18n";
-import { publishedLocales, publishedPages } from "../lib/site.ts";
-import { parseSnapshot, type Snapshot } from "../lib/snapshot-schema.ts";
+import { fileFor, publishedLocales, routesFor } from "../lib/routes.ts";
+import { siteOrigin } from "../lib/seo.ts";
 
 /** Built-in Next.js not-found output: English only, no lang/dir. The router never serves it. */
 export const BUILTIN_NOT_FOUND = ["404.html", "404", "_not-found"];
@@ -21,28 +25,28 @@ const TEXT_FILE = /\.(html|txt|js|mjs|css|json|xml|svg|webmanifest)$/;
 
 const LEAKS: [string, RegExp][] = [
   ["Supabase secret key", /sb_secret_/],
+  ["Supabase publishable key", /sb_publishable_/],
   ["Supabase service role", /service_role/i],
   ["Supabase secret variable", /SUPABASE_SECRET/],
+  ["Supabase project URL", /[a-z0-9]{20}\.supabase\.co/],
   ["JWT", /eyJhbGciOi/],
   ["private key block", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
   ["Cloudflare API token", /\bcf[auk]t?_[A-Za-z0-9_-]{30,}/],
   ["GitHub token", /\b(gh[pousr]_|github_pat_)[A-Za-z0-9_]{20,}/],
   ["AWS or R2 access key variable", /AWS_SECRET_ACCESS_KEY|R2_[A-Z_]*SECRET/],
+  ["Turnstile secret variable", /TURNSTILE_SECRET/],
   ["snapshot path variable", /SITE_SNAPSHOT_PATH/],
 ];
 
 export type ExportReport = { problems: string[]; files: number; bytes: number };
 
-/** The HTML files a build of this snapshot must contain: every published page and 404 page. */
+/** The files a build of this snapshot must contain. */
 export function expectedFiles(snapshot: Snapshot): string[] {
-  return publishedLocales(snapshot).flatMap((locale) => [
-    ...publishedPages(snapshot, locale).map((page) =>
-      page.path.length === 0
-        ? `${locale}/index.html`
-        : `${locale}/${page.path.join("/")}/index.html`,
-    ),
-    `${locale}/404/index.html`,
-  ]);
+  return [
+    ...publishedLocales(snapshot).flatMap((locale) => routesFor(snapshot, locale).map(fileFor)),
+    "sitemap.xml",
+    "robots.txt",
+  ];
 }
 
 /** Every entry under `dir`; symbolic links are returned separately and never followed. */
@@ -60,9 +64,68 @@ function walk(dir: string, base = ""): { files: string[]; links: string[] } {
   return found;
 }
 
+/** Attributes of every tag of a kind; names lower-cased (React writes hrefLang, fetchPriority). */
+function tags(html: string, name: string): Record<string, string>[] {
+  return [...html.matchAll(new RegExp(`<${name}\\b([^>]*)>`, "gi"))].map((match) =>
+    Object.fromEntries(
+      [...(match[1] ?? "").matchAll(/([A-Za-z:-]+)="([^"]*)"/g)].map((attr) => [
+        (attr[1] ?? "").toLowerCase(),
+        (attr[2] ?? "").replace(/&amp;/g, "&"),
+      ]),
+    ),
+  );
+}
+
+/**
+ * SEO links of the HTML pages. Every canonical, hreflang and og:url/og:image must be absolute on
+ * the production host; hreflang must be reciprocal: when A names B, B names A.
+ */
+function checkSeo(pages: Map<string, string>, origin: string | null): string[] {
+  const problems: string[] = [];
+  const alternates = new Map<string, Map<string, string>>(); // page URL → hreflang → URL
+  for (const [file, html] of pages) {
+    const urls: [string, string][] = [];
+    const own = new Map<string, string>();
+    let canonical: string | null = null;
+    for (const link of tags(html, "link")) {
+      if (link["rel"] === "canonical" && link["href"]) {
+        canonical = link["href"];
+        urls.push(["canonical", link["href"]]);
+      }
+      if (link["rel"] === "alternate" && link["hreflang"] && link["href"]) {
+        own.set(link["hreflang"], link["href"]);
+        urls.push([`hreflang ${link["hreflang"]}`, link["href"]]);
+      }
+    }
+    for (const meta of tags(html, "meta")) {
+      if ((meta["property"] === "og:url" || meta["property"] === "og:image") && meta["content"]) {
+        urls.push([meta["property"], meta["content"]]);
+      }
+    }
+    for (const [label, url] of urls) {
+      if (origin === null) problems.push(`${file}: ${label} without a production host`);
+      else if (url !== origin && !url.startsWith(`${origin}/`)) {
+        problems.push(`${file}: ${label} ${url} is not on ${origin}`);
+      }
+    }
+    if (canonical !== null) alternates.set(canonical, own);
+  }
+  for (const [page, links] of alternates) {
+    for (const [lang, target] of links) {
+      if (lang === "x-default" || target === page) continue;
+      const back = alternates.get(target);
+      if (!back) problems.push(`hreflang ${lang} of ${page} points to ${target}, not a page here`);
+      else if (![...back.values()].includes(page)) {
+        problems.push(`hreflang isn't reciprocal: ${target} doesn't link back to ${page}`);
+      }
+    }
+  }
+  return problems;
+}
+
 export function checkExport(
   outDir: string,
-  options: { required: string[]; snapshotPath?: string | undefined },
+  options: { required: string[]; snapshotPath?: string | undefined; origin?: string | null },
 ): ExportReport {
   const problems: string[] = [];
   if (!existsSync(outDir) || !statSync(outDir).isDirectory()) {
@@ -82,6 +145,7 @@ export function checkExport(
   }
 
   const snapshotPath = options.snapshotPath ? resolve(options.snapshotPath) : null;
+  const pages = new Map<string, string>();
   for (const file of files) {
     const full = join(outDir, file);
     bytes += statSync(full).size;
@@ -99,6 +163,8 @@ export function checkExport(
       // One <h1> per page: a hidden Arabic hero must not leave the Arabic page without one.
       const headings = text.match(/<h1[\s>]/g)?.length ?? 0;
       if (dir && headings !== 1) problems.push(`${file}: expected one <h1>, found ${headings}`);
+      if (/localhost|127\.0\.0\.1/.test(text)) problems.push(`${file}: names localhost`);
+      if (dir) pages.set(file, text);
     }
     for (const [label, pattern] of LEAKS) {
       if (pattern.test(text)) problems.push(`${file}: contains a ${label}`);
@@ -107,6 +173,7 @@ export function checkExport(
       problems.push(`${file}: contains the snapshot file path`);
     }
   }
+  if (options.origin !== undefined) problems.push(...checkSeo(pages, options.origin));
   return { problems, files: files.length, bytes };
 }
 
@@ -120,7 +187,11 @@ function main(argv: string[]) {
     process.exit(2);
   }
   const snapshot = parseSnapshot(JSON.parse(readFileSync(snapshotPath, "utf8")));
-  const report = checkExport(outDir, { required: expectedFiles(snapshot), snapshotPath });
+  const report = checkExport(outDir, {
+    required: expectedFiles(snapshot),
+    snapshotPath,
+    origin: siteOrigin(snapshot),
+  });
   if (report.problems.length > 0) {
     console.error(`Export check failed:\n  ${report.problems.join("\n  ")}`);
     process.exit(1);

@@ -2,23 +2,14 @@
 // (phone, WhatsApp, email) or the page list, so a changed number updates every button.
 import { MessageCircle, Mail, Phone } from "lucide-react";
 import type { ReactNode } from "react";
-import { z } from "zod";
+import type { z } from "zod";
 import type { SectionContext } from "./context.ts";
 import type { Projected } from "./define.ts";
 import { telHref, whatsappHref } from "./phone.ts";
-import { text } from "./schema.ts";
+import type { action } from "./schema.ts";
 
-export const ACTION_KINDS = ["call", "whatsapp", "email", "page"] as const;
-
-export const action = z.strictObject({
-  label: text,
-  kind: z.enum(ACTION_KINDS),
-  /** For kind "page": the page id (its URL differs per language). */
-  pageId: z
-    .string()
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
-    .optional(),
-});
+// The schema lives in schema.ts (no JSX), so Node scripts can load section schemas.
+export { action, ACTION_KINDS } from "./schema.ts";
 
 export type ResolvedAction = { href: string; label: ReactNode; icon: ReactNode | null };
 

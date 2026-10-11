@@ -164,6 +164,7 @@ afterAll(() => {
   const ids = `'${company.x}', '${company.y}'`;
   localSql(
     `delete from public.requests where company_id in (${ids});
+     delete from public.services where company_id in (${ids});
      delete from public.sites where company_id in (${ids});
      delete from public.companies where id in (${ids});`,
   );
@@ -206,6 +207,38 @@ describe("forms against the local database (acceptance criterion 1)", () => {
     expect(res.status).toBe(201);
     await expect(res.json()).resolves.toMatchObject({ reference: "TEST-EQ-0001" });
     expect(requestsOf(company.x)).toContain(`1|true|${site.x}|enquiry|Dev visitor`);
+  });
+
+  it("a quote records the chosen service; another company's service is refused by name (P1-10)", async () => {
+    const service = { x: randomUUID(), y: randomUUID() };
+    localSql(
+      `insert into public.services (id, company_id, name, sort) values
+         ('${service.x}', '${company.x}', '{"en": "Deep clean", "ar": "تنظيف عميق"}', 1),
+         ('${service.y}', '${company.y}', '{"en": "Car wash"}', 1);
+       -- The catalog trigger marked the sites pending; the catalog-update tests expect them idle.
+       update public.sites set changes_pending_since = null, last_change_at = null
+       where id in ('${site.x}', '${site.y}');`,
+    );
+    const { app: target } = app();
+    const res = await submit(target, "quote", ORIGIN_X, { service_id: service.x });
+    expect(res.status).toBe(201);
+    expect(
+      localSql(
+        `select d.service_id || '|' || (d.service_name ->> 'ar')
+         from public.quote_details d join public.requests r on r.id = d.request_id
+         where r.company_id = '${company.x}'`,
+      ),
+    ).toBe(`${service.x}|تنظيف عميق`);
+    const refused = await submit(target, "quote", ORIGIN_X, { service_id: service.y });
+    expect(refused.status).toBe(400);
+    expect(((await refused.json()) as { error: { fields?: string[] } }).error.fields).toEqual([
+      "service_id",
+    ]);
+    // Leave the company's requests as the later tests count them.
+    localSql(
+      `delete from public.requests where id in (
+         select request_id from public.quote_details where company_id = '${company.x}')`,
+    );
   });
 
   it("refuses a quote once the site's quotes module is off (the database checks it too)", async () => {
