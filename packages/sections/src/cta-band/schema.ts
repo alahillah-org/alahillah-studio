@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { action } from "../core/action.tsx";
-import { base, optionalText, text, variant } from "../core/schema.ts";
+import { action, base, optionalText, text, variant } from "../core/schema.ts";
 
 export const CTA_BAND_VARIANTS = ["primary", "tint"] as const;
 

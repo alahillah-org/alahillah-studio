@@ -1,0 +1,174 @@
+{
+  "id": "services",
+  "slug": {
+    "en": "services",
+    "ar": "services"
+  },
+  "nav": {
+    "en": "Services",
+    "ar": "الخدمات"
+  },
+  "seo": {
+    "en": {
+      "title": "Our cleaning services",
+      "description": "Deep cleaning, sofa and carpet care, offices and windows."
+    },
+    "ar": {
+      "title": "خدماتنا",
+      "description": "تنظيف عميق وعناية بالكنب والسجاد والمكاتب والنوافذ."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "services-header",
+          "_v": 1,
+          "variant": "contact-bar",
+          "action": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          },
+          "logo": {
+            "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f",
+            "alt": {}
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "services-hero",
+          "_v": 1,
+          "variant": "centered",
+          "title": {
+            "en": "Our services",
+            "ar": "خدماتنا"
+          },
+          "subtitle": {
+            "en": "Every job priced up front.",
+            "ar": "سعر واضح لكل عمل قبل البدء."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          }
+        }
+      },
+      {
+        "type": "ServicesGrid",
+        "props": {
+          "id": "services-all",
+          "_v": 1,
+          "variant": "list",
+          "heading": {
+            "en": "Our services",
+            "ar": "خدماتنا"
+          },
+          "source": "all",
+          "showPrices": true
+        }
+      },
+      {
+        "type": "FAQ",
+        "props": {
+          "id": "services-faq",
+          "_v": 1,
+          "variant": "accordion",
+          "heading": {
+            "en": "Questions and answers",
+            "ar": "أسئلة وأجوبة"
+          },
+          "exclusive": true,
+          "items": [
+            {
+              "id": "q1",
+              "question": {
+                "en": "Do you bring your own equipment?",
+                "ar": "هل تحضرون معداتكم الخاصة؟"
+              },
+              "answer": {
+                "en": "Yes. We bring all equipment and cleaning products.",
+                "ar": "نعم، نحضر جميع المعدات ومواد التنظيف."
+              }
+            },
+            {
+              "id": "q2",
+              "question": {
+                "en": "How do I book?",
+                "ar": "كيف أحجز؟"
+              },
+              "answer": {
+                "en": "Call us or send a WhatsApp message on +971 50 123 4567.",
+                "ar": "اتصل بنا أو أرسل رسالة واتساب على +971 50 123 4567."
+              }
+            },
+            {
+              "id": "q3",
+              "question": {
+                "en": "Which areas do you cover?",
+                "ar": "ما المناطق التي تغطونها؟"
+              },
+              "answer": {
+                "en": "All of Dubai and Sharjah.",
+                "ar": "جميع مناطق دبي والشارقة."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "services-cta",
+          "_v": 1,
+          "variant": "tint",
+          "heading": {
+            "en": "Ready to book?",
+            "ar": "هل أنت جاهز للحجز؟"
+          },
+          "body": {
+            "en": "Call or message us and get a quote in minutes.",
+            "ar": "اتصل بنا أو راسلنا واحصل على عرض سعر خلال دقائق."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "WhatsApp",
+              "ar": "واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "services-footer",
+          "_v": 1,
+          "variant": "simple",
+          "tagline": {
+            "en": "Spotless homes and offices across Dubai.",
+            "ar": "منازل ومكاتب نظيفة في جميع أنحاء دبي."
+          }
+        }
+      }
+    ]
+  }
+}

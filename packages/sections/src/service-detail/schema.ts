@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { action } from "../core/action.tsx";
-import { base, variant } from "../core/schema.ts";
+import { action, base, variant } from "../core/schema.ts";
 
 export const SERVICE_DETAIL_VARIANTS = ["standard"] as const;
 

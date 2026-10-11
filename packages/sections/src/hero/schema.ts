@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { action } from "../core/action.tsx";
-import { base, optionalText, photo, text, variant } from "../core/schema.ts";
+import { action, base, optionalText, photo, text, variant } from "../core/schema.ts";
 
 export const HERO_VARIANTS = ["split", "background", "centered"] as const;
 

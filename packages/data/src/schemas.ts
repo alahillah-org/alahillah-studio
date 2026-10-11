@@ -191,10 +191,16 @@ export const submitRequestBody = z
     message: z.preprocess(blankToUndefined, plainText(2000, true).optional()),
     consent_text_version: z.string().overwrite(trimText).regex(CONSENT_TEXT_VERSION),
     marketing_opt_in: z.boolean().default(false),
+    /** A quote's chosen service (P1-10); submit_request checks it is the site's own and shown. */
+    service_id: id.optional(),
   })
   .refine((value) => value.phone !== undefined || value.email !== undefined, {
     message: "a phone number or an email address is required",
     path: ["phone"],
+  })
+  .refine((value) => value.service_id === undefined || value.type === "quote", {
+    message: "only a quote names a service",
+    path: ["service_id"],
   });
 
 export type SubmitRequestBody = z.output<typeof submitRequestBody>;
@@ -223,6 +229,7 @@ export function submitRequestArgs(
     ...(body.message === undefined ? {} : { p_message: body.message }),
     p_marketing_opt_in: body.marketing_opt_in,
     p_is_test: origin.isTest,
+    ...(body.service_id === undefined ? {} : { p_service_id: body.service_id }),
   };
 }
 

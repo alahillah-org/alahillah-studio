@@ -1,11 +1,12 @@
 import { directionOf, isLocale } from "@alahillah/i18n";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
-import { publishedLocales } from "../../lib/site";
-import { getSnapshot } from "../../lib/snapshot";
-// The default font pair (FONT_PAIRS in @alahillah/engine). P1-10 imports the snapshot theme's pair
-// instead; the snapshot this renderer reads has no theme yet.
-import "@alahillah/ui/fonts/alexandria-noto-kufi.css";
+import type { CSSProperties, ReactNode } from "react";
+import { preload } from "react-dom";
+import fontFiles from "@site/font-preload";
+import { publishedLocales } from "../../lib/routes";
+import { getBuild } from "../../lib/snapshot";
+// The snapshot theme's font pair (aliased in next.config.ts), then the font stacks.
+import "@site/fonts.css";
 import "../globals.css";
 
 // Root layout under the [locale] segment, so <html lang dir> follows the page's locale.
@@ -13,11 +14,7 @@ import "../globals.css";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  const locales = publishedLocales(getSnapshot());
-  if (locales.length === 0) {
-    throw new Error("The site snapshot publishes no locale (each locale needs a home page).");
-  }
-  return locales.map((locale) => ({ locale }));
+  return publishedLocales(getBuild().snapshot).map((locale) => ({ locale }));
 }
 
 export default async function LocaleLayout({
@@ -29,9 +26,18 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  // The faces this language's first paint needs, fetched with the CSS instead of after it.
+  for (const href of fontFiles[locale]) {
+    preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  }
+  // The theme's colours, radius and font names (validated against the theme values).
+  const theme = getBuild().snapshot.site.theme.cssVariables as CSSProperties;
   return (
-    <html lang={locale} dir={directionOf(locale)}>
-      <body className="bg-white text-slate-900">{children}</body>
+    <html lang={locale} dir={directionOf(locale)} style={theme}>
+      <head>
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+      </head>
+      <body className="bg-white text-slate-900 antialiased">{children}</body>
     </html>
   );
 }

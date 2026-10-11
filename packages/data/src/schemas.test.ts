@@ -14,6 +14,7 @@ import {
 
 const COMPANY = "00000000-0000-4000-a000-00000000000a";
 const SITE = "00000000-0000-4000-e000-00000000000a";
+const SERVICE = "00000000-0000-4000-d000-0000000000a1";
 
 describe("localizedText", () => {
   const name = localizedText(200);
@@ -162,6 +163,12 @@ describe("submitRequestBody (mirrors submit_request)", () => {
     // The Worker decides these from the Origin; a body that names them is refused outright.
     ["a site id field", { phone: "+971500000000", site_id: SITE }],
     ["a test-mode field", { phone: "+971500000000", is_test: false }],
+    // P1-10: only a quote names a service, by its id.
+    ["a service on an enquiry", { phone: "+971500000000", service_id: SERVICE }],
+    [
+      "a service that is not an id",
+      { type: "quote", phone: "+971500000000", service_id: "Haircut" },
+    ],
   ])("refuses %s", (_label, changes) => {
     const input = { phone: "+971500000000", ...base, ...changes };
     expect(submitRequestBody.safeParse(input).success).toBe(false);
@@ -191,6 +198,20 @@ describe("submitRequestArgs", () => {
   });
   it("refuses a site id that is not a uuid", () => {
     expect(() => submitRequestArgs(body, { siteId: "company-a", isTest: false })).toThrow();
+  });
+  it("passes a quote's chosen service (P1-10)", () => {
+    const quote = submitRequestBody.parse({
+      type: "quote",
+      locale: "ar",
+      customer_name: "Omar",
+      consent_text_version: "v1",
+      phone: "+971 50 000 0000",
+      service_id: SERVICE,
+    });
+    expect(submitRequestArgs(quote, { siteId: SITE, isTest: false })).toMatchObject({
+      p_type: "quote",
+      p_service_id: SERVICE,
+    });
   });
 });
 

@@ -11,7 +11,8 @@
     "./lib/*": "./src/lib/*.ts",
     "./fonts/*.css": "./fonts/*.css",
     "./theme.css": "./src/styles/theme.css",
-    "./catalog": "./src/catalog/index.ts"
+    "./catalog": "./src/catalog/index.ts",
+    "./fonts/*.preload": "./fonts/*.preload.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

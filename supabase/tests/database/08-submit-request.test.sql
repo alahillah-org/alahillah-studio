@@ -9,21 +9,21 @@ select plan(65);
 
 -- Who may call it -----------------------------------------------------------------------------
 select ok(
-  not has_function_privilege('anon', 'public.submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean)', 'execute'),
+  not has_function_privilege('anon', 'public.submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean,uuid)', 'execute'),
   'anon has no EXECUTE on submit_request'
 );
 select ok(
-  not has_function_privilege('authenticated', 'public.submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean)', 'execute'),
+  not has_function_privilege('authenticated', 'public.submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean,uuid)', 'execute'),
   'authenticated has no EXECUTE on submit_request'
 );
 select ok(
-  has_function_privilege('service_role', 'public.submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean)', 'execute'),
+  has_function_privilege('service_role', 'public.submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean,uuid)', 'execute'),
   'service_role has EXECUTE on submit_request'
 );
 select ok(
   (select p.prosecdef and p.proconfig @> array['search_path=""']
    from pg_proc p
-   where p.oid = 'public.submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean)'::regprocedure),
+   where p.oid = 'public.submit_request(uuid,text,text,text,text,text,text,text,boolean,boolean,uuid)'::regprocedure),
   'submit_request is security definer with an empty search_path'
 );
 select hasnt_function(

@@ -88,3 +88,48 @@ jobs:
             packages/*/playwright-report/
           retention-days: 7
           if-no-files-found: ignore
+
+  # Lighthouse (mobile) on the site renderer's sample site (P1-10 acceptance criterion 4): Performance
+  # ≥ 90, Accessibility, Best Practices and SEO ≥ 95, medians of 5 runs per page, printed as a table in
+  # this log. Its own job on its own runner: Lighthouse needs the CPU to itself, and it drives a local
+  # Chromium over CDP, which the pinned Playwright image (a run-server) doesn't offer. Not a required
+  # check. No secrets.
+  lighthouse:
+    name: lighthouse
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # the path gate diffs the pull request's merge commit with its base
+          persist-credentials: false
+      - name: Check what changed
+        id: scope
+        run: scripts/ci/affected.sh '^(apps/site-renderer/|packages/(sections|engine|ui|i18n|modules|config)/|scripts/ci/|\.github/workflows/e2e\.yml$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|tsconfig\.base\.json$|\.nvmrc$|\.npmrc$)' | tee -a "$GITHUB_OUTPUT"
+      - if: steps.scope.outputs.run == 'true'
+        uses: pnpm/action-setup@v6
+      - if: steps.scope.outputs.run == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: steps.scope.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
+      # Chromium at the lockfile's Playwright version (the same revision as the pinned image).
+      - if: steps.scope.outputs.run == 'true'
+        run: pnpm --filter @alahillah/site-renderer exec playwright install --with-deps chromium
+      - name: Build the sample site
+        if: steps.scope.outputs.run == 'true'
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: pnpm --filter @alahillah/site-renderer build:sample
+      - name: Lighthouse
+        if: steps.scope.outputs.run == 'true'
+        run: pnpm --filter @alahillah/site-renderer lighthouse
+      - if: failure() && steps.scope.outputs.run == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-report
+          path: apps/site-renderer/lighthouse-report/
+          retention-days: 7
+          if-no-files-found: ignore

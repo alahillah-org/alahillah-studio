@@ -15,3 +15,11 @@ docs/research/notes
 **/next-env.d.ts
 packages/data/src/database.types.ts
 AGENTS.md
+lighthouse-report
+# Site renderer build files (apps/site-renderer/.gitignore) and the snapshot fixture, which must
+# stay byte-for-byte what the engine writes (scripts/build-snapshot.test.ts compares the bytes).
+apps/site-renderer/.generated
+apps/site-renderer/.cache
+apps/site-renderer/public/_img
+apps/site-renderer/public/placeholders
+apps/site-renderer/fixtures/sample-snapshot.json

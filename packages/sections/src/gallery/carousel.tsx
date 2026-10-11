@@ -5,6 +5,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef } from "react";
 import type { Direction } from "@alahillah/i18n";
+import { Picture } from "../core/image.tsx";
 import type { GalleryImage, GalleryLabels } from "./types.ts";
 
 export function Carousel({
@@ -46,15 +47,9 @@ export function Carousel({
             <li key={image.id} className="w-4/5 shrink-0 snap-start sm:w-1/2 lg:w-1/3">
               <figure>
                 <div className="aspect-[4/3] overflow-hidden rounded-(--radius) bg-slate-100">
-                  <img
-                    src={image.src}
-                    srcSet={image.srcSet}
-                    width={image.width}
-                    height={image.height}
-                    alt={image.alt}
-                    loading="lazy"
-                    decoding="async"
-                    style={{ objectPosition: image.position }}
+                  <Picture
+                    image={image}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 80vw"
                     className="size-full object-cover"
                   />
                 </div>

@@ -5,17 +5,21 @@
   "type": "module",
   "description": "Renders one site snapshot to static HTML (Next.js static export). Built in CI, never run as a server.",
   "scripts": {
-    "dev": "SITE_SNAPSHOT_PATH=fixtures/sample-snapshot.json next dev --hostname 127.0.0.1 --port 3200",
-    "build": "next build && rm -rf out/404.html out/404 out/_not-found",
-    "build:sample": "SITE_SNAPSHOT_PATH=fixtures/sample-snapshot.json next build && rm -rf out/404.html out/404 out/_not-found",
+    "dev": "SITE_SNAPSHOT_PATH=fixtures/sample-snapshot.json SITE_PHOTOS_DIR=fixtures/photos SOURCE_DATE_EPOCH=1791244800 PUBLIC_FORMS_API_URL=https://api.example.test PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA sh -c 'node scripts/prepare.ts && next dev --hostname 127.0.0.1 --port 3200'",
+    "build": "node scripts/prepare.ts && next build && rm -rf out/404.html out/404 out/_not-found",
+    "build:sample": "SITE_SNAPSHOT_PATH=fixtures/sample-snapshot.json SITE_PHOTOS_DIR=fixtures/photos SOURCE_DATE_EPOCH=1791244800 PUBLIC_FORMS_API_URL=https://api.example.test PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA pnpm run build",
+    "snapshot:sample": "node scripts/build-snapshot.ts --site-dir fixtures/sites/sample-site --catalog fixtures/catalog.json --out fixtures/sample-snapshot.json --engine-version fixture",
     "check:export": "SITE_SNAPSHOT_PATH=fixtures/sample-snapshot.json node scripts/check-export.ts out",
+    "lighthouse": "node scripts/lighthouse.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "clean": "rm -rf .next out"
+    "clean": "rm -rf .next out .generated public/_img public/placeholders public/favicon.svg"
   },
   "dependencies": {
+    "@alahillah/engine": "workspace:*",
     "@alahillah/i18n": "workspace:*",
+    "@alahillah/sections": "workspace:*",
     "@alahillah/ui": "workspace:*",
     "next": "catalog:",
     "next-intl": "catalog:",
@@ -30,6 +34,8 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "lighthouse": "catalog:",
+    "sharp": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

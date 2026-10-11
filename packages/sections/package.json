@@ -6,6 +6,7 @@
   "description": "Versioned website sections (React + Tailwind), their schemas, Puck field configs and the section registry.",
   "exports": {
     ".": "./src/index.ts",
+    "./definitions": "./src/definitions.ts",
     "./placeholders/*": "./placeholders/*"
   },
   "scripts": {
@@ -24,6 +25,7 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@alahillah/data": "workspace:*",
     "@puckeditor/core": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

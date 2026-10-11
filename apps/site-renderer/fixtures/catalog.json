@@ -1,0 +1,113 @@
+{
+  "catalogFormat": 1,
+  "slug": "sample-site",
+  "services": [
+    {
+      "id": "c1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a70",
+      "name": {
+        "en": "Deep cleaning",
+        "ar": "تنظيف عميق"
+      },
+      "description": {
+        "en": "Every room, top to bottom, with our own equipment.",
+        "ar": "كل غرفة من الأعلى إلى الأسفل، بمعداتنا الخاصة."
+      },
+      "priceLabel": {
+        "en": "From AED 350",
+        "ar": "ابتداءً من 350 د.إ"
+      },
+      "photo": {
+        "id": "8b3c4d5e-6f70-4b81-8c9d-1e2f3a4b5c6d",
+        "alt": {
+          "en": "A spotless kitchen",
+          "ar": "مطبخ نظيف تمامًا"
+        },
+        "focal": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "category": "home",
+      "featured": true,
+      "sort": 1
+    },
+    {
+      "id": "c2b3c4d5-e6f7-4081-9b2c-3d4e5f6a7b81",
+      "name": {
+        "en": "Sofa and carpet cleaning",
+        "ar": "تنظيف الكنب والسجاد"
+      },
+      "description": {
+        "en": "Steam cleaning for fabrics and rugs.",
+        "ar": "تنظيف بالبخار للأقمشة والسجاد."
+      },
+      "priceLabel": {
+        "en": "From AED 150",
+        "ar": "ابتداءً من 150 د.إ"
+      },
+      "photo": {
+        "id": "9c4d5e6f-7081-4c92-9dae-2f3a4b5c6d7e",
+        "alt": {
+          "en": "A fresh sofa"
+        },
+        "focal": {
+          "x": 0.4,
+          "y": 0.6
+        }
+      },
+      "category": "home",
+      "featured": true,
+      "sort": 2
+    },
+    {
+      "id": "c3c4d5e6-f708-4192-8c3d-4e5f6a7b8c92",
+      "name": {
+        "en": "Office cleaning",
+        "ar": "تنظيف المكاتب"
+      },
+      "description": {
+        "en": "Daily or weekly visits, before or after work.",
+        "ar": "زيارات يومية أو أسبوعية قبل الدوام أو بعده."
+      },
+      "priceLabel": {
+        "en": "On request"
+      },
+      "photo": null,
+      "category": "business",
+      "featured": true,
+      "sort": 3
+    },
+    {
+      "id": "c4d5e6f7-0819-42a3-9d4e-5f6a7b8c9da3",
+      "name": {
+        "en": "Window cleaning",
+        "ar": "تنظيف النوافذ"
+      },
+      "description": null,
+      "priceLabel": {
+        "en": "From AED 120",
+        "ar": "ابتداءً من 120 د.إ"
+      },
+      "photo": null,
+      "category": "home",
+      "featured": false,
+      "sort": 4
+    },
+    {
+      "id": "c5e6f708-192a-43b4-8e5f-6a7b8c9daeb4",
+      "name": {
+        "en": "Pest control"
+      },
+      "description": {
+        "en": "Safe treatments for homes and offices."
+      },
+      "priceLabel": {
+        "en": "From AED 250"
+      },
+      "photo": null,
+      "category": "business",
+      "featured": false,
+      "sort": 5
+    }
+  ]
+}

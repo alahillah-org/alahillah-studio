@@ -1,37 +1,47 @@
-// Build-time input. The site snapshot is read from the file named by SITE_SNAPSHOT_PATH when
-// `next build` prerenders pages. It is never imported into client code and never fetched at run
-// time (customer sites are static, CLAUDE.md rule 9). Only rendered values reach `out/`.
+// Build-time input of a site release: the frozen snapshot (SITE_SNAPSHOT_PATH), validated with the
+// engine's schema and the section registry, and the image manifest scripts/prepare.ts wrote for it.
+// Read while `next build` prerenders pages; never imported into client code and never fetched at
+// run time (customer sites are static, CLAUDE.md rule 9). Only rendered values reach `out/`.
 import "server-only";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { parseSnapshot, type Snapshot } from "./snapshot-schema";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { parseSnapshot, type Snapshot } from "@alahillah/engine";
+import { readBuildConfig, type BuildConfig } from "./build-config.ts";
+import type { ImageManifest } from "./images/manifest.ts";
+import { rendererProblems } from "./renderable.ts";
 
-let cached: Snapshot | undefined;
+/** Written by scripts/prepare.ts next to the app; tied to one snapshot by its hash. */
+export const GENERATED_DIR = ".generated";
+export const IMAGES_FILE = `${GENERATED_DIR}/images.json`;
 
-export function getSnapshot(): Snapshot {
-  if (cached) return cached;
-  const file = process.env.SITE_SNAPSHOT_PATH;
-  if (!file) {
-    throw new Error(
-      "SITE_SNAPSHOT_PATH is not set. Point it at a site snapshot JSON file, " +
-        "for example `pnpm --filter @alahillah/site-renderer build:sample`.",
-    );
-  }
-  const json: unknown = JSON.parse(readFileSync(resolve(process.cwd(), file), "utf8"));
-  cached = parseSnapshot(json);
-  return cached;
+export type Build = { config: BuildConfig; snapshot: Snapshot; images: ImageManifest };
+
+export function snapshotHash(text: string): string {
+  return createHash("sha256").update(text, "utf8").digest("hex");
 }
 
-/** Same pattern as the router's release check (apps/router/src/route.ts). */
-const RELEASE_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+let cached: Build | undefined;
 
-/**
- * Release id stamped into every page as `<meta name="release">`, so a check can prove which
- * release a hostname serves. Set by the release workflow; absent in local builds.
- */
-export function getReleaseId(): string | null {
-  const id = process.env.SITE_RELEASE_ID;
-  if (!id) return null;
-  if (!RELEASE_ID.test(id)) throw new Error(`SITE_RELEASE_ID is not a valid release id: ${id}`);
-  return id;
+export function getBuild(): Build {
+  if (cached) return cached;
+  const config = readBuildConfig(process.env, process.cwd());
+  const text = readFileSync(config.snapshotPath, "utf8");
+  const snapshot = parseSnapshot(JSON.parse(text));
+  const problems = rendererProblems(snapshot);
+  if (problems.length > 0) {
+    throw new Error(`The snapshot can't be published:\n  ${problems.join("\n  ")}`);
+  }
+  if (!existsSync(IMAGES_FILE)) {
+    throw new Error(
+      `${IMAGES_FILE} is missing: run scripts/prepare.ts first (\`pnpm build\` does).`,
+    );
+  }
+  const images = JSON.parse(readFileSync(IMAGES_FILE, "utf8")) as ImageManifest & {
+    snapshotSha256?: string;
+  };
+  if (images.snapshotSha256 !== snapshotHash(text)) {
+    throw new Error(`${IMAGES_FILE} was made for another snapshot: run scripts/prepare.ts again.`);
+  }
+  cached = { config, snapshot, images };
+  return cached;
 }

@@ -98,6 +98,25 @@ describe.each(FONT_PAIR_IDS)("font pair %s", (id) => {
   it("defines the CSS variables the engine emits for the pair", () => {
     expect(rootVariables(css)).toEqual(fontPairCssVariables(id));
   });
+
+  // The site renderer preloads these per page language (P1-10). Only the default pair is built in
+  // the renderer's tests, so a renamed or missing file of another pair would surface only in a
+  // customer's release build without this check.
+  it("preloads only files that exist and that its own CSS uses, for both languages", () => {
+    const preload = read(new URL(`${id}.preload.ts`, FONTS));
+    const files = [...preload.matchAll(/from\s+"([^"]+\.woff2)"/g)].map((match) => match[1] ?? "");
+    expect(files.length).toBeGreaterThan(0);
+    const used = imports(css)
+      .map((specifier) => read(require.resolve(specifier)))
+      .join("\n");
+    for (const file of files) {
+      expect(() => require.resolve(file), file).not.toThrow();
+      expect(used, `${file} is used by ${id}.css`).toContain(file.split("/").pop());
+    }
+    // Both lists are filled.
+    expect(preload).toMatch(/en: \[[A-Za-z0-9, ]+\]/);
+    expect(preload).toMatch(/ar: \[[A-Za-z0-9, ]+\]/);
+  });
 });
 
 describe("all-faces.css (the editor canvas)", () => {

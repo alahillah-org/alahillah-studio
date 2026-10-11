@@ -1,7 +1,6 @@
 import { catalogSource } from "@alahillah/engine";
 import { z } from "zod";
-import { action } from "../core/action.tsx";
-import { base, optionalText, text, variant } from "../core/schema.ts";
+import { action, base, optionalText, text, variant } from "../core/schema.ts";
 
 export const SERVICES_GRID_VARIANTS = ["cards", "list"] as const;
 

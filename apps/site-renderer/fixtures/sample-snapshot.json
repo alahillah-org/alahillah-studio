@@ -1,159 +1,1725 @@
 {
-  "snapshotVersion": 1,
-  "engineVersion": "0.0.0-spike-p0-03",
-  "site": {
-    "slug": "sample",
-    "profile": {
-      "name": { "en": "Bright Clean", "ar": "برايت كلين" }
+  "engineVersion": "fixture",
+  "locales": {
+    "ar": {
+      "catalog": {
+        "services": [
+          {
+            "category": "home",
+            "description": "كل غرفة من الأعلى إلى الأسفل، بمعداتنا الخاصة.",
+            "featured": true,
+            "id": "c1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a70",
+            "name": "تنظيف عميق",
+            "photo": {
+              "alt": "مطبخ نظيف تمامًا",
+              "focal": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "photoId": "8b3c4d5e-6f70-4b81-8c9d-1e2f3a4b5c6d"
+            },
+            "priceLabel": "ابتداءً من 350 د.إ",
+            "slug": "c1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a70",
+            "sort": 1
+          },
+          {
+            "category": "home",
+            "description": "تنظيف بالبخار للأقمشة والسجاد.",
+            "featured": true,
+            "id": "c2b3c4d5-e6f7-4081-9b2c-3d4e5f6a7b81",
+            "name": "تنظيف الكنب والسجاد",
+            "priceLabel": "ابتداءً من 150 د.إ",
+            "slug": "c2b3c4d5-e6f7-4081-9b2c-3d4e5f6a7b81",
+            "sort": 2
+          },
+          {
+            "category": "business",
+            "description": "زيارات يومية أو أسبوعية قبل الدوام أو بعده.",
+            "featured": true,
+            "id": "c3c4d5e6-f708-4192-8c3d-4e5f6a7b8c92",
+            "name": "تنظيف المكاتب",
+            "slug": "c3c4d5e6-f708-4192-8c3d-4e5f6a7b8c92",
+            "sort": 3
+          },
+          {
+            "category": "home",
+            "featured": false,
+            "id": "c4d5e6f7-0819-42a3-9d4e-5f6a7b8c9da3",
+            "name": "تنظيف النوافذ",
+            "priceLabel": "ابتداءً من 120 د.إ",
+            "slug": "c4d5e6f7-0819-42a3-9d4e-5f6a7b8c9da3",
+            "sort": 4
+          }
+        ]
+      },
+      "pages": [
+        {
+          "content": [
+            {
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "whatsapp",
+                  "label": "واتساب"
+                },
+                "id": "home-header",
+                "logo": {
+                  "alt": {},
+                  "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f"
+                },
+                "variant": "inline"
+              },
+              "type": "Header"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "eyebrow": "أهلًا بكم",
+                "id": "home-hero",
+                "image": {
+                  "alt": "غرفة معيشة مشرقة ونظيفة",
+                  "focal": {
+                    "x": 0.6,
+                    "y": 0.45
+                  },
+                  "photoId": "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"
+                },
+                "primaryAction": {
+                  "kind": "page",
+                  "label": "اطلب عرض سعر",
+                  "pageId": "contact"
+                },
+                "secondaryAction": {
+                  "kind": "whatsapp",
+                  "label": "واتساب"
+                },
+                "title": "خدمة متميزة بالقرب منك",
+                "variant": "split"
+              },
+              "type": "Hero"
+            },
+            {
+              "catalog": {
+                "services": [
+                  "c1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a70",
+                  "c2b3c4d5-e6f7-4081-9b2c-3d4e5f6a7b81",
+                  "c3c4d5e6-f708-4192-8c3d-4e5f6a7b8c92"
+                ]
+              },
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "page",
+                  "label": "جميع الخدمات",
+                  "pageId": "services"
+                },
+                "heading": "خدماتنا",
+                "id": "home-services",
+                "intro": "اختر خدمة أو اطلب عرض سعر مخصصًا.",
+                "showPrices": true,
+                "source": "featured",
+                "variant": "cards"
+              },
+              "type": "ServicesGrid"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "heading": "ماذا يقول عملاؤنا",
+                "id": "home-testimonials",
+                "items": [
+                  {
+                    "author": "سارة أ.",
+                    "detail": "دبي مارينا",
+                    "id": "t1",
+                    "quote": "وصلوا في الموعد وكانوا ودودين، ولم تكن الشقة بهذه النظافة من قبل.",
+                    "rating": 5
+                  },
+                  {
+                    "author": "عمر ك.",
+                    "detail": "البرشاء",
+                    "id": "t2",
+                    "quote": "سعر واضح عبر واتساب ودون مفاجآت.",
+                    "rating": 5
+                  },
+                  {
+                    "author": "بريا ن.",
+                    "detail": "الخليج التجاري",
+                    "id": "t3",
+                    "quote": "نظفوا مكتبنا خلال الليل قبل زيارة مهمة.",
+                    "rating": 4
+                  }
+                ],
+                "variant": "cards"
+              },
+              "type": "Testimonials"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "body": "اتصل بنا أو راسلنا واحصل على عرض سعر خلال دقائق.",
+                "heading": "هل أنت جاهز للحجز؟",
+                "id": "home-cta",
+                "primaryAction": {
+                  "kind": "call",
+                  "label": "اتصل بنا"
+                },
+                "secondaryAction": {
+                  "kind": "whatsapp",
+                  "label": "واتساب"
+                },
+                "variant": "primary"
+              },
+              "type": "CTABand"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "home-footer",
+                "tagline": "منازل ومكاتب نظيفة في جميع أنحاء دبي.",
+                "variant": "columns"
+              },
+              "type": "Footer"
+            }
+          ],
+          "id": "home",
+          "nav": "الرئيسية",
+          "root": {
+            "props": {}
+          },
+          "seo": {
+            "description": "عمّال تنظيف مدرّبون للمنازل والمكاتب في دبي. أسعار واضحة وردود سريعة عبر واتساب.",
+            "title": "برايت كلين · تنظيف المنازل والمكاتب في دبي"
+          },
+          "slug": ""
+        },
+        {
+          "content": [
+            {
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "call",
+                  "label": "اتصل بنا"
+                },
+                "id": "services-header",
+                "logo": {
+                  "alt": {},
+                  "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f"
+                },
+                "variant": "contact-bar"
+              },
+              "type": "Header"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "services-hero",
+                "primaryAction": {
+                  "kind": "call",
+                  "label": "اتصل بنا"
+                },
+                "subtitle": "سعر واضح لكل عمل قبل البدء.",
+                "title": "خدماتنا",
+                "variant": "centered"
+              },
+              "type": "Hero"
+            },
+            {
+              "catalog": {
+                "services": [
+                  "c1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a70",
+                  "c2b3c4d5-e6f7-4081-9b2c-3d4e5f6a7b81",
+                  "c3c4d5e6-f708-4192-8c3d-4e5f6a7b8c92",
+                  "c4d5e6f7-0819-42a3-9d4e-5f6a7b8c9da3"
+                ]
+              },
+              "props": {
+                "_v": 1,
+                "heading": "خدماتنا",
+                "id": "services-all",
+                "showPrices": true,
+                "source": "all",
+                "variant": "list"
+              },
+              "type": "ServicesGrid"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "exclusive": true,
+                "heading": "أسئلة وأجوبة",
+                "id": "services-faq",
+                "items": [
+                  {
+                    "answer": "نعم، نحضر جميع المعدات ومواد التنظيف.",
+                    "id": "q1",
+                    "question": "هل تحضرون معداتكم الخاصة؟"
+                  },
+                  {
+                    "answer": "اتصل بنا أو أرسل رسالة واتساب على +971 50 123 4567.",
+                    "id": "q2",
+                    "question": "كيف أحجز؟"
+                  },
+                  {
+                    "answer": "جميع مناطق دبي والشارقة.",
+                    "id": "q3",
+                    "question": "ما المناطق التي تغطونها؟"
+                  }
+                ],
+                "variant": "accordion"
+              },
+              "type": "FAQ"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "body": "اتصل بنا أو راسلنا واحصل على عرض سعر خلال دقائق.",
+                "heading": "هل أنت جاهز للحجز؟",
+                "id": "services-cta",
+                "primaryAction": {
+                  "kind": "call",
+                  "label": "اتصل بنا"
+                },
+                "secondaryAction": {
+                  "kind": "whatsapp",
+                  "label": "واتساب"
+                },
+                "variant": "tint"
+              },
+              "type": "CTABand"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "services-footer",
+                "tagline": "منازل ومكاتب نظيفة في جميع أنحاء دبي.",
+                "variant": "simple"
+              },
+              "type": "Footer"
+            }
+          ],
+          "id": "services",
+          "nav": "الخدمات",
+          "root": {
+            "props": {}
+          },
+          "seo": {
+            "description": "تنظيف عميق وعناية بالكنب والسجاد والمكاتب والنوافذ.",
+            "title": "خدماتنا"
+          },
+          "slug": "services"
+        },
+        {
+          "content": [
+            {
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "whatsapp",
+                  "label": "واتساب"
+                },
+                "id": "service-header",
+                "logo": {
+                  "alt": {},
+                  "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f"
+                },
+                "variant": "inline"
+              },
+              "type": "Header"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "whatsapp",
+                  "label": "اسأل عبر واتساب"
+                },
+                "id": "service-detail",
+                "showPrice": true,
+                "variant": "standard"
+              },
+              "type": "ServiceDetail"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "heading": "اطلب عرض سعر",
+                "id": "service-quote",
+                "intro": "أخبرنا بما تحتاجه وسنرسل لك السعر.",
+                "variant": "standard"
+              },
+              "type": "QuoteForm"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "service-footer",
+                "tagline": "منازل ومكاتب نظيفة في جميع أنحاء دبي.",
+                "variant": "simple"
+              },
+              "type": "Footer"
+            }
+          ],
+          "id": "service",
+          "nav": null,
+          "root": {
+            "props": {}
+          },
+          "seo": {
+            "description": "إحدى خدمات التنظيف لدينا.",
+            "title": "خدمة"
+          },
+          "slug": "service-template"
+        },
+        {
+          "content": [
+            {
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "call",
+                  "label": "اتصل بنا"
+                },
+                "id": "about-header",
+                "logo": {
+                  "alt": {},
+                  "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f"
+                },
+                "variant": "centered"
+              },
+              "type": "Header"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "eyebrow": "أهلًا بكم",
+                "id": "about-hero",
+                "image": {
+                  "alt": "فريقنا أثناء العمل",
+                  "focal": {
+                    "x": 0.5,
+                    "y": 0.4
+                  },
+                  "photoId": "7a2b3c4d-5e6f-4a70-9b8c-0d1e2f3a4b5c"
+                },
+                "primaryAction": {
+                  "kind": "call",
+                  "label": "اتصل بنا"
+                },
+                "secondaryAction": {
+                  "kind": "whatsapp",
+                  "label": "واتساب"
+                },
+                "subtitle": "خبراء ودودون وأسعار عادلة وردود سريعة. اتصل بنا أو راسلنا اليوم.",
+                "title": "خدمة متميزة بالقرب منك",
+                "variant": "background"
+              },
+              "type": "Hero"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "body": "نخدم العائلات والشركات في جميع أنحاء الإمارات منذ أكثر من عشر سنوات.\n\nيصل فريقنا المدرّب في الموعد ويحضر كل ما يلزم ويترك كل مكان نظيفًا تمامًا.",
+                "eyebrow": "من نحن",
+                "heading": "فريق محلي يمكنك الوثوق به",
+                "highlights": [
+                  {
+                    "body": "موظفون موثوقون ومؤمَّن عليهم.",
+                    "id": "h1",
+                    "title": "فريق مدرّب"
+                  },
+                  {
+                    "body": "عروض أسعار واضحة قبل البدء.",
+                    "id": "h2",
+                    "title": "أسعار عادلة"
+                  },
+                  {
+                    "body": "نرد خلال ساعة.",
+                    "id": "h3",
+                    "title": "ردود سريعة"
+                  },
+                  {
+                    "body": "لست راضيًا؟ نعود مجانًا.",
+                    "id": "h4",
+                    "title": "رضا العملاء"
+                  }
+                ],
+                "id": "about-story",
+                "image": {
+                  "alt": "مكتب استقبال مرتب",
+                  "focal": {
+                    "x": 0.5,
+                    "y": 0.3
+                  },
+                  "photoId": "a0b1c2d3-e4f5-4061-8728-394a5b6c7d8e"
+                },
+                "variant": "text-image"
+              },
+              "type": "About"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "body": "نخدم العائلات والشركات في جميع أنحاء الإمارات منذ أكثر من عشر سنوات.\n\nيصل فريقنا المدرّب في الموعد ويحضر كل ما يلزم ويترك كل مكان نظيفًا تمامًا.",
+                "eyebrow": "من نحن",
+                "heading": "فريق محلي يمكنك الوثوق به",
+                "highlights": [
+                  {
+                    "body": "موظفون موثوقون ومؤمَّن عليهم.",
+                    "id": "h1",
+                    "title": "فريق مدرّب"
+                  },
+                  {
+                    "body": "عروض أسعار واضحة قبل البدء.",
+                    "id": "h2",
+                    "title": "أسعار عادلة"
+                  },
+                  {
+                    "body": "نرد خلال ساعة.",
+                    "id": "h3",
+                    "title": "ردود سريعة"
+                  },
+                  {
+                    "body": "لست راضيًا؟ نعود مجانًا.",
+                    "id": "h4",
+                    "title": "رضا العملاء"
+                  }
+                ],
+                "id": "about-highlights",
+                "image": {
+                  "photoId": "placeholder:about"
+                },
+                "variant": "highlights"
+              },
+              "type": "About"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "about-footer",
+                "tagline": "منازل ومكاتب نظيفة في جميع أنحاء دبي.",
+                "variant": "columns"
+              },
+              "type": "Footer"
+            }
+          ],
+          "id": "about",
+          "nav": "من نحن",
+          "root": {
+            "props": {}
+          },
+          "seo": {
+            "description": "فريق محلي من عمّال التنظيف المدرّبين منذ عام 2014.",
+            "title": "عن برايت كلين"
+          },
+          "slug": "about"
+        },
+        {
+          "content": [
+            {
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "call",
+                  "label": "اتصل بنا"
+                },
+                "id": "gallery-header",
+                "logo": {
+                  "alt": {},
+                  "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f"
+                },
+                "variant": "inline"
+              },
+              "type": "Header"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "gallery-hero",
+                "primaryAction": {
+                  "kind": "call",
+                  "label": "اتصل بنا"
+                },
+                "title": "أعمالنا",
+                "variant": "centered"
+              },
+              "type": "Hero"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "heading": "أعمالنا",
+                "id": "gallery-grid",
+                "intro": "بعض أعمالنا الأخيرة في دبي.",
+                "items": [
+                  {
+                    "id": "g1",
+                    "photo": {
+                      "alt": "غرفة معيشة بعد تنظيف عميق",
+                      "photoId": "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"
+                    }
+                  },
+                  {
+                    "caption": "مطبخ، البرشاء",
+                    "id": "g2",
+                    "photo": {
+                      "alt": "مطبخ نظيف تمامًا",
+                      "photoId": "8b3c4d5e-6f70-4b81-8c9d-1e2f3a4b5c6d"
+                    }
+                  },
+                  {
+                    "id": "g3",
+                    "photo": {
+                      "alt": "مكاتب نظيفة",
+                      "photoId": "a0b1c2d3-e4f5-4061-8728-394a5b6c7d8e"
+                    }
+                  },
+                  {
+                    "id": "g5",
+                    "photo": {
+                      "alt": "سجاد منعش",
+                      "photoId": "placeholder:gallery-5"
+                    }
+                  },
+                  {
+                    "id": "g6",
+                    "photo": {
+                      "alt": "نوافذ صافية",
+                      "photoId": "placeholder:gallery-6"
+                    }
+                  }
+                ],
+                "variant": "grid"
+              },
+              "type": "Gallery"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "heading": "أعمالنا",
+                "id": "gallery-carousel",
+                "items": [
+                  {
+                    "id": "p1",
+                    "photo": {
+                      "alt": "غرفة معيشة نظيفة",
+                      "photoId": "placeholder:gallery-1"
+                    }
+                  },
+                  {
+                    "id": "p2",
+                    "photo": {
+                      "alt": "مطبخ نظيف تمامًا",
+                      "photoId": "placeholder:gallery-2"
+                    }
+                  },
+                  {
+                    "id": "p3",
+                    "photo": {
+                      "alt": "مكاتب نظيفة",
+                      "photoId": "placeholder:gallery-3"
+                    }
+                  },
+                  {
+                    "id": "p4",
+                    "photo": {
+                      "alt": "حمّام لامع",
+                      "photoId": "placeholder:gallery-4"
+                    }
+                  },
+                  {
+                    "id": "p5",
+                    "photo": {
+                      "alt": "سجاد منعش",
+                      "photoId": "placeholder:gallery-5"
+                    }
+                  },
+                  {
+                    "id": "p6",
+                    "photo": {
+                      "alt": "نوافذ صافية",
+                      "photoId": "placeholder:gallery-6"
+                    }
+                  }
+                ],
+                "variant": "carousel"
+              },
+              "type": "Gallery"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "gallery-footer",
+                "tagline": "منازل ومكاتب نظيفة في جميع أنحاء دبي.",
+                "variant": "simple"
+              },
+              "type": "Footer"
+            }
+          ],
+          "id": "gallery",
+          "nav": "أعمالنا",
+          "root": {
+            "props": {}
+          },
+          "seo": {
+            "description": "صور من أعمال التنظيف الأخيرة في دبي.",
+            "title": "أعمالنا"
+          },
+          "slug": "our-work"
+        },
+        {
+          "content": [
+            {
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "call",
+                  "label": "اتصل بنا"
+                },
+                "id": "contact-header",
+                "logo": {
+                  "alt": {},
+                  "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f"
+                },
+                "variant": "inline"
+              },
+              "type": "Header"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "contact-hero",
+                "title": "تواصل معنا",
+                "variant": "centered"
+              },
+              "type": "Hero"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "heading": "أرسل لنا رسالة",
+                "id": "contact-form",
+                "intro": "نرد خلال يوم عمل واحد.",
+                "variant": "standard"
+              },
+              "type": "ContactForm"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "heading": "زرنا أو تواصل معنا",
+                "id": "contact-map",
+                "intro": "نرد على المكالمات ورسائل واتساب يوميًا.",
+                "location": {
+                  "lat": 25.2048,
+                  "lng": 55.2708
+                },
+                "variant": "split"
+              },
+              "type": "HoursContactMap"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "heading": "زرنا أو تواصل معنا",
+                "id": "contact-hours",
+                "variant": "stacked"
+              },
+              "type": "HoursContactMap"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "contact-footer",
+                "tagline": "منازل ومكاتب نظيفة في جميع أنحاء دبي.",
+                "variant": "simple"
+              },
+              "type": "Footer"
+            }
+          ],
+          "id": "contact",
+          "nav": "تواصل معنا",
+          "root": {
+            "props": {}
+          },
+          "seo": {
+            "description": "اتصل بنا أو راسلنا عبر واتساب أو أرسل رسالة. نرد خلال يوم عمل واحد.",
+            "title": "تواصل مع برايت كلين"
+          },
+          "slug": "contact"
+        }
+      ],
+      "profile": {
+        "businessType": "HomeAndConstructionBusiness",
+        "email": "hello@brightclean.example",
+        "hours": [
+          {
+            "close": "20:00",
+            "days": [
+              "sat",
+              "sun",
+              "mon",
+              "tue",
+              "wed",
+              "thu"
+            ],
+            "open": "08:00"
+          },
+          {
+            "close": "20:00",
+            "days": [
+              "fri"
+            ],
+            "open": "14:00"
+          }
+        ],
+        "location": {
+          "address": "مكتب 12، شارع الشيخ زايد، دبي",
+          "mapUrl": "https://maps.google.com/?q=25.2048,55.2708"
+        },
+        "name": "برايت كلين",
+        "phone": "+971 4 123 4567",
+        "social": {
+          "facebook": "https://facebook.com/example",
+          "instagram": "https://instagram.com/example"
+        },
+        "whatsapp": "+971 50 123 4567"
+      }
     },
-    "locales": {
-      "default": "en",
-      "en": { "status": "ready" },
-      "ar": { "status": "ready", "reviewed": true }
+    "en": {
+      "catalog": {
+        "services": [
+          {
+            "category": "home",
+            "description": "Every room, top to bottom, with our own equipment.",
+            "featured": true,
+            "id": "c1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a70",
+            "name": "Deep cleaning",
+            "photo": {
+              "alt": "A spotless kitchen",
+              "focal": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "photoId": "8b3c4d5e-6f70-4b81-8c9d-1e2f3a4b5c6d"
+            },
+            "priceLabel": "From AED 350",
+            "slug": "c1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a70",
+            "sort": 1
+          },
+          {
+            "category": "home",
+            "description": "Steam cleaning for fabrics and rugs.",
+            "featured": true,
+            "id": "c2b3c4d5-e6f7-4081-9b2c-3d4e5f6a7b81",
+            "name": "Sofa and carpet cleaning",
+            "photo": {
+              "alt": "A fresh sofa",
+              "focal": {
+                "x": 0.4,
+                "y": 0.6
+              },
+              "photoId": "9c4d5e6f-7081-4c92-9dae-2f3a4b5c6d7e"
+            },
+            "priceLabel": "From AED 150",
+            "slug": "c2b3c4d5-e6f7-4081-9b2c-3d4e5f6a7b81",
+            "sort": 2
+          },
+          {
+            "category": "business",
+            "description": "Daily or weekly visits, before or after work.",
+            "featured": true,
+            "id": "c3c4d5e6-f708-4192-8c3d-4e5f6a7b8c92",
+            "name": "Office cleaning",
+            "priceLabel": "On request",
+            "slug": "c3c4d5e6-f708-4192-8c3d-4e5f6a7b8c92",
+            "sort": 3
+          },
+          {
+            "category": "home",
+            "featured": false,
+            "id": "c4d5e6f7-0819-42a3-9d4e-5f6a7b8c9da3",
+            "name": "Window cleaning",
+            "priceLabel": "From AED 120",
+            "slug": "c4d5e6f7-0819-42a3-9d4e-5f6a7b8c9da3",
+            "sort": 4
+          },
+          {
+            "category": "business",
+            "description": "Safe treatments for homes and offices.",
+            "featured": false,
+            "id": "c5e6f708-192a-43b4-8e5f-6a7b8c9daeb4",
+            "name": "Pest control",
+            "priceLabel": "From AED 250",
+            "slug": "c5e6f708-192a-43b4-8e5f-6a7b8c9daeb4",
+            "sort": 5
+          }
+        ]
+      },
+      "pages": [
+        {
+          "content": [
+            {
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "whatsapp",
+                  "label": "WhatsApp"
+                },
+                "id": "home-header",
+                "logo": {
+                  "alt": {},
+                  "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f"
+                },
+                "variant": "inline"
+              },
+              "type": "Header"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "eyebrow": "Welcome",
+                "id": "home-hero",
+                "image": {
+                  "alt": "A bright, freshly cleaned living room",
+                  "focal": {
+                    "x": 0.6,
+                    "y": 0.45
+                  },
+                  "photoId": "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"
+                },
+                "primaryAction": {
+                  "kind": "page",
+                  "label": "Request a quote",
+                  "pageId": "contact"
+                },
+                "secondaryAction": {
+                  "kind": "whatsapp",
+                  "label": "WhatsApp"
+                },
+                "subtitle": "Friendly experts, fair prices and quick answers. Call or message us today.",
+                "title": "Quality service, close to you",
+                "variant": "split"
+              },
+              "type": "Hero"
+            },
+            {
+              "catalog": {
+                "services": [
+                  "c1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a70",
+                  "c2b3c4d5-e6f7-4081-9b2c-3d4e5f6a7b81",
+                  "c3c4d5e6-f708-4192-8c3d-4e5f6a7b8c92"
+                ]
+              },
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "page",
+                  "label": "All services",
+                  "pageId": "services"
+                },
+                "heading": "Our services",
+                "id": "home-services",
+                "intro": "Choose a service or ask us for a custom quote.",
+                "showPrices": true,
+                "source": "featured",
+                "variant": "cards"
+              },
+              "type": "ServicesGrid"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "heading": "What our customers say",
+                "id": "home-testimonials",
+                "items": [
+                  {
+                    "author": "Sara A.",
+                    "detail": "Dubai Marina",
+                    "id": "t1",
+                    "quote": "On time, friendly and the flat has never looked better.",
+                    "rating": 5
+                  },
+                  {
+                    "author": "Omar K.",
+                    "detail": "Al Barsha",
+                    "id": "t2",
+                    "quote": "Clear price on WhatsApp and no surprises.",
+                    "rating": 5
+                  },
+                  {
+                    "author": "Priya N.",
+                    "detail": "Business Bay",
+                    "id": "t3",
+                    "quote": "They cleaned our office overnight before a big visit.",
+                    "rating": 4
+                  }
+                ],
+                "variant": "cards"
+              },
+              "type": "Testimonials"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "body": "Call or message us and get a quote in minutes.",
+                "heading": "Ready to book?",
+                "id": "home-cta",
+                "primaryAction": {
+                  "kind": "call",
+                  "label": "Call us"
+                },
+                "secondaryAction": {
+                  "kind": "whatsapp",
+                  "label": "WhatsApp"
+                },
+                "variant": "primary"
+              },
+              "type": "CTABand"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "home-footer",
+                "tagline": "Spotless homes and offices across Dubai.",
+                "variant": "columns"
+              },
+              "type": "Footer"
+            }
+          ],
+          "id": "home",
+          "nav": "Home",
+          "root": {
+            "props": {}
+          },
+          "seo": {
+            "description": "Trained cleaners for homes and offices across Dubai. Clear prices and quick replies on WhatsApp.",
+            "title": "Bright Clean · Home and office cleaning in Dubai"
+          },
+          "slug": ""
+        },
+        {
+          "content": [
+            {
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "call",
+                  "label": "Call us"
+                },
+                "id": "services-header",
+                "logo": {
+                  "alt": {},
+                  "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f"
+                },
+                "variant": "contact-bar"
+              },
+              "type": "Header"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "services-hero",
+                "primaryAction": {
+                  "kind": "call",
+                  "label": "Call us"
+                },
+                "subtitle": "Every job priced up front.",
+                "title": "Our services",
+                "variant": "centered"
+              },
+              "type": "Hero"
+            },
+            {
+              "catalog": {
+                "services": [
+                  "c1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a70",
+                  "c2b3c4d5-e6f7-4081-9b2c-3d4e5f6a7b81",
+                  "c3c4d5e6-f708-4192-8c3d-4e5f6a7b8c92",
+                  "c4d5e6f7-0819-42a3-9d4e-5f6a7b8c9da3",
+                  "c5e6f708-192a-43b4-8e5f-6a7b8c9daeb4"
+                ]
+              },
+              "props": {
+                "_v": 1,
+                "heading": "Our services",
+                "id": "services-all",
+                "showPrices": true,
+                "source": "all",
+                "variant": "list"
+              },
+              "type": "ServicesGrid"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "exclusive": true,
+                "heading": "Questions and answers",
+                "id": "services-faq",
+                "items": [
+                  {
+                    "answer": "Yes. We bring all equipment and cleaning products.",
+                    "id": "q1",
+                    "question": "Do you bring your own equipment?"
+                  },
+                  {
+                    "answer": "Call us or send a WhatsApp message on +971 50 123 4567.",
+                    "id": "q2",
+                    "question": "How do I book?"
+                  },
+                  {
+                    "answer": "All of Dubai and Sharjah.",
+                    "id": "q3",
+                    "question": "Which areas do you cover?"
+                  }
+                ],
+                "variant": "accordion"
+              },
+              "type": "FAQ"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "body": "Call or message us and get a quote in minutes.",
+                "heading": "Ready to book?",
+                "id": "services-cta",
+                "primaryAction": {
+                  "kind": "call",
+                  "label": "Call us"
+                },
+                "secondaryAction": {
+                  "kind": "whatsapp",
+                  "label": "WhatsApp"
+                },
+                "variant": "tint"
+              },
+              "type": "CTABand"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "services-footer",
+                "tagline": "Spotless homes and offices across Dubai.",
+                "variant": "simple"
+              },
+              "type": "Footer"
+            }
+          ],
+          "id": "services",
+          "nav": "Services",
+          "root": {
+            "props": {}
+          },
+          "seo": {
+            "description": "Deep cleaning, sofa and carpet care, offices and windows.",
+            "title": "Our cleaning services"
+          },
+          "slug": "services"
+        },
+        {
+          "content": [
+            {
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "whatsapp",
+                  "label": "WhatsApp"
+                },
+                "id": "service-header",
+                "logo": {
+                  "alt": {},
+                  "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f"
+                },
+                "variant": "inline"
+              },
+              "type": "Header"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "whatsapp",
+                  "label": "Ask on WhatsApp"
+                },
+                "id": "service-detail",
+                "showPrice": true,
+                "variant": "standard"
+              },
+              "type": "ServiceDetail"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "heading": "Request a quote",
+                "id": "service-quote",
+                "intro": "Tell us what you need and we will send a price.",
+                "variant": "standard"
+              },
+              "type": "QuoteForm"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "service-footer",
+                "tagline": "Spotless homes and offices across Dubai.",
+                "variant": "simple"
+              },
+              "type": "Footer"
+            }
+          ],
+          "id": "service",
+          "nav": null,
+          "root": {
+            "props": {}
+          },
+          "seo": {
+            "description": "One of our cleaning services.",
+            "title": "Service"
+          },
+          "slug": "service-template"
+        },
+        {
+          "content": [
+            {
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "call",
+                  "label": "Call us"
+                },
+                "id": "about-header",
+                "logo": {
+                  "alt": {},
+                  "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f"
+                },
+                "variant": "centered"
+              },
+              "type": "Header"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "eyebrow": "Welcome",
+                "id": "about-hero",
+                "image": {
+                  "alt": "Our team at work",
+                  "focal": {
+                    "x": 0.5,
+                    "y": 0.4
+                  },
+                  "photoId": "7a2b3c4d-5e6f-4a70-9b8c-0d1e2f3a4b5c"
+                },
+                "primaryAction": {
+                  "kind": "call",
+                  "label": "Call us"
+                },
+                "secondaryAction": {
+                  "kind": "whatsapp",
+                  "label": "WhatsApp"
+                },
+                "subtitle": "Friendly experts, fair prices and quick answers. Call or message us today.",
+                "title": "Quality service, close to you",
+                "variant": "background"
+              },
+              "type": "Hero"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "body": "We have served families and businesses across the UAE for over ten years.\n\nOur trained team arrives on time, brings everything needed and leaves every place spotless.",
+                "eyebrow": "About us",
+                "heading": "A local team you can trust",
+                "highlights": [
+                  {
+                    "body": "Background-checked and insured.",
+                    "id": "h1",
+                    "title": "Trained staff"
+                  },
+                  {
+                    "body": "Clear quotes before we start.",
+                    "id": "h2",
+                    "title": "Fair prices"
+                  },
+                  {
+                    "body": "We answer within the hour.",
+                    "id": "h3",
+                    "title": "Fast replies"
+                  },
+                  {
+                    "body": "Not happy? We come back free.",
+                    "id": "h4",
+                    "title": "Satisfaction"
+                  }
+                ],
+                "id": "about-story",
+                "image": {
+                  "alt": "A tidy reception desk",
+                  "focal": {
+                    "x": 0.5,
+                    "y": 0.3
+                  },
+                  "photoId": "a0b1c2d3-e4f5-4061-8728-394a5b6c7d8e"
+                },
+                "variant": "text-image"
+              },
+              "type": "About"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "body": "We have served families and businesses across the UAE for over ten years.\n\nOur trained team arrives on time, brings everything needed and leaves every place spotless.",
+                "eyebrow": "About us",
+                "heading": "A local team you can trust",
+                "highlights": [
+                  {
+                    "body": "Background-checked and insured.",
+                    "id": "h1",
+                    "title": "Trained staff"
+                  },
+                  {
+                    "body": "Clear quotes before we start.",
+                    "id": "h2",
+                    "title": "Fair prices"
+                  },
+                  {
+                    "body": "We answer within the hour.",
+                    "id": "h3",
+                    "title": "Fast replies"
+                  },
+                  {
+                    "body": "Not happy? We come back free.",
+                    "id": "h4",
+                    "title": "Satisfaction"
+                  }
+                ],
+                "id": "about-highlights",
+                "image": {
+                  "photoId": "placeholder:about"
+                },
+                "variant": "highlights"
+              },
+              "type": "About"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "about-footer",
+                "tagline": "Spotless homes and offices across Dubai.",
+                "variant": "columns"
+              },
+              "type": "Footer"
+            }
+          ],
+          "id": "about",
+          "nav": "About",
+          "root": {
+            "props": {}
+          },
+          "seo": {
+            "description": "A local team of trained cleaners since 2014.",
+            "title": "About Bright Clean"
+          },
+          "slug": "about"
+        },
+        {
+          "content": [
+            {
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "call",
+                  "label": "Call us"
+                },
+                "id": "gallery-header",
+                "logo": {
+                  "alt": {},
+                  "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f"
+                },
+                "variant": "inline"
+              },
+              "type": "Header"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "gallery-hero",
+                "primaryAction": {
+                  "kind": "call",
+                  "label": "Call us"
+                },
+                "title": "Our work",
+                "variant": "centered"
+              },
+              "type": "Hero"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "heading": "Our work",
+                "id": "gallery-grid",
+                "intro": "A few recent jobs across Dubai.",
+                "items": [
+                  {
+                    "id": "g1",
+                    "photo": {
+                      "alt": "A living room after a deep clean",
+                      "photoId": "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"
+                    }
+                  },
+                  {
+                    "caption": "Kitchen, Al Barsha",
+                    "id": "g2",
+                    "photo": {
+                      "alt": "A spotless kitchen",
+                      "photoId": "8b3c4d5e-6f70-4b81-8c9d-1e2f3a4b5c6d"
+                    }
+                  },
+                  {
+                    "id": "g3",
+                    "photo": {
+                      "alt": "Clean office desks",
+                      "photoId": "a0b1c2d3-e4f5-4061-8728-394a5b6c7d8e"
+                    }
+                  },
+                  {
+                    "id": "g4",
+                    "photo": {
+                      "alt": "A fresh sofa",
+                      "photoId": "9c4d5e6f-7081-4c92-9dae-2f3a4b5c6d7e"
+                    }
+                  },
+                  {
+                    "id": "g5",
+                    "photo": {
+                      "alt": "Fresh carpets",
+                      "photoId": "placeholder:gallery-5"
+                    }
+                  },
+                  {
+                    "id": "g6",
+                    "photo": {
+                      "alt": "Clear windows",
+                      "photoId": "placeholder:gallery-6"
+                    }
+                  }
+                ],
+                "variant": "grid"
+              },
+              "type": "Gallery"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "heading": "Our work",
+                "id": "gallery-carousel",
+                "items": [
+                  {
+                    "id": "p1",
+                    "photo": {
+                      "alt": "A freshly cleaned living room",
+                      "photoId": "placeholder:gallery-1"
+                    }
+                  },
+                  {
+                    "id": "p2",
+                    "photo": {
+                      "alt": "A spotless kitchen",
+                      "photoId": "placeholder:gallery-2"
+                    }
+                  },
+                  {
+                    "id": "p3",
+                    "photo": {
+                      "alt": "Clean office desks",
+                      "photoId": "placeholder:gallery-3"
+                    }
+                  },
+                  {
+                    "id": "p4",
+                    "photo": {
+                      "alt": "A shining bathroom",
+                      "photoId": "placeholder:gallery-4"
+                    }
+                  },
+                  {
+                    "id": "p5",
+                    "photo": {
+                      "alt": "Fresh carpets",
+                      "photoId": "placeholder:gallery-5"
+                    }
+                  },
+                  {
+                    "id": "p6",
+                    "photo": {
+                      "alt": "Clear windows",
+                      "photoId": "placeholder:gallery-6"
+                    }
+                  }
+                ],
+                "variant": "carousel"
+              },
+              "type": "Gallery"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "gallery-footer",
+                "tagline": "Spotless homes and offices across Dubai.",
+                "variant": "simple"
+              },
+              "type": "Footer"
+            }
+          ],
+          "id": "gallery",
+          "nav": "Our work",
+          "root": {
+            "props": {}
+          },
+          "seo": {
+            "description": "Photos of recent cleaning jobs in Dubai.",
+            "title": "Our work"
+          },
+          "slug": "our-work"
+        },
+        {
+          "content": [
+            {
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "call",
+                  "label": "Call us"
+                },
+                "id": "contact-header",
+                "logo": {
+                  "alt": {},
+                  "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f"
+                },
+                "variant": "inline"
+              },
+              "type": "Header"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "contact-hero",
+                "title": "Contact us",
+                "variant": "centered"
+              },
+              "type": "Hero"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "heading": "Send us a message",
+                "id": "contact-form",
+                "intro": "We reply within one working day.",
+                "variant": "standard"
+              },
+              "type": "ContactForm"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "heading": "Visit or contact us",
+                "id": "contact-map",
+                "intro": "We reply to calls and WhatsApp messages every day.",
+                "location": {
+                  "lat": 25.2048,
+                  "lng": 55.2708
+                },
+                "variant": "split"
+              },
+              "type": "HoursContactMap"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "heading": "Visit or contact us",
+                "id": "contact-hours",
+                "variant": "stacked"
+              },
+              "type": "HoursContactMap"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "contact-footer",
+                "tagline": "Spotless homes and offices across Dubai.",
+                "variant": "simple"
+              },
+              "type": "Footer"
+            }
+          ],
+          "id": "contact",
+          "nav": "Contact",
+          "root": {
+            "props": {}
+          },
+          "seo": {
+            "description": "Call, WhatsApp or send us a message. We reply within one working day.",
+            "title": "Contact Bright Clean"
+          },
+          "slug": "contact"
+        },
+        {
+          "content": [
+            {
+              "props": {
+                "_v": 1,
+                "action": {
+                  "kind": "call",
+                  "label": "Call us"
+                },
+                "id": "offers-header",
+                "logo": {
+                  "alt": {},
+                  "photoId": "b1c2d3e4-f506-4172-8839-4a5b6c7d8e9f"
+                },
+                "variant": "inline"
+              },
+              "type": "Header"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "offers-hero",
+                "primaryAction": {
+                  "kind": "call",
+                  "label": "Call us"
+                },
+                "subtitle": "Two rooms for the price of one.",
+                "title": "October offer",
+                "variant": "centered"
+              },
+              "type": "Hero"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "body": "Call or message us and get a quote in minutes.",
+                "heading": "Ready to book?",
+                "id": "offers-cta",
+                "primaryAction": {
+                  "kind": "call",
+                  "label": "Call us"
+                },
+                "secondaryAction": {
+                  "kind": "whatsapp",
+                  "label": "WhatsApp"
+                },
+                "variant": "primary"
+              },
+              "type": "CTABand"
+            },
+            {
+              "props": {
+                "_v": 1,
+                "id": "offers-footer",
+                "tagline": "Spotless homes and offices across Dubai.",
+                "variant": "simple"
+              },
+              "type": "Footer"
+            }
+          ],
+          "id": "offers",
+          "nav": "Offers",
+          "root": {
+            "props": {}
+          },
+          "seo": {
+            "description": "Two rooms for the price of one in October.",
+            "title": "Offers this month"
+          },
+          "slug": "offers"
+        }
+      ],
+      "profile": {
+        "businessType": "HomeAndConstructionBusiness",
+        "email": "hello@brightclean.example",
+        "hours": [
+          {
+            "close": "20:00",
+            "days": [
+              "sat",
+              "sun",
+              "mon",
+              "tue",
+              "wed",
+              "thu"
+            ],
+            "open": "08:00"
+          },
+          {
+            "close": "20:00",
+            "days": [
+              "fri"
+            ],
+            "open": "14:00"
+          }
+        ],
+        "location": {
+          "address": "Office 12, Sheikh Zayed Road, Dubai",
+          "mapUrl": "https://maps.google.com/?q=25.2048,55.2708"
+        },
+        "name": "Bright Clean",
+        "phone": "+971 4 123 4567",
+        "social": {
+          "facebook": "https://facebook.com/example",
+          "instagram": "https://instagram.com/example"
+        },
+        "whatsapp": "+971 50 123 4567"
+      }
     }
   },
-  "pages": [
-    {
-      "id": "home",
-      "slug": { "en": "", "ar": "" },
-      "nav": { "en": "Home", "ar": "الرئيسية" },
-      "seo": {
-        "en": {
-          "title": "Bright Clean · Home and office cleaning in Dubai",
-          "description": "Trained cleaning teams for homes and offices across Dubai and Sharjah."
-        },
-        "ar": {
-          "title": "برايت كلين · تنظيف المنازل والمكاتب في دبي",
-          "description": "فرق تنظيف مدرّبة للمنازل والمكاتب في أنحاء دبي والشارقة."
-        }
+  "sections": [
+    "About@1",
+    "CTABand@1",
+    "ContactForm@1",
+    "FAQ@1",
+    "Footer@1",
+    "Gallery@1",
+    "Header@1",
+    "Hero@1",
+    "HoursContactMap@1",
+    "QuoteForm@1",
+    "ServiceDetail@1",
+    "ServicesGrid@1",
+    "Testimonials@1"
+  ],
+  "site": {
+    "canonicalDomain": "www.brightclean.example",
+    "defaultLocale": "en",
+    "modules": [
+      "display",
+      "quotes",
+      "services"
+    ],
+    "slug": "sample-site",
+    "theme": {
+      "cssVariables": {
+        "--color-accent": "#D5A021",
+        "--color-on-accent": "#0F172A",
+        "--color-on-primary": "#FFFFFF",
+        "--color-primary": "#173B57",
+        "--font-arabic-body": "\"Noto Kufi Arabic Variable\"",
+        "--font-arabic-heading": "\"Alexandria Variable\"",
+        "--font-latin-body": "\"Inter Variable\"",
+        "--font-latin-heading": "\"Inter Variable\"",
+        "--font-pair": "alexandria-noto-kufi",
+        "--radius": "0.5rem",
+        "--text-scale-ar": "1.1"
       },
-      "puck": {
-        "root": {},
-        "content": [
-          {
-            "type": "Hero",
-            "props": {
-              "id": "home-hero",
-              "_v": 1,
-              "title": {
-                "en": "Spotless spaces, every time",
-                "ar": "مساحات نظيفة تمامًا في كل مرة"
-              },
-              "subtitle": {
-                "en": "Home and office cleaning across Dubai and Sharjah, seven days a week.",
-                "ar": "تنظيف المنازل والمكاتب في أنحاء دبي والشارقة، سبعة أيام في الأسبوع."
-              },
-              "image": {
-                "src": "/placeholders/hero.svg",
-                "width": 1200,
-                "height": 800,
-                "alt": {
-                  "en": "Illustration of a bright, tidy living room",
-                  "ar": "رسم توضيحي لغرفة معيشة مشرقة ومرتبة"
-                }
-              }
-            }
-          },
-          {
-            "type": "TextBlock",
-            "props": {
-              "id": "home-why",
-              "_v": 1,
-              "heading": { "en": "Why choose us", "ar": "لماذا تختارنا" },
-              "body": {
-                "en": "Our teams are trained, insured and use eco-friendly products.\n\nBook a one-off deep clean or a regular visit that fits your week.",
-                "ar": "فرقنا مدرّبة ومؤمَّن عليها وتستخدم منتجات صديقة للبيئة.\n\nاحجز تنظيفًا عميقًا لمرة واحدة أو زيارة منتظمة تناسب أسبوعك."
-              }
-            }
-          },
-          {
-            "type": "ImageText",
-            "props": {
-              "id": "home-team",
-              "_v": 1,
-              "heading": { "en": "Ready when you are", "ar": "جاهزون متى احتجتنا" },
-              "body": {
-                "en": "Tell us when suits you and we will confirm a time within one working day.",
-                "ar": "أخبرنا بالوقت المناسب لك وسنؤكد الموعد خلال يوم عمل واحد."
-              },
-              "image": {
-                "src": "/placeholders/team.svg",
-                "width": 800,
-                "height": 600,
-                "alt": {
-                  "en": "Illustration of a cleaning team with their equipment",
-                  "ar": "رسم توضيحي لفريق تنظيف مع معداته"
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "about",
-      "slug": { "en": "about", "ar": "about" },
-      "nav": { "en": "About us", "ar": "من نحن" },
-      "seo": {
-        "en": {
-          "title": "About Bright Clean",
-          "description": "A family business keeping homes and offices in the UAE clean since 2015."
-        },
-        "ar": {
-          "title": "عن برايت كلين",
-          "description": "شركة عائلية تحافظ على نظافة المنازل والمكاتب في الإمارات منذ عام 2015."
-        }
-      },
-      "puck": {
-        "root": {},
-        "content": [
-          {
-            "type": "Hero",
-            "props": {
-              "id": "about-hero",
-              "_v": 1,
-              "title": { "en": "About Bright Clean", "ar": "عن برايت كلين" },
-              "subtitle": {
-                "en": "A family business serving the UAE since 2015.",
-                "ar": "شركة عائلية تخدم الإمارات منذ عام 2015."
-              }
-            }
-          },
-          {
-            "type": "TextBlock",
-            "props": {
-              "id": "about-story",
-              "_v": 1,
-              "heading": { "en": "Our story", "ar": "قصتنا" },
-              "body": {
-                "en": "We started with one van and two people. Today our teams look after hundreds of homes and offices.\n\nWe still answer every message ourselves.",
-                "ar": "بدأنا بسيارة واحدة وشخصين. واليوم تعتني فرقنا بمئات المنازل والمكاتب.\n\nوما زلنا نرد على كل رسالة بأنفسنا."
-              }
-            }
-          },
-          {
-            "type": "ImageText",
-            "props": {
-              "id": "about-promise",
-              "_v": 1,
-              "heading": { "en": "Our promise", "ar": "وعدنا" },
-              "body": {
-                "en": "If something is not right, tell us within 24 hours and we will come back to fix it at no cost.",
-                "ar": "إذا لم تكن راضيًا عن أي جزء من الخدمة، أخبرنا خلال 24 ساعة وسنعود لإصلاحه دون أي تكلفة."
-              },
-              "image": {
-                "src": "/placeholders/promise.svg",
-                "width": 800,
-                "height": 600,
-                "alt": {
-                  "en": "Illustration of a checklist with every item ticked",
-                  "ar": "رسم توضيحي لقائمة تحقق اكتملت كل بنودها"
-                }
-              }
-            }
-          }
-        ]
+      "preset": "fresh-blue",
+      "tokenSchemaVersion": 1,
+      "values": {
+        "accent": "#D5A021",
+        "fontPair": "alexandria-noto-kufi",
+        "primary": "#173B57",
+        "radius": "rounded"
       }
     }
-  ]
+  },
+  "snapshotVersion": 3
 }

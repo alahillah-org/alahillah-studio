@@ -96,7 +96,7 @@ describe("buildSnapshot", () => {
 
   it("resolves the site: theme variables, modules, manifest and stamps", () => {
     const snapshot = buildSnapshot(input());
-    expect(snapshot.snapshotVersion).toBe(2);
+    expect(snapshot.snapshotVersion).toBe(3);
     expect(snapshot.engineVersion).toBe("fd7e95b");
     expect(snapshot.site).toMatchObject({
       slug: "valid-site",
@@ -153,6 +153,70 @@ describe("buildSnapshot", () => {
     expect(ar?.pages[0]?.content[2]?.catalog).toEqual({ services: [id(1), id(4)] });
     // Selection rules stay in props; the design never holds catalog rows.
     expect(suits?.props["source"]).toEqual({ category: "suits" });
+  });
+
+  it("resolves service details per locale: a missing detail hides only that element", () => {
+    const detailed: CatalogInput = {
+      services: [
+        {
+          id: id(5),
+          name: { en: "Hemming", ar: "تقصير" },
+          description: { en: "Trousers and sleeves." },
+          priceLabel: { en: "From AED 30", ar: "ابتداءً من 30 د.إ" },
+          photo: { id: id(6), alt: { en: "A tape measure" }, focal: { x: 0.25, y: 0.75 } },
+          category: null,
+          featured: false,
+          sort: 1,
+        },
+        {
+          id: id(7),
+          name: { en: "Pressing", ar: "كي" },
+          description: null,
+          priceLabel: null,
+          photo: { id: id(8), alt: null, focal: { x: 0.5, y: 0.5 } },
+          category: null,
+          featured: false,
+          sort: 2,
+        },
+      ],
+    };
+    const { en, ar } = buildSnapshot(input({ catalog: detailed })).locales;
+    expect(en?.catalog.services[0]).toEqual({
+      id: id(5),
+      slug: id(5),
+      name: "Hemming",
+      description: "Trousers and sleeves.",
+      priceLabel: "From AED 30",
+      photo: { photoId: id(6), alt: "A tape measure", focal: { x: 0.25, y: 0.75 } },
+      category: null,
+      featured: false,
+      sort: 1,
+    });
+    // No Arabic description or alt text: the service stays, without them, never in English.
+    expect(ar?.catalog.services[0]).toEqual({
+      id: id(5),
+      slug: id(5),
+      name: "تقصير",
+      priceLabel: "ابتداءً من 30 د.إ",
+      category: null,
+      featured: false,
+      sort: 1,
+    });
+    // Alt text in neither language: a decorative photo (no alt), shown in both.
+    expect(ar?.catalog.services[1]?.photo).toEqual({ photoId: id(8), focal: { x: 0.5, y: 0.5 } });
+    expect(en?.catalog.services[1]).not.toHaveProperty("description");
+  });
+
+  it("accepts the P0-05 catalog shape (id, name, sort and the selection fields only)", () => {
+    const { en } = buildSnapshot(input()).locales;
+    expect(en?.catalog.services[0]).toEqual({
+      id: id(1),
+      slug: id(1),
+      name: "Two-piece suit",
+      category: "suits",
+      featured: true,
+      sort: 1,
+    });
   });
 
   it("excludes unpublished locales: draft English, and Arabic that is not reviewed", () => {

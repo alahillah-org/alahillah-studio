@@ -26,30 +26,103 @@ export const locales = z.strictObject({
   ar: z.strictObject({ status: localeStatus, reviewed: z.boolean() }),
 });
 
-const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+export const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 const time = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, "HH:MM (24 h)");
+
+/** Opening hours: one entry per group of days with the same times. */
+export const openingHours = z.array(
+  z.strictObject({ days: z.array(z.enum(WEEKDAYS)).min(1), open: time, close: time }),
+);
+
+export const SOCIAL_NETWORKS = [
+  "instagram",
+  "facebook",
+  "tiktok",
+  "x",
+  "linkedin",
+  "youtube",
+] as const;
+// Social links are optional per platform (partialRecord: not every key is required).
+export const socialLinks = z.partialRecord(z.enum(SOCIAL_NETWORKS), z.url({ protocol: /^https$/ }));
+
+export const mapUrl = z.url({ protocol: /^https$/ });
+
+/**
+ * schema.org types a business can declare for its structured data (P1-10). Google asks for "the
+ * most specific LocalBusiness sub-type possible"; without one the site is a plain LocalBusiness.
+ * Ids are stored in site files, so the list is append-only.
+ */
+export const BUSINESS_TYPES = [
+  "HomeAndConstructionBusiness",
+  "Electrician",
+  "GeneralContractor",
+  "HVACBusiness",
+  "HousePainter",
+  "Locksmith",
+  "MovingCompany",
+  "Plumber",
+  "RoofingContractor",
+  "HealthAndBeautyBusiness",
+  "BeautySalon",
+  "DaySpa",
+  "HairSalon",
+  "HealthClub",
+  "NailSalon",
+  "AutomotiveBusiness",
+  "AutoBodyShop",
+  "AutoRental",
+  "AutoRepair",
+  "AutoWash",
+  "FoodEstablishment",
+  "Bakery",
+  "CafeOrCoffeeShop",
+  "FastFoodRestaurant",
+  "IceCreamShop",
+  "Restaurant",
+  "ProfessionalService",
+  "AccountingService",
+  "Attorney",
+  "Notary",
+  "InsuranceAgency",
+  "RealEstateAgent",
+  "TravelAgency",
+  "EmploymentAgency",
+  "MedicalBusiness",
+  "Dentist",
+  "Optician",
+  "Pharmacy",
+  "DryCleaningOrLaundry",
+  "ChildCare",
+  "SportsActivityLocation",
+  "ExerciseGym",
+  "Store",
+  "ClothingStore",
+  "ElectronicsStore",
+  "Florist",
+  "FurnitureStore",
+  "GroceryStore",
+  "HardwareStore",
+  "JewelryStore",
+  "PetStore",
+  "ShoeStore",
+] as const;
+export type BusinessType = (typeof BUSINESS_TYPES)[number];
 
 export const profile = z.strictObject({
   name: localizedText,
+  /** schema.org type for structured data; a plain LocalBusiness when unset. */
+  businessType: z.enum(BUSINESS_TYPES).exactOptional(),
   phone: phone.exactOptional(),
   whatsapp: phone.exactOptional(),
   email: z.email().exactOptional(),
-  hours: z
-    .array(z.strictObject({ days: z.array(z.enum(WEEKDAYS)).min(1), open: time, close: time }))
-    .default([]),
+  hours: openingHours.default([]),
   location: z
     .strictObject({
       address: localizedText.exactOptional(),
-      mapUrl: z.url({ protocol: /^https$/ }).exactOptional(),
+      mapUrl: mapUrl.exactOptional(),
     })
     .default({}),
-  // Social links are optional per platform (partialRecord: not every key is required).
-  social: z
-    .partialRecord(
-      z.enum(["instagram", "facebook", "tiktok", "x", "linkedin", "youtube"]),
-      z.url({ protocol: /^https$/ }),
-    )
-    .default({}),
+  social: socialLinks.default({}),
 });
 
 /** Per-site module switches. Which keys exist and their dependencies: @alahillah/modules. */
@@ -164,12 +237,30 @@ export const catalogSeed = z.strictObject({
 });
 export type CatalogSeed = z.infer<typeof catalogSeed>;
 
-/** Catalog data the snapshot builder receives (read from Supabase by the caller, never here). */
+/** A focal point: 0–1 from the image's own top-left corner (photos.focal_x, focal_y). */
+export const focalPoint = z.strictObject({
+  x: z.number().min(0).max(1),
+  y: z.number().min(0).max(1),
+});
+
+/**
+ * Catalog data the snapshot builder receives (read from Supabase by the caller, never here).
+ * Detail fields are optional, so older callers (the P0-05 catalog file: id, name, sort) still fit.
+ */
 export const catalogInput = z.strictObject({
   services: z.array(
     z.strictObject({
       id: z.guid(),
       name: localizedText,
+      /** services.short_desc */
+      description: localizedText.nullable().exactOptional(),
+      /** services.price_label */
+      priceLabel: localizedText.nullable().exactOptional(),
+      /** services.photo_id with that photo's alt text and focal point. */
+      photo: z
+        .strictObject({ id: z.guid(), alt: localizedText.nullable(), focal: focalPoint })
+        .nullable()
+        .exactOptional(),
       category: z.string().nullable(),
       featured: z.boolean(),
       sort: z.number().int(),

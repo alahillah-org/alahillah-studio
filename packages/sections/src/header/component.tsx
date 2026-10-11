@@ -61,11 +61,36 @@ export function Header({ props, ctx }: SectionArgs<HeaderProps>) {
       href={action.href}
       icon={action.icon}
       editing={editing}
-      className="hidden sm:inline-flex"
+      // max-sm:hidden, not hidden + sm:inline-flex: ActionLink's own inline-flex comes later in
+      // the CSS and would win, so the button never hid on phones (P1-10 review).
+      className="max-sm:hidden"
     >
       <Text value={action.label} />
     </ActionLink>
   ) : null;
+
+  // The same page in the other language. A full page load (lang and dir change). The label is in
+  // its own language. "العربية" on an English page is set in the system font: one word must not
+  // download the Arabic web font (about 121 KB) on every English page (P1-10 Lighthouse note,
+  // section B). "English" on an Arabic page uses the pair's Latin glyphs, which load anyway.
+  const languages =
+    site.languages && site.languages.length > 0
+      ? site.languages.map((language) => (
+          <a
+            key={language.locale}
+            href={language.href}
+            hrefLang={language.locale}
+            lang={language.locale}
+            onClick={preventInEditor}
+            className={cx(
+              "inline-flex min-h-11 items-center rounded-(--radius) px-3 font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-(--color-primary)",
+              language.locale === "ar" && "font-[system-ui,sans-serif]",
+            )}
+          >
+            {language.label}
+          </a>
+        ))
+      : null;
 
   const menu = (
     <>
@@ -115,7 +140,14 @@ export function Header({ props, ctx }: SectionArgs<HeaderProps>) {
         <Container className="flex flex-wrap items-center justify-between gap-3 py-3 md:flex-col md:justify-center">
           {brand}
           {desktopNav}
-          {menu}
+          {languages ? (
+            <div className="flex items-center gap-1">
+              {languages}
+              {menu}
+            </div>
+          ) : (
+            menu
+          )}
         </Container>
       ) : (
         <Container className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -123,6 +155,7 @@ export function Header({ props, ctx }: SectionArgs<HeaderProps>) {
           <div className="flex items-center gap-3">
             {desktopNav}
             {button}
+            {languages}
             {menu}
           </div>
         </Container>

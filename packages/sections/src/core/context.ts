@@ -14,10 +14,14 @@ export type LocalizedPhoto = {
   focal?: { x: number; y: number } | undefined;
 };
 
-/** Image variants ready for `<img>` (P1-10 adds real srcset widths). */
+/**
+ * Image variants ready for `<picture>`/`<img>`. `src`/`srcSet` are the fallback every browser can
+ * show (JPEG, or WebP for photos with transparency); `sources` lists better formats first (AVIF).
+ */
 export type ResolvedImage = {
   src: string;
   srcSet?: string;
+  sources?: { type: string; srcSet: string }[];
   width: number;
   height: number;
   alt: string;
@@ -26,6 +30,9 @@ export type ResolvedImage = {
 };
 
 export type NavItem = { label: string; href: string; current: boolean };
+
+/** The current page in another published language (the header's language switch). */
+export type LanguageLink = { locale: Locale; href: string; label: string };
 
 /** A service in the page's language, as the catalog provides it. */
 export type ServiceItem = {
@@ -56,6 +63,16 @@ export type SiteInfo = {
   homeHref: string;
   /** Each page's URL in this language, by page id (for "page" actions). */
   pageHrefs: Record<string, string>;
+  /** Other languages of the site, to switch to. None in the studio. */
+  languages?: LanguageLink[];
+};
+
+/** Where forms post and the Turnstile widget they use (build config of a site release). */
+export type FormsConfig = {
+  /** The api Worker's origin, e.g. https://api.alahillah.com (no path, no trailing slash). */
+  apiUrl: string;
+  /** The site's Turnstile widget (its group's public site key). */
+  turnstileSiteKey: string;
 };
 
 export type SectionContext = {
@@ -70,8 +87,8 @@ export type SectionContext = {
   labels: SectionLabels;
   /** The year shown in the footer, from the build (sections never read the clock). */
   year: number;
-  /** Where forms post (the api Worker, P1-10). Undefined renders the form disabled. */
-  formAction?: string;
+  /** Where forms post (P1-10). Undefined renders the forms disabled (studio, demos without forms). */
+  forms?: FormsConfig | undefined;
   /** True on the editor canvas: links don't navigate and interactive parts stay static. */
   editing?: boolean;
 };

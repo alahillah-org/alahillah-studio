@@ -1,6 +1,6 @@
 // Photos in sections. A section stores a reference; the host resolves it to files (the renderer to
 // pre-generated variants in P1-10, the studio to the placeholder set below).
-import type { LocalizedPhoto, SectionContext } from "./context.ts";
+import type { LocalizedPhoto, ResolvedImage, SectionContext } from "./context.ts";
 import PLACEHOLDERS from "./placeholders.json" with { type: "json" };
 
 export type PlaceholderName = keyof typeof PLACEHOLDERS;
@@ -45,7 +45,50 @@ type PhotoProps = {
   fit?: "cover" | "contain";
 };
 
-/** An `<img>` that fills its box with object-fit cover around the focal point. */
+/**
+ * An image with its better formats first: `<picture>` with one `<source>` per format (AVIF) and
+ * the fallback `<img>`. Without extra formats (placeholders) it is the bare `<img>`. Layout and
+ * accessibility are the `<img>`'s: the default inline `<picture>` changes neither (P1-10 note).
+ */
+export function Picture({
+  image,
+  sizes,
+  priority = false,
+  className,
+}: {
+  image: ResolvedImage;
+  sizes?: string | undefined;
+  /** The page's largest image near the top: fetched first, never lazily. */
+  priority?: boolean;
+  className?: string | undefined;
+}) {
+  const img = (
+    <img
+      src={image.src}
+      srcSet={image.srcSet}
+      sizes={image.srcSet ? sizes : undefined}
+      width={image.width}
+      height={image.height}
+      alt={image.alt}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+      decoding={priority ? undefined : "async"}
+      style={{ objectPosition: image.position }}
+      className={className}
+    />
+  );
+  if (!image.sources || image.sources.length === 0) return img;
+  return (
+    <picture>
+      {image.sources.map((source) => (
+        <source key={source.type} type={source.type} srcSet={source.srcSet} sizes={sizes} />
+      ))}
+      {img}
+    </picture>
+  );
+}
+
+/** An image that fills its box with object-fit cover around the focal point. */
 export function Photo({
   photo,
   ctx,
@@ -57,16 +100,10 @@ export function Photo({
   const image = photo ? ctx.resolveImage(photo) : null;
   if (!image) return null;
   return (
-    <img
-      src={image.src}
-      srcSet={image.srcSet}
+    <Picture
+      image={image}
       sizes={sizes}
-      width={image.width}
-      height={image.height}
-      alt={image.alt}
-      loading={priority ? "eager" : "lazy"}
-      decoding="async"
-      style={{ objectPosition: image.position }}
+      priority={priority}
       className={`${fit === "cover" ? "size-full object-cover" : "h-full w-auto object-contain"} ${className ?? ""}`}
     />
   );
