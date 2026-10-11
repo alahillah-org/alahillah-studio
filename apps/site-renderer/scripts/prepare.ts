@@ -12,7 +12,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseSnapshot, type Snapshot } from "@alahillah/engine";
+import { parseSnapshot } from "@alahillah/engine";
 import { readBuildConfig } from "../lib/build-config.ts";
 import { buildImages } from "../lib/images/pipeline.ts";
 import { rendererProblems } from "../lib/renderable.ts";
@@ -22,9 +22,17 @@ const GENERATED_DIR = ".generated";
 const IMAGES_FILE = join(GENERATED_DIR, "images.json");
 
 /** A plain square in the theme's primary colour (a validated #RRGGBB) until sites get logos. */
-export function favicon(snapshot: Snapshot): string {
-  const color = snapshot.site.theme.values.primary;
+function faviconSvg(color: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${color}"/></svg>\n`;
+}
+
+/**
+ * Writes public/favicon.svg. public/ holds only build output (git-ignored), so on a fresh checkout
+ * it exists only once an image was processed: a site without photos needs it created here.
+ */
+export function writeFavicon(publicDir: string, color: string): void {
+  mkdirSync(publicDir, { recursive: true });
+  writeFileSync(join(publicDir, "favicon.svg"), faviconSvg(color));
 }
 
 async function main() {
@@ -42,7 +50,7 @@ async function main() {
     cacheDir: config.imageCacheDir,
     publicDir: "public",
   });
-  writeFileSync(join("public", "favicon.svg"), favicon(snapshot));
+  writeFavicon("public", snapshot.site.theme.values.primary);
   mkdirSync(GENERATED_DIR, { recursive: true });
   const snapshotSha256 = createHash("sha256").update(text, "utf8").digest("hex");
   writeFileSync(IMAGES_FILE, `${JSON.stringify({ ...manifest, snapshotSha256 }, null, 2)}\n`);
