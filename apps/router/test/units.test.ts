@@ -1,8 +1,22 @@
 // Unit tests for the router's pure modules. Behaviour through the real Worker is in router.test.ts.
-import { describe, expect, it } from "vitest";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it, vi } from "vitest";
+import { log } from "../src/log";
 import { contentTypeFor } from "../src/content-type";
-import { browserCacheControl, withSiteHeaders } from "../src/headers";
-import { BUILT_IN_TEXT, builtInPage, type BuiltInPage } from "../src/pages";
+import {
+  browserCacheControl,
+  formsApiOrigin,
+  MAP_EMBED_ORIGIN,
+  PAGE_CSP,
+  PAGE_STYLE_HASH,
+  siteCsp,
+  TURNSTILE_ORIGIN,
+  withSiteHeaders,
+} from "../src/headers";
+import { BUILT_IN_TEXT, builtInPage, PAGE_STYLE, type BuiltInPage } from "../src/pages";
 import { resolvePath, safeSegment } from "../src/paths";
 import {
   COOKIE_MAX_AGE_S,
@@ -19,7 +33,14 @@ import {
   verifyCookie,
   verifyPassword,
 } from "../src/demo";
-import { normalizeHost, parsePointer, parseRoute, releasePrefix, routeKey } from "../src/route";
+import {
+  normalizeHost,
+  parsePointer,
+  parseRoute,
+  previousPrefix,
+  releasePrefix,
+  routeKey,
+} from "../src/route";
 
 describe("resolvePath", () => {
   it.each([
@@ -82,15 +103,41 @@ describe("parseRoute", () => {
     ["a release with a dot", { ...valid, release: "r1.." }],
     ["a release with a slash", { ...valid, release: "r1/x" }],
     ["an empty release", { ...valid, release: "" }],
-    ["an unknown mode", { ...valid, mode: "suspended" }],
+    // "suspended" became a mode in P1-12; this case keeps testing an unknown one.
+    ["an unknown mode", { ...valid, mode: "paused" }],
+    ["a previous release that leaves the prefix", { ...valid, previous: "../r0" }],
+    ["a previous release with a slash", { ...valid, previous: "r0/x" }],
+    ["a previous release equal to the release", { ...valid, previous: valid.release }],
+    ["a previous release that is not a string", { ...valid, previous: 1 }],
     ["an unknown default locale", { ...valid, defaultLocale: "fr" }],
     ["a missing field", { slug: "a", mode: "live" }],
   ])("rejects %s", (_label, value) => {
     expect(parseRoute(value)).toBeNull();
   });
 
+  it("accepts a suspended pointer and a previous release (P1-12)", () => {
+    expect(parseRoute({ ...valid, mode: "suspended" })?.mode).toBe("suspended");
+    expect(parseRoute({ ...valid, previous: "20260930T120000Z-def5678-98-1" })).toEqual({
+      ...valid,
+      defaultLocale: "en",
+      previous: "20260930T120000Z-def5678-98-1",
+    });
+  });
+
+  it("refuses demo settings on a suspended pointer", () => {
+    expect(
+      parseRoute({ ...valid, mode: "suspended", expiresAt: "2999-01-01T00:00:00Z" }),
+    ).toBeNull();
+  });
+
   it.each([null, "text", 42, []])("rejects a non-object %j", (value) => {
     expect(parseRoute(value)).toBeNull();
+  });
+
+  it("builds the previous release's prefix only when the pointer names one", () => {
+    const route = { ...valid, mode: "live" as const, defaultLocale: "en" as const };
+    expect(previousPrefix(route)).toBeNull();
+    expect(previousPrefix({ ...route, previous: "r0" })).toBe("sites/bright-clean/r0/");
   });
 
   it("builds the KV key and the R2 prefix", () => {
@@ -335,5 +382,111 @@ describe("demo expiry and secret (P0-04 review fixes)", () => {
     expect(usableSecret("")).toBeNull();
     expect(usableSecret("x".repeat(MIN_SECRET_LENGTH - 1))).toBeNull();
     expect(usableSecret("x".repeat(MIN_SECRET_LENGTH))).toBe("x".repeat(MIN_SECRET_LENGTH));
+  });
+});
+
+describe("security headers (P1-12)", () => {
+  it("allows the built-in pages' stylesheet by its exact hash", () => {
+    const hash = createHash("sha256").update(PAGE_STYLE).digest("base64");
+    expect(PAGE_STYLE_HASH).toBe(`sha256-${hash}`);
+    expect(PAGE_CSP).toContain(`style-src '${PAGE_STYLE_HASH}'`);
+    expect(PAGE_CSP).toContain("default-src 'none'");
+  });
+
+  it("accepts only an https origin as the forms API", () => {
+    expect(formsApiOrigin("https://api.alahillah.com")).toBe("https://api.alahillah.com");
+    for (const bad of [
+      undefined,
+      "",
+      "http://api.alahillah.com",
+      "https://api.alahillah.com/",
+      "https://api.alahillah.com/v1",
+      "https://api.alahillah.com:8443",
+      "https://user@api.alahillah.com",
+      "not a url",
+      "*",
+    ]) {
+      expect(formsApiOrigin(bad), String(bad)).toBeNull();
+    }
+  });
+
+  it("puts the forms API in connect-src only, and blocks forms when it is missing", () => {
+    const csp = siteCsp("https://api.alahillah.com");
+    expect(csp).toContain("connect-src 'self' https://api.alahillah.com;");
+    expect(csp.match(/api\.alahillah\.com/g)).toHaveLength(1);
+    expect(siteCsp(null)).toContain("connect-src 'self';");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).not.toContain("blob:");
+  });
+
+  /**
+   * Every external origin in the renderer's source is either allowed by the CSP for what the
+   * code does with it, or a plain link. A new embed or script fails here until the CSP (and
+   * docs/research/2026-10-11-P1-12-router-worker.md section 3) is updated.
+   */
+  it("covers every external origin the renderer and sections use", () => {
+    const root = fileURLToPath(new URL("../../../", import.meta.url));
+    const dirs = [
+      "packages/sections/src",
+      "packages/ui/src",
+      "packages/modules/src",
+      "packages/engine/src",
+      "apps/site-renderer/app",
+      "apps/site-renderer/lib",
+    ];
+    const found = new Set<string>();
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        // sample.ts is demo content: its URLs are the owner's links (navigations), like any
+        // content URL, and never embeds.
+        else if (
+          /\.(ts|tsx)$/.test(entry.name) &&
+          !/\.(test|spec)\.tsx?$/.test(entry.name) &&
+          entry.name !== "sample.ts"
+        ) {
+          for (const match of readFileSync(full, "utf8").matchAll(/https:\/\/[a-z0-9.-]+/g)) {
+            found.add(match[0]);
+          }
+        }
+      }
+    };
+    for (const dir of dirs) walk(join(root, dir));
+
+    const csp = siteCsp("https://api.alahillah.com");
+    const allowed: Record<string, string[]> = {
+      [TURNSTILE_ORIGIN]: ["script-src", "frame-src"],
+      [MAP_EMBED_ORIGIN]: ["frame-src"],
+      // The production forms API (core/context.ts default); demos use the dev one by var.
+      "https://api.alahillah.com": ["connect-src"],
+    };
+    // Navigations and identifiers only: no CSP directive applies to them.
+    const linksOnly = ["https://www.google.com", "https://wa.me", "https://schema.org"];
+    for (const origin of found) {
+      if (linksOnly.includes(origin)) continue;
+      const directives = allowed[origin];
+      expect(directives, `${origin} is not covered by the CSP`).toBeDefined();
+      for (const directive of directives ?? []) {
+        expect(csp).toMatch(new RegExp(`${directive} [^;]*${origin.replaceAll(".", "\\.")}`));
+      }
+    }
+    expect(found).toContain(TURNSTILE_ORIGIN);
+    expect(found).toContain(MAP_EMBED_ORIGIN);
+  });
+});
+
+describe("structured logs (P1-12)", () => {
+  it("prints one JSON line with the event and only the given site fields", () => {
+    const lines: string[] = [];
+    const spy = vi.spyOn(console, "warn").mockImplementation((line: string) => {
+      lines.push(line);
+    });
+    log("warn", "unlock_rate_limited", { hostname: "demo.a-hillah.com" });
+    spy.mockRestore();
+    expect(lines.map((line) => JSON.parse(line))).toEqual([
+      { event: "unlock_rate_limited", hostname: "demo.a-hillah.com" },
+    ]);
   });
 });

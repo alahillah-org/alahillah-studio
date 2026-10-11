@@ -3,7 +3,8 @@
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@alahillah/i18n";
 import { parsePasswordHash, type PasswordHash } from "./demo.ts";
 
-export type Mode = "live" | "demo";
+/** `suspended` serves only the neutral "site unavailable" page (plan §19.2). */
+export type Mode = "live" | "demo" | "suspended";
 
 /** Demo-only settings (P0-04): when the link stops working, and an optional password. */
 export type DemoGate = { expiresAt?: number; password?: PasswordHash & { stored: string } };
@@ -13,6 +14,11 @@ export type Route = {
   release: string;
   mode: Mode;
   defaultLocale: Locale;
+  /**
+   * The release this one replaced (P1-12). Browsers still holding a page of it may ask for its
+   * content-hashed `_next/static/` files, which the router then serves from that release.
+   */
+  previous?: string;
   demo?: DemoGate;
 };
 
@@ -37,7 +43,7 @@ export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Release ids: `YYYYMMDDTHHMMSSZ-<sha7>-<run_id>-<attempt>` in practice; no dots or slashes. */
 export const RELEASE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 
-const MODES: readonly string[] = ["live", "demo"] satisfies Mode[];
+const MODES: readonly string[] = ["live", "demo", "suspended"] satisfies Mode[];
 
 /** KV key for a hostname. */
 export function routeKey(hostname: string): string {
@@ -52,10 +58,8 @@ export function normalizeHost(hostname: string): string {
 /** Returns the route, or null when the value is not a valid route. */
 export function parseRoute(value: unknown): Route | null {
   if (typeof value !== "object" || value === null) return null;
-  const { slug, release, mode, defaultLocale, expiresAt, passwordHash, redirect } = value as Record<
-    string,
-    unknown
-  >;
+  const { slug, release, mode, defaultLocale, previous, expiresAt, passwordHash, redirect } =
+    value as Record<string, unknown>;
   if (redirect !== undefined) return null;
   if (typeof slug !== "string" || !SLUG.test(slug)) return null;
   if (typeof release !== "string" || !RELEASE.test(release)) return null;
@@ -66,6 +70,13 @@ export function parseRoute(value: unknown): Route | null {
     locale = defaultLocale;
   }
   const route: Route = { slug, release, mode: mode as Mode, defaultLocale: locale };
+  if (previous !== undefined) {
+    // Same rule as `release`: it becomes part of an R2 prefix the router reads.
+    if (typeof previous !== "string" || !RELEASE.test(previous) || previous === release) {
+      return null;
+    }
+    route.previous = previous;
+  }
   if (expiresAt === undefined && passwordHash === undefined) return route;
 
   // Expiry and passwords exist for demos only; on a live pointer they are a mistake.
@@ -103,4 +114,9 @@ export function parsePointer(value: unknown): Pointer | null {
 /** R2 prefix of a release. Every object key the router reads starts with it. */
 export function releasePrefix(route: Route): string {
   return `sites/${route.slug}/${route.release}/`;
+}
+
+/** R2 prefix of the replaced release, or null when the pointer names none. */
+export function previousPrefix(route: Route): string | null {
+  return route.previous === undefined ? null : `sites/${route.slug}/${route.previous}/`;
 }

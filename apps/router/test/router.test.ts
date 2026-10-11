@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createTestHarness } from "wrangler";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { COOKIE_MAX_AGE_S, hashPassword, parsePasswordHash, signCookie } from "../src/demo";
+import { HSTS_DEMO, HSTS_LIVE, PAGE_CSP, SECURITY_HEADERS, siteCsp } from "../src/headers";
 
 type TestEnv = {
   ROUTES: { put(key: string, value: string): Promise<void> };
@@ -107,6 +108,13 @@ type FetchInit = NonNullable<Parameters<typeof server.fetch>[1]>;
 
 const get = (host: string, path: string, init: FetchInit = {}) =>
   server.fetch(`http://${host}${path}`, { redirect: "manual", ...init });
+
+/**
+ * A different client address per unlock attempt, so the unlock rate limit (5 per minute per demo
+ * host and IP, P1-12) only applies in the tests written for it.
+ */
+let clientNumber = 0;
+const nextClientIp = () => `198.51.100.${(clientNumber++ % 250) + 1}`;
 
 /** Requests `path` until the edge cache answers it (cache.put runs after the response). */
 async function untilHit(host: string, path: string): Promise<void> {
@@ -469,7 +477,10 @@ describe("demo password (P0-04)", () => {
     get(host, "/__demo/unlock", {
       method: "POST",
       body: new URLSearchParams(fields),
-      headers: origin === null ? {} : { Origin: origin },
+      headers: {
+        "CF-Connecting-IP": nextClientIp(),
+        ...(origin === null ? {} : { Origin: origin }),
+      },
     });
 
   const cookieFrom = (res: { headers: { get(name: string): string | null } }): string => {
@@ -574,7 +585,11 @@ describe("demo gate review fixes (P0-04)", () => {
     get(host, "/__demo/unlock", {
       method: "POST",
       body,
-      headers: { Origin: origin, "Content-Type": "application/x-www-form-urlencoded" },
+      headers: {
+        Origin: origin,
+        "Content-Type": "application/x-www-form-urlencoded",
+        "CF-Connecting-IP": nextClientIp(),
+      },
     });
 
   it("keeps the return path, and the page's language, after a wrong password", async () => {
@@ -612,5 +627,200 @@ describe("demo gate review fixes (P0-04)", () => {
     expect(redirect.status).toBe(301);
     expect(await redirect.text()).toBe("");
     expect(redirect.headers.get("X-Release")).toBeNull();
+  });
+});
+
+/** The forms API origin of the dev deployment these tests run (wrangler.jsonc env.dev). */
+const DEV_FORMS_ORIGIN = "https://alahillah-api-dev.alahillah-dev.workers.dev";
+
+describe("suspended sites (P1-12)", () => {
+  it.each(["/en/", "/ar/about/", "/_next/static/chunks/app.js", "/"])(
+    "answers %s with the neutral bilingual 503 page",
+    async (path) => {
+      const env = await server.getWorker<TestEnv>().getEnv();
+      await env.ROUTES.put("host:suspended.test", pointer("bright", "r1", "suspended"));
+      const res = await get("suspended.test", path);
+      expect(res.status).toBe(503);
+      expect(res.headers.get("Retry-After")).toBe("3600");
+      expect(res.headers.get("Cache-Control")).toBe("no-store");
+      expect(res.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+      expect(res.headers.get("Content-Security-Policy")).toBe(PAGE_CSP);
+      const body = await res.text();
+      expect(body).toContain("This website is currently unavailable.");
+      expect(body).toContain("هذا الموقع غير متاح حاليًا.");
+      expect(body).not.toContain("r1");
+    },
+  );
+
+  it("puts the page's own language first", async () => {
+    const env = await server.getWorker<TestEnv>().getEnv();
+    await env.ROUTES.put("host:suspended.test", pointer("bright", "r1", "suspended"));
+    expect(await (await get("suspended.test", "/ar/")).text()).toContain(
+      '<html lang="ar" dir="rtl">',
+    );
+    expect(await (await get("suspended.test", "/en/")).text()).toContain(
+      '<html lang="en" dir="ltr">',
+    );
+  });
+});
+
+describe("version skew: the previous release's build files (P1-12)", () => {
+  const host = "skew.test";
+
+  beforeAll(async () => {
+    const env = await server.getWorker<TestEnv>().getEnv();
+    await env.ROUTES.put(`host:${host}`, pointer("skew", "new", "live", { previous: "old" }));
+    await env.SITES.put("sites/skew/new/en/index.html", "EN HOME new");
+    await env.SITES.put("sites/skew/new/_next/static/chunks/new-abc.js", "NEW CHUNK");
+    await env.SITES.put("sites/skew/old/_next/static/chunks/old-def.js", "OLD CHUNK");
+    await env.SITES.put("sites/skew/old/en/only-old/index.html", "OLD PAGE");
+    await env.SITES.put("sites/skew/old/en/index.txt", "OLD PAYLOAD");
+    await env.SITES.put("sites/skew/old/_img/abc/hero.webp", "OLD IMAGE");
+  });
+
+  it("serves a build file that only the previous release has, with its own bytes", async () => {
+    const res = await get(host, "/_next/static/chunks/old-def.js");
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe("OLD CHUNK");
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=31536000, immutable");
+    expect(res.headers.get("X-Release")).toBe("new");
+    expect(res.headers.get("X-Release-Fallback")).toBe("old");
+  });
+
+  it("serves the live release's file first", async () => {
+    const res = await get(host, "/_next/static/chunks/new-abc.js");
+    expect(await res.text()).toBe("NEW CHUNK");
+    expect(res.headers.has("X-Release-Fallback")).toBe(false);
+  });
+
+  it("answers 404 for a build file in neither release, and keeps answering 404", async () => {
+    for (let i = 0; i < 2; i++) {
+      const res = await get(host, "/_next/static/chunks/nowhere.js");
+      expect(res.status).toBe(404);
+      expect(res.headers.get("Cache-Control")).toBe("no-store");
+    }
+  });
+
+  it.each(["/en/only-old/", "/en/index.txt", "/_img/abc/hero.webp"])(
+    "never serves a page, payload or image of the previous release (%s)",
+    async (path) => {
+      const res = await get(host, path);
+      expect(res.status).toBe(404);
+      expect(await res.text()).not.toContain("OLD");
+    },
+  );
+
+  it("has no fallback without a previous release", async () => {
+    const env = await server.getWorker<TestEnv>().getEnv();
+    await env.ROUTES.put("host:skew-none.test", pointer("skew", "new", "live"));
+    const res = await get("skew-none.test", "/_next/static/chunks/old-def.js");
+    expect(res.status).toBe(404);
+  });
+});
+
+describe("rollback serves the old release at once (P1-12 acceptance criterion 3)", () => {
+  it("serves release A, then B after a publish, then A again after a rollback", async () => {
+    const env = await server.getWorker<TestEnv>().getEnv();
+    const host = "rollback.test";
+    await env.SITES.put("sites/roll/a/en/index.html", "HOME A");
+    await env.SITES.put("sites/roll/b/en/index.html", "HOME B");
+    await env.ROUTES.put(`host:${host}`, pointer("roll", "a", "live"));
+    await untilHit(host, "/en/");
+
+    await env.ROUTES.put(`host:${host}`, pointer("roll", "b", "live", { previous: "a" }));
+    await untilHit(host, "/en/");
+    const published = await get(host, "/en/");
+    expect(published.headers.get("X-Release")).toBe("b");
+    expect(await published.text()).toBe("HOME B");
+
+    await env.ROUTES.put(`host:${host}`, pointer("roll", "a", "live", { previous: "b" }));
+    const rolledBack = await get(host, "/en/");
+    expect(rolledBack.headers.get("X-Release")).toBe("a");
+    // Release A's copy is still in the edge cache under A's own key: right bytes, no purge.
+    expect(rolledBack.headers.get("X-Cache")).toBe("HIT");
+    expect(await rolledBack.text()).toBe("HOME A");
+  });
+});
+
+describe("security headers (P1-12)", () => {
+  const expectBaseline = (headers: { get(name: string): string | null }) => {
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+      expect(headers.get(name), name).toBe(value);
+    }
+  };
+
+  it("sends the site CSP with the deployment's forms API on site files", async () => {
+    for (const path of ["/en/", "/_next/static/chunks/app.js", "/en/missing/"]) {
+      const res = await get(LIVE, path);
+      expectBaseline(res.headers);
+      expect(res.headers.get("Content-Security-Policy")).toBe(siteCsp(DEV_FORMS_ORIGIN));
+      expect(res.headers.get("Strict-Transport-Security")).toBe(HSTS_LIVE);
+    }
+  });
+
+  it("sends the strict page CSP on built-in pages and redirects", async () => {
+    const responses = [
+      await get("unknown.test", "/en/"),
+      await get("expired.test", "/en/"),
+      await get("locked.test", "/en/"),
+      await get(BARE, "/ar/missing/"),
+      await get(LIVE, "/"),
+      await get("apex.test", "/en/"),
+    ];
+    for (const res of responses) {
+      expectBaseline(res.headers);
+      expect(res.headers.get("Content-Security-Policy")).toBe(PAGE_CSP);
+    }
+  });
+
+  it("pins HTTPS for a year on sites and for a day on demos", async () => {
+    expect((await get(LIVE, "/en/")).headers.get("Strict-Transport-Security")).toBe(HSTS_LIVE);
+    expect((await get(DEMO, "/en/")).headers.get("Strict-Transport-Security")).toBe(HSTS_DEMO);
+  });
+
+  it("sends no X-Robots-Tag on the canonical-host redirect (it is neither demo nor page)", async () => {
+    const res = await get("apex.test", "/en/");
+    expect(res.status).toBe(301);
+    expect(res.headers.has("X-Robots-Tag")).toBe(false);
+  });
+});
+
+describe("demo unlock rate limit (P1-12)", () => {
+  const attempt = (password: string, ip: string, host = "limited.test") =>
+    get(host, "/__demo/unlock", {
+      method: "POST",
+      body: new URLSearchParams({ password, return_to: "/ar/" }),
+      headers: { Origin: `http://${host}`, "CF-Connecting-IP": ip },
+    });
+
+  beforeAll(async () => {
+    const env = await server.getWorker<TestEnv>().getEnv();
+    for (const host of ["limited.test", "limited-other.test"]) {
+      await env.ROUTES.put(
+        `host:${host}`,
+        pointer("bright", "r1", "demo", { passwordHash: demoHash }),
+      );
+    }
+  });
+
+  it("answers the 6th attempt in a minute with 429, even with the right password", async () => {
+    const ip = "203.0.113.7";
+    for (let i = 0; i < 5; i++) expect((await attempt("wrong", ip)).status).toBe(403);
+    const limited = await attempt(DEMO_PASSWORD, ip);
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("Retry-After")).toBe("60");
+    expect(limited.headers.get("Set-Cookie")).toBeNull();
+    expect(limited.headers.get("Cache-Control")).toBe("no-store");
+    const body = await limited.text();
+    expect(body).toContain("Too many attempts.");
+    expect(body).toContain("عدد كبير جدًا من المحاولات.");
+  });
+
+  it("counts each client and each demo host on its own", async () => {
+    const ip = "203.0.113.8";
+    for (let i = 0; i < 5; i++) await attempt("wrong", ip);
+    expect((await attempt("wrong", ip)).status).toBe(429);
+    expect((await attempt("wrong", "203.0.113.9")).status).toBe(403);
+    expect((await attempt("wrong", ip, "limited-other.test")).status).toBe(403);
   });
 });

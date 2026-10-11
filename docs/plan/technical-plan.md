@@ -671,9 +671,16 @@ For each request, the router:
 1. Looks up the hostname in KV → `{ slug, release, mode, defaultLocale }`.
 2. Serves the file from R2 `sites/<slug>/<release>/…`, with caching.
 3. Adds security headers, canonical-host redirects and `/` → `/<default-language>/`. The non-canonical host has its own KV entry `{ redirect: "<canonical host>" }`, answered with a 301 (P0-04).
-4. Serves a neutral "site unavailable" page for suspended sites.
+4. Serves a neutral "site unavailable" page for suspended sites (`mode: "suspended"`: 503 with `Retry-After`, on every path).
 
-On the Cloudflare for SaaS zone the router runs on a `*/*` route, so our own hostnames on that zone (agency site, `api`) need more specific routes that exclude them (P0-04).
+On the Cloudflare for SaaS zone the router runs on a `*/*` route, so our own hostnames on that zone (agency site, `api`) need more specific routes that exclude them (P0-04). How (script-less routes, or a separate zone for customer CNAMEs) is decided with the path B live proof (P1-12).
+
+From P1-12 ([research note](../research/2026-10-11-P1-12-router-worker.md)):
+
+- **Pointer:** `{ slug, release, mode: "live" | "demo" | "suspended", defaultLocale, previous?, expiresAt?, passwordHash? }`. `previous` is the release this one replaced, written by `pointer.ts` on every switch: browsers still showing a page of it get its content-hashed `_next/static/` files from there (version skew). Pages, payloads and images always come from the live release. The canonical host stays a separate redirect pointer (P0-04), not a `canonicalHost` field.
+- **Headers:** a CSP that allows Turnstile, the OpenStreetMap embed and the deployment's forms api (`'unsafe-inline'` scripts remain: Next.js static export has no nonces); a strict CSP on the router's own pages; HSTS one year (no `includeSubDomains` or `preload` on customer domains), one day on demos; `X-Release` kept.
+- **Domains** are never listed in `wrangler.jsonc` (a deploy replaces the Worker's routes); `scripts/domains/{add,status,remove}.mjs` manage them, dry run by default.
+- **Operations:** invocation logs off, structured logs without visitor data, an hourly error-rate check (`router-health`), and the demo unlock limited to 5 attempts a minute per host and address.
 
 ### 19.3 Demo links
 

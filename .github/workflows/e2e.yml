@@ -42,7 +42,7 @@ jobs:
           persist-credentials: false
       - name: Check what changed
         id: scope
-        run: scripts/ci/affected.sh '^(apps/(studio|site-renderer|portal)/|packages/|supabase/|scripts/(ci/|local-supabase|totp)|\.github/workflows/e2e\.yml$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|tsconfig\.base\.json$|\.nvmrc$|\.npmrc$)' | tee -a "$GITHUB_OUTPUT"
+        run: scripts/ci/affected.sh '^(apps/(studio|site-renderer|portal|router)/|packages/|supabase/|scripts/(ci/|local-supabase|totp)|\.github/workflows/e2e\.yml$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|tsconfig\.base\.json$|\.nvmrc$|\.npmrc$)' | tee -a "$GITHUB_OUTPUT"
       - if: steps.scope.outputs.run == 'true'
         uses: pnpm/action-setup@v6
       - if: steps.scope.outputs.run == 'true'

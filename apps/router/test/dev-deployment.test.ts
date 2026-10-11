@@ -36,6 +36,13 @@ it.each(["/en/", "/en/missing/", "/"])("never lets search engines index %s", asy
   expect(res.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
 });
 
+// P1-12 code review: the dev deployment serves only the preview domain, so HTTPS is pinned for a
+// day on every response there, whatever mode a pointer claims (unknown hosts included).
+it.each(["dev.test", "nobody.test"])("pins HTTPS for a day only on %s", async (host) => {
+  const res = await server.fetch(`http://${host}/en/`, { redirect: "manual" });
+  expect(res.headers.get("Strict-Transport-Security")).toBe("max-age=86400");
+});
+
 // P0-04: this harness has no DEMO_COOKIE_SECRET (a person sets it in the dashboard). Without it a
 // password-protected demo must refuse everyone, never fall back to serving the site.
 it("refuses a password-protected demo when the cookie secret is missing", async () => {

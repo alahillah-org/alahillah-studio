@@ -1,0 +1,62 @@
+name: router-health
+
+# The router's error-rate alert (P1-12; runbook docs/runbooks/workers.md section 8). Cloudflare
+# has no Workers error-rate notification below Enterprise, so this asks the GraphQL Analytics API
+# every hour and fails when more than 2 % of the last hour's invocations failed; GitHub emails a
+# failed scheduled run to whoever last changed this file's cron schedule.
+# Hourly, not more often: scheduled runs use GitHub Free minutes (ADR-0011).
+#
+# Each deployment is checked only when its read-only analytics token exists: before that it
+# prints a warning and passes, so a missing token never sends an email every hour.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash # -eo pipefail
+
+concurrency:
+  group: router-health
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .nvmrc
+            apps/router/scripts/health.ts
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+      - name: Development router
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_DEV_ANALYTICS_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 488b79677e487128ef355c3e54b2faed # Al Ahillah Dev (not a secret)
+        run: |
+          if [[ -z $CLOUDFLARE_API_TOKEN ]]; then
+            echo "::warning::CF_DEV_ANALYTICS_TOKEN is not set: the dev router is not checked"
+            exit 0
+          fi
+          node apps/router/scripts/health.ts --script alahillah-router-dev
+      - name: Production router
+        if: ${{ !cancelled() }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_TOKEN_ANALYTICS_READ }}
+          CLOUDFLARE_ACCOUNT_ID: 232eb72ed717d760071d1f57981e3ebd # Al Ahillah (not a secret)
+        run: |
+          if [[ -z $CLOUDFLARE_API_TOKEN ]]; then
+            echo "::warning::CF_TOKEN_ANALYTICS_READ is not set (launch gate, ADR-0011): production is not checked"
+            exit 0
+          fi
+          node apps/router/scripts/health.ts --script alahillah-router

@@ -4,7 +4,7 @@
 //
 //   node scripts/release/pointer.ts get --host <hostname>
 //   node scripts/release/pointer.ts set --host <hostname> --slug <slug> --release <id> \
-//        --mode demo|live [--default-locale en|ar] [--note=<text>] \
+//        --mode demo|live|suspended [--default-locale en|ar] [--note=<text>] \
 //        [--expires-at <ISO date>] [--password-from-env]          (demos only, P0-04)
 //        [--allow-unconfirmed] [--dry-run]
 //   node scripts/release/pointer.ts redirect --host <non-canonical> --to <canonical host> \
@@ -25,6 +25,10 @@
 // A demo pointer with an expiry is also stored with a KV expiration 30 days after it, so KV
 // cleans up old demo hosts by itself (the router already answers 410 from `expiresAt`). With
 // `--dry-run` nothing is sent: the write is printed (password hash redacted) instead.
+//
+// `set` also records the release it replaces as `previous` (P1-12): the router serves that
+// release's content-hashed `_next/static/` files to browsers still holding one of its pages.
+// Setting the release that is already live keeps the recorded `previous`.
 //
 // Pass the note as `--note=<text>`: a value that starts with "-" is otherwise read as an option.
 //
@@ -127,11 +131,41 @@ export function serializeRoute(route: Route): string {
     mode: route.mode,
     defaultLocale: route.defaultLocale,
   };
+  if (route.previous !== undefined) value["previous"] = route.previous;
   if (route.demo?.expiresAt !== undefined) {
     value["expiresAt"] = new Date(route.demo.expiresAt).toISOString();
   }
   if (route.demo?.password) value["passwordHash"] = route.demo.password.stored;
   return JSON.stringify(value);
+}
+
+/**
+ * The release the new pointer replaces, for the router's `_next/static/` fallback: the stored
+ * release when it differs, else the one the stored pointer already recorded. Only for the same
+ * site; another site's files are never named.
+ */
+export function withPrevious(route: Route, stored: string | null): Route {
+  const { previous: _ignored, ...rest } = route;
+  if (stored === null) return rest;
+  let before: Route | null;
+  try {
+    before = parseRoute(JSON.parse(stored));
+  } catch (_notJson) {
+    return rest; // A corrupt pointer names no release to fall back to.
+  }
+  if (!before || before.slug !== route.slug) return rest;
+  const previous = before.release !== route.release ? before.release : before.previous;
+  return previous === undefined ? rest : { ...rest, previous };
+}
+
+/** The mode of a stored site pointer, or null (missing, a redirect, or not a valid pointer). */
+function modeOf(stored: string | null): Route["mode"] | null {
+  if (stored === null) return null;
+  try {
+    return parseRoute(JSON.parse(stored))?.mode ?? null;
+  } catch (_notJson) {
+    return null;
+  }
 }
 
 /** The previous pointer's demo gate, field by field, under the new route's own settings. */
@@ -164,8 +198,14 @@ export async function setPointer(
   if (owner !== null && owner !== route.slug && !context.takeOver) {
     throw new Error(`${host} serves site ${owner}; refusing to switch it to ${route.slug}`);
   }
+  // A suspended pointer cannot keep a demo's password or expiry, so a demo suspended and later
+  // restored would come back public and without an expiry. Demos end by expiry or deletion.
+  if (route.mode === "suspended" && modeOf(previous) === "demo") {
+    throw new Error(`${host} is a demo; demos are not suspended (let it expire or delete it)`);
+  }
   // Another site's demo gate is never carried over (only with --take-over can that happen).
-  const next = context.dropGate || owner !== route.slug ? route : keepGate(route, previous);
+  const gated = context.dropGate || owner !== route.slug ? route : keepGate(route, previous);
+  const next = withPrevious(gated, previous);
   const value = serializeRoute(next);
   const valid = parseRoute(JSON.parse(value));
   if (!valid) throw new Error(`Refusing to write an invalid pointer: ${redactPointer(value)}`);
@@ -429,7 +469,7 @@ async function main(argv: string[]) {
     });
     if (!route) {
       throw new Error(
-        "--slug, --release, --mode (demo|live) and --default-locale must be valid; " +
+        "--slug, --release, --mode (demo|live|suspended) and --default-locale must be valid; " +
           "--expires-at (an ISO date) and --password-from-env are for demos only",
       );
     }

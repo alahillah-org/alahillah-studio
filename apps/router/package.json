@@ -14,9 +14,12 @@
     "types": "wrangler types --env dev",
     "typecheck": "wrangler types --env dev && tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run",
+    "e2e": "playwright test",
     "clean": "rm -rf .wrangler dist"
   },
   "devDependencies": {
+    "@alahillah/config": "workspace:*",
+    "@playwright/test": "catalog:",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",

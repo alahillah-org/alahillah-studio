@@ -1,8 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Deployed only by GitHub Actions. One codebase, two deployments (ADR-0012):
-  // - top level: `alahillah-router` in the production account. Its KV and R2 bindings and
-  //   customer routes arrive with P1-12, so it is not deployable yet.
+  // - top level: `alahillah-router` in the production account. Its KV namespace and R2 bucket
+  //   are created at the launch gate (ADR-0011), so it has no storage bindings yet and the
+  //   production deploy job stops before deploying (deploy-router.yml). Customer hostnames are
+  //   never listed here: `wrangler deploy` replaces a script's routes and, in CI, takes over
+  //   Custom Domains; they are managed by apps/router/scripts/domains.ts (research P1-12 §6).
   // - env.dev: `alahillah-router-dev` in the development account (demos and spikes, P0-03).
   // `account_id` is pinned per environment so a token can never deploy to the wrong account.
   // Bindings are not inherited by environments; run `pnpm --filter @alahillah/router types`.
@@ -11,7 +14,34 @@
   "name": "alahillah-router",
   "main": "src/index.ts",
   "compatibility_date": "2026-09-29",
-  "observability": { "enabled": true },
+  // Invocation logs would record every visitor's URL (and possibly IP): off, as in the api Worker.
+  // The router's own JSON lines (src/log.ts) carry no personal data. Not inherited by env.dev
+  // according to the docs, so repeated there.
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": false },
+    // Workers Issues (open beta): records 5xx answers and error lines, which the hourly
+    // router-health check cannot see (the router answers its own 503s). Alerts through an
+    // automation (runbook workers.md section 9.5). Keeps occurrence details for 7 days.
+    "issues": { "enabled": true },
+  },
+  // Demo unlock attempts (src/unlock-limit.ts): 5 a minute per demo host and client (IPv6 by
+  // /64), 30 a minute per demo host whatever the address. namespace_id is account-wide; the api
+  // Worker uses 1001 and 1002. Not inherited by env.dev.
+  "ratelimits": [
+    { "name": "UNLOCK_LIMIT", "namespace_id": "1003", "simple": { "limit": 5, "period": 60 } },
+    {
+      "name": "UNLOCK_HOST_LIMIT",
+      "namespace_id": "1004",
+      "simple": { "limit": 30, "period": 60 },
+    },
+  ],
+  // The api Worker that production sites' forms post to (CSP connect-src). Must equal the
+  // production target's formsApiUrl in scripts/release/targets.ts (test/wrangler-config.test.ts).
+  "vars": { "FORMS_API_ORIGIN": "https://api.alahillah.com" },
   "account_id": "232eb72ed717d760071d1f57981e3ebd",
   "workers_dev": false,
   "env": {
@@ -23,8 +53,28 @@
       // §19.3). Needs the proxied wildcard record *.a-hillah.com (P0-04) and a deploy token with
       // Workers Routes Edit on the zone. The apex is not matched; keep hosts one level deep.
       "routes": [{ "pattern": "*.a-hillah.com/*", "zone_id": "e95945e81fcd66e5e5060fd5828598d0" }],
-      // Every response of the dev deployment is noindex, whatever mode a pointer claims.
-      "vars": { "FORCE_NOINDEX": "true" },
+      "observability": {
+        "enabled": true,
+        "head_sampling_rate": 1,
+        "redact_query_string": true,
+        "logs": { "enabled": true, "invocation_logs": false },
+        "traces": { "enabled": false },
+        "issues": { "enabled": true },
+      },
+      "ratelimits": [
+        { "name": "UNLOCK_LIMIT", "namespace_id": "1003", "simple": { "limit": 5, "period": 60 } },
+        {
+          "name": "UNLOCK_HOST_LIMIT",
+          "namespace_id": "1004",
+          "simple": { "limit": 30, "period": 60 },
+        },
+      ],
+      // Every response of the dev deployment is noindex, whatever mode a pointer claims. Demos
+      // and dev live sites post their forms to the dev api Worker (targets.ts `dev`).
+      "vars": {
+        "FORCE_NOINDEX": "true",
+        "FORMS_API_ORIGIN": "https://alahillah-api-dev.alahillah-dev.workers.dev",
+      },
       // Signs demo unlock cookies (P0-04). Set by a person in the dashboard; never in git.
       "secrets": { "required": ["DEMO_COOKIE_SECRET"] },
       "kv_namespaces": [{ "binding": "ROUTES", "id": "832e277a21044de3a70099e150268a5a" }],
