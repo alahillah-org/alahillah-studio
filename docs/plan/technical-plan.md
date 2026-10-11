@@ -834,6 +834,7 @@ Rules:
 - Alternatives: IBM Plex Sans Arabic on its own (its Latin glyphs are IBM Plex Sans); Cairo or Readex Pro as single variable families.
 - The registry is `FONT_PAIRS` in `@alahillah/engine` (ids `alexandria-noto-kufi`, `ibm-plex`, `cairo`, `readex-pro`); `@alahillah/ui/fonts/<id>.css` self-hosts each pair with Fontsource (P1-03).
 - Arabic text about 10–15% larger (`arabicScale`, 1.1 to start) with line-height 1.6–1.8. Never letter-space Arabic.
+- One exception to "approved pairs only": the header's language switch word "العربية" on English pages uses the system font (`system-ui`). Loading the pair's Arabic font (about 121 KB) for one word would slow every English page (P1-10, approved 2026-10-11). Arabic pages always use the pair's Arabic fonts.
 
 **SEO**
 
