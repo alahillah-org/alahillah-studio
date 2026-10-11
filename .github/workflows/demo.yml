@@ -231,11 +231,12 @@ jobs:
         with:
           name: release-${{ matrix.site }}
           path: ${{ runner.temp }}/release
+      - name: Load the target
+        run: node scripts/release/targets.ts dev >> "$GITHUB_ENV"
       # Jobs of one run can tamper with each other's artifacts: check again what is uploaded.
       - name: Check the build again (no links, no secrets) and load the plan
         id: plan
         run: |
-          node scripts/release/targets.ts dev >> "$GITHUB_ENV"
           [[ -z $(find "$OUT" -type l -print -quit) ]] || { echo "::error::the build contains symbolic links"; exit 1; }
           find "$OUT/out" -type f -print0 | xargs -0 node scripts/check-no-secrets.mjs
           release=$(cat "$IN/release.txt")
