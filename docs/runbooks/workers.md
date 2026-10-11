@@ -237,16 +237,18 @@ Two checks, because the router answers its own errors with a 503 page and Cloudf
 - **Workers Issues** (Cloudflare, open beta, free; `observability.issues` in `wrangler.jsonc`) records every 5xx answer and every error line (`router_error`, `invalid_route`, `demo_secret_missing`, …) and groups them into issues. An **automation** sends an issue to a destination when it crosses a threshold. Issues keep occurrence details, including request details, for 7 days (the same kind of data the invocation logs would hold; recorded under PDPL in the research note, section 11).
 - **`router-health.yml`** runs every hour (at :17): it reads the last hour of the router's invocations from the GraphQL Analytics API and **fails when more than 2 % failed** (uncaught exceptions or exceeded resources such as CPU; at least 50 requests). GitHub emails the failure to whoever last changed the workflow's schedule. Without its token a deployment is skipped with a warning.
 
-Set up the Issues automation (once per deployment, after its first deploy with P1-12):
+Set up the Issues automation (once per deployment, after its first deploy with P1-12). **Dev: done 2026-10-11** (Slack destination `router-alerts`, posting to the private channel `#router-alerts` through the Slack app "Cloudflare alerts"; Cloudflare's test message arrived).
 
 1. Cloudflare dashboard → the account → **Workers & Pages** → the router (`alahillah-router-dev`, later `alahillah-router`) → **Issues**. If it shows **Enable issues**, the deploy has not run yet: run `deploy-router` first.
-2. **Automations** → **Add automation** → trigger **Occurrence threshold**, value `10` → **Destination** → **Create destination**: choose **Chat** for the team's channel (or **Generic webhook** with an HTTPS URL and a webhook secret) → name `router-alerts` → **Create destination**.
+2. **Automations** → **Add automation** → trigger **Occurrence threshold**, value `10` → **Destination** → **Create destination**: choose **Chat** → **Slack** and paste the channel's incoming-webhook URL (or **Generic webhook** with an HTTPS URL and a webhook secret) → name `router-alerts` → **Create destination**. The Slack webhook URL: [api.slack.com/apps](https://api.slack.com/apps) → **Create New App** → **Blank app** → name `Cloudflare alerts`, workspace **Al Ahillah** → **Incoming Webhooks** → **On** → **Add New Webhook** → channel `#router-alerts` → **Allow** → copy the URL. It is a credential: it goes only into Cloudflare, never into git or chat.
 3. Turn on **Enabled** → **Create**.
-4. Add a second automation on the same destination: trigger **Recurrence after inactivity**, `1 day`, so a fixed issue that comes back is reported again.
-5. Test it: open any issue (or wait for one) → its actions → send to `router-alerts`, and check the message arrives.
+4. Add a second automation on the same destination: trigger **Recurrence after inactivity**, `24` hours (the unit is fixed to hours), so a fixed issue that comes back is reported again.
+5. Test it: creating a Slack destination sends a test message ("Hello World! This is a test message sent from https://cloudflare.com…"); check it arrives. Once an issue exists, it can also be sent by hand from its actions.
 6. **Suspended sites answer 503 on purpose** (section 9.2), so Issues records them too. When a site is suspended, open its issue (the neutral "site unavailable" 503 on that hostname) and check its status options: ignore it if the dashboard offers that, otherwise expect the recurrence automation to report it once a day while the site stays suspended; note the hostname in the suspension record.
 
-Create the dev token now:
+**Cost:** Issues is free during its open beta; the price after the beta is not published (if it becomes paid, set `observability.issues.enabled` to `false` and rely on `router-health`). The Slack workspace started on a trial of a paid plan that ends 2026-11-09: **add no card**. It then falls back to the Free plan, which allows 10 app integrations (we use one) and shows 90 days of messages (third-party pricing guides, not Slack's own page).
+
+Create the dev token now (**done 2026-10-11**; first run healthy, see the research note section 12):
 
 1. Cloudflare dashboard → **Al Ahillah Dev** → **Manage Account** → **Account API tokens** → **Create token** → **Create Custom Token**.
 2. Name `gha-dev-analytics-read`; **Permissions**: **Account** → **Account Analytics** → **Read**; nothing else. **TTL**: 12 months → **Continue to summary** → **Create token** → copy it once.
