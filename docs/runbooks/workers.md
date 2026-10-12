@@ -297,7 +297,7 @@ Evidence and decisions: [ADR-0017](../adr/0017-email-templates-as-typescript-fun
 
 With a key set, a missing or malformed var is logged every 5 minutes as `email_not_configured` with its name, and nothing is sent.
 
-### 10.3 Turning email on in dev (once)
+### 10.3 Turning email on in dev (once; done 2026-10-12)
 
 Prerequisites: [environments.md](environments.md) section 6.4 steps 1 to 4 (the Resend account, team MFA, and the **dev** sending domain `mail.a-hillah.com` verified in region Ireland, with its DNS records in the dev account's `a-hillah.com` zone, **DNS only**).
 
