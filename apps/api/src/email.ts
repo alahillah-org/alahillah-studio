@@ -36,7 +36,11 @@ export function replyToFor(
   return address !== null && isEmailAddress(address) ? address : null;
 }
 
-export function renderItem(item: OutboxItem, portalUrl: string | null): RenderedEmail {
+export function renderItem(
+  item: OutboxItem,
+  config: Pick<EmailConfig, "portalUrl" | "forceTestInbox">,
+): RenderedEmail {
+  const portalUrl = config.portalUrl;
   return renderEmail(item.template, item.locale, {
     reference: requestReference({
       type: item.request.type,
@@ -58,6 +62,7 @@ export function renderItem(item: OutboxItem, portalUrl: string | null): Rendered
       item.template === "request_received_owner" && portalUrl !== null
         ? `${portalUrl}/requests/${item.request.id}`
         : null,
+    canReply: replyToFor(item, config) !== null,
     isTest: item.isTest,
   });
 }
@@ -109,7 +114,7 @@ export function createEmailSender(
       if (to === null) return { kind: "permanent", error: "no_recipient" };
       // The forms' pattern is looser than an address Resend should see (`a@x.com?x`, `"a"@x`).
       if (!isEmailAddress(to)) return { kind: "permanent", error: "invalid_recipient" };
-      const email = renderItem(item, config.portalUrl);
+      const email = renderItem(item, config);
       const outgoing: OutgoingEmail = {
         from: config.from,
         to,

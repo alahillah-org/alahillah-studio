@@ -27,6 +27,11 @@ From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md)
 - Check the launch gate (ADR-0011: branch protection, environments, production secrets); test restoring the nightly dump into a throwaway project, never on a laptop (P0-00).
 - Before any real customer demo: the unlock rate limit (P1-12). Re-check plan limits and GitHub Actions minutes; add a payment method or GitHub Team at the gate, or earlier if minutes pass ~1,500 a month (P0-06 D5).
 
+## Inherited from P1-13 (2026-10-12)
+
+- At the launch gate (GitHub Team, ADR-0011): decide and record `workers.md` section 3.1 step 0, then turn demo forms on (preview Turnstile widget, `TURNSTILE_SECRET_PREVIEW`, the preview site key, `DEMO_FORMS_ENABLED`, a Contact form on the test site) and check live that a form submission's owner email reaches the test inbox within 60 s (P1-13 acceptance criterion 1 was shown through the cron path only).
+- Production email: `workers.md` section 10.4 (production domain and key, move the Resend webhook, quota).
+
 ## Research first
 
 - [ ] Supabase Pro backups (daily, 7 days) and how to restore. `pg_dump` from GitHub Actions to R2 (connection string handling, encryption at rest, retention).

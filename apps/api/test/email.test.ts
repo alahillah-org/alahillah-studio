@@ -119,17 +119,14 @@ describe("createEmailSender", () => {
   });
 
   it("links the owner to the request in My Business, and the visitor to nothing", () => {
-    const owner = renderItem(item("a", { locale: "en" }), EMAIL_CONFIG.portalUrl);
+    const owner = renderItem(item("a", { locale: "en" }), EMAIL_CONFIG);
     expect(owner.text).toContain(
       "https://portal.alahillah.example/requests/00000000-0000-4000-f000-000000000001",
     );
     expect(owner.subject).toBe("New quote request QT-0007 for Company A");
-    const visitor = renderItem(
-      item("a", { template: "request_received_visitor" }),
-      EMAIL_CONFIG.portalUrl,
-    );
+    const visitor = renderItem(item("a", { template: "request_received_visitor" }), EMAIL_CONFIG);
     expect(visitor.html).not.toContain("portal.alahillah.example");
-    const noPortal = renderItem(item("a"), null);
+    const noPortal = renderItem(item("a"), { ...EMAIL_CONFIG, portalUrl: null });
     expect(noPortal.html).not.toContain("/requests/");
   });
 
@@ -141,6 +138,35 @@ describe("createEmailSender", () => {
       error: "no_recipient",
     });
     expect(resend.calls).toEqual([]);
+  });
+});
+
+describe("the reply hint follows Reply-To (live test email, 2026-10-12)", () => {
+  it("tells the owner they can reply only when a reply reaches the visitor", () => {
+    expect(renderItem(item("a", { locale: "en" }), EMAIL_CONFIG).text).toContain(
+      "Reply to this email to write to the visitor directly.",
+    );
+    const test = renderItem(
+      item("a", { locale: "en", isTest: true, recipient: null }),
+      EMAIL_CONFIG,
+    );
+    expect(test.text).not.toContain("Reply to this email");
+    const dev = renderItem(item("a", { locale: "en" }), { ...EMAIL_CONFIG, forceTestInbox: true });
+    expect(dev.text).not.toContain("Reply to this email");
+  });
+
+  it("tells the visitor they can reply only when the business has an address", () => {
+    const visitor = item("a", {
+      locale: "en",
+      template: "request_received_visitor",
+      recipient: VISITOR,
+    });
+    expect(renderItem(visitor, EMAIL_CONFIG).text).toContain(
+      "To add anything, reply to this email.",
+    );
+    expect(renderItem({ ...visitor, businessEmail: null }, EMAIL_CONFIG).text).not.toContain(
+      "reply to this email",
+    );
   });
 });
 

@@ -50,6 +50,8 @@ export type RequestEmailData = {
   serviceName: Partial<Localized> | null;
   /** The owner's email only: the request in My Business. */
   portalUrl: string | null;
+  /** Whether the email has a Reply-To (none on anything sent to the test inbox): the hint follows. */
+  canReply: boolean;
   isTest: boolean;
 };
 
@@ -222,7 +224,7 @@ function ownerContent(data: RequestEmailData, locale: Locale): Content {
             url: data.portalUrl,
             hint: t("ownerLinkHint", locale),
           },
-    replyHint: data.customer.email === null ? null : t("ownerReplyHint", locale),
+    replyHint: data.canReply && data.customer.email !== null ? t("ownerReplyHint", locale) : null,
     footer: t("ownerFooter", locale),
   };
 }
@@ -251,7 +253,7 @@ function visitorContent(data: RequestEmailData, locale: Locale): Content {
     intro,
     rows,
     link: null,
-    replyHint: t("visitorReplyHint", locale),
+    replyHint: data.canReply ? t("visitorReplyHint", locale) : null,
     footer: t("visitorFooter", locale),
   };
 }
