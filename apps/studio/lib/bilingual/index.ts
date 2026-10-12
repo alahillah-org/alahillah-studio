@@ -14,7 +14,12 @@ import type { Locale } from "@alahillah/i18n";
 export type FieldSpec =
   | { readonly kind: "text" }
   | { readonly kind: "array"; readonly item: ComponentSpec }
-  | { readonly kind: "object"; readonly fields: ComponentSpec }
+  | {
+      readonly kind: "object";
+      readonly fields: ComponentSpec;
+      /** A prop naming what the object is about (a photo's id): changed, the other language's text starts empty. */
+      readonly identity?: string;
+    }
   | { readonly kind: "slot" };
 
 /** Which props of a component hold translatable text, arrays or slots. Other props are shared. */
@@ -219,8 +224,17 @@ export function merge(
           break;
         case "object": {
           const value = props[key];
+          const same =
+            field.identity === undefined ||
+            (isRecord(storedValue) &&
+              isRecord(value) &&
+              storedValue[field.identity] === value[field.identity]);
           result[key] = isRecord(value)
-            ? mergeProps(isRecord(storedValue) ? storedValue : undefined, value, field.fields)
+            ? mergeProps(
+                isRecord(storedValue) && same ? storedValue : undefined,
+                value,
+                field.fields,
+              )
             : value;
           break;
         }

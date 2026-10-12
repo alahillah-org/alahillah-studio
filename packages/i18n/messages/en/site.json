@@ -74,6 +74,7 @@
     "formWhatsAppMessage": "Hello, I'm following up on my request {reference}.",
     "requiredField": "required",
     "followUs": "Follow us",
-    "allRightsReserved": "All rights reserved."
+    "allRightsReserved": "All rights reserved.",
+    "opensExternal": "(opens another website in a new tab)"
   }
 }

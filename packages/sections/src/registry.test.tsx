@@ -156,7 +156,8 @@ describe("bilingual spec (ADR-0010 conditions 2 and 8)", () => {
       items: {
         kind: "array",
         item: {
-          photo: { kind: "object", fields: { alt: { kind: "text" } } },
+          // A changed photo starts its other-language alt empty (P1-17).
+          photo: { kind: "object", fields: { alt: { kind: "text" } }, identity: "photoId" },
           caption: { kind: "text" },
         },
       },

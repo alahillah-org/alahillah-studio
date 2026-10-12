@@ -9,15 +9,8 @@ import { Button } from "@alahillah/ui/components/button";
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { useTranslations } from "use-intl";
 import { BilingualField } from "./bilingual-field.tsx";
-import { preparePhoto, type PhotoProblem } from "./image.ts";
+import { PHOTO_PROBLEM_KEYS, preparePhoto } from "./image.ts";
 import { failureKey, type Localized, type Photo } from "./use-catalog.ts";
-
-const PROBLEM_KEYS: Record<PhotoProblem, "tooLarge" | "heic" | "wrongType" | "unreadable"> = {
-  size: "tooLarge",
-  heic: "heic",
-  type: "wrongType",
-  decode: "unreadable",
-};
 
 /** A focal coordinate with at most three decimals (the database column is numeric(4,3)). */
 const round3 = (value: number) => Math.round(Math.min(1, Math.max(0, value)) * 1000) / 1000;
@@ -74,7 +67,7 @@ export function PhotoPicker({
     try {
       const prepared = await preparePhoto(file);
       if (!prepared.ok) {
-        onError(t(`photo.${PROBLEM_KEYS[prepared.problem]}`));
+        onError(t(`photo.${PHOTO_PROBLEM_KEYS[prepared.problem]}`));
         return;
       }
       const row = await uploadPhoto(client, { companyId, ...prepared.photo });

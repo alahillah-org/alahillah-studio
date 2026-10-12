@@ -1,6 +1,6 @@
 // Building blocks for section schemas (plan §13.2). Stored props are bilingual: text is `{ en, ar }`
 // (ADR-0007), images are photo references, never URLs typed by people.
-import { localizedText } from "@alahillah/engine";
+import { isSafeLinkUrl, localizedText, MAX_LINK_URL } from "@alahillah/engine";
 import { z } from "zod";
 
 /** Text the section needs. Missing in a locale, it hides the whole section there. */
@@ -42,21 +42,43 @@ export function variant<const T extends readonly [string, ...string[]]>(values: 
   return z.enum(values);
 }
 
-export const ACTION_KINDS = ["call", "whatsapp", "email", "page"] as const;
+export const ACTION_KINDS = ["call", "whatsapp", "email", "page", "link"] as const;
 
 /**
  * A call to action. A section stores what the button does; the link comes from the company
  * profile (phone, WhatsApp, email) or the page list, so a changed number updates every button.
+ * Kind "link" (P1-17, a minor change: `url` is optional and the other kinds are unchanged) opens
+ * another website, the only free-text address a design may hold.
  */
-export const action = z.strictObject({
-  label: text,
-  kind: z.enum(ACTION_KINDS),
-  /** For kind "page": the page id (its URL differs per language). */
-  pageId: z
-    .string()
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
-    .optional(),
-});
+export const action = z
+  .strictObject({
+    label: text,
+    kind: z.enum(ACTION_KINDS),
+    /** For kind "page": the page id (its URL differs per language). */
+    pageId: z
+      .string()
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+      .optional(),
+    /** For kind "link": the website to open (`isSafeLinkUrl`). */
+    url: z.string().max(MAX_LINK_URL).optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.kind === "link" && !isSafeLinkUrl(value.url)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["url"],
+        message: "a link needs an https:// address of a public website",
+      });
+    }
+    // The only free-text address a design holds is a link's (P1-17): none left on other buttons.
+    if (value.kind !== "link" && value.url !== undefined && value.url !== "") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["url"],
+        message: "only a button that opens a link has a website address",
+      });
+    }
+  });
 
 /** Props a section can do without: missing text in a locale hides only that element. */
 export function optionalProps(schema: z.ZodObject<z.ZodRawShape>): string[] {

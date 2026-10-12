@@ -74,6 +74,7 @@
     "formWhatsAppMessage": "مرحبًا، أتابع طلبي رقم {reference}.",
     "requiredField": "مطلوب",
     "followUs": "تابعنا",
-    "allRightsReserved": "جميع الحقوق محفوظة."
+    "allRightsReserved": "جميع الحقوق محفوظة.",
+    "opensExternal": "(يفتح موقعًا آخر في علامة تبويب جديدة)"
   }
 }

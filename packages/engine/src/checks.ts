@@ -6,6 +6,7 @@
 // a section whose module is off, a ready language with no SEO title). Warning: something hides in a
 // language (ADR-0007: missing Arabic hides the item, never falls back to English) or SEO is weak.
 import { LOCALES, type Locale } from "@alahillah/i18n";
+import { isSafeLinkUrl } from "./links.ts";
 import { SEO_HINTS } from "./pages.ts";
 import type { PageFile, SiteFile } from "./schemas.ts";
 import { localizeSection } from "./snapshot.ts";
@@ -30,7 +31,13 @@ export type CheckCode =
   | "seo-description-long"
   | "module-required"
   | "broken-link"
+  /** A button that opens another website has no address, or one that isn't safe (`isSafeLinkUrl`). */
+  | "link-invalid"
+  /** A button that doesn't open a link still has a website address (Save would refuse it). */
+  | "link-unused"
   | "photo-alt-missing"
+  /** An uploaded photo that isn't one of the site's company's photos (or the site has no company). */
+  | "photo-not-company"
   | "pinned-position"
   /** A ready language has no home page (the build would fail). */
   | "home-missing";
@@ -57,7 +64,16 @@ export type CheckInput = {
   enabledModules: ReadonlySet<string>;
   /** Section types that must come first and last on every page that has them (Header, Footer). */
   pinned?: { first?: string; last?: string };
+  /**
+   * The ids of the site's company's photos (not deleted). Given, any other uploaded photo id is
+   * blocking: the release would refuse it, and the canvas shows nothing. Left out, photo ids aren't
+   * checked (callers without database access).
+   */
+  companyPhotoIds?: ReadonlySet<string>;
 };
+
+/** An uploaded photo's id; `placeholder:<name>` photos ship with the sections. */
+const PHOTO_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 type Section = PageFile["puck"]["content"][number];
 
@@ -181,7 +197,38 @@ function sectionChecks(input: CheckInput, page: PageFile): Check[] {
           });
         }
       }
+      if (value["kind"] === "link" && !isSafeLinkUrl(value["url"])) {
+        checks.push({
+          level: "blocking",
+          code: "link-invalid",
+          ...at(section),
+          detail: typeof value["url"] === "string" ? value["url"] : "",
+        });
+      }
+      if (
+        typeof value["kind"] === "string" &&
+        value["kind"] !== "link" &&
+        typeof value["url"] === "string" &&
+        value["url"] !== ""
+      ) {
+        checks.push({
+          level: "blocking",
+          code: "link-unused",
+          ...at(section),
+          detail: value["url"],
+        });
+      }
       if (typeof value["photoId"] === "string") {
+        const photoId = value["photoId"];
+        const company = input.companyPhotoIds;
+        if (company && PHOTO_UUID.test(photoId) && !company.has(photoId)) {
+          checks.push({
+            level: "blocking",
+            code: "photo-not-company",
+            ...at(section),
+            detail: photoId,
+          });
+        }
         const alt = isRecord(value["alt"]) ? value["alt"] : {};
         for (const locale of LOCALES) {
           if (shown[locale] !== null && !hasText(alt[locale])) {

@@ -51,6 +51,7 @@ export function CtaBand({ props, ctx }: SectionArgs<CtaBandProps>) {
                 icon={action.icon}
                 style={style}
                 editing={ctx.editing}
+                external={action.external}
               >
                 <Text value={action.label} />
               </ActionLink>

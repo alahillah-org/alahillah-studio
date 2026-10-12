@@ -5,13 +5,21 @@ export { BilingualField } from "./bilingual-field.tsx";
 export { CatalogEditor } from "./catalog-editor.tsx";
 export { CategoryForm } from "./category-form.tsx";
 export { CategoryList } from "./category-list.tsx";
-export { fitWithin, preparePhoto, sniffImage, type ImageKind, type PhotoProblem } from "./image.ts";
+export {
+  fitWithin,
+  PHOTO_PROBLEM_KEYS,
+  preparePhoto,
+  sniffImage,
+  type ImageKind,
+  type PhotoProblem,
+} from "./image.ts";
 export { PhotoPicker } from "./photo-picker.tsx";
 export { RecentlyRemoved } from "./recently-removed.tsx";
 export { ReorderButtons } from "./reorder-buttons.tsx";
 export { ServiceForm, type ServiceDraft } from "./service-form.tsx";
 export { ServiceList } from "./service-list.tsx";
 export {
+  failureKey,
   itemLabel,
   missingArabic,
   moved,

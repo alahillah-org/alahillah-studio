@@ -1,0 +1,30 @@
+{
+  "sites/demo-base": {
+    "files": "47a97398564702615b8cf8be1d34339fe9f2796d91ec2723eddf3679af87f800",
+    "render": "5b19e5a833a9729602f693d139198172ac2e5171a702bf666d63cbbf63e93bc8"
+  },
+  "sites/demo-cleaning": {
+    "files": "527a281c6d761c29f2ac3032e8b778b8b88b12d2a1d4fd2038e5bde827c3842a",
+    "render": "1e5b82e027e8c722c0a4e98d4214dcc1cf383b327ff30570d6e0f3d1d937b982"
+  },
+  "sites/demo-services": {
+    "files": "66ab907a3e346a2b492ea13a87d407bc11015a76dbb580f7b623076978b54e95",
+    "render": "13a9a6b7214e00b55969e25d51fdab2dbf8433b8aa35e00b87c11cc66159fcfc"
+  },
+  "sites/p0-05-test": {
+    "files": "8e4befa1594c6becba59300f99021fcbbc04a1d0b26f129a208685dcf4201dd8",
+    "render": "e664742a996f7fa1e34590235c7508aa956016dd462839fd12acd098ee605ff9"
+  },
+  "templates/base": {
+    "files": "dfd2fce3c49f203993fba7c0a4ce1efb05cb6643a684cb8824e8b77560a04ef9",
+    "render": "77f267d9b56af45193f7472f3538970e0ca1270ec0031a44982094ec32092bfa"
+  },
+  "templates/cleaning": {
+    "files": "b17bec95d5384f23d5ee97859c0bfbb0f2e963104383e55745adaa3f2216c1a6",
+    "render": "3611351f0723a4edfae1495ecb619d6d32d56a623209eba28f9bea106ed64373"
+  },
+  "templates/services": {
+    "files": "4595f9d26fb75cf2fd9fea74a4727485d0025b55462c6c9626cc89595e7bc393",
+    "render": "f9462705122d875fb8f11335e4bb7683e39f2456db5246f22d9f3e9e4c29de90"
+  }
+}

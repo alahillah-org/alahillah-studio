@@ -61,6 +61,7 @@ export function Header({ props, ctx }: SectionArgs<HeaderProps>) {
       href={action.href}
       icon={action.icon}
       editing={editing}
+      external={action.external}
       // max-sm:hidden, not hidden + sm:inline-flex: ActionLink's own inline-flex comes later in
       // the CSS and would win, so the button never hid on phones (P1-10 review).
       className="max-sm:hidden"

@@ -27,11 +27,23 @@ export function variantField(label: string, options: readonly string[]): Field {
   return { type: "select", label, options: options.map((value) => ({ label: value, value })) };
 }
 
-/** A photo: picker in P1-08/P1-09; until then the photo id is typed (placeholder:<name>). */
+/**
+ * Marks the fields a host replaces with its own editor: `photo` (a whole photo object: the studio's
+ * photo picker) and `linkUrl` (an external link's address, checked as it is typed). Puck reads
+ * neither; the bilingual spec still comes from these fields as they are written here.
+ */
+export const FIELD_ROLE = "role";
+export type FieldRole = "photo" | "linkUrl";
+
+/**
+ * A photo: a company photo or a template placeholder, its alt text and focal point. The studio
+ * edits it with its photo picker (P1-17); `photoId` is never typed by hand there.
+ */
 export function photoField(label: string): Field {
   return {
     type: "object",
     label,
+    metadata: { [FIELD_ROLE]: "photo" satisfies FieldRole },
     objectFields: {
       photoId: sharedTextField("Photo"),
       alt: { type: "text", label: "Alt text" },
@@ -59,6 +71,10 @@ export function actionField(label: string): Field {
         options: ACTION_KINDS.map((value) => ({ label: value, value })),
       },
       pageId: sharedTextField("Page id (for page links)"),
+      url: {
+        ...sharedTextField("Website address (for links), https://…"),
+        metadata: { localized: false, [FIELD_ROLE]: "linkUrl" satisfies FieldRole },
+      },
     },
   };
 }

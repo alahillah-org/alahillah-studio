@@ -24,7 +24,10 @@ const MESSAGE = {
   "seo-description-long": "seoDescriptionLong",
   "module-required": "moduleRequired",
   "broken-link": "brokenLink",
+  "link-invalid": "linkInvalid",
+  "link-unused": "linkUnused",
   "photo-alt-missing": "photoAltMissing",
+  "photo-not-company": "photoNotCompany",
   "pinned-position": "pinnedPosition",
   "home-missing": "homeMissing",
 } as const satisfies Record<CheckCode, string>;
@@ -80,7 +83,7 @@ export function ChecksPanel({
                     </span>
                   ) : null}
                 </div>
-                <p>
+                <p className="[overflow-wrap:anywhere]">
                   {tc(MESSAGE[check.code], {
                     language: language(check),
                     detail: check.detail ?? "",

@@ -28,6 +28,17 @@ export function sniffImage(bytes: Uint8Array): ImageKind {
 
 export type PhotoProblem = "size" | "heic" | "type" | "decode";
 
+/** The `catalog.photo.*` message for each problem (shared by the catalog and the studio's picker). */
+export const PHOTO_PROBLEM_KEYS: Record<
+  PhotoProblem,
+  "tooLarge" | "heic" | "wrongType" | "unreadable"
+> = {
+  size: "tooLarge",
+  heic: "heic",
+  type: "wrongType",
+  decode: "unreadable",
+};
+
 export type PreparedPhoto = {
   file: Blob;
   extension: PhotoExtension;
