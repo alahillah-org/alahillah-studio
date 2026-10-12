@@ -133,6 +133,28 @@ test("photos come as AVIF variants sized for the screen, the hero first", async 
   expect(width).toBeLessThanOrEqual(viewport < 768 ? 1080 : 1920);
 });
 
+test("a link button opens the other website safely, and company photos show (P1-17)", async ({
+  page,
+  siteLocale,
+  checkPage,
+}) => {
+  await page.goto(hrefFor(siteLocale, ["our-work"]));
+  await checkPage();
+  const link = page.locator('[data-section="Hero"] a[href="https://example.com/app"]');
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(link).toHaveAccessibleName(
+    siteLocale === "ar"
+      ? "شاهد تطبيقنا (يفتح موقعًا آخر في علامة تبويب جديدة)"
+      : "See our app (opens another website in a new tab)",
+  );
+  // The gallery's company photos come from the release's own image variants.
+  const photo = page.locator('[data-section="Gallery"] picture img').first();
+  await expect
+    .poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.currentSrc))
+    .toMatch(/\/_img\/v1\/[0-9a-f]{20}\/[0-9]+\.(avif|jpg|webp)$/);
+});
+
 // The default pair (alexandria-noto-kufi): Arabic pages draw text in the Arabic families first,
 // English pages in Inter. Checked on the computed style and on the faces the browser loaded.
 const EXPECTED_FONTS = {

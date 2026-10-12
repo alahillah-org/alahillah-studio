@@ -1,6 +1,7 @@
 // Shared building blocks for sections. Colours come only from the site theme's CSS variables
 // (themeToCssVariables): --color-primary, --color-accent, --color-on-primary, --color-on-accent and
 // --radius. Neutrals (slate) are not brand colours. Logical classes only (plan §22).
+import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { hasContent, Text } from "./bidi.tsx";
 
@@ -113,7 +114,10 @@ const ACTIONS: Record<ActionStyle, string> = {
   light: "bg-white text-slate-900 hover:bg-slate-100",
 };
 
-/** A link styled as a button (calls to action are links: tel:, wa.me, pages). */
+/**
+ * A link styled as a button (calls to action are links: tel:, wa.me, pages). With `external` (the
+ * screen-reader note), it opens another website in a new tab, without `window.opener` or a Referer.
+ */
 export function ActionLink({
   href,
   style = "primary",
@@ -122,6 +126,7 @@ export function ActionLink({
   children,
   className,
   label,
+  external,
 }: {
   href: string;
   style?: ActionStyle;
@@ -130,11 +135,15 @@ export function ActionLink({
   children: ReactNode;
   className?: string | undefined;
   label?: string;
+  external?: string | undefined;
 }) {
   return (
     <a
       href={href}
-      aria-label={label}
+      // An aria-label replaces the link's content, so it carries the new-tab note itself.
+      aria-label={label && external ? `${label} ${external}` : label}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
       // On the editor canvas a click selects the section instead of leaving the page.
       onClick={editing ? (event) => event.preventDefault() : undefined}
       className={cx(
@@ -145,6 +154,13 @@ export function ActionLink({
     >
       {icon}
       {children}
+      {external ? (
+        <>
+          {/* Points towards the reading direction: mirrored in Arabic. */}
+          <ArrowUpRight aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
+          <span className="sr-only"> {external}</span>
+        </>
+      ) : null}
     </a>
   );
 }

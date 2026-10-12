@@ -313,7 +313,10 @@
       "brokenLink": "A button links to a page that doesn't exist (“{detail}”).",
       "photoAltMissing": "A photo has no description in {language}.",
       "pinnedPosition": "The header must be the first section and the footer the last.",
-      "homeMissing": "The {language} site has no home page."
+      "homeMissing": "The {language} site has no home page.",
+      "linkInvalid": "A button opens another website, but its address is missing or isn't a safe https:// address (“{detail}”).",
+      "photoNotCompany": "A photo was removed or isn't one of this company's photos (“{detail}”). Choose it again with the photo picker.",
+      "linkUnused": "A button that doesn't open another website still has a website address (“{detail}”). Clear the address, or set the button to open a link."
     },
     "pagesPanel": {
       "title": "Pages",
@@ -362,6 +365,26 @@
       "after": "After the upgrade",
       "cancel": "Cancel",
       "confirm": "Upgrade this section"
+    },
+    "linkInvalid": "Enter the full address of a public website, starting with https://",
+    "photo": {
+      "none": "No photo yet.",
+      "unavailable": "This photo isn't available: it was removed, or it belongs to another company. Choose another one.",
+      "choose": "Choose a photo",
+      "close": "Close the photo list",
+      "companyPhotos": "This company's photos",
+      "noCompanyPhotos": "This company has no photos yet. Upload one.",
+      "placeholders": "Sample pictures",
+      "placeholderName": "Sample picture: {name}",
+      "companyPhotoName": "Company photo {number}",
+      "placeholdersOnly": "This site has no company yet, so only sample pictures can be used.",
+      "upload": "Upload a new photo",
+      "uploading": "Uploading the photo…",
+      "uploaded": "Photo uploaded.",
+      "alt": "Photo description ({language})",
+      "altHelp": "Describe the photo for people who can't see it. Leave it empty only for a decorative picture.",
+      "focal": "Click the photo, or use the arrow keys on it, to choose the part that stays in view when it is cropped.",
+      "focalSet": "Focus point: {x}% across, {y}% down"
     }
   }
 }

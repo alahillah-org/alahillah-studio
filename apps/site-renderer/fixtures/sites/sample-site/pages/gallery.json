@@ -58,6 +58,14 @@
               "ar": "اتصل بنا"
             },
             "kind": "call"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "See our app",
+              "ar": "شاهد تطبيقنا"
+            },
+            "kind": "link",
+            "url": "https://example.com/app"
           }
         }
       },

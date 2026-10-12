@@ -45,7 +45,12 @@ export function ServiceDetail({ props, ctx }: SectionArgs<ServiceDetailProps>) {
           ) : null}
           {action ? (
             <div className="mt-8">
-              <ActionLink href={action.href} icon={action.icon} editing={ctx.editing}>
+              <ActionLink
+                href={action.href}
+                icon={action.icon}
+                editing={ctx.editing}
+                external={action.external}
+              >
                 <Text value={action.label} />
               </ActionLink>
             </div>

@@ -4,27 +4,28 @@
 // read with the staff session (plan §15.2 "the canvas shows live catalog data"), and which sections
 // the site's modules allow.
 import type { SiteFile } from "@alahillah/engine";
-import { getPhotos, listServices, photoPreviewUrls, type DataClient } from "@alahillah/data";
-import type { Locale } from "@alahillah/i18n";
 import {
-  enabledModules,
-  placeholderResolver,
-  type ResolvedImage,
-  type SectionContext,
-  type ServiceItem,
-} from "@alahillah/sections";
+  getPhotos,
+  listPhotos,
+  listServices,
+  photoPreviewUrls,
+  type DataClient,
+} from "@alahillah/data";
+import type { Locale } from "@alahillah/i18n";
+import { enabledModules, type ServiceItem } from "@alahillah/sections";
 import { EDITOR_SECTIONS } from "../../lib/editor/sections";
+import type { PhotoLibrary, PhotoRow } from "../../lib/editor/photos";
 import { catalogServices, type CatalogRow } from "../../lib/editor/site-context";
 
 export type CatalogPreview = {
   services: (locale: Locale) => ServiceItem[];
-  resolveImage: SectionContext["resolveImage"];
+  /** The company's photos (P1-17): the picker's choices, the canvas images and Checks' list. */
+  photos: PhotoLibrary;
   enabledModules: ReadonlySet<string>;
   /** Section types the palette offers. */
   palette: ReadonlySet<string>;
 };
 
-const PLACEHOLDERS = placeholderResolver("/section-placeholders");
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Company photo ids the design refers to (placeholders are served by the studio). */
@@ -48,6 +49,23 @@ export function paletteOf(site: SiteFile): ReadonlySet<string> {
   );
 }
 
+/**
+ * The company's photos: the newest ones for the picker, plus any older one the design or catalog
+ * uses. Removed photos are left out, like the release does (it would refuse them).
+ */
+async function companyPhotos(
+  client: DataClient,
+  companyId: string,
+  used: ReadonlySet<string>,
+): Promise<PhotoRow[]> {
+  const listed = await listPhotos(client, companyId);
+  const known = new Set(listed.map((photo) => photo.id));
+  const older = [...used].filter((id) => !known.has(id));
+  // Only the site's own company's photos: another company's id never shows on this canvas.
+  const extra = older.length > 0 ? await getPhotos(client, older, companyId) : [];
+  return [...listed, ...extra.filter((photo) => photo.deleted_at === null)];
+}
+
 export async function loadCatalogPreview(
   client: DataClient,
   site: SiteFile,
@@ -55,37 +73,21 @@ export async function loadCatalogPreview(
 ): Promise<CatalogPreview> {
   const modules: ReadonlySet<string> = enabledModules(site.modules);
   const rows: CatalogRow[] = site.companyId ? await listServices(client, site.companyId) : [];
-  const ids = designPhotoIds(design);
-  for (const row of rows) if (row.photo_id) ids.add(row.photo_id);
-  // Only the site's own company's photos: another company's id never shows on this canvas.
-  const photos =
-    ids.size > 0 && site.companyId ? await getPhotos(client, [...ids], site.companyId) : [];
+  const used = designPhotoIds(design);
+  for (const row of rows) if (row.photo_id) used.add(row.photo_id);
+  const photos = site.companyId ? await companyPhotos(client, site.companyId, used) : [];
   const previews = await photoPreviewUrls(
     client,
     photos.map((photo) => photo.storage_path),
   );
   const byId = new Map(photos.map((photo) => [photo.id, photo]));
 
-  const resolveImage: SectionContext["resolveImage"] = (photo) => {
-    const placeholder = PLACEHOLDERS(photo);
-    if (placeholder) return placeholder;
-    const stored = byId.get(photo.photoId);
-    const src = stored ? previews.get(stored.storage_path) : undefined;
-    if (!stored || !src || !stored.width || !stored.height) return null;
-    const focal = photo.focal ?? { x: Number(stored.focal_x), y: Number(stored.focal_y) };
-    const image: ResolvedImage = {
-      src,
-      width: stored.width,
-      height: stored.height,
-      alt: typeof photo.alt === "string" ? photo.alt : "",
-      position: `${Math.round(focal.x * 100)}% ${Math.round(focal.y * 100)}%`,
-    };
-    return image;
-  };
-
   return {
     services: (locale) => catalogServices(rows, locale, (id) => byId.get(id)?.alt ?? null),
-    resolveImage,
+    photos: {
+      companyId: site.companyId,
+      photos: photos.map((row) => ({ row, preview: previews.get(row.storage_path) ?? null })),
+    },
     enabledModules: modules,
     palette: paletteOf(site),
   };

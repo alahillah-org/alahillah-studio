@@ -41,6 +41,7 @@ export function Hero({ props, ctx }: SectionArgs<HeroProps>) {
               href={action.href}
               icon={action.icon}
               editing={ctx.editing}
+              external={action.external}
               style={onImage && style === "outline" ? "light" : style}
             >
               <Text value={action.label} />

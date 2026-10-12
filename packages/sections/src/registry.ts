@@ -7,6 +7,7 @@ import type { Field, Fields } from "@puckeditor/core";
 import type { ReactNode } from "react";
 import type { SectionContext } from "./core/context.ts";
 import type { SectionModule } from "./core/define.ts";
+import { FIELD_ROLE } from "./core/fields.ts";
 import { sectionRegistry } from "./definitions.ts";
 import { about } from "./about/index.ts";
 import { contactForm, quoteForm } from "./contact-form/index.ts";
@@ -82,7 +83,15 @@ export function renderSection(section: LocalizedSection, ctx: SectionContext): R
 export type BilingualField =
   | { kind: "text" }
   | { kind: "array"; item: BilingualSpec }
-  | { kind: "object"; fields: BilingualSpec }
+  | {
+      kind: "object";
+      fields: BilingualSpec;
+      /**
+       * A prop that says what the object is about (a photo's `photoId`): when it changes, the other
+       * language's text (alt) no longer fits and starts empty, so Checks asks for it (P1-17).
+       */
+      identity?: string;
+    }
   | { kind: "slot" };
 export type BilingualSpec = Readonly<Record<string, BilingualField>>;
 
@@ -95,11 +104,17 @@ function fieldSpec(field: Field): BilingualField | null {
     case "array":
       return { kind: "array", item: bilingualSpec(field.arrayFields as Fields) };
     case "object":
-      return { kind: "object", fields: bilingualSpec(field.objectFields as Fields) };
+      return field.metadata?.[FIELD_ROLE] === "photo"
+        ? {
+            kind: "object",
+            fields: bilingualSpec(field.objectFields as Fields),
+            identity: "photoId",
+          }
+        : { kind: "object", fields: bilingualSpec(field.objectFields as Fields) };
     case "slot":
       return { kind: "slot" };
-    // select, radio, number: shared values. A `custom` field (the P1-08/09 photo picker) must add
-    // its translated parts (alt text) here when it replaces an object field.
+    // select, radio, number: shared values. The studio's photo picker (P1-17) replaces photo
+    // fields only in its own Puck config, so their alt text is still found through `object`.
     default:
       return null;
   }

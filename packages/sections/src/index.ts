@@ -14,6 +14,7 @@ export type {
   Weekday,
 } from "./core/context.ts";
 export { defineSection } from "./core/define.ts";
+export { FIELD_ROLE, type FieldRole } from "./core/fields.ts";
 export type { Projected, SectionCategory, SectionModule, SupersededBy } from "./core/define.ts";
 export { PLACEHOLDER_NAMES, placeholderResolver } from "./core/image.tsx";
 export { labelsFor, type SectionLabels } from "./core/labels.ts";

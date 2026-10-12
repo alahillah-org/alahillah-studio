@@ -38,6 +38,7 @@ export {
   type PageResult,
   type SiteDesign,
 } from "./pages.ts";
+export { isSafeLinkUrl, MAX_LINK_URL } from "./links.ts";
 export * from "./schemas.ts";
 export {
   buildSnapshot,

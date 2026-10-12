@@ -117,7 +117,13 @@ export function ServicesGrid({ props, ctx }: SectionArgs<ServicesGridProps>) {
         )}
         {action ? (
           <div className={cx("mt-10", variant === "cards" && "text-center")}>
-            <ActionLink href={action.href} icon={action.icon} style="outline" editing={ctx.editing}>
+            <ActionLink
+              href={action.href}
+              icon={action.icon}
+              style="outline"
+              editing={ctx.editing}
+              external={action.external}
+            >
               <Text value={action.label} />
             </ActionLink>
           </div>

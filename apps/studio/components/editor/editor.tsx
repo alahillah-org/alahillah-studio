@@ -18,6 +18,7 @@ import { Puck, type Data, type Overrides, type PuckAction, type Viewports } from
 import { useTranslations } from "next-intl";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { saveDesignAction } from "../../app/(studio)/(app)/sites/[slug]/pages/actions";
+import { studioSupabase } from "../../lib/browser/supabase";
 import { merge, project, type ComponentData, type PageData } from "../../lib/bilingual";
 import { runAction } from "../../lib/browser/run-action";
 import { CanvasDocument, CanvasProvider, type Canvas } from "../../lib/editor/canvas";
@@ -32,6 +33,15 @@ import {
   type FieldReference,
 } from "../../lib/editor/fields";
 import { useLeaveGuard } from "../../lib/editor/leave-guard";
+import {
+  companyPhotoIds,
+  libraryResolver,
+  PhotoPickerProvider,
+  withPhoto,
+  type LibraryPhoto,
+  type PhotoLibrary,
+  type PhotoPickerContext,
+} from "../../lib/editor/photos";
 import { editorSchema, pageData, withPageData } from "../../lib/editor/schema";
 import { EDITOR_SECTIONS, PINNED, editorRegistry, editorSection } from "../../lib/editor/sections";
 import { siteInfo } from "../../lib/editor/site-context";
@@ -309,6 +319,27 @@ export function Editor({ slug, pageId, design: initial, baseHash, catalog }: Edi
     [commit],
   );
 
+  // ------------------------------------------------------------------- company photos
+  const [photos, setPhotos] = useState<PhotoLibrary>(catalog.photos);
+  // Uploads show from memory (blob: links) until the next load; released when the editor closes.
+  const localPreviews = useRef<string[]>([]);
+  useEffect(
+    () => () => {
+      for (const url of localPreviews.current) URL.revokeObjectURL(url);
+    },
+    [],
+  );
+  const addPhoto = useCallback((photo: LibraryPhoto) => {
+    if (photo.preview?.startsWith("blob:")) localPreviews.current.push(photo.preview);
+    setPhotos((library) => withPhoto(library, photo));
+  }, []);
+  const picker: PhotoPickerContext = useMemo(
+    () => ({ library: photos, client: studioSupabase(), addPhoto }),
+    [photos, addPhoto],
+  );
+  const resolveImage = useMemo(() => libraryResolver(photos), [photos]);
+  const ownPhotos = useMemo(() => companyPhotoIds(photos), [photos]);
+
   // --------------------------------------------------------------------------- canvas
   const page = pageOf(design, pageId);
   const ctx: SectionContext = useMemo(
@@ -317,12 +348,12 @@ export function Editor({ slug, pageId, design: initial, baseHash, catalog }: Edi
       dir: directionOf(locale),
       site: siteInfo(design.site, design.pages, locale, pageId),
       services: catalog.services(locale),
-      resolveImage: catalog.resolveImage,
+      resolveImage,
       labels: labelsFor(locale),
       year: new Date().getFullYear(),
       editing: true,
     }),
-    [catalog, design.site, design.pages, locale, pageId],
+    [catalog, design.site, design.pages, locale, pageId, resolveImage],
   );
   const canvas: Canvas = useMemo(
     () => ({ locale, ctx, theme: themeToCssVariables(design.site.theme.values) }),
@@ -354,8 +385,9 @@ export function Editor({ slug, pageId, design: initial, baseHash, catalog }: Edi
         requiresModules: (type) => editorSection(type)?.requiresModules ?? [],
         enabledModules: catalog.enabledModules,
         pinned: PINNED,
+        companyPhotoIds: ownPhotos,
       }),
-    [catalog.enabledModules, deferred],
+    [catalog.enabledModules, deferred, ownPhotos],
   );
 
   const config = useMemo(
@@ -390,62 +422,64 @@ export function Editor({ slug, pageId, design: initial, baseHash, catalog }: Edi
     <ChromeProvider value={chrome}>
       <CanvasProvider value={canvas}>
         <FieldReferenceProvider value={reference}>
-          {draft ? (
-            <div
-              role="status"
-              className="flex flex-wrap items-center gap-3 border-b bg-amber-50 px-4 py-2 text-sm"
-            >
-              <span>
-                {t("draftFound", {
-                  date: formatDate(new Date(draft.savedAt), "en", {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  }),
-                })}
-                {draft.baseHash !== saved.baseHash ? ` ${t("draftStale")}` : ""}
-              </span>
-              <button type="button" className="underline" onClick={restoreDraft}>
-                {t("restoreDraft")}
-              </button>
-              <button type="button" className="underline" onClick={discardDraft}>
-                {t("discardDraft")}
-              </button>
-            </div>
-          ) : null}
-          <Puck
-            key={`${locale}-${mount}`}
-            config={config}
-            data={projection as Data}
-            onChange={onChange}
-            onAction={onAction}
-            overrides={overrides}
-            viewports={VIEWPORTS}
-            headerTitle={`${t("editing")}: ${page.nav.en ?? page.nav.ar ?? page.id}`}
-            height="calc(100vh - 57px)"
-          />
-          <PagesPanel
-            open={panel === "pages"}
-            onOpenChange={(open) => setPanel(open ? "pages" : null)}
-            slug={slug}
-            pageId={pageId}
-            design={design}
-            onChange={changeDesign}
-            confirmLeave={confirmLeave}
-            savedPageIds={saved.pageList.split("\n")}
-          />
-          <ChecksPanel
-            open={panel === "checks"}
-            onOpenChange={(open) => setPanel(open ? "checks" : null)}
-            checks={checks}
-            design={design}
-          />
-          <UpgradeDialog
-            componentId={upgrading}
-            page={page}
-            ctx={ctx}
-            onCancel={() => setUpgrading(null)}
-            onConfirm={(id) => void applyUpgrade(id)}
-          />
+          <PhotoPickerProvider value={picker}>
+            {draft ? (
+              <div
+                role="status"
+                className="flex flex-wrap items-center gap-3 border-b bg-amber-50 px-4 py-2 text-sm"
+              >
+                <span>
+                  {t("draftFound", {
+                    date: formatDate(new Date(draft.savedAt), "en", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }),
+                  })}
+                  {draft.baseHash !== saved.baseHash ? ` ${t("draftStale")}` : ""}
+                </span>
+                <button type="button" className="underline" onClick={restoreDraft}>
+                  {t("restoreDraft")}
+                </button>
+                <button type="button" className="underline" onClick={discardDraft}>
+                  {t("discardDraft")}
+                </button>
+              </div>
+            ) : null}
+            <Puck
+              key={`${locale}-${mount}`}
+              config={config}
+              data={projection as Data}
+              onChange={onChange}
+              onAction={onAction}
+              overrides={overrides}
+              viewports={VIEWPORTS}
+              headerTitle={`${t("editing")}: ${page.nav.en ?? page.nav.ar ?? page.id}`}
+              height="calc(100vh - 57px)"
+            />
+            <PagesPanel
+              open={panel === "pages"}
+              onOpenChange={(open) => setPanel(open ? "pages" : null)}
+              slug={slug}
+              pageId={pageId}
+              design={design}
+              onChange={changeDesign}
+              confirmLeave={confirmLeave}
+              savedPageIds={saved.pageList.split("\n")}
+            />
+            <ChecksPanel
+              open={panel === "checks"}
+              onOpenChange={(open) => setPanel(open ? "checks" : null)}
+              checks={checks}
+              design={design}
+            />
+            <UpgradeDialog
+              componentId={upgrading}
+              page={page}
+              ctx={ctx}
+              onCancel={() => setUpgrading(null)}
+              onConfirm={(id) => void applyUpgrade(id)}
+            />
+          </PhotoPickerProvider>
         </FieldReferenceProvider>
       </CanvasProvider>
     </ChromeProvider>

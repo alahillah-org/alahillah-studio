@@ -12,6 +12,7 @@ import {
   createService,
   DataError,
   getPhotos,
+  listPhotos,
   NotFoundError,
   PHOTO_BUCKET,
   updatePhoto,
@@ -197,5 +198,40 @@ describe("cross-company catalog writes (acceptance criterion 1)", () => {
     await expect(updatePhoto(ownerX, theirs, { focal_x: 0.1 })).rejects.toBeInstanceOf(
       NotFoundError,
     );
+  });
+
+  it("lists only the company's own photos, newest first, without removed ones (P1-17)", async () => {
+    const theirs = randomUUID();
+    localSql(
+      `insert into public.photos (id, company_id, storage_path)
+       values ('${theirs}', '${company.y}', 'companies/${company.y}/${randomUUID()}.png');`,
+    );
+    const first = await uploadPhoto(ownerX, {
+      companyId: company.x,
+      file: png(),
+      extension: "png",
+      width: 1,
+      height: 1,
+    });
+    const second = await uploadPhoto(ownerX, {
+      companyId: company.x,
+      file: png(),
+      extension: "png",
+      width: 1,
+      height: 1,
+    });
+    const removed = await ownerX
+      .from("photos")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", first.id)
+      .select("id");
+    expect(removed.error).toBeNull();
+    const listed = (await listPhotos(ownerX, company.x)).map((photo) => photo.id);
+    expect(listed).toContain(second.id);
+    expect(listed).not.toContain(first.id);
+    expect(listed.indexOf(second.id)).toBe(0);
+    // Another company's photos (`theirs`) are invisible through RLS, even when asked for by company.
+    expect(await listPhotos(ownerX, company.y)).toEqual([]);
+    expect(listed).not.toContain(theirs);
   });
 });

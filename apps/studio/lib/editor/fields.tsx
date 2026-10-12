@@ -3,8 +3,11 @@
 // Sidebar fields in the edited language (ADR-0010 conditions 4 and 5): text, textarea and rich
 // text fields get that language's direction, and in Arabic a read-only "EN: …" line with the
 // English text underneath (plan §15.4; no Translate button in Phase 1, ADR-0015). Puck renders the
-// default field as `children`; we only wrap it.
+// default field as `children`; we only wrap it. An external link's address (P1-17) also says, as it
+// is typed, when it isn't a safe https:// address.
+import { isSafeLinkUrl } from "@alahillah/engine";
 import { directionOf, type Locale } from "@alahillah/i18n";
+import { FIELD_ROLE } from "@alahillah/sections";
 import { createUsePuck, type Overrides } from "@puckeditor/core";
 import { useTranslations } from "next-intl";
 import { createContext, useContext, type ReactNode } from "react";
@@ -17,6 +20,11 @@ export type FieldReference = {
 
 const ReferenceContext = createContext<FieldReference | null>(null);
 export const FieldReferenceProvider = ReferenceContext.Provider;
+
+/** The language being edited (English outside the editor). */
+export function useEditedLocale(): Locale {
+  return useContext(ReferenceContext)?.locale ?? "en";
+}
 
 const usePuckSelector = createUsePuck();
 
@@ -37,7 +45,7 @@ export function valueAt(props: unknown, path: readonly string[]): unknown {
   return value;
 }
 
-function LocalizedField({
+export function LocalizedField({
   children,
   name,
   localized,
@@ -75,12 +83,31 @@ function LocalizedField({
 type FieldProps = {
   children: ReactNode;
   name: string;
+  id?: string | undefined;
+  value: unknown;
   field: { metadata?: Record<string, unknown> | undefined };
 };
 
-const wrap = ({ children, name, field }: FieldProps) => (
+/** Under a link's address: what is wrong with it, until it is a safe https:// address. */
+function LinkUrlProblem({ value, id }: { value: unknown; id?: string | undefined }) {
+  const t = useTranslations("studio.editor");
+  if (value === undefined || value === "" || isSafeLinkUrl(value)) return null;
+  return (
+    <p
+      role="alert"
+      id={id ? `${id}-problem` : undefined}
+      data-testid="link-url-problem"
+      className="text-destructive mt-1 text-xs"
+    >
+      {t("linkInvalid")}
+    </p>
+  );
+}
+
+const wrap = ({ children, name, id, value, field }: FieldProps) => (
   <LocalizedField name={name} localized={field.metadata?.["localized"] !== false}>
     {children}
+    {field.metadata?.[FIELD_ROLE] === "linkUrl" ? <LinkUrlProblem value={value} id={id} /> : null}
   </LocalizedField>
 );
 

@@ -228,4 +228,96 @@ describe("checkDesign (P1-09 Checks panel)", () => {
     expect(codes(checks)).toContain("blocking home-missing site ar");
     expect(codes(checks)).toContain("blocking page-hidden home ar");
   });
+  it("blocks a link button without a safe https address (P1-17)", () => {
+    const home = page("home");
+    const link = (url?: string) => ({
+      label: { en: "Demo", ar: "عرض" },
+      kind: "link",
+      ...(url === undefined ? {} : { url }),
+    });
+    home.puck.content.splice(
+      1,
+      1,
+      section("Hero", "ok", {
+        title: { en: "A", ar: "أ" },
+        primaryAction: link("https://a.example"),
+      }),
+      section("Hero", "none", { title: { en: "B", ar: "ب" }, primaryAction: link() }),
+      section("Hero", "http", {
+        title: { en: "C", ar: "ج" },
+        primaryAction: link("http://a.example"),
+      }),
+      section("Hero", "js", {
+        title: { en: "D", ar: "د" },
+        primaryAction: link("javascript:alert(1)"),
+      }),
+    );
+    const checks = checkDesign(input([home, page("about")]));
+    expect(checks.filter((check) => check.code === "link-invalid")).toEqual([
+      expect.objectContaining({ level: "blocking", sectionId: "none", detail: "" }),
+      expect.objectContaining({ level: "blocking", sectionId: "http", detail: "http://a.example" }),
+      expect.objectContaining({
+        level: "blocking",
+        sectionId: "js",
+        detail: "javascript:alert(1)",
+      }),
+    ]);
+    expect(passesChecks(checks)).toBe(false);
+  });
+
+  it("blocks a website address left on a button that doesn't open a link (P1-17)", () => {
+    const home = page("home");
+    home.puck.content.splice(
+      1,
+      1,
+      section("Hero", "left", {
+        title: { en: "A", ar: "أ" },
+        primaryAction: {
+          label: { en: "Call", ar: "اتصل" },
+          kind: "call",
+          url: "https://a.example",
+        },
+        secondaryAction: { label: { en: "Mail", ar: "بريد" }, kind: "email", url: "" },
+      }),
+    );
+    expect(
+      checkDesign(input([home, page("about")])).filter((check) => check.code.startsWith("link-")),
+    ).toEqual([
+      expect.objectContaining({
+        level: "blocking",
+        code: "link-unused",
+        detail: "https://a.example",
+      }),
+    ]);
+  });
+
+  it("blocks an uploaded photo that isn't the company's; placeholders always pass (P1-17)", () => {
+    const own = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
+    const other = "7a2b3c4d-5e6f-4a70-9b8c-0d1e2f3a4b5c";
+    const photo = (photoId: string) => ({ photoId, alt: { en: "A photo", ar: "صورة" } });
+    const home = page("home");
+    home.puck.content.splice(
+      1,
+      1,
+      section("Hero", "own", { title: { en: "A", ar: "أ" }, image: photo(own) }),
+      section("Hero", "other", { title: { en: "B", ar: "ب" }, image: photo(other) }),
+      section("Hero", "ph", { title: { en: "C", ar: "ج" }, image: photo("placeholder:about") }),
+    );
+    const pages = [home, page("about")];
+    expect(
+      checkDesign(input(pages, { companyPhotoIds: new Set([own]) })).filter(
+        (check) => check.code === "photo-not-company",
+      ),
+    ).toEqual([expect.objectContaining({ level: "blocking", sectionId: "other", detail: other })]);
+    // A site without a company (no photos at all): every uploaded photo blocks.
+    expect(
+      checkDesign(input(pages, { companyPhotoIds: new Set() }))
+        .filter((check) => check.code === "photo-not-company")
+        .map((check) => check.sectionId),
+    ).toEqual(["own", "other"]);
+    // Callers without the company's photo list don't check ownership.
+    expect(checkDesign(input(pages)).some((check) => check.code === "photo-not-company")).toBe(
+      false,
+    );
+  });
 });

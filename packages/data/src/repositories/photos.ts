@@ -88,6 +88,28 @@ export async function getPhotos(client: DataClient, ids: readonly string[], comp
   return many("getPhotos", await (companyId ? query.eq("company_id", companyId) : query));
 }
 
+/** At most this many photos are listed for a picker (newest first). */
+export const PHOTO_LIST_LIMIT = 200;
+
+/**
+ * One company's photos, newest first, without removed ones: what the studio's section photo picker
+ * offers (P1-17). Read with the caller's session, so RLS decides (agency staff, or the company's
+ * own members).
+ */
+export async function listPhotos(client: DataClient, companyId: string, limit = PHOTO_LIST_LIMIT) {
+  return many(
+    "listPhotos",
+    await client
+      .from("photos")
+      .select(PHOTO_COLUMNS)
+      .eq("company_id", companyId)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .limit(limit),
+  );
+}
+
 export async function updatePhoto(
   client: DataClient,
   id: string,
