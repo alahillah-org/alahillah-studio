@@ -105,7 +105,7 @@ jobs:
           persist-credentials: false
       - name: Check what changed
         id: scope
-        run: scripts/ci/affected.sh '^(apps/site-renderer/|packages/(sections|engine|ui|i18n|modules|config)/|scripts/ci/|\.github/workflows/e2e\.yml$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|tsconfig\.base\.json$|\.nvmrc$|\.npmrc$)' | tee -a "$GITHUB_OUTPUT"
+        run: scripts/ci/affected.sh '^(apps/(site-renderer|portal)/|packages/(sections|engine|ui|i18n|modules|config|data)/|scripts/ci/|\.github/workflows/e2e\.yml$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|tsconfig\.base\.json$|\.nvmrc$|\.npmrc$)' | tee -a "$GITHUB_OUTPUT"
       - if: steps.scope.outputs.run == 'true'
         uses: pnpm/action-setup@v6
       - if: steps.scope.outputs.run == 'true'
@@ -126,10 +126,26 @@ jobs:
       - name: Lighthouse
         if: steps.scope.outputs.run == 'true'
         run: pnpm --filter @alahillah/site-renderer lighthouse
+      # The portal's sign-in screen, mobile Accessibility >= 95 in English and Arabic (P1-14). Public
+      # placeholder values: the screen makes no request until someone sends a code.
+      - name: Build the portal
+        if: steps.scope.outputs.run == 'true'
+        env:
+          VITE_SUPABASE_URL: http://127.0.0.1:54321
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_lighthouse
+        run: pnpm --filter @alahillah/portal build
+      - name: Lighthouse (portal)
+        if: steps.scope.outputs.run == 'true'
+        env:
+          VITE_SUPABASE_URL: http://127.0.0.1:54321
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_lighthouse
+        run: pnpm --filter @alahillah/portal lighthouse
       - if: failure() && steps.scope.outputs.run == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: lighthouse-report
-          path: apps/site-renderer/lighthouse-report/
+          path: |
+            apps/site-renderer/lighthouse-report/
+            apps/portal/lighthouse-report/
           retention-days: 7
           if-no-files-found: ignore

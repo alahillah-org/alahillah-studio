@@ -39,6 +39,7 @@
   "arabic": "العربية",
   "enReference": "بالإنجليزية: <en>{text}</en>",
   "enReferenceEmpty": "بالإنجليزية: لا يوجد نص بعد",
+  "arabicNoLetters": "النص العربي لا يحتوي على حروف عربية. تأكّد من أنه مكتوب بالعربية.",
   "featured": "مميزة",
   "hidden": "مخفية",
   "fields": {

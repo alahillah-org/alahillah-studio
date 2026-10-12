@@ -74,7 +74,7 @@ From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md)
 
 1. E2E (EN and AR, 360 and 1280): sign in with a code (local Supabase email capture), view requests, change status (invalid transitions not offered), add a note, open the WhatsApp link (correct URL), edit a service, and see the website status change after the mocked build.
 2. Owner A can't reach company B's data through the UI or by manipulating API calls (tests with a crafted request).
-3. The PWA manifest and service worker pass Lighthouse PWA checks. The offline shell works.
+3. The PWA manifest and service worker pass an automated installability check: Lighthouse 12+ has no PWA category, so a Chromium Playwright test checks that the service worker controls the page, that `Page.getInstallabilityErrors` reports none, and the manifest fields and icons. The offline shell works (an offline reload shows the shell and the offline message). Reworded 2026-10-12, see [PWA research](../../research/2026-10-12-P1-14-pwa.md).
 4. The bundle contains no secret key (automated grep). Lighthouse mobile Accessibility ≥ 95.
 5. security, rtl and code reviewers: all "Ready" / "Safe to merge".
 
@@ -85,3 +85,21 @@ From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md)
 ## Out of scope
 
 - Products and business info (P2-03), push notifications (P2-05), export (P3-02).
+
+## Follow-ups
+
+Done 2026-10-12 (Muhammad Basith). Research: [OTP sign-in](../../research/2026-10-12-P1-14-supabase-otp-auth.md), [PWA](../../research/2026-10-12-P1-14-pwa.md), [routing and data](../../research/2026-10-12-P1-14-routing-and-data.md), [hosting](../../research/2026-10-12-P1-14-cloudflare-hosting.md). Runbook: [owner onboarding](../../runbooks/owner-onboarding.md).
+
+Decisions on this prompt (2026-10-12, user): acceptance criterion 3 reworded (Lighthouse 12+ has no PWA category); codes only, the pasted-link fallback removed before custom SMTP exists; a hand-written router plus `@tanstack/react-query` 5.104.1; the Arabic app name «أعمالي · الأهلة»; the dev portal on workers.dev; the production deploy mirrors `deploy-api.yml` (typed confirmation, fails closed until the launch gate).
+
+- **Before real owners sign in:** custom SMTP (Resend) and the code email template on the hosted projects (runbook section 2). Set the `PORTAL_DEV_*` repository variables, then run `deploy-portal` for dev (runbook section 1).
+- Set the api Worker's dev `PORTAL_URL` to the dev portal address, so owner alert emails link to it (workers.md section 10.2).
+- Screenshot baselines for the portal screens (EN/AR × 360/1280), generated in the pinned Docker image (`pnpm e2e:update`).
+- Check the toast position above the tab bar on a real phone at 360 px in Arabic (`offset` 80).
+- Real app icons from brand artwork (the crescent in `apps/portal/public/icons/icon.svg` is a placeholder), and verify the Arabic manifest swap on a real iPhone and Android phone.
+- Staff: an Auth hook that refuses email-code sign-in for staff accounts (they still need TOTP for aal2); sign a password-only staff session out when it leaves `/staff` by the browser's back button.
+- Narrow the e2e CSP guard from "any inline style" to Sonner's stylesheet only, and add it to `pwa.spec.ts` and `catalog.spec.ts`.
+- `VITE_API_URL` is allowed and passed to the build but unused: drop it, or keep it until a feature calls the api Worker.
+- Bundle size: the main chunk is about 228 KB gzipped (React DOM, supabase-js, zod from `@alahillah/data`); consider `zod/mini` for browser code or more lazy-loaded screens.
+- Move the P1-08 catalog harness tests onto the real portal screens and retire `harness.html`.
+- The portal e2e is heavy for a laptop: under high load the catalog specs time out at 30 s (they pass serially). Consider a per-app worker limit.
