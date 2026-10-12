@@ -34,7 +34,15 @@ From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md)
 
 ## Inherited from P1-15 (2026-10-12)
 
-- The launch checklist has a per-site line "a fluent person has read the Arabic site texts (name, date)" before `ar.reviewed` is set and the site is published (ADR-0018). The templates' Arabic was AI-reviewed only; a fluent person should also read the three templates once and sign the P1-15 research note §4.
+- The launch checklist has a per-site line "a fluent person has read the Arabic site texts (name, date)" before `ar.reviewed` is set and the site is published (ADR-0018). The templates' Arabic was AI-reviewed only; a fluent person should also read the three templates once and sign the P1-15 research note §4. Exception: Al Ahillah's own site (`sites/alahillah`) is AI-reviewed only, by the user's decision (ADR-0019).
+
+## Inherited from P1-18 (2026-10-13)
+
+- **The first production publish is alahillah.com** (`sites/alahillah`, Al Ahillah's own site). The launch checklist lists it as the first site to publish, using the go-live notes in the [P1-18 research note](../../research/2026-10-13-P1-18-company-site.md) §8. That covers:
+  - a production company and its catalog;
+  - the domains and the Turnstile group;
+  - the path A DNS steps, with the Zoho mail records (MX, SPF, DKIM, DMARC, verification) left untouched;
+  - replacing the expiring demo links on the site.
 
 ## Research first
 

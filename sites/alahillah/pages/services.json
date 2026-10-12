@@ -1,0 +1,121 @@
+{
+  "id": "services",
+  "slug": {
+    "en": "services",
+    "ar": "services"
+  },
+  "nav": {
+    "en": "What we build",
+    "ar": "ما نبنيه"
+  },
+  "seo": {
+    "en": {
+      "title": "What we build · Al Ahillah",
+      "description": "Mobile apps for iPhone and Android, web apps and customer portals, booking and ordering systems, and bilingual websites. Price on request."
+    },
+    "ar": {
+      "title": "ما نبنيه · الأهلّة",
+      "description": "تطبيقات الجوال لأجهزة iPhone وAndroid، وتطبيقات الويب وبوابات العملاء، وأنظمة الحجوزات والطلبات، والمواقع الإلكترونية ثنائية اللغة. السعر عند الطلب."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "services-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "services-hero",
+          "_v": 1,
+          "variant": "centered",
+          "title": {
+            "en": "What we build",
+            "ar": "ما نبنيه"
+          },
+          "subtitle": {
+            "en": "Software for the way your business works: in your customers' hands, in the browser and behind the scenes.",
+            "ar": "برمجيات تناسب طريقة عمل نشاطك: في أيدي عملائك، وفي المتصفح، وخلف الكواليس."
+          }
+        }
+      },
+      {
+        "type": "ServicesGrid",
+        "props": {
+          "id": "services-all",
+          "_v": 1,
+          "variant": "list",
+          "heading": {
+            "en": "Our services",
+            "ar": "خدماتنا"
+          },
+          "intro": {
+            "en": "Each one is priced in a written quote, after we understand what you need.",
+            "ar": "نحدد سعر كل خدمة في عرض سعر مكتوب، بعد أن نفهم ما تحتاج إليه."
+          },
+          "source": "all",
+          "showPrices": true
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "services-cta",
+          "_v": 1,
+          "variant": "primary",
+          "heading": {
+            "en": "Tell us what you need",
+            "ar": "أخبرنا بما تحتاج إليه"
+          },
+          "body": {
+            "en": "Asking costs nothing and commits you to nothing. We reply within one day, every day of the week.",
+            "ar": "السؤال لا يكلفك شيئًا ولا يُلزمك بشيء. ونرد عليك خلال يوم واحد، طوال أيام الأسبوع."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "Chat on WhatsApp",
+              "ar": "تواصل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "services-footer",
+          "_v": 1,
+          "variant": "simple",
+          "tagline": {
+            "en": "Software for businesses in the UAE, in English and Arabic.",
+            "ar": "برمجيات للأعمال في الإمارات، بالعربية والإنجليزية."
+          }
+        }
+      }
+    ]
+  }
+}

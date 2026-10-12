@@ -1,0 +1,76 @@
+{
+  "companyId": "cbbc8d46-7c18-41f5-ba63-ab9dbcb2dc42",
+  "domains": {
+    "canonical": null,
+    "production": []
+  },
+  "locales": {
+    "default": "en",
+    "en": {
+      "status": "ready"
+    },
+    "ar": {
+      "status": "ready",
+      "reviewed": true
+    }
+  },
+  "modules": {
+    "booking": {
+      "enabled": false
+    },
+    "catalog": {
+      "enabled": false
+    },
+    "display": {
+      "enabled": true
+    },
+    "enquiries": {
+      "enabled": false
+    },
+    "orders": {
+      "enabled": false
+    },
+    "quotes": {
+      "enabled": true
+    },
+    "services": {
+      "enabled": true
+    }
+  },
+  "pages": ["home", "services", "service", "work", "how-we-work", "about", "contact"],
+  "profile": {
+    "email": "hello@alahillah.com",
+    "hours": [],
+    "location": {
+      "address": {
+        "en": "United Arab Emirates",
+        "ar": "الإمارات العربية المتحدة"
+      }
+    },
+    "name": {
+      "ar": "الأهلّة",
+      "en": "Al Ahillah"
+    },
+    "phone": "+971 56 303 2557",
+    "social": {},
+    "whatsapp": "+971 56 303 2557",
+    "businessType": "ProfessionalService"
+  },
+  "provenance": {
+    "commit": "1074cb434135",
+    "template": "services"
+  },
+  "schemaVersion": 1,
+  "slug": "alahillah",
+  "status": "demo",
+  "theme": {
+    "preset": "alahillah",
+    "tokenSchemaVersion": 1,
+    "values": {
+      "accent": "#C99A2E",
+      "fontPair": "cairo",
+      "primary": "#14294B",
+      "radius": "rounded"
+    }
+  }
+}

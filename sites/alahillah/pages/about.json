@@ -1,0 +1,181 @@
+{
+  "id": "about",
+  "slug": {
+    "en": "about",
+    "ar": "about"
+  },
+  "nav": {
+    "en": "About",
+    "ar": "من نحن"
+  },
+  "seo": {
+    "en": {
+      "title": "About Al Ahillah · Software company in the UAE",
+      "description": "Al Ahillah is a software company in the United Arab Emirates that builds mobile apps, web systems and bilingual websites for businesses."
+    },
+    "ar": {
+      "title": "عن الأهلّة · شركة برمجيات في الإمارات",
+      "description": "الأهلّة شركة برمجيات في الإمارات العربية المتحدة، تبني تطبيقات الجوال وأنظمة الويب والمواقع الإلكترونية ثنائية اللغة للأعمال."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "about-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "about-hero",
+          "_v": 1,
+          "variant": "centered",
+          "title": {
+            "en": "About Al Ahillah",
+            "ar": "عن الأهلّة"
+          },
+          "subtitle": {
+            "en": "A software company in the United Arab Emirates.",
+            "ar": "شركة برمجيات في الإمارات العربية المتحدة."
+          }
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "about-who",
+          "_v": 1,
+          "variant": "text-image",
+          "heading": {
+            "en": "Who we are",
+            "ar": "من نحن"
+          },
+          "body": {
+            "en": "Al Ahillah builds software for businesses: mobile apps, web systems and bilingual websites. We are a small team of developers. We built our own studio and the My Business app so that every website we make is fast and complete in both English and Arabic.",
+            "ar": "تبني الأهلّة البرمجيات للأعمال: تطبيقات الجوال وأنظمة الويب والمواقع الإلكترونية ثنائية اللغة. نحن فريق صغير من المطورين، وبنينا الاستوديو الخاص بنا وتطبيق «أعمالي» ليكون كل موقع نصممه سريعًا ومكتملًا بالعربية والإنجليزية معًا."
+          }
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "about-principles",
+          "_v": 1,
+          "variant": "highlights",
+          "heading": {
+            "en": "How we deal with you",
+            "ar": "كيف نتعامل معك"
+          },
+          "body": {
+            "en": "The same rules for every customer and every job.",
+            "ar": "القواعد نفسها لكل عميل ولكل عمل."
+          },
+          "highlights": [
+            {
+              "id": "h1",
+              "title": {
+                "en": "Truthful",
+                "ar": "الصدق"
+              },
+              "body": {
+                "en": "We only say what is true and what we can deliver.",
+                "ar": "لا نقول إلا الصدق، ولا نَعِد إلا بما نستطيع تقديمه."
+              }
+            },
+            {
+              "id": "h2",
+              "title": {
+                "en": "Promises kept",
+                "ar": "الوفاء بالوعد"
+              },
+              "body": {
+                "en": "Scope, price and timeline are written down, and we keep to them.",
+                "ar": "نكتب نطاق العمل والسعر والمدة، ونلتزم بها."
+              }
+            },
+            {
+              "id": "h3",
+              "title": {
+                "en": "Fair terms",
+                "ar": "شروط عادلة"
+              },
+              "body": {
+                "en": "No interest, no hidden fees and no pressure. Asking a question commits you to nothing.",
+                "ar": "بلا فوائد ولا رسوم خفية ولا ضغط، والسؤال لا يُلزمك بشيء."
+              }
+            },
+            {
+              "id": "h4",
+              "title": {
+                "en": "Trust",
+                "ar": "الأمانة"
+              },
+              "body": {
+                "en": "Your data and information belong to you, and we keep them confidential.",
+                "ar": "بياناتك ومعلوماتك ملكك، ونحفظ سريتها."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "about-cta",
+          "_v": 1,
+          "variant": "primary",
+          "heading": {
+            "en": "Tell us what you need",
+            "ar": "أخبرنا بما تحتاج إليه"
+          },
+          "body": {
+            "en": "Asking costs nothing and commits you to nothing. We reply within one day, every day of the week.",
+            "ar": "السؤال لا يكلفك شيئًا ولا يُلزمك بشيء. ونرد عليك خلال يوم واحد، طوال أيام الأسبوع."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "Chat on WhatsApp",
+              "ar": "تواصل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "about-footer",
+          "_v": 1,
+          "variant": "simple",
+          "tagline": {
+            "en": "Software for businesses in the UAE, in English and Arabic.",
+            "ar": "برمجيات للأعمال في الإمارات، بالعربية والإنجليزية."
+          }
+        }
+      }
+    ]
+  }
+}
