@@ -1,0 +1,84 @@
+{
+  "id": "service",
+  "slug": {
+    "en": "service",
+    "ar": "service"
+  },
+  "nav": {},
+  "seo": {
+    "en": {
+      "title": "Service details · Home and office cleaning",
+      "description": "What the cleaning service includes, what it costs and how to request a quote for your home or office."
+    },
+    "ar": {
+      "title": "تفاصيل الخدمة · تنظيف المنازل والمكاتب",
+      "description": "ما تشمله خدمة التنظيف وسعرها وطريقة طلب عرض سعر لمنزلك أو مكتبك."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "service-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "WhatsApp",
+              "ar": "واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "ServiceDetail",
+        "props": {
+          "id": "service-detail",
+          "_v": 1,
+          "variant": "standard",
+          "showPrice": true,
+          "action": {
+            "label": {
+              "en": "Ask on WhatsApp",
+              "ar": "اسأل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "QuoteForm",
+        "props": {
+          "id": "service-quote",
+          "_v": 1,
+          "variant": "standard",
+          "heading": {
+            "en": "Request a quote",
+            "ar": "اطلب عرض سعر"
+          },
+          "intro": {
+            "en": "Tell us about the job and we will reply with a price.",
+            "ar": "أخبرنا بتفاصيل المهمة وسنرد عليك بالسعر."
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "service-footer",
+          "_v": 1,
+          "variant": "simple",
+          "tagline": {
+            "en": "Home and office cleaning across the UAE.",
+            "ar": "تنظيف المنازل والمكاتب في أنحاء الإمارات."
+          }
+        }
+      }
+    ]
+  }
+}

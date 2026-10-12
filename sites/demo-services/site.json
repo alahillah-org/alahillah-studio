@@ -1,0 +1,86 @@
+{
+  "companyId": "9d26e813-a996-46d3-807e-59e449d11e9b",
+  "domains": {
+    "canonical": null,
+    "production": []
+  },
+  "locales": {
+    "ar": {
+      "reviewed": true,
+      "status": "ready"
+    },
+    "default": "en",
+    "en": {
+      "status": "ready"
+    }
+  },
+  "modules": {
+    "booking": {
+      "enabled": false
+    },
+    "catalog": {
+      "enabled": false
+    },
+    "display": {
+      "enabled": true
+    },
+    "enquiries": {
+      "enabled": false
+    },
+    "orders": {
+      "enabled": false
+    },
+    "quotes": {
+      "enabled": true
+    },
+    "services": {
+      "enabled": true
+    }
+  },
+  "pages": ["home", "services", "service", "about", "contact"],
+  "profile": {
+    "businessType": "HomeAndConstructionBusiness",
+    "hours": [
+      {
+        "close": "20:00",
+        "days": ["sat", "sun", "mon", "tue", "wed", "thu"],
+        "open": "08:00"
+      },
+      {
+        "close": "20:00",
+        "days": ["fri"],
+        "open": "14:00"
+      }
+    ],
+    "location": {
+      "address": {
+        "ar": "القوز، دبي",
+        "en": "Al Quoz, Dubai"
+      }
+    },
+    "name": {
+      "ar": "بالم لصيانة المنازل",
+      "en": "Palm Home Care"
+    },
+    "phone": "+971 56 303 2557",
+    "social": {},
+    "whatsapp": "+971 56 303 2557"
+  },
+  "provenance": {
+    "commit": "9cde82880862",
+    "template": "services"
+  },
+  "schemaVersion": 1,
+  "slug": "demo-services",
+  "status": "demo",
+  "theme": {
+    "preset": "forest",
+    "tokenSchemaVersion": 1,
+    "values": {
+      "accent": "#9BBF4D",
+      "fontPair": "cairo",
+      "primary": "#1E4D3A",
+      "radius": "sharp"
+    }
+  }
+}

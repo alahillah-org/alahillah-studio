@@ -1,0 +1,179 @@
+{
+  "id": "about",
+  "nav": {
+    "ar": "من نحن",
+    "en": "About"
+  },
+  "puck": {
+    "content": [
+      {
+        "props": {
+          "_v": 1,
+          "action": {
+            "kind": "whatsapp",
+            "label": {
+              "ar": "واتساب",
+              "en": "WhatsApp"
+            }
+          },
+          "id": "ba6b6af3-bd21-4c9c-9ba1-62ad18a1c906",
+          "variant": "inline"
+        },
+        "type": "Header"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "e8db238b-ef1f-40bc-a223-3f2daf348c4f",
+          "subtitle": {
+            "ar": "فريق محلي يحرص على البساطة.",
+            "en": "A local team that keeps things simple."
+          },
+          "title": {
+            "ar": "من نحن",
+            "en": "About us"
+          },
+          "variant": "centered"
+        },
+        "type": "Hero"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "body": {
+            "ar": "يمكنك هنا كتابة قصة نشاطك: كيف بدأ، وما الذي يتقنه، ومن هم عملاؤه.\n\nيحب العملاء معرفة الأشخاص الذين يقفون وراء النشاط التجاري، لذا فإن بضع جمل صادقة تصنع فرقًا كبيرًا.",
+            "en": "Tell your story here: how the business started, what you do best and who you serve.\n\nCustomers like to know the people behind a business, so a few honest sentences go a long way."
+          },
+          "eyebrow": {
+            "ar": "قصتنا",
+            "en": "Our story"
+          },
+          "heading": {
+            "ar": "أساس عملنا الخدمة الجيدة",
+            "en": "Built on good service"
+          },
+          "id": "387533b5-587c-4f00-80e4-230bfb3c9fa6",
+          "image": {
+            "alt": {
+              "ar": "صورة نموذجية تُستبدل بصورتك",
+              "en": "Sample photo, to be replaced with your own"
+            },
+            "photoId": "placeholder:about"
+          },
+          "variant": "text-image"
+        },
+        "type": "About"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "body": {
+            "ar": "ثلاثة وعود نلتزم بها مع كل عميل.",
+            "en": "Three promises we keep with every customer."
+          },
+          "heading": {
+            "ar": "ما يمكنك توقعه منا",
+            "en": "What you can expect"
+          },
+          "highlights": [
+            {
+              "body": {
+                "ar": "لا ننصحك إلا بما تحتاجه فعلًا.",
+                "en": "We recommend only what you need."
+              },
+              "id": "h1",
+              "title": {
+                "ar": "نصيحة صادقة",
+                "en": "Honest advice"
+              }
+            },
+            {
+              "body": {
+                "ar": "نؤكد المواعيد ونلتزم بها.",
+                "en": "We confirm times and keep them."
+              },
+              "id": "h2",
+              "title": {
+                "ar": "احترام وقتك",
+                "en": "Respect for your time"
+              }
+            },
+            {
+              "body": {
+                "ar": "التفاصيل الصغيرة تصنع فرقًا كبيرًا.",
+                "en": "Small things make a big difference."
+              },
+              "id": "h3",
+              "title": {
+                "ar": "عناية بكل التفاصيل",
+                "en": "Care in every detail"
+              }
+            }
+          ],
+          "id": "a7ef257c-770a-4c12-b958-23bc815fbaf9",
+          "variant": "highlights"
+        },
+        "type": "About"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "body": {
+            "ar": "يسعدنا الرد على أسئلتك.",
+            "en": "We are happy to answer your questions."
+          },
+          "heading": {
+            "ar": "لنتحدث",
+            "en": "Let's talk"
+          },
+          "id": "99db040e-abc2-4daa-9cb7-7a02f0a1331d",
+          "primaryAction": {
+            "kind": "whatsapp",
+            "label": {
+              "ar": "تواصل عبر واتساب",
+              "en": "Chat on WhatsApp"
+            }
+          },
+          "secondaryAction": {
+            "kind": "call",
+            "label": {
+              "ar": "اتصل بنا",
+              "en": "Call us"
+            }
+          },
+          "variant": "tint"
+        },
+        "type": "CTABand"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "e446976d-f94b-4233-b2e0-37e35c5e9b42",
+          "tagline": {
+            "ar": "نشاط تجاري محلي ودود، في خدمتك دائمًا.",
+            "en": "A friendly local business, here to help."
+          },
+          "variant": "columns"
+        },
+        "type": "Footer"
+      }
+    ],
+    "root": {
+      "props": {}
+    }
+  },
+  "seo": {
+    "ar": {
+      "description": "تعرّف على فريقنا وطريقة عملنا وما يمكنك توقعه منا. نشاط تجاري محلي يحرص على البساطة والصدق في التعامل.",
+      "title": "من نحن · نشاطك التجاري"
+    },
+    "en": {
+      "description": "Who we are, how we work and what you can expect from our team. A local business that keeps things simple and honest.",
+      "title": "About us · Your business"
+    }
+  },
+  "slug": {
+    "ar": "about",
+    "en": "about"
+  }
+}

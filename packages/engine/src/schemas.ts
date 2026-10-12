@@ -232,6 +232,11 @@ export type TemplateFile = z.infer<typeof templateFile>;
 /** catalog-seed.json: sample catalog copied into Supabase on "Use template" (plan §14.1). */
 export const catalogSeed = z.strictObject({
   catalogFormat: z.literal(1),
+  /**
+   * Marks the rows as sample data (P1-15): they show what a catalog looks like, and the business
+   * replaces them. Absent in older seeds.
+   */
+  sample: z.literal(true).exactOptional(),
   categories: z.array(z.strictObject({ id: slug, name: localizedText })).default([]),
   services: z
     .array(

@@ -146,6 +146,24 @@ describe("checkDesign (P1-09 Checks panel)", () => {
     ]);
   });
 
+  it("lets a page stay out of the menu in both languages (P1-15 regression)", () => {
+    // The snapshot publishes a page without a menu name (a service template, a landing page): it
+    // is only hidden when one language has a menu name and the other lacks it.
+    const service = page("service", { nav: {} });
+    const ready: SiteFile = {
+      ...site,
+      pages: ["home", "service"],
+      locales: { ...site.locales, ar: { status: "ready", reviewed: true } },
+    };
+    expect(codes(checkDesign(input([page("home"), service], { site: ready })))).toEqual([]);
+    const blank = page("service", { nav: { en: " ", ar: " " } });
+    expect(codes(checkDesign(input([page("home"), blank], { site: ready })))).toEqual([]);
+    const enOnly = page("service", { nav: { en: "Service" } });
+    expect(codes(checkDesign(input([page("home"), enOnly], { site: ready })))).toEqual([
+      "blocking page-hidden service ar",
+    ]);
+  });
+
   it("flags long SEO text against the search-result hints", () => {
     const about = page("about", {
       seo: { en: seo("T".repeat(61), "d".repeat(161)), ar: seo("عنوان", "وصف") },

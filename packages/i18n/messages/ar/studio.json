@@ -304,7 +304,7 @@
     "check": {
       "sectionTextMissing": "مخفي في صفحة {language}: نصه غير موجود بـ{language}.",
       "sectionTextPartial": "جزء من هذا القسم ({detail}) مخفي في صفحة {language}: نصه غير موجود بـ{language}.",
-      "pageHidden": "هذه الصفحة مستبعدة من موقع {language}: تحتاج إلى اسم في القائمة وعنوان وعنوان SEO بـ{language}.",
+      "pageHidden": "هذه الصفحة مستبعدة من موقع {language}: تحتاج إلى عنوان وعنوان SEO بـ{language}، واسم في القائمة إذا كان للغة الأخرى اسم فيها.",
       "duplicateSlug": "صفحتان تستخدمان العنوان «{detail}» بـ{language}.",
       "seoDescriptionMissing": "لا يوجد وصف SEO بـ{language}.",
       "seoTitleLong": "عنوان SEO بـ{language} أطول مما تعرضه نتائج البحث.",

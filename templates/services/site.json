@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "template": "services",
+  "category": "home-maintenance",
+  "title": {
+    "en": "Services",
+    "ar": "الخدمات"
+  },
+  "description": {
+    "en": "A services site with prices and quote requests, set up for a home maintenance business.",
+    "ar": "موقع خدمات يعرض الأسعار ويستقبل طلبات عروض الأسعار، مُعدّ لنشاط صيانة المنازل."
+  },
+  "profile": {
+    "name": {
+      "en": "Your business",
+      "ar": "نشاطك التجاري"
+    },
+    "hours": [],
+    "location": {},
+    "social": {}
+  },
+  "theme": {
+    "tokenSchemaVersion": 1,
+    "preset": "forest",
+    "values": {
+      "primary": "#1E4D3A",
+      "accent": "#9BBF4D",
+      "fontPair": "cairo",
+      "radius": "sharp"
+    }
+  },
+  "modules": {
+    "display": {
+      "enabled": true
+    },
+    "services": {
+      "enabled": true
+    },
+    "quotes": {
+      "enabled": true
+    }
+  },
+  "locales": {
+    "default": "en",
+    "en": {
+      "status": "draft"
+    },
+    "ar": {
+      "status": "draft",
+      "reviewed": false
+    }
+  },
+  "pages": ["home", "services", "service", "about", "contact"]
+}

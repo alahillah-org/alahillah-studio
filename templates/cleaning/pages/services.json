@@ -1,0 +1,128 @@
+{
+  "id": "services",
+  "slug": {
+    "en": "services",
+    "ar": "services"
+  },
+  "nav": {
+    "en": "Services",
+    "ar": "الخدمات"
+  },
+  "seo": {
+    "en": {
+      "title": "Cleaning services and prices · Your business",
+      "description": "Regular, deep and move-in or move-out cleaning, sofa and carpet care, offices, windows and post-construction cleaning."
+    },
+    "ar": {
+      "title": "خدمات التنظيف وأسعارها · نشاطك التجاري",
+      "description": "تنظيف دوري وعميق، وتنظيف ما قبل السكن وبعده، والعناية بالكنب والسجاد، وتنظيف المكاتب والنوافذ وما بعد البناء."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "services-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "WhatsApp",
+              "ar": "واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "services-hero",
+          "_v": 1,
+          "variant": "centered",
+          "title": {
+            "en": "Our services",
+            "ar": "خدماتنا"
+          },
+          "subtitle": {
+            "en": "For homes, villas and offices.",
+            "ar": "للمنازل والفلل والمكاتب."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          }
+        }
+      },
+      {
+        "type": "ServicesGrid",
+        "props": {
+          "id": "services-grid",
+          "_v": 1,
+          "variant": "cards",
+          "heading": {
+            "en": "All services",
+            "ar": "جميع الخدمات"
+          },
+          "intro": {
+            "en": "Prices are a guide. We confirm the final price before we start.",
+            "ar": "الأسعار استرشادية، ونؤكد السعر النهائي قبل أن نبدأ."
+          },
+          "source": "all",
+          "showPrices": true
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "services-cta",
+          "_v": 1,
+          "variant": "tint",
+          "heading": {
+            "en": "Not sure which service you need?",
+            "ar": "هل تحتاج إلى مساعدة في اختيار الخدمة؟"
+          },
+          "body": {
+            "en": "Describe the job and we will suggest the right one.",
+            "ar": "صف لنا المهمة وسنقترح عليك الخدمة المناسبة."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Chat on WhatsApp",
+              "ar": "تواصل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "services-footer",
+          "_v": 1,
+          "variant": "columns",
+          "tagline": {
+            "en": "Home and office cleaning across the UAE.",
+            "ar": "تنظيف المنازل والمكاتب في أنحاء الإمارات."
+          }
+        }
+      }
+    ]
+  }
+}

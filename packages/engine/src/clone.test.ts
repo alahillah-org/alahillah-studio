@@ -170,11 +170,19 @@ describe("templateFromSite (plan §14.2, acceptance criterion 3)", () => {
       },
     ]);
     expect(catalogSeed.parse(seed)).toEqual(seed);
+    expect(seed.sample).toBe(true);
     expect(JSON.stringify(seed)).not.toMatch(/350|AED|د\.إ/);
     expect(seed.categories).toEqual([{ id: "home", name: { en: "Home", ar: "المنزل" } }]);
     expect(seed.services.map((s) => [s.id, s.sort, s.priceLabel])).toEqual([
       ["deep-cleaning", 1, undefined],
       ["deep-cleaning-2", 2, PLACEHOLDER_PRICE],
     ]);
+  });
+
+  it("marks a seed as sample data, and only with true (P1-15)", () => {
+    const base = { catalogFormat: 1, categories: [], services: [] };
+    expect(catalogSeed.parse({ ...base, sample: true }).sample).toBe(true);
+    expect(catalogSeed.parse(base)).not.toHaveProperty("sample");
+    expect(catalogSeed.safeParse({ ...base, sample: false }).success).toBe(false);
   });
 });

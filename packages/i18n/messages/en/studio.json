@@ -304,7 +304,7 @@
     "check": {
       "sectionTextMissing": "Hidden on the {language} page: its text is missing in {language}.",
       "sectionTextPartial": "Part of this section ({detail}) is hidden on the {language} page: its text is missing in {language}.",
-      "pageHidden": "This page is left out of the {language} site: it needs a menu name, an address and an SEO title in {language}.",
+      "pageHidden": "This page is left out of the {language} site: it needs an address and an SEO title in {language}, and a menu name when the other language has one.",
       "duplicateSlug": "Two pages use the address “{detail}” in {language}.",
       "seoDescriptionMissing": "No SEO description in {language}.",
       "seoTitleLong": "The {language} SEO title is longer than search results show.",

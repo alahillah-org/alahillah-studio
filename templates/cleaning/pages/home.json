@@ -1,0 +1,365 @@
+{
+  "id": "home",
+  "slug": {
+    "en": "",
+    "ar": ""
+  },
+  "nav": {
+    "en": "Home",
+    "ar": "الرئيسية"
+  },
+  "seo": {
+    "en": {
+      "title": "Home and office cleaning · Your business",
+      "description": "Regular and deep cleaning for homes and offices, with our own equipment and clear prices. Request a quote today."
+    },
+    "ar": {
+      "title": "تنظيف المنازل والمكاتب · نشاطك التجاري",
+      "description": "تنظيف دوري وتنظيف عميق للمنازل والمكاتب بمعداتنا الخاصة وبأسعار واضحة. اطلب عرض سعر اليوم."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "home-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "WhatsApp",
+              "ar": "واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "home-hero",
+          "_v": 1,
+          "variant": "split",
+          "eyebrow": {
+            "en": "Home and office cleaning",
+            "ar": "تنظيف المنازل والمكاتب"
+          },
+          "title": {
+            "en": "A spotless home, without the effort",
+            "ar": "منزل نظيف تمامًا دون عناء"
+          },
+          "subtitle": {
+            "en": "Careful cleaners, our own equipment and clear prices. Book a regular clean or a one-off deep clean.",
+            "ar": "فريق تنظيف دقيق ومعداتنا الخاصة وأسعار واضحة. احجز تنظيفًا دوريًا أو تنظيفًا عميقًا لمرة واحدة."
+          },
+          "image": {
+            "photoId": "placeholder:hero",
+            "alt": {
+              "en": "Sample photo, to be replaced with your own",
+              "ar": "صورة نموذجية تُستبدل بصورتك"
+            }
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "Chat on WhatsApp",
+              "ar": "تواصل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "ServicesGrid",
+        "props": {
+          "id": "home-popular",
+          "_v": 1,
+          "variant": "cards",
+          "heading": {
+            "en": "Our cleaning services",
+            "ar": "خدمات التنظيف لدينا"
+          },
+          "intro": {
+            "en": "Prices are a guide; we confirm the final price before we start.",
+            "ar": "الأسعار استرشادية، ونؤكد السعر النهائي قبل أن نبدأ."
+          },
+          "source": "featured",
+          "limit": 6,
+          "showPrices": true,
+          "action": {
+            "label": {
+              "en": "View all services",
+              "ar": "عرض جميع الخدمات"
+            },
+            "kind": "page",
+            "pageId": "services"
+          }
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "home-why",
+          "_v": 1,
+          "variant": "highlights",
+          "eyebrow": {
+            "en": "Why choose us",
+            "ar": "لماذا تختارنا"
+          },
+          "heading": {
+            "en": "Cleaning made simple",
+            "ar": "تنظيف دون تعقيد"
+          },
+          "body": {
+            "en": "What every booking includes.",
+            "ar": "ما يشمله كل حجز لدينا."
+          },
+          "highlights": [
+            {
+              "id": "h1",
+              "title": {
+                "en": "Clear prices",
+                "ar": "أسعار واضحة"
+              },
+              "body": {
+                "en": "You get the price before we start, with no surprises on the day.",
+                "ar": "تعرف السعر قبل أن نبدأ، دون مفاجآت يوم التنظيف."
+              }
+            },
+            {
+              "id": "h2",
+              "title": {
+                "en": "Our own equipment",
+                "ar": "معداتنا الخاصة"
+              },
+              "body": {
+                "en": "We bring the supplies and tools for the job.",
+                "ar": "نُحضر المواد والأدوات اللازمة للعمل."
+              }
+            },
+            {
+              "id": "h3",
+              "title": {
+                "en": "On time",
+                "ar": "في الموعد"
+              },
+              "body": {
+                "en": "We confirm the visit time and keep you updated on WhatsApp.",
+                "ar": "نؤكد موعد الزيارة ونبقيك على اطلاع عبر واتساب."
+              }
+            },
+            {
+              "id": "h4",
+              "title": {
+                "en": "Flexible bookings",
+                "ar": "حجز مرن"
+              },
+              "body": {
+                "en": "Weekly, every two weeks or just once.",
+                "ar": "أسبوعيًا أو كل أسبوعين أو لمرة واحدة فقط."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Gallery",
+        "props": {
+          "id": "home-gallery",
+          "_v": 1,
+          "variant": "carousel",
+          "heading": {
+            "en": "Recent work",
+            "ar": "من أعمالنا الأخيرة"
+          },
+          "items": [
+            {
+              "id": "g1",
+              "photo": {
+                "photoId": "placeholder:gallery-1",
+                "alt": {
+                  "en": "Sample photo, to be replaced with your own",
+                  "ar": "صورة نموذجية تُستبدل بصورتك"
+                }
+              }
+            },
+            {
+              "id": "g2",
+              "photo": {
+                "photoId": "placeholder:gallery-2",
+                "alt": {
+                  "en": "Sample photo, to be replaced with your own",
+                  "ar": "صورة نموذجية تُستبدل بصورتك"
+                }
+              }
+            },
+            {
+              "id": "g3",
+              "photo": {
+                "photoId": "placeholder:gallery-3",
+                "alt": {
+                  "en": "Sample photo, to be replaced with your own",
+                  "ar": "صورة نموذجية تُستبدل بصورتك"
+                }
+              }
+            },
+            {
+              "id": "g4",
+              "photo": {
+                "photoId": "placeholder:gallery-4",
+                "alt": {
+                  "en": "Sample photo, to be replaced with your own",
+                  "ar": "صورة نموذجية تُستبدل بصورتك"
+                }
+              }
+            },
+            {
+              "id": "g5",
+              "photo": {
+                "photoId": "placeholder:gallery-5",
+                "alt": {
+                  "en": "Sample photo, to be replaced with your own",
+                  "ar": "صورة نموذجية تُستبدل بصورتك"
+                }
+              }
+            },
+            {
+              "id": "g6",
+              "photo": {
+                "photoId": "placeholder:gallery-6",
+                "alt": {
+                  "en": "Sample photo, to be replaced with your own",
+                  "ar": "صورة نموذجية تُستبدل بصورتك"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "FAQ",
+        "props": {
+          "id": "home-faq",
+          "_v": 1,
+          "variant": "accordion",
+          "heading": {
+            "en": "Frequently asked questions",
+            "ar": "الأسئلة الشائعة"
+          },
+          "exclusive": true,
+          "items": [
+            {
+              "id": "q1",
+              "question": {
+                "en": "What does a deep clean include?",
+                "ar": "ماذا يشمل التنظيف العميق؟"
+              },
+              "answer": {
+                "en": "Every room top to bottom: inside cupboards and appliances, tiles and grout, doors, skirting and windows from the inside.",
+                "ar": "كل غرفة من الأعلى إلى الأسفل: داخل الخزائن والأجهزة، والبلاط وفواصله، والأبواب والحواف السفلية للجدران، والنوافذ من الداخل."
+              }
+            },
+            {
+              "id": "q2",
+              "question": {
+                "en": "Do I need to be at home?",
+                "ar": "هل يجب أن أكون في المنزل؟"
+              },
+              "answer": {
+                "en": "No. Many customers leave a key or an access code; we agree the details when you book.",
+                "ar": "لا. يترك كثير من العملاء مفتاحًا أو رمز دخول، ونتفق على التفاصيل عند الحجز."
+              }
+            },
+            {
+              "id": "q3",
+              "question": {
+                "en": "Do you bring cleaning supplies?",
+                "ar": "هل تُحضرون مواد التنظيف؟"
+              },
+              "answer": {
+                "en": "Yes, we bring our own supplies and equipment. Tell us if you prefer us to use yours.",
+                "ar": "نعم، نُحضر موادنا ومعداتنا الخاصة. أخبرنا إن كنت تفضل أن نستخدم موادك."
+              }
+            },
+            {
+              "id": "q4",
+              "question": {
+                "en": "How is the price calculated?",
+                "ar": "كيف يُحسب السعر؟"
+              },
+              "answer": {
+                "en": "Regular cleaning is priced by the hour. Deep and move-in or move-out cleaning is a fixed price based on the size of your home.",
+                "ar": "يُحسب التنظيف الدوري بالساعة، أما التنظيف العميق وتنظيف ما قبل السكن وبعده فبسعر ثابت حسب مساحة المنزل."
+              }
+            },
+            {
+              "id": "q5",
+              "question": {
+                "en": "Can I change my booking?",
+                "ar": "هل يمكنني تغيير موعد الحجز؟"
+              },
+              "answer": {
+                "en": "Yes. Message us as early as you can and we will find a new time.",
+                "ar": "نعم. راسلنا في أقرب وقت ممكن وسنحدد لك موعدًا جديدًا."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "home-cta",
+          "_v": 1,
+          "variant": "primary",
+          "heading": {
+            "en": "Ready for a cleaner home?",
+            "ar": "هل تريد منزلًا أنظف؟"
+          },
+          "body": {
+            "en": "Tell us the size of your home and the service you need.",
+            "ar": "أخبرنا بمساحة منزلك والخدمة التي تحتاجها."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "Chat on WhatsApp",
+              "ar": "تواصل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "home-footer",
+          "_v": 1,
+          "variant": "columns",
+          "tagline": {
+            "en": "Home and office cleaning across the UAE.",
+            "ar": "تنظيف المنازل والمكاتب في أنحاء الإمارات."
+          }
+        }
+      }
+    ]
+  }
+}

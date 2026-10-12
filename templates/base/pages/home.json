@@ -1,0 +1,350 @@
+{
+  "id": "home",
+  "slug": {
+    "en": "",
+    "ar": ""
+  },
+  "nav": {
+    "en": "Home",
+    "ar": "الرئيسية"
+  },
+  "seo": {
+    "en": {
+      "title": "Your business · Friendly local service",
+      "description": "Friendly local service with clear prices and quick replies. Call us or chat on WhatsApp to find out how we can help."
+    },
+    "ar": {
+      "title": "نشاطك التجاري · خدمة محلية ودودة",
+      "description": "خدمة محلية ودودة بأسعار واضحة وردود سريعة. اتصل بنا أو تواصل معنا عبر واتساب لتعرف كيف يمكننا مساعدتك."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "home-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "WhatsApp",
+              "ar": "واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "home-hero",
+          "_v": 1,
+          "variant": "split",
+          "eyebrow": {
+            "en": "Welcome",
+            "ar": "أهلًا بك"
+          },
+          "title": {
+            "en": "Friendly service, close to home",
+            "ar": "خدمة ودودة بالقرب منك"
+          },
+          "subtitle": {
+            "en": "Tell us what you need by phone or WhatsApp, and we will reply as soon as we can.",
+            "ar": "أخبرنا بما تحتاجه عبر الهاتف أو واتساب، وسنرد عليك في أقرب وقت."
+          },
+          "image": {
+            "photoId": "placeholder:hero",
+            "alt": {
+              "en": "Sample photo, to be replaced with your own",
+              "ar": "صورة نموذجية تُستبدل بصورتك"
+            }
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Chat on WhatsApp",
+              "ar": "تواصل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          }
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "home-why",
+          "_v": 1,
+          "variant": "highlights",
+          "eyebrow": {
+            "en": "Why us",
+            "ar": "لماذا نحن"
+          },
+          "heading": {
+            "en": "Simple, honest and close by",
+            "ar": "خدمة بسيطة وصادقة وقريبة منك"
+          },
+          "body": {
+            "en": "We keep things simple: clear prices, quick answers and a team that cares about the details.",
+            "ar": "نحرص على البساطة: أسعار واضحة وردود سريعة وفريق يهتم بالتفاصيل."
+          },
+          "highlights": [
+            {
+              "id": "h1",
+              "title": {
+                "en": "Clear prices",
+                "ar": "أسعار واضحة"
+              },
+              "body": {
+                "en": "You know the price before we start.",
+                "ar": "تعرف السعر قبل أن نبدأ."
+              }
+            },
+            {
+              "id": "h2",
+              "title": {
+                "en": "Quick replies",
+                "ar": "ردود سريعة"
+              },
+              "body": {
+                "en": "Message us any time; we reply during opening hours.",
+                "ar": "راسلنا في أي وقت، ونرد خلال ساعات العمل."
+              }
+            },
+            {
+              "id": "h3",
+              "title": {
+                "en": "A friendly team",
+                "ar": "فريق ودود"
+              },
+              "body": {
+                "en": "People who know the area and care about the details.",
+                "ar": "فريق يعرف المنطقة ويهتم بالتفاصيل."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Gallery",
+        "props": {
+          "id": "home-gallery",
+          "_v": 1,
+          "variant": "grid",
+          "heading": {
+            "en": "A look at our work",
+            "ar": "لمحة عن أعمالنا"
+          },
+          "items": [
+            {
+              "id": "g1",
+              "photo": {
+                "photoId": "placeholder:gallery-1",
+                "alt": {
+                  "en": "Sample photo, to be replaced with your own",
+                  "ar": "صورة نموذجية تُستبدل بصورتك"
+                }
+              }
+            },
+            {
+              "id": "g2",
+              "photo": {
+                "photoId": "placeholder:gallery-2",
+                "alt": {
+                  "en": "Sample photo, to be replaced with your own",
+                  "ar": "صورة نموذجية تُستبدل بصورتك"
+                }
+              }
+            },
+            {
+              "id": "g3",
+              "photo": {
+                "photoId": "placeholder:gallery-3",
+                "alt": {
+                  "en": "Sample photo, to be replaced with your own",
+                  "ar": "صورة نموذجية تُستبدل بصورتك"
+                }
+              }
+            },
+            {
+              "id": "g4",
+              "photo": {
+                "photoId": "placeholder:gallery-4",
+                "alt": {
+                  "en": "Sample photo, to be replaced with your own",
+                  "ar": "صورة نموذجية تُستبدل بصورتك"
+                }
+              }
+            },
+            {
+              "id": "g5",
+              "photo": {
+                "photoId": "placeholder:gallery-5",
+                "alt": {
+                  "en": "Sample photo, to be replaced with your own",
+                  "ar": "صورة نموذجية تُستبدل بصورتك"
+                }
+              }
+            },
+            {
+              "id": "g6",
+              "photo": {
+                "photoId": "placeholder:gallery-6",
+                "alt": {
+                  "en": "Sample photo, to be replaced with your own",
+                  "ar": "صورة نموذجية تُستبدل بصورتك"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Testimonials",
+        "props": {
+          "id": "home-reviews",
+          "_v": 1,
+          "variant": "cards",
+          "heading": {
+            "en": "What customers say",
+            "ar": "آراء عملائنا"
+          },
+          "items": [
+            {
+              "id": "r1",
+              "quote": {
+                "en": "Sample review: replace it with the words of a real customer.",
+                "ar": "رأي نموذجي يُستبدل بكلمات أحد العملاء الحقيقيين."
+              },
+              "author": {
+                "en": "Customer name",
+                "ar": "اسم العميل"
+              }
+            },
+            {
+              "id": "r2",
+              "quote": {
+                "en": "Sample review: replace it with the words of a real customer.",
+                "ar": "رأي نموذجي يُستبدل بكلمات أحد العملاء الحقيقيين."
+              },
+              "author": {
+                "en": "Customer name",
+                "ar": "اسم العميل"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "FAQ",
+        "props": {
+          "id": "home-faq",
+          "_v": 1,
+          "variant": "accordion",
+          "heading": {
+            "en": "Frequently asked questions",
+            "ar": "الأسئلة الشائعة"
+          },
+          "exclusive": true,
+          "items": [
+            {
+              "id": "q1",
+              "question": {
+                "en": "How can I contact you?",
+                "ar": "كيف يمكنني التواصل معكم؟"
+              },
+              "answer": {
+                "en": "Call us, send a WhatsApp message or use the form on our contact page.",
+                "ar": "اتصل بنا أو أرسل رسالة عبر واتساب أو استخدم النموذج في صفحة التواصل."
+              }
+            },
+            {
+              "id": "q2",
+              "question": {
+                "en": "When are you open?",
+                "ar": "ما ساعات العمل لديكم؟"
+              },
+              "answer": {
+                "en": "Our opening hours are on the contact page and at the bottom of every page.",
+                "ar": "تجد ساعات العمل في صفحة التواصل وأسفل كل صفحة."
+              }
+            },
+            {
+              "id": "q3",
+              "question": {
+                "en": "How do your prices work?",
+                "ar": "كيف تُحدَّد الأسعار لديكم؟"
+              },
+              "answer": {
+                "en": "We tell you the price before we start, so there are no surprises.",
+                "ar": "نخبرك بالسعر قبل أن نبدأ، فلا توجد أي مفاجآت."
+              }
+            },
+            {
+              "id": "q4",
+              "question": {
+                "en": "Which areas do you serve?",
+                "ar": "ما المناطق التي تخدمونها؟"
+              },
+              "answer": {
+                "en": "Send us your location and we will confirm whether we can help.",
+                "ar": "أرسل لنا موقعك وسنؤكد لك إن كان بإمكاننا خدمتك."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "home-cta",
+          "_v": 1,
+          "variant": "primary",
+          "heading": {
+            "en": "Have a question?",
+            "ar": "هل لديك سؤال؟"
+          },
+          "body": {
+            "en": "Call or message us and we will be glad to help.",
+            "ar": "اتصل بنا أو راسلنا، ويسعدنا مساعدتك."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "WhatsApp",
+              "ar": "واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "home-footer",
+          "_v": 1,
+          "variant": "columns",
+          "tagline": {
+            "en": "A friendly local business, here to help.",
+            "ar": "نشاط تجاري محلي ودود، في خدمتك دائمًا."
+          }
+        }
+      }
+    ]
+  }
+}

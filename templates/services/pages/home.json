@@ -1,0 +1,269 @@
+{
+  "id": "home",
+  "slug": {
+    "en": "",
+    "ar": ""
+  },
+  "nav": {
+    "en": "Home",
+    "ar": "الرئيسية"
+  },
+  "seo": {
+    "en": {
+      "title": "Home repairs and maintenance · Your business",
+      "description": "Handyman jobs, electrical and plumbing repairs, painting and AC servicing. Tell us the job and get a clear quote."
+    },
+    "ar": {
+      "title": "صيانة وإصلاح المنازل · نشاطك التجاري",
+      "description": "أعمال الصيانة العامة وإصلاحات الكهرباء والسباكة والدهان وصيانة المكيفات. أخبرنا بالمهمة واحصل على عرض سعر واضح."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "home-header",
+          "_v": 1,
+          "variant": "contact-bar",
+          "action": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "home-hero",
+          "_v": 1,
+          "variant": "background",
+          "eyebrow": {
+            "en": "Home maintenance",
+            "ar": "صيانة المنازل"
+          },
+          "title": {
+            "en": "Home repairs, done properly",
+            "ar": "إصلاحات منزلية بإتقان"
+          },
+          "subtitle": {
+            "en": "Handyman jobs, electrical and plumbing repairs, painting and AC care. Tell us the job and we will send a clear quote.",
+            "ar": "أعمال الصيانة العامة وإصلاحات الكهرباء والسباكة والدهان والعناية بالمكيفات. أخبرنا بالمهمة وسنرسل لك عرض سعر واضحًا."
+          },
+          "image": {
+            "photoId": "placeholder:hero",
+            "alt": {
+              "en": "Sample photo, to be replaced with your own",
+              "ar": "صورة نموذجية تُستبدل بصورتك"
+            }
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "Chat on WhatsApp",
+              "ar": "تواصل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "ServicesGrid",
+        "props": {
+          "id": "home-popular",
+          "_v": 1,
+          "variant": "cards",
+          "heading": {
+            "en": "Popular services",
+            "ar": "الخدمات الأكثر طلبًا"
+          },
+          "intro": {
+            "en": "Prices are a guide; we confirm the final price before we start.",
+            "ar": "الأسعار استرشادية، ونؤكد السعر النهائي قبل أن نبدأ."
+          },
+          "source": "featured",
+          "showPrices": true,
+          "action": {
+            "label": {
+              "en": "View all services",
+              "ar": "عرض جميع الخدمات"
+            },
+            "kind": "page",
+            "pageId": "services"
+          }
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "home-steps",
+          "_v": 1,
+          "variant": "highlights",
+          "eyebrow": {
+            "en": "How it works",
+            "ar": "كيف نعمل"
+          },
+          "heading": {
+            "en": "Three simple steps",
+            "ar": "ثلاث خطوات بسيطة"
+          },
+          "body": {
+            "en": "From your first message to a finished job.",
+            "ar": "من رسالتك الأولى حتى إنجاز العمل."
+          },
+          "highlights": [
+            {
+              "id": "h1",
+              "title": {
+                "en": "Tell us the job",
+                "ar": "أخبرنا بالمهمة"
+              },
+              "body": {
+                "en": "Send a message or photos on WhatsApp, or fill in the quote form.",
+                "ar": "أرسل رسالة أو صورًا عبر واتساب، أو املأ نموذج طلب عرض السعر."
+              }
+            },
+            {
+              "id": "h2",
+              "title": {
+                "en": "Get a clear quote",
+                "ar": "احصل على عرض سعر واضح"
+              },
+              "body": {
+                "en": "We confirm the price and a visit time before any work starts.",
+                "ar": "نؤكد السعر وموعد الزيارة قبل بدء أي عمل."
+              }
+            },
+            {
+              "id": "h3",
+              "title": {
+                "en": "We get it done",
+                "ar": "ننجز العمل"
+              },
+              "body": {
+                "en": "A technician arrives with the right tools and tidies up afterwards.",
+                "ar": "يصل الفني بالأدوات المناسبة ويرتب المكان بعد الانتهاء."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "FAQ",
+        "props": {
+          "id": "home-faq",
+          "_v": 1,
+          "variant": "accordion",
+          "heading": {
+            "en": "Frequently asked questions",
+            "ar": "الأسئلة الشائعة"
+          },
+          "exclusive": true,
+          "items": [
+            {
+              "id": "q1",
+              "question": {
+                "en": "How do quotes work?",
+                "ar": "كيف نُعِدّ عرض السعر؟"
+              },
+              "answer": {
+                "en": "Describe the job or send photos, and we reply with a price. For bigger jobs we may visit first.",
+                "ar": "صف لنا المهمة أو أرسل صورًا، وسنرد عليك بالسعر. وقد نزورك أولًا في الأعمال الكبيرة."
+              }
+            },
+            {
+              "id": "q2",
+              "question": {
+                "en": "Are parts included?",
+                "ar": "هل قطع الغيار مشمولة في السعر؟"
+              },
+              "answer": {
+                "en": "Parts and materials are listed separately in your quote, so you can see what you pay for.",
+                "ar": "تُذكر قطع الغيار والمواد منفصلةً في عرض السعر، لتعرف بالضبط ما تدفع مقابله."
+              }
+            },
+            {
+              "id": "q3",
+              "question": {
+                "en": "Can you come today?",
+                "ar": "هل يمكنكم الحضور اليوم؟"
+              },
+              "answer": {
+                "en": "Often, yes. Message us and we will tell you the earliest available time.",
+                "ar": "نعم، في كثير من الأحيان. راسلنا وسنخبرك بأقرب موعد متاح."
+              }
+            },
+            {
+              "id": "q4",
+              "question": {
+                "en": "What if the job is bigger than expected?",
+                "ar": "ماذا لو كانت المهمة أكبر من المتوقع؟"
+              },
+              "answer": {
+                "en": "We stop and explain the new price before doing any extra work.",
+                "ar": "نتوقف ونوضح لك السعر الجديد قبل القيام بأي عمل إضافي."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "home-cta",
+          "_v": 1,
+          "variant": "primary",
+          "heading": {
+            "en": "Something needs fixing?",
+            "ar": "هل لديك ما يحتاج إلى إصلاح؟"
+          },
+          "body": {
+            "en": "Send us the details and get a clear quote.",
+            "ar": "أرسل لنا التفاصيل واحصل على عرض سعر واضح."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "Chat on WhatsApp",
+              "ar": "تواصل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "home-footer",
+          "_v": 1,
+          "variant": "columns",
+          "tagline": {
+            "en": "Home repairs and maintenance across the UAE.",
+            "ar": "صيانة وإصلاح المنازل في أنحاء الإمارات."
+          }
+        }
+      }
+    ]
+  }
+}

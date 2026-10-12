@@ -203,7 +203,7 @@ function slugify(text: string | undefined, fallback: string, taken: Set<string>)
 /**
  * A site's catalog as a template's `catalog-seed.json`: service and category names stay (they are
  * generic: "Deep cleaning"), prices become a placeholder and descriptions are dropped, because they
- * are the business's own text (plan §14.2 step 2).
+ * are the business's own text (plan §14.2 step 2). The result is sample data (P1-15).
  */
 export function catalogSeedFromRows(rows: readonly CatalogRow[]): CatalogSeed {
   const categoryIds = new Map<string, string>();
@@ -233,5 +233,5 @@ export function catalogSeedFromRows(rows: readonly CatalogRow[]): CatalogSeed {
         sort: index + 1,
       };
     });
-  return { catalogFormat: 1, categories, services };
+  return { catalogFormat: 1, sample: true, categories, services };
 }

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "template": "base",
+  "category": "general",
+  "title": {
+    "en": "Base",
+    "ar": "الأساسي"
+  },
+  "description": {
+    "en": "A business display site: profile, about, what you offer, gallery, reviews, FAQ and contact.",
+    "ar": "موقع لعرض النشاط التجاري: التعريف بالنشاط، ومن نحن، وما نقدمه، والصور، والآراء، والأسئلة الشائعة، والتواصل."
+  },
+  "profile": {
+    "name": {
+      "en": "Your business",
+      "ar": "نشاطك التجاري"
+    },
+    "hours": [],
+    "location": {},
+    "social": {}
+  },
+  "theme": {
+    "tokenSchemaVersion": 1,
+    "preset": "warm-sand",
+    "values": {
+      "primary": "#5B3A29",
+      "accent": "#C8873A",
+      "fontPair": "ibm-plex",
+      "radius": "rounded"
+    }
+  },
+  "modules": {
+    "display": {
+      "enabled": true
+    }
+  },
+  "locales": {
+    "default": "en",
+    "en": {
+      "status": "draft"
+    },
+    "ar": {
+      "status": "draft",
+      "reviewed": false
+    }
+  },
+  "pages": ["home", "about", "services", "contact"]
+}

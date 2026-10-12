@@ -1,0 +1,350 @@
+{
+  "id": "home",
+  "nav": {
+    "ar": "الرئيسية",
+    "en": "Home"
+  },
+  "puck": {
+    "content": [
+      {
+        "props": {
+          "_v": 1,
+          "action": {
+            "kind": "whatsapp",
+            "label": {
+              "ar": "واتساب",
+              "en": "WhatsApp"
+            }
+          },
+          "id": "aa3cdcdb-4829-4b26-a856-2e7c0e551c8d",
+          "variant": "inline"
+        },
+        "type": "Header"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "eyebrow": {
+            "ar": "أهلًا بك",
+            "en": "Welcome"
+          },
+          "id": "e6bfa1f6-d266-4d3a-9a00-39ee0e9e93cb",
+          "image": {
+            "alt": {
+              "ar": "صورة نموذجية تُستبدل بصورتك",
+              "en": "Sample photo, to be replaced with your own"
+            },
+            "photoId": "placeholder:hero"
+          },
+          "primaryAction": {
+            "kind": "whatsapp",
+            "label": {
+              "ar": "تواصل عبر واتساب",
+              "en": "Chat on WhatsApp"
+            }
+          },
+          "secondaryAction": {
+            "kind": "call",
+            "label": {
+              "ar": "اتصل بنا",
+              "en": "Call us"
+            }
+          },
+          "subtitle": {
+            "ar": "أخبرنا بما تحتاجه عبر الهاتف أو واتساب، وسنرد عليك في أقرب وقت.",
+            "en": "Tell us what you need by phone or WhatsApp, and we will reply as soon as we can."
+          },
+          "title": {
+            "ar": "خدمة ودودة بالقرب منك",
+            "en": "Friendly service, close to home"
+          },
+          "variant": "split"
+        },
+        "type": "Hero"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "body": {
+            "ar": "نحرص على البساطة: أسعار واضحة وردود سريعة وفريق يهتم بالتفاصيل.",
+            "en": "We keep things simple: clear prices, quick answers and a team that cares about the details."
+          },
+          "eyebrow": {
+            "ar": "لماذا نحن",
+            "en": "Why us"
+          },
+          "heading": {
+            "ar": "خدمة بسيطة وصادقة وقريبة منك",
+            "en": "Simple, honest and close by"
+          },
+          "highlights": [
+            {
+              "body": {
+                "ar": "تعرف السعر قبل أن نبدأ.",
+                "en": "You know the price before we start."
+              },
+              "id": "h1",
+              "title": {
+                "ar": "أسعار واضحة",
+                "en": "Clear prices"
+              }
+            },
+            {
+              "body": {
+                "ar": "راسلنا في أي وقت، ونرد خلال ساعات العمل.",
+                "en": "Message us any time; we reply during opening hours."
+              },
+              "id": "h2",
+              "title": {
+                "ar": "ردود سريعة",
+                "en": "Quick replies"
+              }
+            },
+            {
+              "body": {
+                "ar": "فريق يعرف المنطقة ويهتم بالتفاصيل.",
+                "en": "People who know the area and care about the details."
+              },
+              "id": "h3",
+              "title": {
+                "ar": "فريق ودود",
+                "en": "A friendly team"
+              }
+            }
+          ],
+          "id": "efd237c9-032d-48e9-8824-29d038ec14af",
+          "variant": "highlights"
+        },
+        "type": "About"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "heading": {
+            "ar": "لمحة عن أعمالنا",
+            "en": "A look at our work"
+          },
+          "id": "32aa378d-e781-4a97-9695-0692c25f53ba",
+          "items": [
+            {
+              "id": "g1",
+              "photo": {
+                "alt": {
+                  "ar": "صورة نموذجية تُستبدل بصورتك",
+                  "en": "Sample photo, to be replaced with your own"
+                },
+                "photoId": "placeholder:gallery-1"
+              }
+            },
+            {
+              "id": "g2",
+              "photo": {
+                "alt": {
+                  "ar": "صورة نموذجية تُستبدل بصورتك",
+                  "en": "Sample photo, to be replaced with your own"
+                },
+                "photoId": "placeholder:gallery-2"
+              }
+            },
+            {
+              "id": "g3",
+              "photo": {
+                "alt": {
+                  "ar": "صورة نموذجية تُستبدل بصورتك",
+                  "en": "Sample photo, to be replaced with your own"
+                },
+                "photoId": "placeholder:gallery-3"
+              }
+            },
+            {
+              "id": "g4",
+              "photo": {
+                "alt": {
+                  "ar": "صورة نموذجية تُستبدل بصورتك",
+                  "en": "Sample photo, to be replaced with your own"
+                },
+                "photoId": "placeholder:gallery-4"
+              }
+            },
+            {
+              "id": "g5",
+              "photo": {
+                "alt": {
+                  "ar": "صورة نموذجية تُستبدل بصورتك",
+                  "en": "Sample photo, to be replaced with your own"
+                },
+                "photoId": "placeholder:gallery-5"
+              }
+            },
+            {
+              "id": "g6",
+              "photo": {
+                "alt": {
+                  "ar": "صورة نموذجية تُستبدل بصورتك",
+                  "en": "Sample photo, to be replaced with your own"
+                },
+                "photoId": "placeholder:gallery-6"
+              }
+            }
+          ],
+          "variant": "grid"
+        },
+        "type": "Gallery"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "heading": {
+            "ar": "آراء عملائنا",
+            "en": "What customers say"
+          },
+          "id": "62ed7f1b-baea-49ec-9883-dfac1261ba11",
+          "items": [
+            {
+              "author": {
+                "ar": "اسم العميل",
+                "en": "Customer name"
+              },
+              "id": "r1",
+              "quote": {
+                "ar": "رأي نموذجي يُستبدل بكلمات أحد العملاء الحقيقيين.",
+                "en": "Sample review: replace it with the words of a real customer."
+              }
+            },
+            {
+              "author": {
+                "ar": "اسم العميل",
+                "en": "Customer name"
+              },
+              "id": "r2",
+              "quote": {
+                "ar": "رأي نموذجي يُستبدل بكلمات أحد العملاء الحقيقيين.",
+                "en": "Sample review: replace it with the words of a real customer."
+              }
+            }
+          ],
+          "variant": "cards"
+        },
+        "type": "Testimonials"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "exclusive": true,
+          "heading": {
+            "ar": "الأسئلة الشائعة",
+            "en": "Frequently asked questions"
+          },
+          "id": "2bd7c5bb-85b4-422c-9a0d-d3ef6f31046d",
+          "items": [
+            {
+              "answer": {
+                "ar": "اتصل بنا أو أرسل رسالة عبر واتساب أو استخدم النموذج في صفحة التواصل.",
+                "en": "Call us, send a WhatsApp message or use the form on our contact page."
+              },
+              "id": "q1",
+              "question": {
+                "ar": "كيف يمكنني التواصل معكم؟",
+                "en": "How can I contact you?"
+              }
+            },
+            {
+              "answer": {
+                "ar": "تجد ساعات العمل في صفحة التواصل وأسفل كل صفحة.",
+                "en": "Our opening hours are on the contact page and at the bottom of every page."
+              },
+              "id": "q2",
+              "question": {
+                "ar": "ما ساعات العمل لديكم؟",
+                "en": "When are you open?"
+              }
+            },
+            {
+              "answer": {
+                "ar": "نخبرك بالسعر قبل أن نبدأ، فلا توجد أي مفاجآت.",
+                "en": "We tell you the price before we start, so there are no surprises."
+              },
+              "id": "q3",
+              "question": {
+                "ar": "كيف تُحدَّد الأسعار لديكم؟",
+                "en": "How do your prices work?"
+              }
+            },
+            {
+              "answer": {
+                "ar": "أرسل لنا موقعك وسنؤكد لك إن كان بإمكاننا خدمتك.",
+                "en": "Send us your location and we will confirm whether we can help."
+              },
+              "id": "q4",
+              "question": {
+                "ar": "ما المناطق التي تخدمونها؟",
+                "en": "Which areas do you serve?"
+              }
+            }
+          ],
+          "variant": "accordion"
+        },
+        "type": "FAQ"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "body": {
+            "ar": "اتصل بنا أو راسلنا، ويسعدنا مساعدتك.",
+            "en": "Call or message us and we will be glad to help."
+          },
+          "heading": {
+            "ar": "هل لديك سؤال؟",
+            "en": "Have a question?"
+          },
+          "id": "d6994913-dff7-4409-bbea-71952ca11434",
+          "primaryAction": {
+            "kind": "call",
+            "label": {
+              "ar": "اتصل بنا",
+              "en": "Call us"
+            }
+          },
+          "secondaryAction": {
+            "kind": "whatsapp",
+            "label": {
+              "ar": "واتساب",
+              "en": "WhatsApp"
+            }
+          },
+          "variant": "primary"
+        },
+        "type": "CTABand"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "2737211b-0d3c-436b-8de8-babebd279c60",
+          "tagline": {
+            "ar": "نشاط تجاري محلي ودود، في خدمتك دائمًا.",
+            "en": "A friendly local business, here to help."
+          },
+          "variant": "columns"
+        },
+        "type": "Footer"
+      }
+    ],
+    "root": {
+      "props": {}
+    }
+  },
+  "seo": {
+    "ar": {
+      "description": "خدمة محلية ودودة بأسعار واضحة وردود سريعة. اتصل بنا أو تواصل معنا عبر واتساب لتعرف كيف يمكننا مساعدتك.",
+      "title": "نشاطك التجاري · خدمة محلية ودودة"
+    },
+    "en": {
+      "description": "Friendly local service with clear prices and quick replies. Call us or chat on WhatsApp to find out how we can help.",
+      "title": "Your business · Friendly local service"
+    }
+  },
+  "slug": {
+    "ar": "",
+    "en": ""
+  }
+}
