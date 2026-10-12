@@ -16,6 +16,7 @@ export const SAMPLE_REQUESTS = {
     message: "أحتاج موعدًا يوم السبت.\nهل يتوفر Haircut + beard trim؟",
     serviceName: { en: "Haircut", ar: "قص الشعر" },
     portalUrl: "https://portal.alahillah.com/requests/00000000-0000-4000-f000-000000000042",
+    canReply: true,
     isTest: false,
   },
   enquiry: {
@@ -28,6 +29,8 @@ export const SAMPLE_REQUESTS = {
     message: "Do you open on Fridays?",
     serviceName: null,
     portalUrl: "https://portal.alahillah.com/requests/00000000-0000-4000-f000-000000000007",
+    // A test email goes to the test inbox, without a Reply-To.
+    canReply: false,
     isTest: true,
   },
 } as const satisfies Record<string, RequestEmailData>;
