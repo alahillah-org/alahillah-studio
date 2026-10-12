@@ -7,6 +7,7 @@ import { useTranslations } from "use-intl";
 import { Input } from "@alahillah/ui/components/input";
 import { Label } from "@alahillah/ui/components/label";
 import { Textarea } from "@alahillah/ui/components/textarea";
+import { lacksArabicLetters } from "./arabic-text.ts";
 import type { Localized } from "./use-catalog.ts";
 
 export function BilingualField({
@@ -56,7 +57,11 @@ export function BilingualField({
             dir="rtl"
             value={value.ar ?? ""}
             maxLength={maxLength}
-            aria-describedby={`${id}-ar-reference`}
+            aria-describedby={
+              lacksArabicLetters(value.ar)
+                ? `${id}-ar-reference ${id}-ar-warning`
+                : `${id}-ar-reference`
+            }
             onChange={(event) => onChange({ ...value, ar: event.target.value })}
           />
           <p
@@ -76,6 +81,15 @@ export function BilingualField({
                 })
               : t("enReferenceEmpty")}
           </p>
+          {lacksArabicLetters(value.ar) ? (
+            <p
+              id={`${id}-ar-warning`}
+              role="status"
+              className="text-sm text-amber-800 dark:text-amber-300"
+            >
+              {t("arabicNoLetters")}
+            </p>
+          ) : null}
         </div>
       </div>
     </fieldset>

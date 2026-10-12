@@ -1,0 +1,197 @@
+name: deploy-portal
+
+# Deploys the My Business portal (P1-14; runbook docs/runbooks/owner-onboarding.md section 1): an
+# assets-only Worker serving apps/portal/dist. This is the only way it is deployed: laptops hold no
+# deploy credential (ADR-0012). The portal holds no secret: its build gets three public values
+# (Supabase URL, publishable key, api URL) from repository variables, and vite.config.ts refuses
+# anything else.
+#
+#   dev         alahillah-portal-dev (development account, workers.dev), after `validate` passes on
+#               a push to main, and on request
+#   production  alahillah-portal (production account, portal.alahillah.com), on request only: from
+#               main, by a developer, with a typed confirmation. Until the launch gate (ADR-0011)
+#               GitHub holds no production Cloudflare token, so the job fails at its credentials
+#               check. At the gate it gains `environment: production`. GitHub offers no required
+#               reviewers for private repositories (ADR-0011): the approval is the reviewed pull
+#               request plus this typed confirmation by an allowed developer.
+on:
+  # GitHub Free has no required checks (ADR-0011): wait for validate on main, so a pull request
+  # merged on red never reaches the dev portal.
+  workflow_run:
+    workflows: [validate]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which portal
+        required: true
+        type: choice
+        options: [dev, production]
+        default: dev
+      dry_run:
+        description: Build and bundle only, do not deploy
+        type: boolean
+        default: true
+      confirm:
+        description: 'production only: type "deploy alahillah-portal"'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash # -eo pipefail
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+  # A dispatch defaults to a dry run; a run after validate deploys.
+  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+
+jobs:
+  dev:
+    # After validate: only a successful run of this repository's validate.yml for a push to main
+    # (never a pull request's run). The commit itself is checked against main below: head_branch
+    # is only a name.
+    if: >-
+      (github.event_name == 'workflow_run'
+        && github.event.workflow_run.path == '.github/workflows/validate.yml'
+        && github.event.workflow_run.event == 'push'
+        && github.event.workflow_run.conclusion == 'success'
+        && github.event.workflow_run.head_branch == 'main'
+        && github.event.workflow_run.head_repository.full_name == github.repository)
+      || (github.event_name == 'workflow_dispatch' && inputs.target == 'dev')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # One deploy at a time; a running deploy is never cancelled.
+    concurrency:
+      group: portal-dev
+      cancel-in-progress: false
+    env:
+      # The commit validate tested (main may have moved on since), or main's head on a dispatch.
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+      VITE_SUPABASE_URL: ${{ vars.PORTAL_DEV_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.PORTAL_DEV_SUPABASE_PUBLISHABLE_KEY }}
+      VITE_API_URL: ${{ vars.PORTAL_DEV_API_URL }}
+    steps:
+      # People only on manual runs: the dispatch App (whose token can start any workflow) must not.
+      - name: Check the actor
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ACTOR_ID: ${{ github.actor_id }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: |
+          [[ " 270724081 84614604 " == *" $ACTOR_ID "* ]] || { echo "::error::actor $ACTOR_ID may not run this"; exit 1; }
+          [[ " alahillah MayPhoo-GitHub " == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::this re-run's actor may not run this"; exit 1; }
+      - name: Check the commit is on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ $GITHUB_REF == refs/heads/main ]] || { echo "::error::the portal is deployed from main only"; exit 1; }
+          [[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected commit $COMMIT"; exit 1; }
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$COMMIT...main" --jq .status)
+          [[ $status == ahead || $status == identical ]] ||
+            { echo "::error::$COMMIT is not on main ($status)"; exit 1; }
+      - name: Check the build variables
+        run: |
+          [[ -n $VITE_SUPABASE_URL && -n $VITE_SUPABASE_PUBLISHABLE_KEY ]] ||
+            { echo "::error::set the PORTAL_DEV_* repository variables (runbook owner-onboarding.md section 1)"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck, test and build the portal
+        run: |
+          pnpm --filter @alahillah/portal typecheck
+          pnpm --filter @alahillah/portal test
+          pnpm --filter @alahillah/portal build
+          pnpm --filter @alahillah/portal check:dist
+          pnpm --filter @alahillah/portal check:bundle
+      - name: Bundle (dry run)
+        if: env.DRY_RUN == 'true'
+        run: pnpm --filter @alahillah/portal exec wrangler deploy --env dev --dry-run
+      - name: Deploy alahillah-portal-dev
+        if: env.DRY_RUN != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_DEV_API_TOKEN }}
+        run: |
+          [[ -n $CLOUDFLARE_API_TOKEN ]] || { echo "::error::the CF_DEV_API_TOKEN secret is missing"; exit 1; }
+          pnpm --filter @alahillah/portal exec wrangler deploy --env dev
+      - name: Smoke test
+        if: env.DRY_RUN != 'true'
+        run: scripts/ci/smoke-portal.sh https://alahillah-portal-dev.alahillah-dev.workers.dev "$VITE_SUPABASE_URL"
+
+  production:
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'production'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: portal-production
+      cancel-in-progress: false
+    # At the launch gate: environment: production (deployment branch main; the token and the
+    # PORTAL_PRODUCTION_* variables stored there).
+    env:
+      VITE_SUPABASE_URL: ${{ vars.PORTAL_PRODUCTION_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.PORTAL_PRODUCTION_SUPABASE_PUBLISHABLE_KEY }}
+      VITE_API_URL: ${{ vars.PORTAL_PRODUCTION_API_URL }}
+    steps:
+      - name: Check the actor
+        env:
+          ACTOR_ID: ${{ github.actor_id }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: |
+          [[ " 270724081 84614604 " == *" $ACTOR_ID "* ]] || { echo "::error::actor $ACTOR_ID may not run this"; exit 1; }
+          [[ " alahillah MayPhoo-GitHub " == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::this re-run's actor may not run this"; exit 1; }
+      - name: Check the branch and the confirmation
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          [[ $GITHUB_REF == refs/heads/main ]] || { echo "::error::production is deployed from main only"; exit 1; }
+          if [[ $DRY_RUN != "true" && $CONFIRM != "deploy alahillah-portal" ]]; then
+            echo "::error::A real deploy needs confirm = \"deploy alahillah-portal\""
+            exit 1
+          fi
+      # Fails closed before the launch gate: no production token may be stored in GitHub until then
+      # (ADR-0011).
+      - name: Check the credentials and the build variables
+        if: env.DRY_RUN != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_TOKEN_DEPLOY_WORKERS }}
+        run: |
+          [[ -n $CLOUDFLARE_API_TOKEN ]] ||
+            { echo "::error::no production Cloudflare token: production deploys start at the launch gate (ADR-0011)"; exit 1; }
+          [[ -n $VITE_SUPABASE_URL && -n $VITE_SUPABASE_PUBLISHABLE_KEY ]] ||
+            { echo "::error::set the PORTAL_PRODUCTION_* variables"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck, test and build the portal
+        run: |
+          pnpm --filter @alahillah/portal typecheck
+          pnpm --filter @alahillah/portal test
+          pnpm --filter @alahillah/portal build
+          pnpm --filter @alahillah/portal check:dist
+          pnpm --filter @alahillah/portal check:bundle
+      - name: Bundle (dry run)
+        if: env.DRY_RUN == 'true'
+        run: pnpm --filter @alahillah/portal exec wrangler deploy --dry-run
+      - name: Deploy alahillah-portal
+        if: env.DRY_RUN != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_TOKEN_DEPLOY_WORKERS }}
+        run: pnpm --filter @alahillah/portal exec wrangler deploy
+      - name: Smoke test
+        if: env.DRY_RUN != 'true'
+        run: scripts/ci/smoke-portal.sh https://portal.alahillah.com "$VITE_SUPABASE_URL"

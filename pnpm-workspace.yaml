@@ -65,6 +65,9 @@ catalog:
   wrangler: 4.147.0
   hono: 4.13.12
   # Supabase
+  # Portal data cache (P1-14; docs/research/2026-10-12-P1-14-routing-and-data.md). MIT, one dependency.
+  # 5.104.1, not 5.104.2: the latest was under a day old (minimumReleaseAge).
+  "@tanstack/react-query": 5.104.1
   "@supabase/supabase-js": 2.117.2 # browser client for the portal (publishable key + RLS); MIT; see docs/research/2026-10-01-P0-05-owner-change-loop.md section 6
   supabase: 2.119.0 # CLI for the local stack, migrations, pgTAP and type generation; MIT; no install script (binary via optionalDependencies); see docs/research/2026-09-30-P0-02-supabase-security.md
 

@@ -305,6 +305,11 @@ describe("request repositories as an owner", () => {
     const requests = await listRequests(asOwner("x"), company.x);
     expect(requests.map((row) => row.id)).toEqual([requestId]);
     expect(await listRequests(asOwner("x"), company.x, { includeTest: false })).toEqual([]);
+    const open = await listRequests(asOwner("x"), company.x, { statuses: ["new", "contacted"] });
+    expect(open.map((row) => row.id)).toEqual([requestId]);
+    expect(
+      await listRequests(asOwner("x"), company.x, { statuses: ["completed", "cancelled"] }),
+    ).toEqual([]);
     expect(await getRequest(asOwner("x"), requestId)).toMatchObject({
       type: "quote",
       number: 1,

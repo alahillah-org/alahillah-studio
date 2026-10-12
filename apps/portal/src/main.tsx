@@ -1,7 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@alahillah/ui/fonts/alexandria-noto-kufi.css";
-import { App } from "./App";
+import { App } from "./app/App";
+import { registerServiceWorker } from "./pwa/register";
 import "./index.css";
 
 const root = document.getElementById("root");
@@ -12,3 +13,5 @@ createRoot(root).render(
     <App />
   </StrictMode>,
 );
+
+registerServiceWorker();

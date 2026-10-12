@@ -1,52 +1,191 @@
 {
   "documentTitle": "My Business · Al Ahillah",
   "appName": "My Business",
-  "signOut": "Sign out",
   "configMissing": "The portal is not configured. Set the Supabase URL and publishable key.",
+  "nav": {
+    "label": "Main",
+    "requests": "Requests",
+    "services": "Services",
+    "categories": "Categories"
+  },
+  "account": {
+    "menu": "Account",
+    "help": "How My Business works",
+    "signOut": "Sign out",
+    "signOutEverywhere": "Sign out on all devices",
+    "signOutEverywhereTitle": "Sign out on all devices?",
+    "signOutEverywhereBody": "You'll need a new code from your email to sign in again on every phone and computer.",
+    "cancel": "Cancel",
+    "signOutEverywhereFailed": "This device is signed out, but we couldn't sign out your other devices. Sign in again and try once more."
+  },
+  "company": {
+    "label": "Business",
+    "loadFailed": "We couldn't load your business. Check your connection and try again.",
+    "retry": "Try again",
+    "noCompany": "Your account is not linked to a business yet. Please contact us.",
+    "agencyView": "Agency view",
+    "missingArabicName": "{slug} (no Arabic name)"
+  },
+  "offline": {
+    "banner": "You're offline. You can look around, but changes can't be saved until you're back online.",
+    "shell": "You're offline. Connect to the internet to open My Business."
+  },
+  "update": {
+    "ready": "A new version of My Business is ready.",
+    "reload": "Update now"
+  },
   "signIn": {
     "title": "Sign in",
-    "intro": "We'll email you a one-time code.",
+    "intro": "Enter your email and we'll send you a one-time code.",
     "emailLabel": "Email",
     "sendCode": "Send code",
+    "sending": "Sending…",
     "codeSentTo": "If this email has an account, we sent a code to it:",
-    "codeLabel": "Code or sign-in link from the email",
-    "codeHint": "If the email has a link instead of a code, copy the link and paste it here: on a phone, long-press the link and choose the option to copy it; on a computer, right-click it and copy the link address. Do not open the link.",
+    "codeLabel": "Code from the email",
+    "codeHint": "The code works once and expires soon. A new code replaces the old one.",
     "verifyCode": "Sign in",
+    "verifying": "Checking…",
     "resendCode": "Send a new code",
     "resendIn": "Send a new code in {amount}",
-    "useAnotherEmail": "Use another email"
+    "codeResent": "We sent a new code. Use the newest email.",
+    "useAnotherEmail": "Use another email",
+    "staffLink": "Agency staff sign-in"
   },
-  "errors": {
-    "codeInvalid": "This code or link is wrong or has expired (a link works only once). Check it, or send a new code.",
-    "tooManyRequests": "Too many attempts. Please wait a minute and try again.",
-    "sendFailed": "We couldn't send a code to this email.",
-    "verifyFailed": "We couldn't check this code or link. Please try again.",
-    "linkInvalid": "This is not the sign-in link from our email. Copy the whole link from the email and paste it here.",
-    "linkOtherEmail": "This sign-in link was sent to a different email address. Use the link sent to the email above.",
+  "staff": {
+    "title": "Agency staff sign-in",
+    "intro": "Use your studio account: password, then the code from your authenticator app.",
+    "email": "Email",
+    "password": "Password",
+    "continue": "Continue",
+    "code": "Authenticator code",
+    "verify": "Sign in",
+    "back": "Back to owner sign-in",
+    "wrongPassword": "Wrong email or password.",
+    "wrongCode": "Wrong code. Enter the current code from your authenticator app.",
+    "noFactor": "Set up two-factor authentication in the studio first, then sign in here.",
+    "notStaff": "This account is not an agency staff account.",
     "network": "Something went wrong. Check your connection and try again."
   },
-  "services": {
-    "noCompany": "Your account is not linked to a business yet. Please contact us.",
-    "title": "Services",
-    "empty": "No services yet.",
-    "nameEnglish": "Name in English",
-    "nameArabic": "Name in Arabic",
-    "form": "Service: {name}",
-    "save": "Save",
-    "saving": "Saving…",
-    "saved": "Saved",
-    "saveFailed": "Not saved. Please try again.",
-    "nameRequired": "Enter a name in at least one language.",
-    "arabicMissing": "No Arabic name: this service is hidden on the Arabic website.",
-    "englishMissing": "No English name: this service is hidden on the English website."
+  "errors": {
+    "codeInvalid": "This code is wrong or has expired. Check it, or send a new code.",
+    "codeFormat": "Enter the code from the email: digits only.",
+    "tooManyRequests": "Too many attempts. Please wait a few minutes and try again.",
+    "sendTooSoon": "We just sent a code. Please wait a minute before asking for another one.",
+    "sendFailed": "We couldn't send a code to this email. Please try again.",
+    "verifyFailed": "We couldn't check this code. Please try again.",
+    "network": "Something went wrong. Check your connection and try again."
   },
+  "requests": {
+    "title": "Requests",
+    "filterLabel": "Show requests",
+    "filters": {
+      "new": "New",
+      "active": "In progress",
+      "done": "Done"
+    },
+    "empty": {
+      "new": "No new requests. New enquiries and quote requests from your website appear here.",
+      "active": "No requests in progress.",
+      "done": "No finished requests yet."
+    },
+    "loadFailed": "We couldn't load your requests. Check your connection and try again.",
+    "retry": "Try again",
+    "type": {
+      "enquiry": "Enquiry",
+      "quote": "Quote request"
+    },
+    "status": {
+      "new": "New",
+      "contacted": "Contacted",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "test": "Test",
+    "testHint": "Sent from a demo or in test mode. Not a real customer.",
+    "noName": "(no name)",
+    "receivedAt": "Received {when}"
+  },
+  "request": {
+    "back": "Back to requests",
+    "title": "Request <ref>{reference}</ref>",
+    "notFound": "This request doesn't exist, or you can't see it.",
+    "customer": "Customer",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "message": "Message",
+    "service": "Service",
+    "language": "Website language",
+    "marketing": "Agreed to receive offers",
+    "yes": "Yes",
+    "no": "No",
+    "reply": "Reply",
+    "whatsapp": "WhatsApp",
+    "whatsappLabel": "Reply to {name} on WhatsApp",
+    "call": "Call",
+    "callLabel": "Call {name}",
+    "sendEmail": "Email",
+    "noContact": "No phone number to reply on WhatsApp or by phone.",
+    "statusTitle": "Status",
+    "currentStatus": "Status: {status}",
+    "setStatus": {
+      "contacted": "Mark as contacted",
+      "completed": "Mark as completed",
+      "cancelled": "Cancel request"
+    },
+    "final": "This request is closed.",
+    "statusChanged": "Status changed to {status}.",
+    "statusFailed": "The status was not changed. It may have changed on another device: reload and try again.",
+    "notesTitle": "Notes and history",
+    "noteLabel": "Add a note",
+    "noteHint": "Only you and your team see notes.",
+    "saveNote": "Save note",
+    "saving": "Saving…",
+    "noteSaved": "Note saved.",
+    "noteFailed": "The note was not saved. Please try again.",
+    "noteEmpty": "Write a note first.",
+    "historyEmpty": "No history yet.",
+    "history": {
+      "received": "Request received from your website",
+      "status": "Status changed to {status}",
+      "note": "Note"
+    },
+    "actor": {
+      "website": "Website",
+      "you": "You",
+      "team": "Team member"
+    }
+  },
+  "whatsappMessage": "Hello {name}, this is {company} about your request {reference}.",
+  "whatsappMessageNoName": "Hello, this is {company} about your request {reference}.",
+  "whatsappMessageNoCompany": "Hello {name}, this is about your request {reference}.",
+  "whatsappMessageNoNameNoCompany": "Hello, this is about your request {reference}.",
   "status": {
-    "updated": "Your website is up to date (updated {when}).",
+    "title": "Your website",
+    "updated": "Website updated {when}.",
     "pending": "Changes saved. Your website updates about 2 minutes after your last change.",
     "updating": "Updating your website…",
-    "failed": "The last website update failed. Your changes are saved, and the website still shows the previous version.",
+    "failed": "Update failed; our team has been notified. Your changes are saved, and the website still shows the previous version.",
     "failedRetry": "We'll try again about 2 minutes after your last change.",
-    "unpublished": "Your website is not published yet.",
-    "unknown": "Website status is not available."
+    "unpublished": "Your website is not published yet."
+  },
+  "onboarding": {
+    "title": "Welcome to My Business",
+    "step": "Step {current} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "done": "Finish",
+    "skip": "Skip",
+    "requestsTitle": "Requests",
+    "requestsBody": "Enquiries and quote requests from your website arrive here. Reply on WhatsApp or call in one tap, then mark each one as contacted or completed.",
+    "servicesTitle": "Services and categories",
+    "servicesBody": "Add, edit and reorder your services and their categories, in English and Arabic. A service without an Arabic name is hidden on the Arabic website.",
+    "websiteTitle": "Your website updates itself",
+    "websiteBody": "After you save, your website updates about 2 minutes after your last change. The status at the top of the page shows when it's done.",
+    "installTitle": "Add My Business to your home screen",
+    "installIos": "On iPhone or iPad: tap the Share button, then “Add to Home Screen”.",
+    "installAndroid": "On Android: open the browser menu, then “Install app” or “Add to Home screen”.",
+    "installButton": "Install the app",
+    "installed": "My Business is on your home screen."
   }
 }

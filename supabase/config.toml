@@ -231,7 +231,14 @@ max_frequency = "1s"
 # Number of characters used in the email OTP.
 otp_length = 6
 # Number of seconds before the email OTP expires (defaults to 1 hour).
-otp_expiry = 3600
+otp_expiry = 900 # 15 minutes, as on the hosted projects (docs/runbooks/owner-onboarding.md section 2)
+
+# Owner sign-in (P1-14): the email shows the one-time code, never a link (plan §16). The portal's
+# e2e reads the code from Mailpit. Hosted projects: same text, set by hand
+# (docs/runbooks/owner-onboarding.md section 2).
+[auth.email.template.magic_link]
+subject = "Your sign-in code · رمز تسجيل الدخول"
+content_path = "./supabase/templates/magic_link.html"
 
 # Use a production-ready SMTP server
 # [auth.email.smtp]
