@@ -1,0 +1,100 @@
+{
+  "id": "contact",
+  "slug": {
+    "en": "contact",
+    "ar": "contact"
+  },
+  "nav": {
+    "en": "Contact",
+    "ar": "تواصل معنا"
+  },
+  "seo": {
+    "en": {
+      "title": "Request a quote · Your business",
+      "description": "Tell us about the job with the quote form, chat on WhatsApp or call us. Our opening hours are on this page."
+    },
+    "ar": {
+      "title": "اطلب عرض سعر · نشاطك التجاري",
+      "description": "أخبرنا بتفاصيل المهمة من خلال نموذج طلب عرض السعر، أو تواصل معنا عبر واتساب، أو اتصل بنا. تجد ساعات العمل في هذه الصفحة."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "contact-header",
+          "_v": 1,
+          "variant": "contact-bar",
+          "action": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "contact-hero",
+          "_v": 1,
+          "variant": "centered",
+          "title": {
+            "en": "Request a quote",
+            "ar": "اطلب عرض سعر"
+          },
+          "subtitle": {
+            "en": "Fill in the form, chat on WhatsApp or call us. We reply during opening hours.",
+            "ar": "املأ النموذج أو تواصل معنا عبر واتساب أو اتصل بنا، ونرد عليك خلال ساعات العمل."
+          }
+        }
+      },
+      {
+        "type": "QuoteForm",
+        "props": {
+          "id": "contact-quote",
+          "_v": 1,
+          "variant": "standard",
+          "heading": {
+            "en": "Tell us about the job",
+            "ar": "أخبرنا بتفاصيل المهمة"
+          },
+          "intro": {
+            "en": "Choose a service and describe the job. Photos help us price it accurately.",
+            "ar": "اختر الخدمة ثم صف لنا المهمة. تساعدنا الصور على تحديد السعر بدقة."
+          }
+        }
+      },
+      {
+        "type": "HoursContactMap",
+        "props": {
+          "id": "contact-hours",
+          "_v": 1,
+          "variant": "split",
+          "heading": {
+            "en": "Opening hours and contact",
+            "ar": "ساعات العمل ووسائل التواصل"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "contact-footer",
+          "_v": 1,
+          "variant": "columns",
+          "tagline": {
+            "en": "Home repairs and maintenance across the UAE.",
+            "ar": "صيانة وإصلاح المنازل في أنحاء الإمارات."
+          }
+        }
+      }
+    ]
+  }
+}

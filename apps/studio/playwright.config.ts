@@ -22,18 +22,21 @@ try {
   );
 }
 
-// A scratch design root with the fixture template: tests create sites and templates there, never in
-// the repository (lib/server/paths.ts STUDIO_REPO_ROOT). Workers load this file again and inherit
-// the main process's variable, so they all see the root the web server uses.
+// A scratch design root with the fixture template and the repository's templates (P1-15): tests
+// create sites and templates there, never in the repository (lib/server/paths.ts
+// STUDIO_REPO_ROOT). Workers load this file again and inherit the main process's variable, so they
+// all see the root the web server uses.
 function scratchRoot(): string {
   const root = mkdtempSync(path.join(tmpdir(), "studio-e2e-"));
-  cpSync(
+  for (const source of [
     path.join(import.meta.dirname, "test", "fixtures", "templates"),
-    path.join(root, "templates"),
-    {
+    path.join(import.meta.dirname, "..", "..", "templates"),
+  ]) {
+    cpSync(source, path.join(root, "templates"), {
       recursive: true,
-    },
-  );
+      filter: (file) => !file.endsWith("README.md"),
+    });
+  }
   mkdirSync(path.join(root, "sites"));
   return root;
 }

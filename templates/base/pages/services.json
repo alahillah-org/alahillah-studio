@@ -1,0 +1,163 @@
+{
+  "id": "services",
+  "slug": {
+    "en": "services",
+    "ar": "services"
+  },
+  "nav": {
+    "en": "Services",
+    "ar": "الخدمات"
+  },
+  "seo": {
+    "en": {
+      "title": "What we offer · Your business",
+      "description": "Consultations, packages, visits and custom orders. Ask us for the details and a price that fits what you need."
+    },
+    "ar": {
+      "title": "ما نقدمه · نشاطك التجاري",
+      "description": "استشارات وباقات وزيارات وطلبات مخصصة. اسألنا عن التفاصيل واحصل على سعر يناسب احتياجاتك."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "services-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "WhatsApp",
+              "ar": "واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "services-hero",
+          "_v": 1,
+          "variant": "centered",
+          "title": {
+            "en": "What we offer",
+            "ar": "ما نقدمه"
+          },
+          "subtitle": {
+            "en": "Ask us about any of these, or anything else you need.",
+            "ar": "اسألنا عن أي مما يلي، أو عن أي شيء آخر تحتاجه."
+          }
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "services-offer",
+          "_v": 1,
+          "variant": "highlights",
+          "heading": {
+            "en": "Our services",
+            "ar": "خدماتنا"
+          },
+          "body": {
+            "en": "A short overview. Contact us for details and prices.",
+            "ar": "نظرة سريعة على خدماتنا. تواصل معنا لمعرفة التفاصيل والأسعار."
+          },
+          "highlights": [
+            {
+              "id": "h1",
+              "title": {
+                "en": "Consultation",
+                "ar": "استشارة"
+              },
+              "body": {
+                "en": "A short conversation to understand what you need.",
+                "ar": "محادثة قصيرة لنفهم ما تحتاجه."
+              }
+            },
+            {
+              "id": "h2",
+              "title": {
+                "en": "Packages",
+                "ar": "الباقات"
+              },
+              "body": {
+                "en": "Standard and premium options at clear prices.",
+                "ar": "خيارات أساسية ومميزة بأسعار واضحة."
+              }
+            },
+            {
+              "id": "h3",
+              "title": {
+                "en": "Home or office visits",
+                "ar": "زيارات منزلية ومكتبية"
+              },
+              "body": {
+                "en": "We come to you at a time that suits you.",
+                "ar": "نأتي إليك في الوقت الذي يناسبك."
+              }
+            },
+            {
+              "id": "h4",
+              "title": {
+                "en": "Custom orders",
+                "ar": "طلبات مخصصة"
+              },
+              "body": {
+                "en": "Tell us what you have in mind and we will make it happen.",
+                "ar": "أخبرنا بما تريده وسنعمل على تحقيقه."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "services-cta",
+          "_v": 1,
+          "variant": "primary",
+          "heading": {
+            "en": "Ask about prices",
+            "ar": "اسأل عن الأسعار"
+          },
+          "body": {
+            "en": "Send us a message and we will reply with the details.",
+            "ar": "أرسل لنا رسالة وسنرد عليك بالتفاصيل."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Chat on WhatsApp",
+              "ar": "تواصل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "Call us",
+              "ar": "اتصل بنا"
+            },
+            "kind": "call"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "services-footer",
+          "_v": 1,
+          "variant": "columns",
+          "tagline": {
+            "en": "A friendly local business, here to help.",
+            "ar": "نشاط تجاري محلي ودود، في خدمتك دائمًا."
+          }
+        }
+      }
+    ]
+  }
+}

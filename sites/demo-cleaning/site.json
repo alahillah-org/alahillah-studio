@@ -1,0 +1,86 @@
+{
+  "companyId": "dd4a5054-26d7-4d6a-89a6-29229dff8db6",
+  "domains": {
+    "canonical": null,
+    "production": []
+  },
+  "locales": {
+    "ar": {
+      "reviewed": true,
+      "status": "ready"
+    },
+    "default": "en",
+    "en": {
+      "status": "ready"
+    }
+  },
+  "modules": {
+    "booking": {
+      "enabled": false
+    },
+    "catalog": {
+      "enabled": false
+    },
+    "display": {
+      "enabled": true
+    },
+    "enquiries": {
+      "enabled": false
+    },
+    "orders": {
+      "enabled": false
+    },
+    "quotes": {
+      "enabled": true
+    },
+    "services": {
+      "enabled": true
+    }
+  },
+  "pages": ["home", "services", "service", "about", "contact"],
+  "profile": {
+    "businessType": "HomeAndConstructionBusiness",
+    "hours": [
+      {
+        "close": "20:00",
+        "days": ["sat", "sun", "mon", "tue", "wed", "thu"],
+        "open": "08:00"
+      },
+      {
+        "close": "20:00",
+        "days": ["fri"],
+        "open": "14:00"
+      }
+    ],
+    "location": {
+      "address": {
+        "ar": "القوز، دبي",
+        "en": "Al Quoz, Dubai"
+      }
+    },
+    "name": {
+      "ar": "بالم للتنظيف",
+      "en": "Palm Cleaning"
+    },
+    "phone": "+971 56 303 2557",
+    "social": {},
+    "whatsapp": "+971 56 303 2557"
+  },
+  "provenance": {
+    "commit": "9cde82880862",
+    "template": "cleaning"
+  },
+  "schemaVersion": 1,
+  "slug": "demo-cleaning",
+  "status": "demo",
+  "theme": {
+    "preset": "fresh-blue",
+    "tokenSchemaVersion": 1,
+    "values": {
+      "accent": "#D5A021",
+      "fontPair": "alexandria-noto-kufi",
+      "primary": "#173B57",
+      "radius": "rounded"
+    }
+  }
+}

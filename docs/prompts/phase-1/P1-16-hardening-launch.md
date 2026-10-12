@@ -32,6 +32,10 @@ From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md)
 - At the launch gate (GitHub Team, ADR-0011): decide and record `workers.md` section 3.1 step 0, then turn demo forms on (preview Turnstile widget, `TURNSTILE_SECRET_PREVIEW`, the preview site key, `DEMO_FORMS_ENABLED`, a Contact form on the test site) and check live that a form submission's owner email reaches the test inbox within 60 s (P1-13 acceptance criterion 1 was shown through the cron path only).
 - Production email: `workers.md` section 10.4 (production domain and key, move the Resend webhook, quota).
 
+## Inherited from P1-15 (2026-10-12)
+
+- The launch checklist has a per-site line "a fluent person has read the Arabic site texts (name, date)" before `ar.reviewed` is set and the site is published (ADR-0018). The templates' Arabic was AI-reviewed only; a fluent person should also read the three templates once and sign the P1-15 research note §4.
+
 ## Research first
 
 - [ ] Supabase Pro backups (daily, 7 days) and how to restore. `pg_dump` from GitHub Actions to R2 (connection string handling, encryption at rest, retention).

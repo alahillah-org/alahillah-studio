@@ -1,0 +1,85 @@
+{
+  "id": "service",
+  "nav": {},
+  "puck": {
+    "content": [
+      {
+        "props": {
+          "_v": 1,
+          "action": {
+            "kind": "page",
+            "label": {
+              "ar": "اطلب عرض سعر",
+              "en": "Request a quote"
+            },
+            "pageId": "contact"
+          },
+          "id": "91bbc19c-1236-4ea6-9d6c-ed60365d3dfb",
+          "variant": "contact-bar"
+        },
+        "type": "Header"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "action": {
+            "kind": "whatsapp",
+            "label": {
+              "ar": "اسأل عبر واتساب",
+              "en": "Ask on WhatsApp"
+            }
+          },
+          "id": "60e3ef11-e85e-4ef8-ab81-c8250626ab74",
+          "showPrice": true,
+          "variant": "standard"
+        },
+        "type": "ServiceDetail"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "heading": {
+            "ar": "اطلب عرض سعر",
+            "en": "Request a quote"
+          },
+          "id": "86010abc-aeee-4f22-984e-bf7107e74b0d",
+          "intro": {
+            "ar": "أخبرنا بتفاصيل المهمة وسنرد عليك بالسعر.",
+            "en": "Tell us about the job and we will reply with a price."
+          },
+          "variant": "standard"
+        },
+        "type": "QuoteForm"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "d0e3f2c5-bb74-41d7-b3f0-395d77108e6e",
+          "tagline": {
+            "ar": "صيانة وإصلاح المنازل في أنحاء الإمارات.",
+            "en": "Home repairs and maintenance across the UAE."
+          },
+          "variant": "simple"
+        },
+        "type": "Footer"
+      }
+    ],
+    "root": {
+      "props": {}
+    }
+  },
+  "seo": {
+    "ar": {
+      "description": "ما تشمله الخدمة وسعرها وطريقة طلب عرض سعر. أرسل صور المهمة عبر واتساب لتحصل على السعر بسرعة أكبر.",
+      "title": "تفاصيل الخدمة · صيانة وإصلاح المنازل"
+    },
+    "en": {
+      "description": "What the service includes, what it costs and how to request a quote. Send photos of the job on WhatsApp for a faster price.",
+      "title": "Service details · Home repairs and maintenance"
+    }
+  },
+  "slug": {
+    "ar": "service",
+    "en": "service"
+  }
+}

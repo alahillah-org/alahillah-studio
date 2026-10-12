@@ -1,0 +1,100 @@
+{
+  "id": "contact",
+  "nav": {
+    "ar": "تواصل معنا",
+    "en": "Contact"
+  },
+  "puck": {
+    "content": [
+      {
+        "props": {
+          "_v": 1,
+          "action": {
+            "kind": "page",
+            "label": {
+              "ar": "اطلب عرض سعر",
+              "en": "Request a quote"
+            },
+            "pageId": "contact"
+          },
+          "id": "9c614026-5184-4350-89a7-6328e6443af9",
+          "variant": "contact-bar"
+        },
+        "type": "Header"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "efa896f1-8826-411a-b093-8de7cff64df0",
+          "subtitle": {
+            "ar": "املأ النموذج أو تواصل معنا عبر واتساب أو اتصل بنا، ونرد عليك خلال ساعات العمل.",
+            "en": "Fill in the form, chat on WhatsApp or call us. We reply during opening hours."
+          },
+          "title": {
+            "ar": "اطلب عرض سعر",
+            "en": "Request a quote"
+          },
+          "variant": "centered"
+        },
+        "type": "Hero"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "heading": {
+            "ar": "أخبرنا بتفاصيل المهمة",
+            "en": "Tell us about the job"
+          },
+          "id": "50e72d04-c1b5-4461-969d-aaac3d3a26aa",
+          "intro": {
+            "ar": "اختر الخدمة ثم صف لنا المهمة. تساعدنا الصور على تحديد السعر بدقة.",
+            "en": "Choose a service and describe the job. Photos help us price it accurately."
+          },
+          "variant": "standard"
+        },
+        "type": "QuoteForm"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "heading": {
+            "ar": "ساعات العمل ووسائل التواصل",
+            "en": "Opening hours and contact"
+          },
+          "id": "04d919cb-260e-4c3b-a3ac-eb0ec5198e86",
+          "variant": "split"
+        },
+        "type": "HoursContactMap"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "f35bb62b-224f-417c-b788-568db892440c",
+          "tagline": {
+            "ar": "صيانة وإصلاح المنازل في أنحاء الإمارات.",
+            "en": "Home repairs and maintenance across the UAE."
+          },
+          "variant": "columns"
+        },
+        "type": "Footer"
+      }
+    ],
+    "root": {
+      "props": {}
+    }
+  },
+  "seo": {
+    "ar": {
+      "description": "أخبرنا بتفاصيل المهمة من خلال نموذج طلب عرض السعر، أو تواصل معنا عبر واتساب، أو اتصل بنا. تجد ساعات العمل في هذه الصفحة.",
+      "title": "اطلب عرض سعر · نشاطك التجاري"
+    },
+    "en": {
+      "description": "Tell us about the job with the quote form, chat on WhatsApp or call us. Our opening hours are on this page.",
+      "title": "Request a quote · Your business"
+    }
+  },
+  "slug": {
+    "ar": "contact",
+    "en": "contact"
+  }
+}

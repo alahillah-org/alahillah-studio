@@ -1,0 +1,191 @@
+{
+  "catalogFormat": 1,
+  "sample": true,
+  "categories": [
+    {
+      "id": "home-cleaning",
+      "name": {
+        "en": "Home cleaning",
+        "ar": "تنظيف المنازل"
+      }
+    },
+    {
+      "id": "upholstery",
+      "name": {
+        "en": "Upholstery and carpets",
+        "ar": "المفروشات والسجاد"
+      }
+    },
+    {
+      "id": "commercial",
+      "name": {
+        "en": "Commercial and specialist",
+        "ar": "التنظيف التجاري والمتخصص"
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "regular-cleaning",
+      "name": {
+        "en": "Regular home cleaning",
+        "ar": "التنظيف الدوري للمنازل"
+      },
+      "description": {
+        "en": "Weekly or every two weeks: dusting, floors, kitchen and bathrooms.",
+        "ar": "أسبوعيًا أو كل أسبوعين: إزالة الغبار وتنظيف الأرضيات والمطبخ والحمامات."
+      },
+      "priceLabel": {
+        "en": "AED 45 per hour",
+        "ar": "45 د.إ للساعة"
+      },
+      "category": "home-cleaning",
+      "featured": true,
+      "sort": 1
+    },
+    {
+      "id": "deep-cleaning",
+      "name": {
+        "en": "Deep cleaning",
+        "ar": "التنظيف العميق"
+      },
+      "description": {
+        "en": "A top-to-bottom clean of every room, inside cupboards and appliances.",
+        "ar": "تنظيف شامل لكل غرفة من الأعلى إلى الأسفل، بما في ذلك داخل الخزائن والأجهزة."
+      },
+      "priceLabel": {
+        "en": "From AED 450",
+        "ar": "ابتداءً من 450 د.إ"
+      },
+      "category": "home-cleaning",
+      "featured": true,
+      "sort": 2
+    },
+    {
+      "id": "move-in-move-out",
+      "name": {
+        "en": "Move-in and move-out cleaning",
+        "ar": "تنظيف ما قبل السكن وبعده"
+      },
+      "description": {
+        "en": "An empty home cleaned ready for the keys to change hands.",
+        "ar": "تنظيف المنزل الخالي وتجهيزه للتسليم أو السكن."
+      },
+      "priceLabel": {
+        "en": "From AED 550",
+        "ar": "ابتداءً من 550 د.إ"
+      },
+      "category": "home-cleaning",
+      "featured": true,
+      "sort": 3
+    },
+    {
+      "id": "kitchen-deep-clean",
+      "name": {
+        "en": "Kitchen deep clean",
+        "ar": "التنظيف العميق للمطبخ"
+      },
+      "description": {
+        "en": "Oven, hob, extractor and cupboards degreased inside and out.",
+        "ar": "إزالة الدهون من الفرن والموقد وشفاط المطبخ والخزائن من الداخل والخارج."
+      },
+      "priceLabel": {
+        "en": "From AED 250",
+        "ar": "ابتداءً من 250 د.إ"
+      },
+      "category": "home-cleaning",
+      "featured": false,
+      "sort": 4
+    },
+    {
+      "id": "sofa-and-carpet",
+      "name": {
+        "en": "Sofa and carpet cleaning",
+        "ar": "تنظيف الكنب والسجاد"
+      },
+      "description": {
+        "en": "Shampoo and steam cleaning that lifts stains and odours.",
+        "ar": "تنظيف بالشامبو والبخار يزيل البقع والروائح."
+      },
+      "priceLabel": {
+        "en": "From AED 150",
+        "ar": "ابتداءً من 150 د.إ"
+      },
+      "category": "upholstery",
+      "featured": true,
+      "sort": 5
+    },
+    {
+      "id": "mattress-and-curtains",
+      "name": {
+        "en": "Mattress and curtain cleaning",
+        "ar": "تنظيف المراتب والستائر"
+      },
+      "description": {
+        "en": "Deep cleaning for mattresses and curtains, at home.",
+        "ar": "تنظيف عميق للمراتب والستائر في منزلك."
+      },
+      "priceLabel": {
+        "en": "From AED 120",
+        "ar": "ابتداءً من 120 د.إ"
+      },
+      "category": "upholstery",
+      "featured": false,
+      "sort": 6
+    },
+    {
+      "id": "office-cleaning",
+      "name": {
+        "en": "Office cleaning",
+        "ar": "تنظيف المكاتب"
+      },
+      "description": {
+        "en": "Daily, weekly or one-off cleaning outside your working hours.",
+        "ar": "تنظيف يومي أو أسبوعي أو لمرة واحدة خارج ساعات عملك."
+      },
+      "priceLabel": {
+        "en": "Price on request",
+        "ar": "السعر عند الطلب"
+      },
+      "category": "commercial",
+      "featured": true,
+      "sort": 7
+    },
+    {
+      "id": "window-cleaning",
+      "name": {
+        "en": "Window cleaning",
+        "ar": "تنظيف النوافذ"
+      },
+      "description": {
+        "en": "Windows, frames and tracks, inside and out where safe to reach.",
+        "ar": "تنظيف النوافذ وإطاراتها ومجاريها من الداخل، ومن الخارج حيث يكون الوصول آمنًا."
+      },
+      "priceLabel": {
+        "en": "From AED 200",
+        "ar": "ابتداءً من 200 د.إ"
+      },
+      "category": "commercial",
+      "featured": true,
+      "sort": 8
+    },
+    {
+      "id": "post-construction",
+      "name": {
+        "en": "Post-construction cleaning",
+        "ar": "تنظيف ما بعد البناء"
+      },
+      "description": {
+        "en": "Dust, paint marks and debris removed after building or renovation work.",
+        "ar": "إزالة الغبار وبقع الطلاء والمخلفات بعد أعمال البناء أو التجديد."
+      },
+      "priceLabel": {
+        "en": "Price on request",
+        "ar": "السعر عند الطلب"
+      },
+      "category": "commercial",
+      "featured": false,
+      "sort": 9
+    }
+  ]
+}

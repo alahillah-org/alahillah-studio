@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "template": "cleaning",
+  "category": "cleaning",
+  "title": {
+    "en": "Cleaning",
+    "ar": "التنظيف"
+  },
+  "description": {
+    "en": "A cleaning company site with services, prices and quote requests.",
+    "ar": "موقع لشركة تنظيف يعرض الخدمات والأسعار وطلبات عروض الأسعار."
+  },
+  "profile": {
+    "name": {
+      "en": "Your business",
+      "ar": "نشاطك التجاري"
+    },
+    "hours": [],
+    "location": {},
+    "social": {}
+  },
+  "theme": {
+    "tokenSchemaVersion": 1,
+    "preset": "fresh-blue",
+    "values": {
+      "primary": "#173B57",
+      "accent": "#D5A021",
+      "fontPair": "alexandria-noto-kufi",
+      "radius": "rounded"
+    }
+  },
+  "modules": {
+    "display": {
+      "enabled": true
+    },
+    "services": {
+      "enabled": true
+    },
+    "quotes": {
+      "enabled": true
+    }
+  },
+  "locales": {
+    "default": "en",
+    "en": {
+      "status": "draft"
+    },
+    "ar": {
+      "status": "draft",
+      "reviewed": false
+    }
+  },
+  "pages": ["home", "services", "service", "about", "contact"]
+}

@@ -1,0 +1,130 @@
+{
+  "catalogFormat": 1,
+  "sample": true,
+  "categories": [
+    {
+      "id": "packages",
+      "name": {
+        "en": "Packages",
+        "ar": "الباقات"
+      }
+    },
+    {
+      "id": "extras",
+      "name": {
+        "en": "Extras",
+        "ar": "خدمات إضافية"
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "consultation",
+      "name": {
+        "en": "Consultation",
+        "ar": "استشارة"
+      },
+      "description": {
+        "en": "A short conversation to understand what you need.",
+        "ar": "محادثة قصيرة لنفهم ما تحتاجه."
+      },
+      "priceLabel": {
+        "en": "Free",
+        "ar": "مجانًا"
+      },
+      "category": "packages",
+      "featured": true,
+      "sort": 1
+    },
+    {
+      "id": "standard-package",
+      "name": {
+        "en": "Standard package",
+        "ar": "الباقة الأساسية"
+      },
+      "description": {
+        "en": "Everything most customers need, at a clear price.",
+        "ar": "كل ما يحتاجه معظم العملاء بسعر واضح."
+      },
+      "priceLabel": {
+        "en": "From AED 150",
+        "ar": "ابتداءً من 150 د.إ"
+      },
+      "category": "packages",
+      "featured": true,
+      "sort": 2
+    },
+    {
+      "id": "premium-package",
+      "name": {
+        "en": "Premium package",
+        "ar": "الباقة المميزة"
+      },
+      "description": {
+        "en": "More time, more care and a few extras.",
+        "ar": "وقت أطول وعناية أكبر مع بعض الإضافات."
+      },
+      "priceLabel": {
+        "en": "From AED 300",
+        "ar": "ابتداءً من 300 د.إ"
+      },
+      "category": "packages",
+      "featured": true,
+      "sort": 3
+    },
+    {
+      "id": "home-visit",
+      "name": {
+        "en": "Home or office visit",
+        "ar": "زيارة منزلية أو مكتبية"
+      },
+      "description": {
+        "en": "We come to you at a time that suits you.",
+        "ar": "نأتي إليك في الوقت الذي يناسبك."
+      },
+      "priceLabel": {
+        "en": "AED 100 per visit",
+        "ar": "100 د.إ للزيارة"
+      },
+      "category": "extras",
+      "featured": false,
+      "sort": 4
+    },
+    {
+      "id": "custom-order",
+      "name": {
+        "en": "Custom order",
+        "ar": "طلب مخصص"
+      },
+      "description": {
+        "en": "Tell us what you have in mind and we will price it.",
+        "ar": "أخبرنا بما تريده وسنحدد لك السعر."
+      },
+      "priceLabel": {
+        "en": "Price on request",
+        "ar": "السعر عند الطلب"
+      },
+      "category": "extras",
+      "featured": false,
+      "sort": 5
+    },
+    {
+      "id": "gift-voucher",
+      "name": {
+        "en": "Gift voucher",
+        "ar": "قسيمة هدية"
+      },
+      "description": {
+        "en": "A thoughtful gift for friends and family.",
+        "ar": "هدية مميزة للأصدقاء والعائلة."
+      },
+      "priceLabel": {
+        "en": "From AED 100",
+        "ar": "ابتداءً من 100 د.إ"
+      },
+      "category": "extras",
+      "featured": false,
+      "sort": 6
+    }
+  ]
+}

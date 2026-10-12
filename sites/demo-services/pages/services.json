@@ -1,0 +1,129 @@
+{
+  "id": "services",
+  "nav": {
+    "ar": "الخدمات",
+    "en": "Services"
+  },
+  "puck": {
+    "content": [
+      {
+        "props": {
+          "_v": 1,
+          "action": {
+            "kind": "page",
+            "label": {
+              "ar": "اطلب عرض سعر",
+              "en": "Request a quote"
+            },
+            "pageId": "contact"
+          },
+          "id": "9f822758-4cc8-4e62-9270-e9c97122e446",
+          "variant": "contact-bar"
+        },
+        "type": "Header"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "15018cee-fee4-4d84-ad00-a82165fa29fa",
+          "primaryAction": {
+            "kind": "page",
+            "label": {
+              "ar": "اطلب عرض سعر",
+              "en": "Request a quote"
+            },
+            "pageId": "contact"
+          },
+          "subtitle": {
+            "ar": "إصلاحات وتركيبات وصيانة لمنزلك.",
+            "en": "Repairs, installations and maintenance for your home."
+          },
+          "title": {
+            "ar": "خدماتنا",
+            "en": "Our services"
+          },
+          "variant": "centered"
+        },
+        "type": "Hero"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "heading": {
+            "ar": "جميع الخدمات",
+            "en": "All services"
+          },
+          "id": "bf5a473f-cdff-4ef4-a0c7-de7f4cd3f42e",
+          "intro": {
+            "ar": "الأسعار استرشادية، ونؤكد السعر النهائي قبل أن نبدأ.",
+            "en": "Prices are a guide. We confirm the final price before we start."
+          },
+          "showPrices": true,
+          "source": "all",
+          "variant": "cards"
+        },
+        "type": "ServicesGrid"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "body": {
+            "ar": "صف لنا المهمة وسنقترح عليك الخدمة المناسبة.",
+            "en": "Describe the job and we will suggest the right one."
+          },
+          "heading": {
+            "ar": "هل تحتاج إلى مساعدة في اختيار الخدمة؟",
+            "en": "Not sure which service you need?"
+          },
+          "id": "8fc455bf-8d96-490f-ba5f-a8b4ef5fc00e",
+          "primaryAction": {
+            "kind": "whatsapp",
+            "label": {
+              "ar": "تواصل عبر واتساب",
+              "en": "Chat on WhatsApp"
+            }
+          },
+          "secondaryAction": {
+            "kind": "page",
+            "label": {
+              "ar": "اطلب عرض سعر",
+              "en": "Request a quote"
+            },
+            "pageId": "contact"
+          },
+          "variant": "tint"
+        },
+        "type": "CTABand"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "a6c80e63-4a9e-4485-9a64-d90f3a03a6db",
+          "tagline": {
+            "ar": "صيانة وإصلاح المنازل في أنحاء الإمارات.",
+            "en": "Home repairs and maintenance across the UAE."
+          },
+          "variant": "columns"
+        },
+        "type": "Footer"
+      }
+    ],
+    "root": {
+      "props": {}
+    }
+  },
+  "seo": {
+    "ar": {
+      "description": "زيارات فني الصيانة وتركيب الأثاث والتثبيت وإصلاحات الكهرباء والسباكة والدهان وصيانة المكيفات، مع الأسعار.",
+      "title": "خدماتنا · صيانة وإصلاح المنازل"
+    },
+    "en": {
+      "description": "Handyman visits, furniture assembly, mounting, electrical and plumbing repairs, painting and AC servicing, with prices.",
+      "title": "Our services · Home repairs and maintenance"
+    }
+  },
+  "slug": {
+    "ar": "services",
+    "en": "services"
+  }
+}

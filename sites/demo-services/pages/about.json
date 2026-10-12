@@ -1,0 +1,192 @@
+{
+  "id": "about",
+  "nav": {
+    "ar": "من نحن",
+    "en": "About"
+  },
+  "puck": {
+    "content": [
+      {
+        "props": {
+          "_v": 1,
+          "action": {
+            "kind": "page",
+            "label": {
+              "ar": "اطلب عرض سعر",
+              "en": "Request a quote"
+            },
+            "pageId": "contact"
+          },
+          "id": "98750c52-d227-4919-96c2-a9cd9e6e746c",
+          "variant": "contact-bar"
+        },
+        "type": "Header"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "0a0ebfa1-7997-4fb1-a45b-ee7d689430c5",
+          "subtitle": {
+            "ar": "فريق عملي يحب إتقان العمل.",
+            "en": "Practical people who like a job done well."
+          },
+          "title": {
+            "ar": "من نحن",
+            "en": "About us"
+          },
+          "variant": "centered"
+        },
+        "type": "Hero"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "body": {
+            "ar": "يمكنك هنا كتابة قصة نشاطك: متى بدأ، والأعمال التي ينجزها أكثر من غيرها، والمناطق التي يغطيها.\n\nيمكنك الحديث عن خبرة فريقك بكلماتك الخاصة، فالعملاء يثقون بالتفاصيل التي يمكنهم التحقق منها.",
+            "en": "Tell your story here: when you started, the jobs you do most and the areas you cover.\n\nMention the experience of your team in your own words. Customers trust details they can check."
+          },
+          "eyebrow": {
+            "ar": "قصتنا",
+            "en": "Our story"
+          },
+          "heading": {
+            "ar": "إصلاحات دون عناء",
+            "en": "Repairs without the hassle"
+          },
+          "id": "40704076-1e2d-4d7f-8c5e-68e59590ada4",
+          "image": {
+            "alt": {
+              "ar": "صورة نموذجية تُستبدل بصورتك",
+              "en": "Sample photo, to be replaced with your own"
+            },
+            "photoId": "placeholder:about"
+          },
+          "variant": "text-image"
+        },
+        "type": "About"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "body": {
+            "ar": "هكذا نعمل في كل مهمة.",
+            "en": "The way we work on every job."
+          },
+          "heading": {
+            "ar": "ما يمكنك توقعه منا",
+            "en": "What you can expect"
+          },
+          "highlights": [
+            {
+              "body": {
+                "ar": "نتفق على السعر قبل أن نبدأ.",
+                "en": "The price is agreed before we start."
+              },
+              "id": "h1",
+              "title": {
+                "ar": "عروض أسعار واضحة",
+                "en": "Clear quotes"
+              }
+            },
+            {
+              "body": {
+                "ar": "نؤكد موعد الزيارة ونبقيك على اطلاع.",
+                "en": "We confirm the visit and keep you updated."
+              },
+              "id": "h2",
+              "title": {
+                "ar": "في الموعد",
+                "en": "On time"
+              }
+            },
+            {
+              "body": {
+                "ar": "نرتب المكان بعد كل مهمة.",
+                "en": "We clean up after every job."
+              },
+              "id": "h3",
+              "title": {
+                "ar": "عمل مرتب",
+                "en": "Tidy work"
+              }
+            },
+            {
+              "body": {
+                "ar": "نحمي الأرضيات والأثاث أثناء العمل.",
+                "en": "We protect floors and furniture while we work."
+              },
+              "id": "h4",
+              "title": {
+                "ar": "عناية بمنزلك",
+                "en": "Care for your home"
+              }
+            }
+          ],
+          "id": "531d360c-a218-4ce1-a2bf-5358e00fb874",
+          "variant": "highlights"
+        },
+        "type": "About"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "body": {
+            "ar": "أرسل لنا التفاصيل واحصل على عرض سعر واضح.",
+            "en": "Send us the details and get a clear quote."
+          },
+          "heading": {
+            "ar": "جاهزون متى احتجت إلينا",
+            "en": "Ready when you are"
+          },
+          "id": "3e6e5fc8-6751-4a8d-9a0e-fc79fdf49953",
+          "primaryAction": {
+            "kind": "page",
+            "label": {
+              "ar": "اطلب عرض سعر",
+              "en": "Request a quote"
+            },
+            "pageId": "contact"
+          },
+          "secondaryAction": {
+            "kind": "whatsapp",
+            "label": {
+              "ar": "تواصل عبر واتساب",
+              "en": "Chat on WhatsApp"
+            }
+          },
+          "variant": "primary"
+        },
+        "type": "CTABand"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "8bf8db0f-dcaa-4e89-a9d7-72a06bfbadf8",
+          "tagline": {
+            "ar": "صيانة وإصلاح المنازل في أنحاء الإمارات.",
+            "en": "Home repairs and maintenance across the UAE."
+          },
+          "variant": "columns"
+        },
+        "type": "Footer"
+      }
+    ],
+    "root": {
+      "props": {}
+    }
+  },
+  "seo": {
+    "ar": {
+      "description": "فريق صيانة محلي يقدم عروض أسعار واضحة ويلتزم بالمواعيد ويتعامل مع منزلك بعناية.",
+      "title": "من نحن · صيانة وإصلاح المنازل"
+    },
+    "en": {
+      "description": "A local maintenance team that gives clear quotes, arrives on time and treats your home with care.",
+      "title": "About us · Home repairs and maintenance"
+    }
+  },
+  "slug": {
+    "ar": "about",
+    "en": "about"
+  }
+}

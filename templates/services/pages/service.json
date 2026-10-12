@@ -1,0 +1,85 @@
+{
+  "id": "service",
+  "slug": {
+    "en": "service",
+    "ar": "service"
+  },
+  "nav": {},
+  "seo": {
+    "en": {
+      "title": "Service details · Home repairs and maintenance",
+      "description": "What the service includes, what it costs and how to request a quote. Send photos of the job on WhatsApp for a faster price."
+    },
+    "ar": {
+      "title": "تفاصيل الخدمة · صيانة وإصلاح المنازل",
+      "description": "ما تشمله الخدمة وسعرها وطريقة طلب عرض سعر. أرسل صور المهمة عبر واتساب لتحصل على السعر بسرعة أكبر."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "service-header",
+          "_v": 1,
+          "variant": "contact-bar",
+          "action": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          }
+        }
+      },
+      {
+        "type": "ServiceDetail",
+        "props": {
+          "id": "service-detail",
+          "_v": 1,
+          "variant": "standard",
+          "showPrice": true,
+          "action": {
+            "label": {
+              "en": "Ask on WhatsApp",
+              "ar": "اسأل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "QuoteForm",
+        "props": {
+          "id": "service-quote",
+          "_v": 1,
+          "variant": "standard",
+          "heading": {
+            "en": "Request a quote",
+            "ar": "اطلب عرض سعر"
+          },
+          "intro": {
+            "en": "Tell us about the job and we will reply with a price.",
+            "ar": "أخبرنا بتفاصيل المهمة وسنرد عليك بالسعر."
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "service-footer",
+          "_v": 1,
+          "variant": "simple",
+          "tagline": {
+            "en": "Home repairs and maintenance across the UAE.",
+            "ar": "صيانة وإصلاح المنازل في أنحاء الإمارات."
+          }
+        }
+      }
+    ]
+  }
+}

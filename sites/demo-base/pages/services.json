@@ -1,0 +1,163 @@
+{
+  "id": "services",
+  "nav": {
+    "ar": "الخدمات",
+    "en": "Services"
+  },
+  "puck": {
+    "content": [
+      {
+        "props": {
+          "_v": 1,
+          "action": {
+            "kind": "whatsapp",
+            "label": {
+              "ar": "واتساب",
+              "en": "WhatsApp"
+            }
+          },
+          "id": "8fb018c3-599b-4191-9c9f-b44d8c83030a",
+          "variant": "inline"
+        },
+        "type": "Header"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "592c684c-b8ce-4084-b984-2463f295dafd",
+          "subtitle": {
+            "ar": "اسألنا عن أي مما يلي، أو عن أي شيء آخر تحتاجه.",
+            "en": "Ask us about any of these, or anything else you need."
+          },
+          "title": {
+            "ar": "ما نقدمه",
+            "en": "What we offer"
+          },
+          "variant": "centered"
+        },
+        "type": "Hero"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "body": {
+            "ar": "نظرة سريعة على خدماتنا. تواصل معنا لمعرفة التفاصيل والأسعار.",
+            "en": "A short overview. Contact us for details and prices."
+          },
+          "heading": {
+            "ar": "خدماتنا",
+            "en": "Our services"
+          },
+          "highlights": [
+            {
+              "body": {
+                "ar": "محادثة قصيرة لنفهم ما تحتاجه.",
+                "en": "A short conversation to understand what you need."
+              },
+              "id": "h1",
+              "title": {
+                "ar": "استشارة",
+                "en": "Consultation"
+              }
+            },
+            {
+              "body": {
+                "ar": "خيارات أساسية ومميزة بأسعار واضحة.",
+                "en": "Standard and premium options at clear prices."
+              },
+              "id": "h2",
+              "title": {
+                "ar": "الباقات",
+                "en": "Packages"
+              }
+            },
+            {
+              "body": {
+                "ar": "نأتي إليك في الوقت الذي يناسبك.",
+                "en": "We come to you at a time that suits you."
+              },
+              "id": "h3",
+              "title": {
+                "ar": "زيارات منزلية ومكتبية",
+                "en": "Home or office visits"
+              }
+            },
+            {
+              "body": {
+                "ar": "أخبرنا بما تريده وسنعمل على تحقيقه.",
+                "en": "Tell us what you have in mind and we will make it happen."
+              },
+              "id": "h4",
+              "title": {
+                "ar": "طلبات مخصصة",
+                "en": "Custom orders"
+              }
+            }
+          ],
+          "id": "e9b81b7c-23ca-46ab-81ce-6d4d30298f4f",
+          "variant": "highlights"
+        },
+        "type": "About"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "body": {
+            "ar": "أرسل لنا رسالة وسنرد عليك بالتفاصيل.",
+            "en": "Send us a message and we will reply with the details."
+          },
+          "heading": {
+            "ar": "اسأل عن الأسعار",
+            "en": "Ask about prices"
+          },
+          "id": "28dda954-38e8-4166-85b6-8470959796e4",
+          "primaryAction": {
+            "kind": "whatsapp",
+            "label": {
+              "ar": "تواصل عبر واتساب",
+              "en": "Chat on WhatsApp"
+            }
+          },
+          "secondaryAction": {
+            "kind": "call",
+            "label": {
+              "ar": "اتصل بنا",
+              "en": "Call us"
+            }
+          },
+          "variant": "primary"
+        },
+        "type": "CTABand"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "592ae794-feaf-410c-8613-98d7bafd9d39",
+          "tagline": {
+            "ar": "نشاط تجاري محلي ودود، في خدمتك دائمًا.",
+            "en": "A friendly local business, here to help."
+          },
+          "variant": "columns"
+        },
+        "type": "Footer"
+      }
+    ],
+    "root": {
+      "props": {}
+    }
+  },
+  "seo": {
+    "ar": {
+      "description": "استشارات وباقات وزيارات وطلبات مخصصة. اسألنا عن التفاصيل واحصل على سعر يناسب احتياجاتك.",
+      "title": "ما نقدمه · نشاطك التجاري"
+    },
+    "en": {
+      "description": "Consultations, packages, visits and custom orders. Ask us for the details and a price that fits what you need.",
+      "title": "What we offer · Your business"
+    }
+  },
+  "slug": {
+    "ar": "services",
+    "en": "services"
+  }
+}

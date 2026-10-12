@@ -18,7 +18,11 @@ export type CheckCode =
   | "section-text-missing"
   /** Part of the section (an optional text, a list item) is hidden in this language. */
   | "section-text-partial"
-  /** The page has no slug, menu name or SEO title in this language, so it is left out there. */
+  /**
+   * The page has no slug or SEO title in this language, or no menu name here while the other
+   * language has one, so it is left out there. A page with no menu name in any language is published
+   * outside the menu (a service template).
+   */
   | "page-hidden"
   | "duplicate-slug"
   | "seo-description-missing"
@@ -208,7 +212,10 @@ function pageChecks(input: CheckInput, page: PageFile): Check[] {
     const seo = page.seo[locale];
     const nav = page.nav[locale];
     const otherHasIt = LOCALES.some((other) => other !== locale && page.slug[other] !== undefined);
-    const hidden = slug === undefined || seo === undefined || !hasText(seo.title) || !hasText(nav);
+    // Like the snapshot: a page with no menu name in any language is published outside the menu
+    // (a service template); only a menu name missing in this language but present in another hides it.
+    const navMissing = !hasText(nav) && LOCALES.some((other) => hasText(page.nav[other]));
+    const hidden = slug === undefined || seo === undefined || !hasText(seo.title) || navMissing;
     if (hidden && (isReady(site, locale) || otherHasIt)) {
       checks.push({
         level: isReady(site, locale) ? "blocking" : "warning",

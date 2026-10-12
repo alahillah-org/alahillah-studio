@@ -1,0 +1,180 @@
+{
+  "id": "about",
+  "nav": {
+    "ar": "من نحن",
+    "en": "About"
+  },
+  "puck": {
+    "content": [
+      {
+        "props": {
+          "_v": 1,
+          "action": {
+            "kind": "whatsapp",
+            "label": {
+              "ar": "واتساب",
+              "en": "WhatsApp"
+            }
+          },
+          "id": "a15501d4-d849-4173-890a-85c2fd7b114e",
+          "variant": "inline"
+        },
+        "type": "Header"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "91ca4880-16f3-4284-9fe4-b9efb90e7503",
+          "subtitle": {
+            "ar": "فريق محلي يفخر بأن يترك كل منزل نظيفًا.",
+            "en": "A local team that takes pride in a clean home."
+          },
+          "title": {
+            "ar": "من نحن",
+            "en": "About us"
+          },
+          "variant": "centered"
+        },
+        "type": "Hero"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "body": {
+            "ar": "يمكنك هنا كتابة قصة نشاطك: متى بدأ، والمنازل والمكاتب التي ينظفها، والمناطق التي يغطيها.\n\nيمكنك أيضًا الحديث بكلماتك الخاصة عن طريقة تدريب فريقك والمواد التي يستخدمها.",
+            "en": "Tell your story here: when you started, the homes and offices you clean and the areas you cover.\n\nMention how you train your team and the products you use, in your own words."
+          },
+          "eyebrow": {
+            "ar": "قصتنا",
+            "en": "Our story"
+          },
+          "heading": {
+            "ar": "منازل نظيفة وعملاء راضون",
+            "en": "Clean homes, happy customers"
+          },
+          "id": "1d52c50f-9728-4374-b729-9afa5ab23844",
+          "image": {
+            "alt": {
+              "ar": "صورة نموذجية تُستبدل بصورتك",
+              "en": "Sample photo, to be replaced with your own"
+            },
+            "photoId": "placeholder:about"
+          },
+          "variant": "text-image"
+        },
+        "type": "About"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "body": {
+            "ar": "العناية نفسها في كل زيارة.",
+            "en": "The same care on every visit."
+          },
+          "heading": {
+            "ar": "طريقتنا في العمل",
+            "en": "How we work"
+          },
+          "highlights": [
+            {
+              "body": {
+                "ar": "لا نغفل عن أي تفصيل.",
+                "en": "Nothing is missed."
+              },
+              "id": "h1",
+              "title": {
+                "ar": "قائمة مهام لكل غرفة",
+                "en": "A checklist for every room"
+              }
+            },
+            {
+              "body": {
+                "ar": "فريق يعرف منزلك.",
+                "en": "People who know your home."
+              },
+              "id": "h2",
+              "title": {
+                "ar": "الفريق نفسه قدر الإمكان",
+                "en": "The same team where possible"
+              }
+            },
+            {
+              "body": {
+                "ar": "نتعامل بحرص مع أثاثك ومقتنياتك.",
+                "en": "Careful with your furniture and belongings."
+              },
+              "id": "h3",
+              "title": {
+                "ar": "احترام منزلك",
+                "en": "Respect for your home"
+              }
+            }
+          ],
+          "id": "3cd49e82-3d0e-4ee8-8f42-bbedd0d81c97",
+          "variant": "highlights"
+        },
+        "type": "About"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "body": {
+            "ar": "أخبرنا بما تحتاجه واحصل على سعر واضح.",
+            "en": "Tell us what you need and get a clear price."
+          },
+          "heading": {
+            "ar": "احجز أول موعد تنظيف",
+            "en": "Book your first clean"
+          },
+          "id": "43442822-6219-4905-bce6-347ab0b157de",
+          "primaryAction": {
+            "kind": "page",
+            "label": {
+              "ar": "اطلب عرض سعر",
+              "en": "Request a quote"
+            },
+            "pageId": "contact"
+          },
+          "secondaryAction": {
+            "kind": "whatsapp",
+            "label": {
+              "ar": "تواصل عبر واتساب",
+              "en": "Chat on WhatsApp"
+            }
+          },
+          "variant": "primary"
+        },
+        "type": "CTABand"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "c3228065-c327-4c70-97f1-835ac418f256",
+          "tagline": {
+            "ar": "تنظيف المنازل والمكاتب في أنحاء الإمارات.",
+            "en": "Home and office cleaning across the UAE."
+          },
+          "variant": "columns"
+        },
+        "type": "Footer"
+      }
+    ],
+    "root": {
+      "props": {}
+    }
+  },
+  "seo": {
+    "ar": {
+      "description": "فريق تنظيف محلي يُحضر معداته الخاصة ويلتزم بالمواعيد ويقدم أسعارًا واضحة قبل كل مهمة.",
+      "title": "من نحن · تنظيف المنازل والمكاتب"
+    },
+    "en": {
+      "description": "A local cleaning team that brings its own equipment, keeps to time and gives clear prices before every job.",
+      "title": "About us · Home and office cleaning"
+    }
+  },
+  "slug": {
+    "ar": "about",
+    "en": "about"
+  }
+}

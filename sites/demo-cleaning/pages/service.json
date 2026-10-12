@@ -1,0 +1,84 @@
+{
+  "id": "service",
+  "nav": {},
+  "puck": {
+    "content": [
+      {
+        "props": {
+          "_v": 1,
+          "action": {
+            "kind": "whatsapp",
+            "label": {
+              "ar": "واتساب",
+              "en": "WhatsApp"
+            }
+          },
+          "id": "59b89451-bb1c-4b55-a1d4-f50dfe38c494",
+          "variant": "inline"
+        },
+        "type": "Header"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "action": {
+            "kind": "whatsapp",
+            "label": {
+              "ar": "اسأل عبر واتساب",
+              "en": "Ask on WhatsApp"
+            }
+          },
+          "id": "3add2525-7737-4761-a84f-119a88ad9a71",
+          "showPrice": true,
+          "variant": "standard"
+        },
+        "type": "ServiceDetail"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "heading": {
+            "ar": "اطلب عرض سعر",
+            "en": "Request a quote"
+          },
+          "id": "bc861d62-1415-4648-af65-c72a3ee14b8f",
+          "intro": {
+            "ar": "أخبرنا بتفاصيل المهمة وسنرد عليك بالسعر.",
+            "en": "Tell us about the job and we will reply with a price."
+          },
+          "variant": "standard"
+        },
+        "type": "QuoteForm"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "56c933a0-ceb8-4e4e-9557-96350a01d2b4",
+          "tagline": {
+            "ar": "تنظيف المنازل والمكاتب في أنحاء الإمارات.",
+            "en": "Home and office cleaning across the UAE."
+          },
+          "variant": "simple"
+        },
+        "type": "Footer"
+      }
+    ],
+    "root": {
+      "props": {}
+    }
+  },
+  "seo": {
+    "ar": {
+      "description": "ما تشمله خدمة التنظيف وسعرها وطريقة طلب عرض سعر لمنزلك أو مكتبك.",
+      "title": "تفاصيل الخدمة · تنظيف المنازل والمكاتب"
+    },
+    "en": {
+      "description": "What the cleaning service includes, what it costs and how to request a quote for your home or office.",
+      "title": "Service details · Home and office cleaning"
+    }
+  },
+  "slug": {
+    "ar": "service",
+    "en": "service"
+  }
+}

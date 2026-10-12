@@ -1,0 +1,85 @@
+{
+  "companyId": "c4500802-8d36-46c2-b3d7-0d92af66f8e0",
+  "domains": {
+    "canonical": null,
+    "production": []
+  },
+  "locales": {
+    "ar": {
+      "reviewed": true,
+      "status": "ready"
+    },
+    "default": "en",
+    "en": {
+      "status": "ready"
+    }
+  },
+  "modules": {
+    "booking": {
+      "enabled": false
+    },
+    "catalog": {
+      "enabled": false
+    },
+    "display": {
+      "enabled": true
+    },
+    "enquiries": {
+      "enabled": false
+    },
+    "orders": {
+      "enabled": false
+    },
+    "quotes": {
+      "enabled": false
+    },
+    "services": {
+      "enabled": false
+    }
+  },
+  "pages": ["home", "about", "services", "contact"],
+  "profile": {
+    "hours": [
+      {
+        "close": "20:00",
+        "days": ["sat", "sun", "mon", "tue", "wed", "thu"],
+        "open": "08:00"
+      },
+      {
+        "close": "20:00",
+        "days": ["fri"],
+        "open": "14:00"
+      }
+    ],
+    "location": {
+      "address": {
+        "ar": "القوز، دبي",
+        "en": "Al Quoz, Dubai"
+      }
+    },
+    "name": {
+      "ar": "بالم كورنر",
+      "en": "Palm Corner"
+    },
+    "phone": "+971 56 303 2557",
+    "social": {},
+    "whatsapp": "+971 56 303 2557"
+  },
+  "provenance": {
+    "commit": "9cde82880862",
+    "template": "base"
+  },
+  "schemaVersion": 1,
+  "slug": "demo-base",
+  "status": "demo",
+  "theme": {
+    "preset": "warm-sand",
+    "tokenSchemaVersion": 1,
+    "values": {
+      "accent": "#C8873A",
+      "fontPair": "ibm-plex",
+      "primary": "#5B3A29",
+      "radius": "rounded"
+    }
+  }
+}

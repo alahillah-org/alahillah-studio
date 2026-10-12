@@ -1,0 +1,99 @@
+{
+  "id": "contact",
+  "slug": {
+    "en": "contact",
+    "ar": "contact"
+  },
+  "nav": {
+    "en": "Contact",
+    "ar": "تواصل معنا"
+  },
+  "seo": {
+    "en": {
+      "title": "Contact us · Your business",
+      "description": "Call us, chat on WhatsApp or send a message with the form. Find our opening hours and location on this page."
+    },
+    "ar": {
+      "title": "تواصل معنا · نشاطك التجاري",
+      "description": "اتصل بنا أو تواصل معنا عبر واتساب أو أرسل رسالة من خلال النموذج. تجد ساعات العمل وموقعنا في هذه الصفحة."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "contact-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "WhatsApp",
+              "ar": "واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "contact-hero",
+          "_v": 1,
+          "variant": "centered",
+          "title": {
+            "en": "Contact us",
+            "ar": "تواصل معنا"
+          },
+          "subtitle": {
+            "en": "We would love to hear from you.",
+            "ar": "يسعدنا تواصلك معنا."
+          }
+        }
+      },
+      {
+        "type": "HoursContactMap",
+        "props": {
+          "id": "contact-hours",
+          "_v": 1,
+          "variant": "split",
+          "heading": {
+            "en": "Opening hours and location",
+            "ar": "ساعات العمل والموقع"
+          }
+        }
+      },
+      {
+        "type": "ContactForm",
+        "props": {
+          "id": "contact-form",
+          "_v": 1,
+          "variant": "standard",
+          "heading": {
+            "en": "Send us a message",
+            "ar": "أرسل لنا رسالة"
+          },
+          "intro": {
+            "en": "We reply during opening hours.",
+            "ar": "نرد على رسالتك خلال ساعات العمل."
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "contact-footer",
+          "_v": 1,
+          "variant": "columns",
+          "tagline": {
+            "en": "A friendly local business, here to help.",
+            "ar": "نشاط تجاري محلي ودود، في خدمتك دائمًا."
+          }
+        }
+      }
+    ]
+  }
+}

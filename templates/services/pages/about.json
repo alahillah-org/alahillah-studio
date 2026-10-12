@@ -1,0 +1,192 @@
+{
+  "id": "about",
+  "slug": {
+    "en": "about",
+    "ar": "about"
+  },
+  "nav": {
+    "en": "About",
+    "ar": "من نحن"
+  },
+  "seo": {
+    "en": {
+      "title": "About us · Home repairs and maintenance",
+      "description": "A local maintenance team that gives clear quotes, arrives on time and treats your home with care."
+    },
+    "ar": {
+      "title": "من نحن · صيانة وإصلاح المنازل",
+      "description": "فريق صيانة محلي يقدم عروض أسعار واضحة ويلتزم بالمواعيد ويتعامل مع منزلك بعناية."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "about-header",
+          "_v": 1,
+          "variant": "contact-bar",
+          "action": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "about-hero",
+          "_v": 1,
+          "variant": "centered",
+          "title": {
+            "en": "About us",
+            "ar": "من نحن"
+          },
+          "subtitle": {
+            "en": "Practical people who like a job done well.",
+            "ar": "فريق عملي يحب إتقان العمل."
+          }
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "about-story",
+          "_v": 1,
+          "variant": "text-image",
+          "eyebrow": {
+            "en": "Our story",
+            "ar": "قصتنا"
+          },
+          "heading": {
+            "en": "Repairs without the hassle",
+            "ar": "إصلاحات دون عناء"
+          },
+          "body": {
+            "en": "Tell your story here: when you started, the jobs you do most and the areas you cover.\n\nMention the experience of your team in your own words. Customers trust details they can check.",
+            "ar": "يمكنك هنا كتابة قصة نشاطك: متى بدأ، والأعمال التي ينجزها أكثر من غيرها، والمناطق التي يغطيها.\n\nيمكنك الحديث عن خبرة فريقك بكلماتك الخاصة، فالعملاء يثقون بالتفاصيل التي يمكنهم التحقق منها."
+          },
+          "image": {
+            "photoId": "placeholder:about",
+            "alt": {
+              "en": "Sample photo, to be replaced with your own",
+              "ar": "صورة نموذجية تُستبدل بصورتك"
+            }
+          }
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "about-promise",
+          "_v": 1,
+          "variant": "highlights",
+          "heading": {
+            "en": "What you can expect",
+            "ar": "ما يمكنك توقعه منا"
+          },
+          "body": {
+            "en": "The way we work on every job.",
+            "ar": "هكذا نعمل في كل مهمة."
+          },
+          "highlights": [
+            {
+              "id": "h1",
+              "title": {
+                "en": "Clear quotes",
+                "ar": "عروض أسعار واضحة"
+              },
+              "body": {
+                "en": "The price is agreed before we start.",
+                "ar": "نتفق على السعر قبل أن نبدأ."
+              }
+            },
+            {
+              "id": "h2",
+              "title": {
+                "en": "On time",
+                "ar": "في الموعد"
+              },
+              "body": {
+                "en": "We confirm the visit and keep you updated.",
+                "ar": "نؤكد موعد الزيارة ونبقيك على اطلاع."
+              }
+            },
+            {
+              "id": "h3",
+              "title": {
+                "en": "Tidy work",
+                "ar": "عمل مرتب"
+              },
+              "body": {
+                "en": "We clean up after every job.",
+                "ar": "نرتب المكان بعد كل مهمة."
+              }
+            },
+            {
+              "id": "h4",
+              "title": {
+                "en": "Care for your home",
+                "ar": "عناية بمنزلك"
+              },
+              "body": {
+                "en": "We protect floors and furniture while we work.",
+                "ar": "نحمي الأرضيات والأثاث أثناء العمل."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "about-cta",
+          "_v": 1,
+          "variant": "primary",
+          "heading": {
+            "en": "Ready when you are",
+            "ar": "جاهزون متى احتجت إلينا"
+          },
+          "body": {
+            "en": "Send us the details and get a clear quote.",
+            "ar": "أرسل لنا التفاصيل واحصل على عرض سعر واضح."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "Chat on WhatsApp",
+              "ar": "تواصل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "about-footer",
+          "_v": 1,
+          "variant": "columns",
+          "tagline": {
+            "en": "Home repairs and maintenance across the UAE.",
+            "ar": "صيانة وإصلاح المنازل في أنحاء الإمارات."
+          }
+        }
+      }
+    ]
+  }
+}

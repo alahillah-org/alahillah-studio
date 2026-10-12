@@ -1,0 +1,99 @@
+{
+  "id": "contact",
+  "nav": {
+    "ar": "تواصل معنا",
+    "en": "Contact"
+  },
+  "puck": {
+    "content": [
+      {
+        "props": {
+          "_v": 1,
+          "action": {
+            "kind": "whatsapp",
+            "label": {
+              "ar": "واتساب",
+              "en": "WhatsApp"
+            }
+          },
+          "id": "6c8c8ae0-77fa-4f1e-9178-6a4675e05395",
+          "variant": "inline"
+        },
+        "type": "Header"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "f81b9b00-188a-4ba6-a8e9-f21a232a9361",
+          "subtitle": {
+            "ar": "يسعدنا تواصلك معنا.",
+            "en": "We would love to hear from you."
+          },
+          "title": {
+            "ar": "تواصل معنا",
+            "en": "Contact us"
+          },
+          "variant": "centered"
+        },
+        "type": "Hero"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "heading": {
+            "ar": "ساعات العمل والموقع",
+            "en": "Opening hours and location"
+          },
+          "id": "917b8b3b-a547-454d-83e7-37ac2aa0a904",
+          "variant": "split"
+        },
+        "type": "HoursContactMap"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "heading": {
+            "ar": "أرسل لنا رسالة",
+            "en": "Send us a message"
+          },
+          "id": "011b0fc4-3c99-4b2d-aa6f-2cb8fdf6fc7b",
+          "intro": {
+            "ar": "نرد على رسالتك خلال ساعات العمل.",
+            "en": "We reply during opening hours."
+          },
+          "variant": "standard"
+        },
+        "type": "ContactForm"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "3610359f-2ebe-4294-b5e0-5be3d215f15b",
+          "tagline": {
+            "ar": "نشاط تجاري محلي ودود، في خدمتك دائمًا.",
+            "en": "A friendly local business, here to help."
+          },
+          "variant": "columns"
+        },
+        "type": "Footer"
+      }
+    ],
+    "root": {
+      "props": {}
+    }
+  },
+  "seo": {
+    "ar": {
+      "description": "اتصل بنا أو تواصل معنا عبر واتساب أو أرسل رسالة من خلال النموذج. تجد ساعات العمل وموقعنا في هذه الصفحة.",
+      "title": "تواصل معنا · نشاطك التجاري"
+    },
+    "en": {
+      "description": "Call us, chat on WhatsApp or send a message with the form. Find our opening hours and location on this page.",
+      "title": "Contact us · Your business"
+    }
+  },
+  "slug": {
+    "ar": "contact",
+    "en": "contact"
+  }
+}

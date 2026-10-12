@@ -1,0 +1,99 @@
+{
+  "id": "contact",
+  "nav": {
+    "ar": "تواصل معنا",
+    "en": "Contact"
+  },
+  "puck": {
+    "content": [
+      {
+        "props": {
+          "_v": 1,
+          "action": {
+            "kind": "whatsapp",
+            "label": {
+              "ar": "واتساب",
+              "en": "WhatsApp"
+            }
+          },
+          "id": "9a8d3269-9841-4b44-8ebb-404519a11603",
+          "variant": "inline"
+        },
+        "type": "Header"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "e63649fe-a4d5-41cd-9929-86530ba7d29e",
+          "subtitle": {
+            "ar": "املأ النموذج أو تواصل معنا عبر واتساب أو اتصل بنا، ونرد عليك خلال ساعات العمل.",
+            "en": "Fill in the form, chat on WhatsApp or call us. We reply during opening hours."
+          },
+          "title": {
+            "ar": "اطلب عرض سعر",
+            "en": "Request a quote"
+          },
+          "variant": "centered"
+        },
+        "type": "Hero"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "heading": {
+            "ar": "أخبرنا بتفاصيل المهمة",
+            "en": "Tell us about the job"
+          },
+          "id": "371a77c2-2dae-4f91-94c7-14195974d865",
+          "intro": {
+            "ar": "اختر الخدمة وأخبرنا بمساحة منزلك أو مكتبك.",
+            "en": "Choose a service and tell us the size of your home or office."
+          },
+          "variant": "standard"
+        },
+        "type": "QuoteForm"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "heading": {
+            "ar": "ساعات العمل ووسائل التواصل",
+            "en": "Opening hours and contact"
+          },
+          "id": "fde9327a-33fe-45ea-ab40-eef4abb1ed33",
+          "variant": "split"
+        },
+        "type": "HoursContactMap"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "id": "88513114-d322-4ea1-b89f-5022aa259868",
+          "tagline": {
+            "ar": "تنظيف المنازل والمكاتب في أنحاء الإمارات.",
+            "en": "Home and office cleaning across the UAE."
+          },
+          "variant": "columns"
+        },
+        "type": "Footer"
+      }
+    ],
+    "root": {
+      "props": {}
+    }
+  },
+  "seo": {
+    "ar": {
+      "description": "أخبرنا بمساحة منزلك والخدمة التي تحتاجها، أو تواصل معنا عبر واتساب، أو اتصل بنا. تجد ساعات العمل في هذه الصفحة.",
+      "title": "اطلب عرض سعر للتنظيف · نشاطك التجاري"
+    },
+    "en": {
+      "description": "Tell us the size of your home and the service you need, chat on WhatsApp or call us. Our opening hours are here.",
+      "title": "Request a cleaning quote · Your business"
+    }
+  },
+  "slug": {
+    "ar": "contact",
+    "en": "contact"
+  }
+}

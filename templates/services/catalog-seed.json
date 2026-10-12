@@ -1,0 +1,180 @@
+{
+  "catalogFormat": 1,
+  "sample": true,
+  "categories": [
+    {
+      "id": "repairs",
+      "name": {
+        "en": "Repairs and handyman",
+        "ar": "الإصلاحات والصيانة العامة"
+      }
+    },
+    {
+      "id": "electrical-plumbing",
+      "name": {
+        "en": "Electrical and plumbing",
+        "ar": "الكهرباء والسباكة"
+      }
+    },
+    {
+      "id": "painting",
+      "name": {
+        "en": "Painting and finishing",
+        "ar": "الدهان والتشطيب"
+      }
+    },
+    {
+      "id": "ac",
+      "name": {
+        "en": "AC care",
+        "ar": "العناية بالمكيفات"
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "handyman-visit",
+      "name": {
+        "en": "Handyman visit",
+        "ar": "زيارة فني صيانة"
+      },
+      "description": {
+        "en": "Small repairs and odd jobs around the home, priced by the hour.",
+        "ar": "إصلاحات صغيرة وأعمال متنوعة في المنزل، ويُحسب السعر بالساعة."
+      },
+      "priceLabel": {
+        "en": "AED 120 per hour",
+        "ar": "120 د.إ للساعة"
+      },
+      "category": "repairs",
+      "featured": true,
+      "sort": 1
+    },
+    {
+      "id": "furniture-assembly",
+      "name": {
+        "en": "Furniture assembly",
+        "ar": "تركيب الأثاث"
+      },
+      "description": {
+        "en": "Beds, wardrobes, desks and shelving, assembled and levelled.",
+        "ar": "تركيب الأسرّة والخزائن والمكاتب والرفوف وضبط استوائها."
+      },
+      "priceLabel": {
+        "en": "From AED 150",
+        "ar": "ابتداءً من 150 د.إ"
+      },
+      "category": "repairs",
+      "featured": true,
+      "sort": 2
+    },
+    {
+      "id": "tv-and-shelf-mounting",
+      "name": {
+        "en": "TV and shelf mounting",
+        "ar": "تثبيت التلفاز والرفوف"
+      },
+      "description": {
+        "en": "Secure wall mounting with tidy cable management.",
+        "ar": "تثبيت آمن على الجدار مع ترتيب الأسلاك."
+      },
+      "priceLabel": {
+        "en": "From AED 150",
+        "ar": "ابتداءً من 150 د.إ"
+      },
+      "category": "repairs",
+      "featured": false,
+      "sort": 3
+    },
+    {
+      "id": "door-and-lock-repair",
+      "name": {
+        "en": "Door and lock repair",
+        "ar": "إصلاح الأبواب والأقفال"
+      },
+      "description": {
+        "en": "Sticking doors, loose hinges and worn locks fixed or replaced.",
+        "ar": "إصلاح الأبواب العالقة والمفصلات المرتخية والأقفال التالفة أو استبدالها."
+      },
+      "priceLabel": {
+        "en": "From AED 120",
+        "ar": "ابتداءً من 120 د.إ"
+      },
+      "category": "repairs",
+      "featured": false,
+      "sort": 4
+    },
+    {
+      "id": "lights-and-sockets",
+      "name": {
+        "en": "Lights, switches and sockets",
+        "ar": "الإنارة والمفاتيح والمقابس"
+      },
+      "description": {
+        "en": "Fitting and replacing light fixtures, switches and sockets.",
+        "ar": "تركيب وحدات الإنارة والمفاتيح والمقابس واستبدالها."
+      },
+      "priceLabel": {
+        "en": "From AED 150",
+        "ar": "ابتداءً من 150 د.إ"
+      },
+      "category": "electrical-plumbing",
+      "featured": true,
+      "sort": 5
+    },
+    {
+      "id": "leaks-and-taps",
+      "name": {
+        "en": "Leaks and taps",
+        "ar": "التسربات والصنابير"
+      },
+      "description": {
+        "en": "Dripping taps, leaking pipes and blocked drains.",
+        "ar": "إصلاح الصنابير التي تقطر والأنابيب المسرّبة والمصارف المسدودة."
+      },
+      "priceLabel": {
+        "en": "From AED 150",
+        "ar": "ابتداءً من 150 د.إ"
+      },
+      "category": "electrical-plumbing",
+      "featured": true,
+      "sort": 6
+    },
+    {
+      "id": "interior-painting",
+      "name": {
+        "en": "Interior painting",
+        "ar": "الدهان الداخلي"
+      },
+      "description": {
+        "en": "Walls and ceilings painted, from a single room to a whole flat.",
+        "ar": "دهان الجدران والأسقف، من غرفة واحدة إلى شقة كاملة."
+      },
+      "priceLabel": {
+        "en": "Price on request",
+        "ar": "السعر عند الطلب"
+      },
+      "category": "painting",
+      "featured": true,
+      "sort": 7
+    },
+    {
+      "id": "ac-servicing",
+      "name": {
+        "en": "AC servicing",
+        "ar": "صيانة المكيفات"
+      },
+      "description": {
+        "en": "Filter and coil cleaning and a check of each unit.",
+        "ar": "تنظيف الفلاتر والملفات وفحص كل وحدة."
+      },
+      "priceLabel": {
+        "en": "AED 200 per visit",
+        "ar": "200 د.إ للزيارة"
+      },
+      "category": "ac",
+      "featured": true,
+      "sort": 8
+    }
+  ]
+}

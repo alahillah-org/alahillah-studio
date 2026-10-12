@@ -2,6 +2,7 @@
 // 2026-10-06-P1-10-images-lighthouse.md section B). Run after `pnpm build:sample`:
 //
 //   pnpm --filter @alahillah/site-renderer lighthouse
+//   LIGHTHOUSE_PAGES=/en/,/ar/ pnpm --filter @alahillah/site-renderer lighthouse   (other pages)
 //
 // - Serves out/ brotli-compressed, as Cloudflare would (uncompressed costs about 13 points).
 // - Lighthouse 13 with its default mobile settings, in Playwright's Chromium (CHROME via CDP).
@@ -27,7 +28,7 @@ type Category = keyof typeof MINIMUM;
 const CATEGORIES = Object.keys(MINIMUM) as Category[];
 
 const SERVICE = "c1a2b3c4-d5e6-4f70-8a1b-2c3d4e5f6a70";
-export const PAGES = [
+const SAMPLE_PAGES = [
   "/en/",
   "/ar/",
   `/en/services/${SERVICE}/`,
@@ -35,6 +36,16 @@ export const PAGES = [
   "/en/contact/",
   "/ar/contact/",
 ];
+/** LIGHTHOUSE_PAGES="/en/,/ar/" measures another build, such as a template's demo (P1-15). */
+function pagesFromEnv(value: string | undefined): string[] {
+  if (value === undefined) return SAMPLE_PAGES;
+  const pages = value.split(",").map((page) => page.trim());
+  if (pages.length === 0 || pages.some((page) => !page.startsWith("/"))) {
+    throw new Error(`LIGHTHOUSE_PAGES must be paths starting with "/", got "${value}"`);
+  }
+  return pages;
+}
+export const PAGES = pagesFromEnv(process.env["LIGHTHOUSE_PAGES"]);
 const RUNS = Number(process.env["LIGHTHOUSE_RUNS"] ?? 5);
 const PORT = 3220;
 const DEBUG_PORT = 9223;
