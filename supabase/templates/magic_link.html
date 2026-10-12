@@ -1,0 +1,25 @@
+<!-- Owner sign-in code (P1-14). Local stack only: the hosted projects get the same text by hand
+     (docs/runbooks/owner-onboarding.md section 2). A code, never a link: mail scanners open links
+     and use them up (plan §16). -->
+<!doctype html>
+<html lang="en">
+  <body style="font-family: system-ui, sans-serif; line-height: 1.5">
+    <div lang="en" dir="ltr">
+      <p>Your My Business sign-in code:</p>
+      <p style="font-size: 28px; font-weight: 700; letter-spacing: 4px" dir="ltr">{{ .Token }}</p>
+      <p>
+        Enter it in My Business. It works once and expires soon. If you didn't ask for it, ignore
+        this email.
+      </p>
+    </div>
+    <hr />
+    <div lang="ar" dir="rtl" style="text-align: right">
+      <p>رمز تسجيل الدخول إلى «أعمالي»:</p>
+      <p style="font-size: 28px; font-weight: 700" dir="ltr"><bdi>{{ .Token }}</bdi></p>
+      <p>
+        أدخله في «أعمالي». يعمل الرمز مرة واحدة وتنتهي صلاحيته قريبًا. إذا لم تطلبه، فتجاهل هذه
+        الرسالة.
+      </p>
+    </div>
+  </body>
+</html>

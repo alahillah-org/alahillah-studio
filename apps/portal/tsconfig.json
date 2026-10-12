@@ -5,5 +5,13 @@
     "jsx": "react-jsx",
     "types": ["vite/client"]
   },
-  "include": ["src", "vite.config.ts", "vite.harness.config.ts", "vitest.config.ts"]
+  "include": [
+    "src",
+    "scripts",
+    "headers.ts",
+    "shell-cache.ts",
+    "vite.config.ts",
+    "vite.harness.config.ts",
+    "vitest.config.ts"
+  ]
 }

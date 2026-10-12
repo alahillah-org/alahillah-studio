@@ -2,3 +2,6 @@
 @import "@alahillah/ui/theme.css";
 /* Font stacks, Arabic size and line height (the font pair file is imported by main.tsx). */
 @import "@alahillah/ui/fonts/typography.css";
+/* Sonner (toasts, via the UI kit) injects its stylesheet at runtime, which the portal's CSP
+   (style-src 'self', headers.ts) refuses: the same rules come from the bundled file instead. */
+@import "sonner/dist/styles.css";

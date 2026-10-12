@@ -13,6 +13,8 @@ export const REQUEST_EVENT_COLUMNS =
 
 export type RequestFilter = {
   status?: RequestStatus;
+  /** Any of these statuses (the portal's "Done" is completed or cancelled). */
+  statuses?: readonly RequestStatus[];
   type?: RequestType;
   /** Test submissions (demos, test mode). Shown by default; the portal can hide them. */
   includeTest?: boolean;
@@ -27,6 +29,12 @@ export async function listRequests(
 ) {
   let query = client.from("requests").select(REQUEST_COLUMNS).eq("company_id", companyId);
   if (filter.status !== undefined) query = query.eq("status", filter.status);
+  if (filter.statuses !== undefined) {
+    query = query.in(
+      "status",
+      filter.statuses.map((status) => requestStatus.parse(status)),
+    );
+  }
   if (filter.type !== undefined) query = query.eq("type", filter.type);
   if (filter.includeTest === false) query = query.eq("is_test", false);
   const limit = Math.min(Math.max(filter.limit ?? 50, 1), 200);

@@ -39,6 +39,7 @@
   "arabic": "Arabic",
   "enReference": "EN: <en>{text}</en>",
   "enReferenceEmpty": "EN: (no English text yet)",
+  "arabicNoLetters": "The Arabic text has no Arabic letters. Check that it's written in Arabic.",
   "featured": "Featured",
   "hidden": "Hidden",
   "fields": {

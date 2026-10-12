@@ -1,6 +1,8 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
+import { portalHeaders, type PublicEnv } from "./headers.ts";
+import { shellCache } from "./shell-cache.ts";
 
 // Every VITE_* value is compiled into public JavaScript. The portal may only ever hold public
 // URLs and the Supabase publishable key (the names in .env.example), so the build fails on any
@@ -23,10 +25,17 @@ export function publicEnvProblems(env: Record<string, string>): string[] {
   return problems;
 }
 
+/** The values the CSP names, or null for a build without a Supabase project (validate's). */
+export function headerEnv(env: Record<string, string>): PublicEnv | null {
+  const supabaseUrl = env.VITE_SUPABASE_URL;
+  return supabaseUrl ? { supabaseUrl } : null;
+}
+
 export default defineConfig(({ mode }) => {
-  const problems = publicEnvProblems(loadEnv(mode, ".", "VITE_"));
+  const env = loadEnv(mode, ".", "VITE_");
+  const problems = publicEnvProblems(env);
   if (problems.length > 0) {
     throw new Error(`Refusing to build the public portal: ${problems.join("; ")}.`);
   }
-  return { plugins: [react(), tailwindcss()] };
+  return { plugins: [react(), tailwindcss(), shellCache(), portalHeaders(headerEnv(env))] };
 });

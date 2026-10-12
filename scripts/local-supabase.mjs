@@ -21,7 +21,11 @@ export function localStack() {
   if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(url ?? "")) {
     throw new Error(`Not the local stack: ${url}. Start it with pnpm db:start.`);
   }
-  return { url, publishableKey: status.PUBLISHABLE_KEY, secretKey: status.SECRET_KEY };
+  // Mailpit catches the stack's emails (sign-in codes); the portal e2e reads codes from it.
+  const mailpitUrl = /^http:\/\/127\.0\.0\.1:\d+$/.test(status.MAILPIT_URL ?? "")
+    ? status.MAILPIT_URL
+    : null;
+  return { url, publishableKey: status.PUBLISHABLE_KEY, secretKey: status.SECRET_KEY, mailpitUrl };
 }
 
 /** The public part only: what the studio and the browser may see. */
