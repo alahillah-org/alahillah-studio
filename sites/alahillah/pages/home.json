@@ -1,0 +1,421 @@
+{
+  "id": "home",
+  "slug": {
+    "en": "",
+    "ar": ""
+  },
+  "nav": {
+    "en": "Home",
+    "ar": "الرئيسية"
+  },
+  "seo": {
+    "en": {
+      "title": "Al Ahillah · Mobile apps, web systems and websites",
+      "description": "We build mobile apps, web apps and portals, booking and ordering systems and bilingual websites for UAE businesses. Scope and price agreed in writing."
+    },
+    "ar": {
+      "title": "الأهلّة · تطبيقات الجوال وأنظمة الويب والمواقع",
+      "description": "نبني تطبيقات الجوال وتطبيقات الويب وبوابات العملاء وأنظمة الحجوزات والطلبات والمواقع ثنائية اللغة للأعمال في الإمارات، بسعر ونطاق متفق عليهما كتابيًا."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "home-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "home-hero",
+          "_v": 1,
+          "variant": "centered",
+          "title": {
+            "en": "Software that makes your business easier to run",
+            "ar": "برمجيات تُسهّل إدارة أعمالك"
+          },
+          "subtitle": {
+            "en": "We build mobile apps, web apps and customer portals, booking and ordering systems, and bilingual websites for businesses in the UAE. Scope and price are agreed in writing before we start.",
+            "ar": "نبني تطبيقات الجوال وتطبيقات الويب وبوابات العملاء وأنظمة الحجوزات والطلبات والمواقع الإلكترونية ثنائية اللغة للأعمال في الإمارات. ونتفق معك كتابيًا على نطاق العمل والسعر قبل أن نبدأ."
+          },
+          "eyebrow": {
+            "en": "Software for UAE businesses",
+            "ar": "برمجيات للأعمال في الإمارات"
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "See our work",
+              "ar": "شاهد أعمالنا"
+            },
+            "kind": "page",
+            "pageId": "work"
+          }
+        }
+      },
+      {
+        "type": "ServicesGrid",
+        "props": {
+          "id": "home-build",
+          "_v": 1,
+          "variant": "cards",
+          "heading": {
+            "en": "What we build",
+            "ar": "ما نبنيه"
+          },
+          "intro": {
+            "en": "Every project is priced in a written quote once we understand what you need.",
+            "ar": "نحدد سعر كل مشروع في عرض سعر مكتوب بعد أن نفهم ما تحتاج إليه."
+          },
+          "source": "featured",
+          "showPrices": false,
+          "action": {
+            "label": {
+              "en": "More about each service",
+              "ar": "المزيد عن كل خدمة"
+            },
+            "kind": "page",
+            "pageId": "services"
+          }
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "home-different",
+          "_v": 1,
+          "variant": "highlights",
+          "eyebrow": {
+            "en": "Why Al Ahillah",
+            "ar": "لماذا الأهلّة"
+          },
+          "heading": {
+            "en": "Your interest comes first",
+            "ar": "مصلحتك أولًا"
+          },
+          "body": {
+            "en": "How we deal with every customer, whatever the size of the job.",
+            "ar": "هكذا نتعامل مع كل عميل، مهما كان حجم العمل."
+          },
+          "highlights": [
+            {
+              "id": "h1",
+              "title": {
+                "en": "Clear terms before we start",
+                "ar": "شروط واضحة قبل البدء"
+              },
+              "body": {
+                "en": "Scope, price and timeline are written down and agreed first. Any change is priced and agreed in writing before we do it.",
+                "ar": "نكتب نطاق العمل والسعر والمدة ونتفق عليها أولًا، ونسعّر أي تغيير ونتفق عليه كتابيًا قبل تنفيذه."
+              }
+            },
+            {
+              "id": "h2",
+              "title": {
+                "en": "What is yours stays yours",
+                "ar": "ما يخصك يبقى ملكك"
+              },
+              "body": {
+                "en": "Your content, domain and data belong to you. For apps and systems we build for you, so does the code.",
+                "ar": "المحتوى واسم النطاق والبيانات ملكك، وكذلك الشيفرة البرمجية للتطبيقات والأنظمة التي نبنيها لك."
+              }
+            },
+            {
+              "id": "h3",
+              "title": {
+                "en": "Honest advice",
+                "ar": "نصيحة صادقة"
+              },
+              "body": {
+                "en": "If something simpler or smaller serves you better, we say so, even when it means less work for us.",
+                "ar": "إذا كان حل أبسط أو أصغر أنسب لك، أخبرناك بذلك، حتى لو قلّ العمل علينا."
+              }
+            },
+            {
+              "id": "h4",
+              "title": {
+                "en": "No interest, no hidden fees",
+                "ar": "بلا فوائد ولا رسوم خفية"
+              },
+              "body": {
+                "en": "Apart from changes you approve, the price in your quote is what you pay. We never charge interest, even on late payments.",
+                "ar": "السعر المذكور في عرض السعر هو ما تدفعه، باستثناء التعديلات التي توافق عليها. ولا نفرض أي فوائد، حتى على الدفعات المتأخرة."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "home-portal",
+          "_v": 1,
+          "variant": "text-image",
+          "eyebrow": {
+            "en": "Built by us",
+            "ar": "من تطويرنا"
+          },
+          "heading": {
+            "en": "My Business, an app for business owners",
+            "ar": "«أعمالي»، تطبيق لأصحاب الأعمال"
+          },
+          "body": {
+            "en": "We built My Business for the owners of the websites we make: an installable web app to answer requests and update services and products from a phone, in English or Arabic. The screenshot shows sample data.",
+            "ar": "بنينا «أعمالي» لأصحاب المواقع التي نصممها: تطبيق ويب قابل للتثبيت للرد على الطلبات وتحديث الخدمات والمنتجات من الهاتف، بالعربية أو الإنجليزية. تعرض الصورة بيانات نموذجية."
+          },
+          "image": {
+            "photoId": "28b3f5af-b105-4d1d-8c3c-a7eb04722dcf",
+            "alt": {
+              "en": "My Business on two phones: new quote requests in English, and one request in Arabic with WhatsApp and call buttons (sample data)",
+              "ar": "تطبيق «أعمالي» على هاتفين: طلبات عروض أسعار جديدة بالإنجليزية، وتفاصيل طلب بالعربية مع زرّي واتساب والاتصال (بيانات نموذجية)"
+            }
+          }
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "home-demos",
+          "_v": 1,
+          "variant": "tint",
+          "heading": {
+            "en": "Try our sample websites",
+            "ar": "جرّب مواقعنا النموذجية"
+          },
+          "body": {
+            "en": "Working websites built with our own studio, in English and Arabic.",
+            "ar": "مواقع تعمل فعليًا، بنيناها في الاستوديو الخاص بنا، بالعربية والإنجليزية."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Cleaning company sample",
+              "ar": "موقع نموذجي لشركة تنظيف"
+            },
+            "kind": "link",
+            "url": "https://demo-cleaning.a-hillah.com/"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "Home maintenance sample",
+              "ar": "موقع نموذجي لصيانة المنازل"
+            },
+            "kind": "link",
+            "url": "https://demo-services.a-hillah.com/"
+          }
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "home-steps",
+          "_v": 1,
+          "variant": "highlights",
+          "eyebrow": {
+            "en": "How we work",
+            "ar": "كيف نعمل"
+          },
+          "heading": {
+            "en": "Four clear steps",
+            "ar": "أربع خطوات واضحة"
+          },
+          "body": {
+            "en": "From your first message to software you rely on.",
+            "ar": "من رسالتك الأولى حتى برمجيات تعتمد عليها."
+          },
+          "highlights": [
+            {
+              "id": "h1",
+              "title": {
+                "en": "Understand, then quote",
+                "ar": "نفهم احتياجك ثم نرسل عرض السعر"
+              },
+              "body": {
+                "en": "We learn how your business works, then send a written quote with the scope, price and timeline.",
+                "ar": "نتعرف على طريقة عمل نشاطك، ثم نرسل لك عرض سعر مكتوبًا يحدد نطاق العمل والسعر والمدة."
+              }
+            },
+            {
+              "id": "h2",
+              "title": {
+                "en": "Build with you",
+                "ar": "نبني وأنت معنا"
+              },
+              "body": {
+                "en": "You follow the work on a demo link as it grows, and tell us what to change.",
+                "ar": "تتابع العمل عبر رابط تجريبي أولًا بأول، وتخبرنا بما تريد تغييره."
+              }
+            },
+            {
+              "id": "h3",
+              "title": {
+                "en": "Launch",
+                "ar": "الإطلاق"
+              },
+              "body": {
+                "en": "We put your website live on your domain, and publish apps on the App Store and Google Play under your own developer accounts.",
+                "ar": "ننشر موقعك على اسم النطاق الخاص بك، والتطبيقات على App Store وGoogle Play من خلال حسابات المطوّر الخاصة بك."
+              }
+            },
+            {
+              "id": "h4",
+              "title": {
+                "en": "Care after launch",
+                "ar": "الرعاية بعد الإطلاق"
+              },
+              "body": {
+                "en": "We stay available to fix problems and make the changes we agree, so your software keeps working.",
+                "ar": "نبقى متاحين لإصلاح المشكلات وتنفيذ التعديلات التي نتفق عليها، لتبقى برمجياتك تعمل كما ينبغي."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "FAQ",
+        "props": {
+          "id": "home-faq",
+          "_v": 1,
+          "variant": "accordion",
+          "heading": {
+            "en": "Frequently asked questions",
+            "ar": "الأسئلة الشائعة"
+          },
+          "exclusive": true,
+          "items": [
+            {
+              "id": "q1",
+              "question": {
+                "en": "How much does a project cost?",
+                "ar": "كم تكلفة المشروع؟"
+              },
+              "answer": {
+                "en": "It depends on what you need. After a short conversation we send a written quote with a fixed price for the agreed scope.",
+                "ar": "يعتمد ذلك على ما تحتاج إليه. بعد محادثة قصيرة نرسل لك عرض سعر مكتوبًا بسعر ثابت لنطاق العمل المتفق عليه."
+              }
+            },
+            {
+              "id": "q2",
+              "question": {
+                "en": "How long does it take?",
+                "ar": "كم يستغرق العمل؟"
+              },
+              "answer": {
+                "en": "The timeline is part of your quote and depends on the size of the work. We tell you honestly before you decide.",
+                "ar": "المدة جزء من عرض السعر وتعتمد على حجم العمل، ونخبرك بها بصدق قبل أن تقرر."
+              }
+            },
+            {
+              "id": "q3",
+              "question": {
+                "en": "Who owns the app or website?",
+                "ar": "لمن تعود ملكية التطبيق أو الموقع؟"
+              },
+              "answer": {
+                "en": "Your content, domain and data are always yours. For an app or system we build for you, the code is yours too. Websites run on our studio's shared engine, which stays ours.",
+                "ar": "المحتوى واسم النطاق والبيانات ملكك دائمًا، وكذلك الشيفرة البرمجية لأي تطبيق أو نظام نبنيه لك. أما المواقع فتعمل على المحرك المشترك للاستوديو الخاص بنا، ويبقى ملكًا لنا."
+              }
+            },
+            {
+              "id": "q4",
+              "question": {
+                "en": "Do you build for iPhone and Android?",
+                "ar": "هل تبنون تطبيقات لأجهزة iPhone وAndroid؟"
+              },
+              "answer": {
+                "en": "Yes. We build one app for both with React Native and Expo or with Flutter, or separate native apps in Swift and Kotlin when the project needs it.",
+                "ar": "نعم. نبني تطبيقًا واحدًا يعمل على النظامين باستخدام React Native وExpo أو باستخدام Flutter، أو تطبيقًا أصليًا لكل نظام بلغتي Swift وKotlin عندما يتطلب المشروع ذلك."
+              }
+            },
+            {
+              "id": "q5",
+              "question": {
+                "en": "Can I see your work?",
+                "ar": "هل يمكنني رؤية أعمالكم؟"
+              },
+              "answer": {
+                "en": "Yes. Our sample websites and the My Business app are on the Work page.",
+                "ar": "نعم. تجد مواقعنا النموذجية وتطبيق «أعمالي» في صفحة أعمالنا."
+              }
+            },
+            {
+              "id": "q6",
+              "question": {
+                "en": "Does asking a question commit me to anything?",
+                "ar": "هل يُلزمني السؤال بشيء؟"
+              },
+              "answer": {
+                "en": "No. Asking a question or requesting a quote carries no commitment.",
+                "ar": "لا. السؤال أو طلب عرض السعر لا يُلزمك بشيء."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "home-cta",
+          "_v": 1,
+          "variant": "primary",
+          "heading": {
+            "en": "Tell us what you need",
+            "ar": "أخبرنا بما تحتاج إليه"
+          },
+          "body": {
+            "en": "Asking costs nothing and commits you to nothing. We reply within one day, every day of the week.",
+            "ar": "السؤال لا يكلفك شيئًا ولا يُلزمك بشيء. ونرد عليك خلال يوم واحد، طوال أيام الأسبوع."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "Chat on WhatsApp",
+              "ar": "تواصل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "home-footer",
+          "_v": 1,
+          "variant": "simple",
+          "tagline": {
+            "en": "Software for businesses in the UAE, in English and Arabic.",
+            "ar": "برمجيات للأعمال في الإمارات، بالعربية والإنجليزية."
+          }
+        }
+      }
+    ]
+  }
+}

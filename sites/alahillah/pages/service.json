@@ -1,0 +1,85 @@
+{
+  "id": "service",
+  "slug": {
+    "en": "service",
+    "ar": "service"
+  },
+  "nav": {},
+  "seo": {
+    "en": {
+      "title": "Service details · Al Ahillah",
+      "description": "What the service solves, what you get and how to request a quote. Scope and price are agreed in writing before we start."
+    },
+    "ar": {
+      "title": "تفاصيل الخدمة · الأهلّة",
+      "description": "المشكلة التي تحلها الخدمة، وما تحصل عليه، وطريقة طلب عرض السعر من الأهلّة في الإمارات. نتفق كتابيًا على نطاق العمل والسعر قبل أن نبدأ."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "service-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          }
+        }
+      },
+      {
+        "type": "ServiceDetail",
+        "props": {
+          "id": "service-detail",
+          "_v": 1,
+          "variant": "standard",
+          "showPrice": true,
+          "action": {
+            "label": {
+              "en": "Ask on WhatsApp",
+              "ar": "اسأل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "QuoteForm",
+        "props": {
+          "id": "service-quote",
+          "_v": 1,
+          "variant": "standard",
+          "heading": {
+            "en": "Request a quote",
+            "ar": "اطلب عرض سعر"
+          },
+          "intro": {
+            "en": "Tell us about your business and what you want to build. There is no commitment.",
+            "ar": "أخبرنا عن نشاطك وما تريد بناءه، دون أي التزام."
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "service-footer",
+          "_v": 1,
+          "variant": "simple",
+          "tagline": {
+            "en": "Software for businesses in the UAE, in English and Arabic.",
+            "ar": "برمجيات للأعمال في الإمارات، بالعربية والإنجليزية."
+          }
+        }
+      }
+    ]
+  }
+}

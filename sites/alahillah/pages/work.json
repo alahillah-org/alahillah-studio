@@ -1,0 +1,249 @@
+{
+  "id": "work",
+  "slug": {
+    "en": "work",
+    "ar": "work"
+  },
+  "nav": {
+    "en": "Work",
+    "ar": "أعمالنا"
+  },
+  "seo": {
+    "en": {
+      "title": "Our work · Al Ahillah",
+      "description": "Real screenshots of the My Business app and our sample websites, in English and Arabic, with links to try the sample websites yourself."
+    },
+    "ar": {
+      "title": "أعمالنا · الأهلّة",
+      "description": "لقطات حقيقية من تطبيق «أعمالي» ومواقعنا النموذجية بالعربية والإنجليزية، مع روابط لتجربة المواقع النموذجية بنفسك من أي مكان."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "work-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "work-hero",
+          "_v": 1,
+          "variant": "centered",
+          "title": {
+            "en": "Our work",
+            "ar": "أعمالنا"
+          },
+          "subtitle": {
+            "en": "What we have built so far: the My Business app and our studio's sample websites.",
+            "ar": "ما بنيناه حتى الآن: تطبيق «أعمالي» والمواقع النموذجية التي صممناها في الاستوديو الخاص بنا."
+          }
+        }
+      },
+      {
+        "type": "Gallery",
+        "props": {
+          "id": "work-shots",
+          "_v": 1,
+          "variant": "grid",
+          "heading": {
+            "en": "Screenshots",
+            "ar": "لقطات شاشة من أعمالنا"
+          },
+          "intro": {
+            "en": "Real screenshots taken on a phone, in English and Arabic. The names and requests in them are sample data.",
+            "ar": "لقطات حقيقية من شاشة الهاتف بالإنجليزية والعربية، والأسماء والطلبات فيها بيانات نموذجية."
+          },
+          "items": [
+            {
+              "id": "g1",
+              "photo": {
+                "photoId": "28b3f5af-b105-4d1d-8c3c-a7eb04722dcf",
+                "alt": {
+                  "en": "My Business on two phones: new quote requests in English, and one request in Arabic (sample data)",
+                  "ar": "تطبيق «أعمالي» على هاتفين: طلبات عروض أسعار جديدة بالإنجليزية، وتفاصيل طلب بالعربية (بيانات نموذجية)"
+                }
+              },
+              "caption": {
+                "en": "My Business, in English and Arabic",
+                "ar": "«أعمالي» بالإنجليزية والعربية"
+              }
+            },
+            {
+              "id": "g2",
+              "photo": {
+                "photoId": "8e862367-ffff-4a59-a536-19d196f55588",
+                "alt": {
+                  "en": "The cleaning company sample website on two phones, in English and Arabic",
+                  "ar": "الموقع النموذجي لشركة التنظيف على هاتفين، بالإنجليزية والعربية"
+                }
+              },
+              "caption": {
+                "en": "Sample website for a cleaning company",
+                "ar": "موقع نموذجي لشركة تنظيف"
+              }
+            },
+            {
+              "id": "g3",
+              "photo": {
+                "photoId": "960e260d-cc31-4010-b13f-2fa714a25eb0",
+                "alt": {
+                  "en": "The home maintenance sample website on two phones, in English and Arabic",
+                  "ar": "الموقع النموذجي لصيانة المنازل على هاتفين، بالإنجليزية والعربية"
+                }
+              },
+              "caption": {
+                "en": "Sample website for home maintenance",
+                "ar": "موقع نموذجي لصيانة المنازل"
+              }
+            },
+            {
+              "id": "g4",
+              "photo": {
+                "photoId": "6ec40219-6837-4779-9ccd-8c6058bc5269",
+                "alt": {
+                  "en": "The small business sample website on two phones, in English and Arabic",
+                  "ar": "الموقع النموذجي لنشاط تجاري صغير على هاتفين، بالإنجليزية والعربية"
+                }
+              },
+              "caption": {
+                "en": "Sample website for a small business",
+                "ar": "موقع نموذجي لنشاط تجاري صغير"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "work-demos",
+          "_v": 1,
+          "variant": "tint",
+          "heading": {
+            "en": "Try the sample websites",
+            "ar": "جرّب المواقع النموذجية"
+          },
+          "body": {
+            "en": "Each one works in English and Arabic. The links open in a new tab.",
+            "ar": "يعمل كل منها بالعربية والإنجليزية، وتُفتح الروابط في علامة تبويب جديدة."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Cleaning company sample",
+              "ar": "موقع نموذجي لشركة تنظيف"
+            },
+            "kind": "link",
+            "url": "https://demo-cleaning.a-hillah.com/"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "Home maintenance sample",
+              "ar": "موقع نموذجي لصيانة المنازل"
+            },
+            "kind": "link",
+            "url": "https://demo-services.a-hillah.com/"
+          }
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "work-portal",
+          "_v": 1,
+          "variant": "text-image",
+          "eyebrow": {
+            "en": "My Business",
+            "ar": "«أعمالي»"
+          },
+          "heading": {
+            "en": "An app for the owners of our websites",
+            "ar": "تطبيق لأصحاب مواقعنا"
+          },
+          "body": {
+            "en": "Owners add My Business to their phone's home screen from the browser and sign in with a code sent by email. Every enquiry and quote request from their website arrives there, with one tap to reply on WhatsApp or call. They edit their services and photos, and the website updates itself a few minutes later.",
+            "ar": "يضيف أصحاب المواقع تطبيق «أعمالي» إلى الشاشة الرئيسية لهواتفهم من المتصفح، ويسجّلون الدخول برمز يصلهم عبر البريد الإلكتروني. وتصلهم فيه كل الاستفسارات وطلبات عروض الأسعار من مواقعهم، مع إمكانية الرد عبر واتساب أو الاتصال بلمسة واحدة. ويعدّلون خدماتهم وصورهم، فيُحدَّث الموقع تلقائيًا بعد بضع دقائق."
+          }
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "work-measured",
+          "_v": 1,
+          "variant": "text-image",
+          "eyebrow": {
+            "en": "Measured, not claimed",
+            "ar": "بالقياس لا بالادعاء"
+          },
+          "heading": {
+            "en": "Fast and accessible",
+            "ar": "سريعة وسهلة الوصول"
+          },
+          "body": {
+            "en": "On 12 October 2026 we measured our three sample websites with Google Lighthouse on a simulated phone. Every page we measured scored 100 out of 100 for accessibility, and the English home pages scored 95 to 96 for performance.",
+            "ar": "في 12 أكتوبر 2026 قسنا مواقعنا النموذجية الثلاثة باستخدام أداة Google Lighthouse في وضع محاكاة الهاتف. فحصلت كل الصفحات التي قسناها على 100 من 100 في إمكانية الوصول، وحصلت الصفحات الرئيسية الإنجليزية على 95 إلى 96 في الأداء."
+          }
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "work-cta",
+          "_v": 1,
+          "variant": "primary",
+          "heading": {
+            "en": "Tell us what you need",
+            "ar": "أخبرنا بما تحتاج إليه"
+          },
+          "body": {
+            "en": "Asking costs nothing and commits you to nothing. We reply within one day, every day of the week.",
+            "ar": "السؤال لا يكلفك شيئًا ولا يُلزمك بشيء. ونرد عليك خلال يوم واحد، طوال أيام الأسبوع."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "Chat on WhatsApp",
+              "ar": "تواصل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "work-footer",
+          "_v": 1,
+          "variant": "simple",
+          "tagline": {
+            "en": "Software for businesses in the UAE, in English and Arabic.",
+            "ar": "برمجيات للأعمال في الإمارات، بالعربية والإنجليزية."
+          }
+        }
+      }
+    ]
+  }
+}

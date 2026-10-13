@@ -163,6 +163,8 @@ export const THEME_PRESETS = {
   },
   "warm-sand": { primary: "#5B3A29", accent: "#C8873A", fontPair: "ibm-plex", radius: "rounded" },
   forest: { primary: "#1E4D3A", accent: "#9BBF4D", fontPair: "cairo", radius: "sharp" },
+  // Al Ahillah's own palette (P1-18): night navy and crescent gold.
+  alahillah: { primary: "#14294B", accent: "#C99A2E", fontPair: "cairo", radius: "rounded" },
 } as const satisfies Record<string, ThemeValues>;
 export type ThemePreset = keyof typeof THEME_PRESETS;
 

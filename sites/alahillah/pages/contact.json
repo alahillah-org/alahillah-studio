@@ -1,0 +1,104 @@
+{
+  "id": "contact",
+  "slug": {
+    "en": "contact",
+    "ar": "contact"
+  },
+  "nav": {
+    "en": "Contact",
+    "ar": "تواصل معنا"
+  },
+  "seo": {
+    "en": {
+      "title": "Contact Al Ahillah · Request a quote",
+      "description": "Message us any time on WhatsApp, by email or with the quote form. We reply within one day, every day of the week."
+    },
+    "ar": {
+      "title": "تواصل مع الأهلّة · اطلب عرض سعر",
+      "description": "راسلنا في أي وقت عبر واتساب أو البريد الإلكتروني أو نموذج طلب عرض السعر، ونرد عليك خلال يوم واحد، طوال أيام الأسبوع."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "contact-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "contact-hero",
+          "_v": 1,
+          "variant": "centered",
+          "title": {
+            "en": "Contact us",
+            "ar": "تواصل معنا"
+          },
+          "subtitle": {
+            "en": "Send a message any time on WhatsApp, by email or with the form. We reply within one day, every day of the week.",
+            "ar": "راسلنا في أي وقت عبر واتساب أو البريد الإلكتروني أو النموذج، ونرد عليك خلال يوم واحد، طوال أيام الأسبوع."
+          }
+        }
+      },
+      {
+        "type": "QuoteForm",
+        "props": {
+          "id": "contact-quote",
+          "_v": 1,
+          "variant": "standard",
+          "heading": {
+            "en": "Tell us what you need",
+            "ar": "أخبرنا بما تحتاج إليه"
+          },
+          "intro": {
+            "en": "Choose a service and tell us about your business and what you want to build. There is no commitment.",
+            "ar": "اختر الخدمة وأخبرنا عن نشاطك وما تريد بناءه، دون أي التزام."
+          }
+        }
+      },
+      {
+        "type": "HoursContactMap",
+        "props": {
+          "id": "contact-details",
+          "_v": 1,
+          "variant": "split",
+          "heading": {
+            "en": "Other ways to reach us",
+            "ar": "طرق أخرى للتواصل"
+          },
+          "intro": {
+            "en": "We are based in the United Arab Emirates.",
+            "ar": "مقرنا في الإمارات العربية المتحدة."
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "contact-footer",
+          "_v": 1,
+          "variant": "simple",
+          "tagline": {
+            "en": "Software for businesses in the UAE, in English and Arabic.",
+            "ar": "برمجيات للأعمال في الإمارات، بالعربية والإنجليزية."
+          }
+        }
+      }
+    ]
+  }
+}

@@ -843,7 +843,7 @@ Rules:
 - One shared section tree per page, with `{en, ar}` text fields. Layout is built once.
 - Each language has its own status, slugs and SEO fields.
 - **Missing Arabic hides the Arabic page or item. It never falls back to English.** Within a section, a missing optional element (a subtitle, an image, a button) hides only that element; missing required text (a heading) hides the section; a list item (an FAQ question, a gallery photo) hides only that item (P1-06, engine `localizeSection`).
-- **People write the Arabic** in Phase 1 (ADR-0015): our team for site texts, owners (or our team, on request) for services and products. Our team marks site texts `reviewed` before Arabic publishes; a fluent person reads them first. Template default copy and demo sites may be AI-reviewed instead (ADR-0018). Owners are responsible for the Arabic of their own services and products. Keep a glossary per customer.
+- **People write the Arabic** in Phase 1 (ADR-0015): our team for site texts, owners (or our team, on request) for services and products. Our team marks site texts `reviewed` before Arabic publishes; a fluent person reads them first. Template default copy and demo sites may be AI-reviewed instead (ADR-0018), and so may Al Ahillah's own site, including its go-live (ADR-0019). Owners are responsible for the Arabic of their own services and products. Keep a glossary per customer.
 
 **Typography** (curated pairs; no free font choice)
 
