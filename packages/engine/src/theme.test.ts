@@ -12,8 +12,9 @@ import {
 } from "./theme.ts";
 
 describe("theme tokens", () => {
-  it("has three starter presets, each a valid theme", () => {
-    expect(Object.keys(THEME_PRESETS)).toEqual(["fresh-blue", "warm-sand", "forest"]);
+  it("has the starter presets and the Al Ahillah preset, each a valid theme", () => {
+    // Append-only: a site stores its preset id.
+    expect(Object.keys(THEME_PRESETS)).toEqual(["fresh-blue", "warm-sand", "forest", "alahillah"]);
     for (const [preset, values] of Object.entries(THEME_PRESETS)) {
       expect(theme.safeParse({ tokenSchemaVersion: 1, preset, values }).success, preset).toBe(true);
     }

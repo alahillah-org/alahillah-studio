@@ -1,0 +1,264 @@
+{
+  "id": "how-we-work",
+  "slug": {
+    "en": "how-we-work",
+    "ar": "how-we-work"
+  },
+  "nav": {
+    "en": "How we work",
+    "ar": "كيف نعمل"
+  },
+  "seo": {
+    "en": {
+      "title": "How we work · Al Ahillah",
+      "description": "From a written quote to launch and care afterwards: clear steps, terms in writing, data you own, no interest and no hidden fees."
+    },
+    "ar": {
+      "title": "كيف نعمل · الأهلّة",
+      "description": "من عرض السعر المكتوب حتى الإطلاق والرعاية بعده: خطوات واضحة، وشروط مكتوبة، وبيانات تملكها، بلا فوائد ولا رسوم خفية."
+    }
+  },
+  "puck": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Header",
+        "props": {
+          "id": "how-we-work-header",
+          "_v": 1,
+          "variant": "inline",
+          "action": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          }
+        }
+      },
+      {
+        "type": "Hero",
+        "props": {
+          "id": "how-we-work-hero",
+          "_v": 1,
+          "variant": "centered",
+          "title": {
+            "en": "How we work",
+            "ar": "كيف نعمل"
+          },
+          "subtitle": {
+            "en": "Clear steps, written terms and no surprises.",
+            "ar": "خطوات واضحة وشروط مكتوبة، بلا مفاجآت."
+          }
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "how-steps",
+          "_v": 1,
+          "variant": "highlights",
+          "heading": {
+            "en": "Four steps",
+            "ar": "أربع خطوات"
+          },
+          "body": {
+            "en": "You know at every step what happens next and what it costs.",
+            "ar": "تعرف في كل خطوة ما الذي سيحدث بعدها وكم يكلف."
+          },
+          "highlights": [
+            {
+              "id": "h1",
+              "title": {
+                "en": "Understand, then quote",
+                "ar": "نفهم احتياجك ثم نرسل عرض السعر"
+              },
+              "body": {
+                "en": "We learn how your business works, then send a written quote with the scope, price and timeline.",
+                "ar": "نتعرف على طريقة عمل نشاطك، ثم نرسل لك عرض سعر مكتوبًا يحدد نطاق العمل والسعر والمدة."
+              }
+            },
+            {
+              "id": "h2",
+              "title": {
+                "en": "Build with you",
+                "ar": "نبني وأنت معنا"
+              },
+              "body": {
+                "en": "You follow the work on a demo link as it grows, and tell us what to change.",
+                "ar": "تتابع العمل عبر رابط تجريبي أولًا بأول، وتخبرنا بما تريد تغييره."
+              }
+            },
+            {
+              "id": "h3",
+              "title": {
+                "en": "Launch",
+                "ar": "الإطلاق"
+              },
+              "body": {
+                "en": "We put your website live on your domain, and publish apps on the App Store and Google Play under your own developer accounts.",
+                "ar": "ننشر موقعك على اسم النطاق الخاص بك، والتطبيقات على App Store وGoogle Play من خلال حسابات المطوّر الخاصة بك."
+              }
+            },
+            {
+              "id": "h4",
+              "title": {
+                "en": "Care after launch",
+                "ar": "الرعاية بعد الإطلاق"
+              },
+              "body": {
+                "en": "We stay available to fix problems and make the changes we agree, so your software keeps working.",
+                "ar": "نبقى متاحين لإصلاح المشكلات وتنفيذ التعديلات التي نتفق عليها، لتبقى برمجياتك تعمل كما ينبغي."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "how-terms",
+          "_v": 1,
+          "variant": "text-image",
+          "eyebrow": {
+            "en": "Terms",
+            "ar": "الشروط"
+          },
+          "heading": {
+            "en": "Everything in writing",
+            "ar": "كل شيء مكتوب"
+          },
+          "body": {
+            "en": "Before we start, you receive a written quote with the scope, what is not included, the price, the timeline and how payment is split. Changes you ask for are priced and agreed in writing before we do them. We never charge interest, even on late payments, and there are no hidden fees.",
+            "ar": "قبل أن نبدأ، يصلك عرض سعر مكتوب يحدد نطاق العمل وما لا يشمله، والسعر، والمدة، وطريقة تقسيم الدفعات. ونسعّر التعديلات التي تطلبها ونتفق عليها كتابيًا قبل تنفيذها. ولا نفرض أي فوائد، حتى على الدفعات المتأخرة، ولا توجد رسوم خفية."
+          }
+        }
+      },
+      {
+        "type": "About",
+        "props": {
+          "id": "how-ownership",
+          "_v": 1,
+          "variant": "text-image",
+          "eyebrow": {
+            "en": "Ownership and privacy",
+            "ar": "الملكية والخصوصية"
+          },
+          "heading": {
+            "en": "Your data stays yours",
+            "ar": "بياناتك تبقى ملكك"
+          },
+          "body": {
+            "en": "Your content, domain and data belong to you, and so does the code of the apps and systems we build for you. We use your information and your customers' information only for the work we agreed, keep it confidential, and hand it back when the work ends.",
+            "ar": "المحتوى واسم النطاق والبيانات ملكك، وكذلك الشيفرة البرمجية للتطبيقات والأنظمة التي نبنيها لك. ولا نستخدم معلوماتك ومعلومات عملائك إلا في العمل المتفق عليه، ونحفظ سريتها، ونعيدها إليك عند انتهاء العمل."
+          }
+        }
+      },
+      {
+        "type": "FAQ",
+        "props": {
+          "id": "how-faq",
+          "_v": 1,
+          "variant": "accordion",
+          "heading": {
+            "en": "Questions about working with us",
+            "ar": "أسئلة عن العمل معنا"
+          },
+          "exclusive": true,
+          "items": [
+            {
+              "id": "q1",
+              "question": {
+                "en": "What is in the quote?",
+                "ar": "ماذا يتضمن عرض السعر؟"
+              },
+              "answer": {
+                "en": "What we will build, what is not included, the price, the timeline and the payment schedule.",
+                "ar": "ما سنبنيه، وما لا يشمله العمل، والسعر، والمدة، وجدول الدفعات."
+              }
+            },
+            {
+              "id": "q2",
+              "question": {
+                "en": "What if I want changes during the build?",
+                "ar": "ماذا لو أردت تعديلات أثناء العمل؟"
+              },
+              "answer": {
+                "en": "Tell us. We explain what the change means for price and time, and make it once you agree in writing.",
+                "ar": "أخبرنا بها. نوضح لك أثر التعديل في السعر والمدة، وننفذه بعد موافقتك كتابيًا."
+              }
+            },
+            {
+              "id": "q3",
+              "question": {
+                "en": "Do you publish apps to the app stores?",
+                "ar": "هل تنشرون التطبيقات في متاجر التطبيقات؟"
+              },
+              "answer": {
+                "en": "Yes. We prepare the store listing and submit the app under your own Apple and Google developer accounts, so the app stays yours. Store fees are paid by you directly to Apple and Google.",
+                "ar": "نعم. نُعدّ صفحة التطبيق في المتجر ونقدّمه للمراجعة من خلال حسابات المطوّر الخاصة بك لدى Apple وGoogle، ليبقى التطبيق ملكك. وتدفع رسوم المتاجر مباشرةً إلى Apple وGoogle."
+              }
+            },
+            {
+              "id": "q4",
+              "question": {
+                "en": "Are there ongoing costs?",
+                "ar": "هل توجد تكاليف مستمرة؟"
+              },
+              "answer": {
+                "en": "Hosting, the domain and store accounts have their own costs, which we list in the quote. Care after launch is agreed separately, and you never pay for anything you did not agree to.",
+                "ar": "للاستضافة واسم النطاق وحسابات المتاجر تكاليفها الخاصة، ونذكرها في عرض السعر. ونتفق على الرعاية بعد الإطلاق بشكل منفصل، ولن تدفع أبدًا مقابل شيء لم توافق عليه."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "CTABand",
+        "props": {
+          "id": "how-we-work-cta",
+          "_v": 1,
+          "variant": "primary",
+          "heading": {
+            "en": "Tell us what you need",
+            "ar": "أخبرنا بما تحتاج إليه"
+          },
+          "body": {
+            "en": "Asking costs nothing and commits you to nothing. We reply within one day, every day of the week.",
+            "ar": "السؤال لا يكلفك شيئًا ولا يُلزمك بشيء. ونرد عليك خلال يوم واحد، طوال أيام الأسبوع."
+          },
+          "primaryAction": {
+            "label": {
+              "en": "Request a quote",
+              "ar": "اطلب عرض سعر"
+            },
+            "kind": "page",
+            "pageId": "contact"
+          },
+          "secondaryAction": {
+            "label": {
+              "en": "Chat on WhatsApp",
+              "ar": "تواصل عبر واتساب"
+            },
+            "kind": "whatsapp"
+          }
+        }
+      },
+      {
+        "type": "Footer",
+        "props": {
+          "id": "how-we-work-footer",
+          "_v": 1,
+          "variant": "simple",
+          "tagline": {
+            "en": "Software for businesses in the UAE, in English and Arabic.",
+            "ar": "برمجيات للأعمال في الإمارات، بالعربية والإنجليزية."
+          }
+        }
+      }
+    ]
+  }
+}
