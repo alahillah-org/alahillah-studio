@@ -3,7 +3,7 @@
 | Field           | Value                                               |
 | --------------- | --------------------------------------------------- |
 | Phase           | 1                                                   |
-| Depends on      | P1-12, P1-14, P1-15                                 |
+| Depends on      | P1-12, P1-14, P1-15, P1-19                          |
 | Suggested model | Opus                                                |
 | Size            | M                                                   |
 | Plan references | §23, §25, §26, §28                                  |
