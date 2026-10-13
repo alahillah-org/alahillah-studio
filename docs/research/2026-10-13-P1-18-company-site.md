@@ -125,7 +125,7 @@ Sources are listed in full at the end. Strength of evidence: **strong** for the 
   - No photos of people.
   - No audio, video or autoplay.
 - **Work we accept.** Not stated on the site (the user's choice). It is handled privately when a project is discussed.
-- **Hours.** Stated response hours that leave Friday midday free, not a 24/7 promise.
+- **Hours.** Drafted as stated response hours that leave Friday midday free. **Superseded by the user's decision (2026-10-13):** no opening hours, and "we reply within one day, every day of the week". A reply within a day is a promise about how fast we answer, not about working through Friday prayer, so it does not conflict with the prompt's Friday rule.
 
 **Open questions for the user** (not needed for this prompt, since terms are not stated on the site):
 
@@ -285,9 +285,9 @@ What the first production publish needs, in order:
    - any DKIM `TXT` (a selector such as `zmail._domainkey`; check in the dashboard);
    - `portal` and `api` once they exist.
 8. **Content changes at go-live.**
-   - The demo-link buttons point at `demo-*.a-hillah.com`, which expire after 14 days. Before going live, either keep the demos refreshed (scheduled re-push), or point the buttons at permanent hosts.
+   - The demo-link buttons point at `demo-*.a-hillah.com`, which expire after 14 days. Before going live, either keep the demos refreshed (scheduled re-push), or point the buttons at permanent hosts. `company-site.test.ts` pins these buttons to `https://demo-*.a-hillah.com/`, so update that assertion in the same change.
    - A "see the portal" link becomes possible once `portal.alahillah.com` is live.
-9. **The Arabic.** A fluent person's sign-off (criterion 5) is already required before the demo shows Arabic.
+9. **The Arabic.** It is AI-reviewed only, for the demo and for go-live (ADR-0019, section 9): `ar.reviewed: true` means AI-reviewed. No fluent sign-off is needed at the launch gate for this site. If a fluent person reads it later, they sign section 9.
 10. **Record** "publish alahillah.com" as the first production publish in P1-16's launch checklist.
 
 ## 9. Arabic review (criterion 5, ADR-0019)
@@ -325,7 +325,7 @@ Every claim on the site, with its evidence. Anything without evidence was remove
 - `pnpm designs:validate`: `ok sites/alahillah`.
 - `packages/sections/src/company-site.test.ts`: 4 tests pass. The Checks panel has zero findings with both languages ready.
 - **Build:** a snapshot from `sites/alahillah` plus a catalog file mirroring the four dev services, then `next build` and `check-export.ts`: "Export check passed: 168 files".
-- **Overflow:** every page (home, what we build, one service, work, how we work, about, contact) in EN and AR at 360 and 1280 px. **28/28 passed**: status 200, the right `lang`/`dir`, `scrollWidth` = `clientWidth`.
+- **Overflow:** every page (home, what we build, one service, work, how we work, about, contact) in EN and AR at 360 and 1280 px. **28/28 passed** on the local build, and **28/28 passed on the demo** `https://alahillah.a-hillah.com` (release `20261012T220215Z-8f5065a-38314177364-1-0`, 2026-10-13): status 200, the right `lang`/`dir`, `scrollWidth` = `clientWidth`.
 - **Lighthouse 13.5.0**, mobile, median of 5 runs, brotli-served (`LIGHTHOUSE_PAGES`, `apps/site-renderer/scripts/lighthouse.ts`):
 
   | Page                  | EN performance       | AR performance       |
@@ -341,6 +341,28 @@ Every claim on the site, with its evidence. Anything without evidence was remove
   - The first full run happened while another session was building on the same laptop. Single runs on one page ranged 70–99, and the two medians under 90 came from total blocking time (487 ms and 379 ms).
   - The two pages, plus the Arabic home page, were re-run with nothing else running: `/en/` 96, `/ar/` 95 (both home pages meet criterion 3's 95), the Arabic service page 95. Total blocking time was about 190 ms.
   - The margin is thin on the Arabic home page (95). Re-measure on the demo.
+
+## Sign-off (criteria 6 and 7)
+
+- **Demo approved** by Muhammad Basith on a phone, in English and Arabic, on 2026-10-13: release `20261012T220215Z-8f5065a-38314177364-1-0` at https://alahillah.a-hillah.com/en/ and /ar/.
+- `hello@alahillah.com` was created in Zoho Mail (user, 2026-10-13).
+- **Go-live notes** (section 8) were reviewed and accepted by the user (2026-10-13).
+- Nothing was published to production, and no DNS record was changed.
+
+## Reviews
+
+- **rtl-i18n-reviewer (2026-10-13): "Ready".**
+  - No missing Arabic or English. All SEO fields, alt texts and button labels are bilingual. The live `/ar/` pages render `lang="ar" dir="rtl"` with Arabic meta and JSON-LD.
+  - Three nits, left as they are:
+    - Latin names inside Arabic plain text are not isolated, but they render correctly with Arabic on both sides.
+    - Arabic slugs are Latin, as on the other sites.
+    - `hreflang`/canonical are to be confirmed once the production domain is set.
+- **code-reviewer (2026-10-13).** No Blocker. Code and design JSON are clean: the preset is appended, existing presets are unchanged, there are no section changes, and no code mentions this site.
+  - Fixed:
+    - Major: go-live item 9 contradicted ADR-0019.
+    - Minor: the ethics "hours" rule is now marked as superseded.
+    - Nits: the go-live note now mentions the pinned demo-link test assertion, and the claims register explains the third demo.
+  - Left: `enabledModules` is duplicated from `templates.test.ts`. That is acceptable in tests; extract it if a third copy appears.
 
 ## 12. Findings and follow-ups
 
