@@ -36,6 +36,34 @@ describe("theme tokens", () => {
     });
   });
 
+  it("adds the optional tokens' variables only when a site sets them (P1-19)", () => {
+    const base = THEME_PRESETS["fresh-blue"];
+    const before = themeToCssVariables(base);
+    expect(Object.keys(before)).not.toContain("--btn-radius");
+    expect(Object.keys(before)).not.toContain("--section-py");
+    expect(Object.keys(before)).not.toContain("--card-shadow");
+    expect(
+      themeToCssVariables({ ...base, buttonStyle: "pill", density: "airy", shadow: "raised" }),
+    ).toEqual({
+      ...before,
+      "--btn-radius": "9999px",
+      "--section-py": "5rem",
+      "--section-py-sm": "7rem",
+      "--card-shadow": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+    });
+    expect(themeToCssVariables({ ...base, buttonStyle: "solid" })["--btn-radius"]).toBe(
+      "var(--radius)",
+    );
+  });
+
+  it("accepts the optional tokens only from their closed lists", () => {
+    const base = THEME_PRESETS["fresh-blue"];
+    expect(themeValues.safeParse({ ...base, density: "comfortable" }).success).toBe(true);
+    expect(themeValues.safeParse({ ...base, density: "spacious" }).success).toBe(false);
+    expect(themeValues.safeParse({ ...base, shadow: "0 0 4px red" }).success).toBe(false);
+    expect(themeValues.safeParse({ ...base, buttonStyle: undefined }).success).toBe(false);
+  });
+
   it("offers the approved font pairs of plan §22, with Inter for Latin in the default pair", () => {
     expect(FONT_PAIR_IDS).toEqual(["alexandria-noto-kufi", "ibm-plex", "cairo", "readex-pro"]);
     expect(fontPairCssVariables("alexandria-noto-kufi")).toEqual({

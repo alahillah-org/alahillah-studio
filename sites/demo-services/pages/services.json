@@ -49,6 +49,8 @@
       {
         "props": {
           "_v": 1,
+          "cardStyle": "outlined",
+          "grid": "auto",
           "heading": {
             "ar": "جميع الخدمات",
             "en": "All services"

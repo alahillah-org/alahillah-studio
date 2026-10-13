@@ -3,7 +3,15 @@ import { Star } from "lucide-react";
 import type { z } from "zod";
 import { hasContent, Text } from "../core/bidi.tsx";
 import type { Projected, SectionArgs } from "../core/define.ts";
-import { Container, headingId, SectionShell } from "../core/ui.tsx";
+import {
+  CARD_SURFACES,
+  cardGrid,
+  Container,
+  cx,
+  headingId,
+  SectionShell,
+  toneFor,
+} from "../core/ui.tsx";
 import type { testimonialsSchema } from "./schema.ts";
 
 type TestimonialsProps = Projected<z.output<typeof testimonialsSchema>>;
@@ -13,12 +21,14 @@ export function Testimonials({ props, ctx }: SectionArgs<TestimonialsProps>) {
   // Every quote missing in this language was hidden: then there is nothing to show.
   if (items.length === 0) return null;
   const { labels, locale } = ctx;
+  const grid = cardGrid(props.grid, items.length, "md:grid-cols-2 lg:grid-cols-3");
+  const surface = CARD_SURFACES[props.cardStyle ?? "elevated"];
   return (
     <SectionShell
       id={id}
       type="Testimonials"
       variant={props.variant}
-      tone="tint"
+      tone={toneFor(props.background, "tint")}
       labelledBy={headingId(id)}
     >
       <Container>
@@ -28,10 +38,17 @@ export function Testimonials({ props, ctx }: SectionArgs<TestimonialsProps>) {
         >
           <Text value={props.heading} />
         </h2>
-        <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {props.sample ? (
+          <p data-sample-note className="mt-3 text-center text-sm text-slate-600">
+            {labels.sampleReviews}
+          </p>
+        ) : null}
+        <ul className={cx("mt-10", grid.list)}>
           {items.map((item) => (
-            <li key={item.id}>
-              <figure className="flex h-full flex-col rounded-(--radius) bg-white p-6 text-start shadow-sm">
+            <li key={item.id} className={grid.item || undefined}>
+              <figure
+                className={cx("flex h-full flex-col rounded-(--radius) p-6 text-start", surface)}
+              >
                 {item.rating ? (
                   <p className="flex gap-0.5 text-(--color-primary)">
                     {Array.from({ length: 5 }, (_, index) => (

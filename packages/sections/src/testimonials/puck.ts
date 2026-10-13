@@ -1,5 +1,12 @@
 import type { Fields } from "@puckeditor/core";
-import { newItemId, textareaField, textField, variantField } from "../core/fields.ts";
+import {
+  appearanceFields,
+  newItemId,
+  textareaField,
+  textField,
+  variantField,
+  yesNoField,
+} from "../core/fields.ts";
 import { TESTIMONIALS_VARIANTS } from "./schema.ts";
 
 export const testimonialsFields: Fields = {
@@ -22,4 +29,6 @@ export const testimonialsFields: Fields = {
         ? item["author"]
         : `Testimonial ${(index ?? 0) + 1}`,
   },
+  sample: yesNoField("Sample reviews (says so on the page)"),
+  ...appearanceFields(),
 };

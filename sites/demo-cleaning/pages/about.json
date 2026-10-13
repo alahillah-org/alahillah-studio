@@ -55,10 +55,10 @@
           "id": "1d52c50f-9728-4374-b729-9afa5ab23844",
           "image": {
             "alt": {
-              "ar": "صورة نموذجية تُستبدل بصورتك",
-              "en": "Sample photo, to be replaced with your own"
+              "ar": "غرفة بيضاء فارغة بعد التنظيف تطل على المدينة",
+              "en": "Empty, freshly cleaned white room with a city view"
             },
-            "photoId": "placeholder:about"
+            "photoId": "81cdd74f-286d-4632-a8fb-d8966831c393"
           },
           "variant": "text-image"
         },
@@ -67,10 +67,12 @@
       {
         "props": {
           "_v": 1,
+          "background": "gradient",
           "body": {
             "ar": "العناية نفسها في كل زيارة.",
             "en": "The same care on every visit."
           },
+          "grid": "auto",
           "heading": {
             "ar": "طريقتنا في العمل",
             "en": "How we work"
@@ -81,6 +83,7 @@
                 "ar": "لا نغفل عن أي تفصيل.",
                 "en": "Nothing is missed."
               },
+              "icon": "circle-check",
               "id": "h1",
               "title": {
                 "ar": "قائمة مهام لكل غرفة",
@@ -92,6 +95,7 @@
                 "ar": "فريق يعرف منزلك.",
                 "en": "People who know your home."
               },
+              "icon": "users",
               "id": "h2",
               "title": {
                 "ar": "الفريق نفسه قدر الإمكان",
@@ -103,6 +107,7 @@
                 "ar": "نتعامل بحرص مع أثاثك ومقتنياتك.",
                 "en": "Careful with your furniture and belongings."
               },
+              "icon": "house",
               "id": "h3",
               "title": {
                 "ar": "احترام منزلك",

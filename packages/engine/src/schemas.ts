@@ -131,6 +131,12 @@ export const turnstileGroup = z
   .max(32)
   .regex(/^[a-z0-9]+(_[a-z0-9]+)*$/, "lower-case letters and digits, groups joined by _");
 
+/** The site-level floating contact button (plan §15.3, P1-19): which contact it offers. */
+export const FLOATING_CONTACT_MODES = ["whatsapp", "call", "both"] as const;
+export type FloatingContactMode = (typeof FLOATING_CONTACT_MODES)[number];
+/** Optional (P1-19): absent keeps the button off and older files valid as they are. */
+const floatingContact = z.enum(FLOATING_CONTACT_MODES).exactOptional();
+
 /** Per-site module switches. Which keys exist and their dependencies: @alahillah/modules. */
 export const modulesConfig = z.record(slug, z.strictObject({ enabled: z.boolean() }));
 
@@ -164,6 +170,7 @@ export const siteFile = z
     // Email to the visitor after a form (P1-13): "We received your request", with Reply-To the
     // business (profile.email, which publish requires when this is on). Absent: off.
     notifications: z.strictObject({ visitorConfirmation: z.boolean() }).exactOptional(),
+    floatingContact,
   })
   .superRefine((site, ctx) => {
     if (site.companyId === null && site.status !== "draft") {
@@ -226,6 +233,7 @@ export const templateFile = z.strictObject({
   modules: modulesConfig,
   locales,
   pages: z.array(slug).min(1),
+  floatingContact,
 });
 export type TemplateFile = z.infer<typeof templateFile>;
 

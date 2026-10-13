@@ -58,7 +58,7 @@
             "ar": "خدمة ودودة بالقرب منك",
             "en": "Friendly service, close to home"
           },
-          "variant": "split"
+          "variant": "centered"
         },
         "type": "Hero"
       },
@@ -69,10 +69,12 @@
             "ar": "نحرص على البساطة: أسعار واضحة وردود سريعة وفريق يهتم بالتفاصيل.",
             "en": "We keep things simple: clear prices, quick answers and a team that cares about the details."
           },
+          "cardStyle": "outlined",
           "eyebrow": {
             "ar": "لماذا نحن",
             "en": "Why us"
           },
+          "grid": "auto",
           "heading": {
             "ar": "خدمة بسيطة وصادقة وقريبة منك",
             "en": "Simple, honest and close by"
@@ -83,6 +85,7 @@
                 "ar": "تعرف السعر قبل أن نبدأ.",
                 "en": "You know the price before we start."
               },
+              "icon": "badge-check",
               "id": "h1",
               "title": {
                 "ar": "أسعار واضحة",
@@ -94,6 +97,7 @@
                 "ar": "راسلنا في أي وقت، ونرد خلال ساعات العمل.",
                 "en": "Message us any time; we reply during opening hours."
               },
+              "icon": "message-circle",
               "id": "h2",
               "title": {
                 "ar": "ردود سريعة",
@@ -105,6 +109,7 @@
                 "ar": "فريق يعرف المنطقة ويهتم بالتفاصيل.",
                 "en": "People who know the area and care about the details."
               },
+              "icon": "smile",
               "id": "h3",
               "title": {
                 "ar": "فريق ودود",
@@ -130,60 +135,60 @@
               "id": "g1",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "مقهى مشرق بطاولات بيضاء مستديرة وكراسٍ خشبية منحنية",
+                  "en": "Bright café with round white tables and bentwood chairs"
                 },
-                "photoId": "placeholder:gallery-1"
+                "photoId": "6b931889-4250-4820-beef-37f3a83c7895"
               }
             },
             {
               "id": "g2",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "جلسات مقهى أسفل جدار من النباتات",
+                  "en": "Café seating under a wall of plants"
                 },
-                "photoId": "placeholder:gallery-2"
+                "photoId": "044ab6c7-b3d8-47c1-a33d-e1f5f018cd46"
               }
             },
             {
               "id": "g3",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "مقهى دافئ بطاولات خشبية ومصابيح معلّقة",
+                  "en": "Cosy café with wooden tables and pendant lamps"
                 },
-                "photoId": "placeholder:gallery-3"
+                "photoId": "28741ac8-6cf1-40a8-a4e9-22089284779f"
               }
             },
             {
               "id": "g4",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "طاولات خشبية بجانب مقعد جلدي طويل",
+                  "en": "Wooden tables beside a leather bench seat"
                 },
-                "photoId": "placeholder:gallery-4"
+                "photoId": "6e6d01a9-fb12-4d41-9dbb-4f697a60421f"
               }
             },
             {
               "id": "g5",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "مطعم مشمس بكراسٍ خشبية فاتحة",
+                  "en": "Sunlit restaurant with light wooden chairs"
                 },
-                "photoId": "placeholder:gallery-5"
+                "photoId": "53326f39-676e-46ac-85af-335d2a289ead"
               }
             },
             {
               "id": "g6",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "كرسيان بذراعين ونبتة في غرفة هادئة",
+                  "en": "Two armchairs and a potted plant in a calm room"
                 },
-                "photoId": "placeholder:gallery-6"
+                "photoId": "fb355d38-5016-408d-bb57-299c58af6a7f"
               }
             }
           ],
@@ -194,6 +199,7 @@
       {
         "props": {
           "_v": 1,
+          "grid": "auto",
           "heading": {
             "ar": "آراء عملائنا",
             "en": "What customers say"
@@ -223,6 +229,7 @@
               }
             }
           ],
+          "sample": true,
           "variant": "cards"
         },
         "type": "Testimonials"
@@ -336,11 +343,11 @@
   "seo": {
     "ar": {
       "description": "خدمة محلية ودودة بأسعار واضحة وردود سريعة. اتصل بنا أو تواصل معنا عبر واتساب لتعرف كيف يمكننا مساعدتك.",
-      "title": "نشاطك التجاري · خدمة محلية ودودة"
+      "title": "خدمة محلية ودودة"
     },
     "en": {
       "description": "Friendly local service with clear prices and quick replies. Call us or chat on WhatsApp to find out how we can help.",
-      "title": "Your business · Friendly local service"
+      "title": "Friendly local service"
     }
   },
   "slug": {

@@ -89,6 +89,16 @@ describe("parseSnapshot", () => {
     expect(() => parseSnapshot(tampered)).toThrow(/do not match the theme values/);
   });
 
+  it("refuses token variables the theme doesn't set, and unknown floating buttons (P1-19)", () => {
+    const injected = edited(
+      ["site", "theme", "cssVariables", "--btn-radius"],
+      "0;background:url(//evil)",
+    );
+    expect(() => parseSnapshot(injected)).toThrow(/do not match the theme values/);
+    const floating = edited(["site", "floatingContact"], "sms");
+    expect(() => parseSnapshot(floating)).toThrow(SnapshotError);
+  });
+
   it("fails on a locale without a home page, or a default locale that isn't published", () => {
     const pages = asRead(built());
     const enPages = at(pages, ["locales", "en"])["pages"] as { slug: string }[];

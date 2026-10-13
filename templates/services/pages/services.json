@@ -78,7 +78,9 @@
             "ar": "الأسعار استرشادية، ونؤكد السعر النهائي قبل أن نبدأ."
           },
           "source": "all",
-          "showPrices": true
+          "showPrices": true,
+          "grid": "auto",
+          "cardStyle": "outlined"
         }
       },
       {

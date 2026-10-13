@@ -10,11 +10,11 @@
   },
   "seo": {
     "en": {
-      "title": "Cleaning services and prices · Your business",
+      "title": "Cleaning services and prices",
       "description": "Regular, deep and move-in or move-out cleaning, sofa and carpet care, offices, windows and post-construction cleaning."
     },
     "ar": {
-      "title": "خدمات التنظيف وأسعارها · نشاطك التجاري",
+      "title": "خدمات التنظيف وأسعارها",
       "description": "تنظيف دوري وعميق، وتنظيف ما قبل السكن وبعده، والعناية بالكنب والسجاد، وتنظيف المكاتب والنوافذ وما بعد البناء."
     }
   },
@@ -77,7 +77,9 @@
             "ar": "الأسعار استرشادية، ونؤكد السعر النهائي قبل أن نبدأ."
           },
           "source": "all",
-          "showPrices": true
+          "showPrices": true,
+          "grid": "auto",
+          "cardStyle": "elevated"
         }
       },
       {

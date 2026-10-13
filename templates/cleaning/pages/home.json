@@ -10,11 +10,11 @@
   },
   "seo": {
     "en": {
-      "title": "Home and office cleaning · Your business",
+      "title": "Home and office cleaning",
       "description": "Regular and deep cleaning for homes and offices, with our own equipment and clear prices. Request a quote today."
     },
     "ar": {
-      "title": "تنظيف المنازل والمكاتب · نشاطك التجاري",
+      "title": "تنظيف المنازل والمكاتب",
       "description": "تنظيف دوري وتنظيف عميق للمنازل والمكاتب بمعداتنا الخاصة وبأسعار واضحة. اطلب عرض سعر اليوم."
     }
   },
@@ -81,6 +81,54 @@
         }
       },
       {
+        "type": "TrustStrip",
+        "props": {
+          "id": "e6fed6ae-21c5-463b-a728-36d7d326b0bb",
+          "_v": 1,
+          "variant": "row",
+          "background": "tint",
+          "sample": true,
+          "items": [
+            {
+              "id": "aceed526-3a36-46d0-9736-6dd40cf497d3",
+              "icon": "sparkles",
+              "value": {
+                "en": "4.9/5",
+                "ar": "4.9/5"
+              },
+              "label": {
+                "en": "Average rating",
+                "ar": "متوسط التقييم"
+              }
+            },
+            {
+              "id": "0b2540d7-d022-4f2a-bcaa-30720e3b5528",
+              "icon": "house",
+              "value": {
+                "en": "1,200+",
+                "ar": "1,200+"
+              },
+              "label": {
+                "en": "Homes cleaned",
+                "ar": "منزل نظّفناه"
+              }
+            },
+            {
+              "id": "1de38021-8301-4ef7-a514-47df2126dc57",
+              "icon": "calendar-check",
+              "value": {
+                "en": "Same day",
+                "ar": "في اليوم نفسه"
+              },
+              "label": {
+                "en": "Visits available",
+                "ar": "زيارات متاحة"
+              }
+            }
+          ]
+        }
+      },
+      {
         "type": "ServicesGrid",
         "props": {
           "id": "home-popular",
@@ -104,7 +152,9 @@
             },
             "kind": "page",
             "pageId": "services"
-          }
+          },
+          "grid": "auto",
+          "cardStyle": "elevated"
         }
       },
       {
@@ -135,7 +185,8 @@
               "body": {
                 "en": "You get the price before we start, with no surprises on the day.",
                 "ar": "تعرف السعر قبل أن نبدأ، دون مفاجآت يوم التنظيف."
-              }
+              },
+              "icon": "badge-check"
             },
             {
               "id": "h2",
@@ -146,7 +197,8 @@
               "body": {
                 "en": "We bring the supplies and tools for the job.",
                 "ar": "نُحضر المواد والأدوات اللازمة للعمل."
-              }
+              },
+              "icon": "spray-can"
             },
             {
               "id": "h3",
@@ -157,7 +209,8 @@
               "body": {
                 "en": "We confirm the visit time and keep you updated on WhatsApp.",
                 "ar": "نؤكد موعد الزيارة ونبقيك على اطلاع عبر واتساب."
-              }
+              },
+              "icon": "clock"
             },
             {
               "id": "h4",
@@ -168,9 +221,12 @@
               "body": {
                 "en": "Weekly, every two weeks or just once.",
                 "ar": "أسبوعيًا أو كل أسبوعين أو لمرة واحدة فقط."
-              }
+              },
+              "icon": "calendar-check"
             }
-          ]
+          ],
+          "grid": "auto",
+          "background": "gradient"
         }
       },
       {
@@ -243,6 +299,70 @@
                   "ar": "صورة نموذجية تُستبدل بصورتك"
                 }
               }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Testimonials",
+        "props": {
+          "id": "45798826-c34e-4e02-a9d5-dd9ec58b9a8e",
+          "_v": 1,
+          "variant": "cards",
+          "sample": true,
+          "grid": "auto",
+          "heading": {
+            "en": "What customers say",
+            "ar": "ماذا يقول عملاؤنا"
+          },
+          "items": [
+            {
+              "id": "06547095-4923-4029-ba53-a5777864e8c3",
+              "quote": {
+                "en": "They arrived on time and the flat was spotless. Booking on WhatsApp was easy.",
+                "ar": "وصلوا في الموعد وكانت الشقة نظيفة تمامًا. والحجز عبر واتساب كان سهلًا."
+              },
+              "author": {
+                "en": "Sara",
+                "ar": "سارة"
+              },
+              "detail": {
+                "en": "Dubai Marina",
+                "ar": "دبي مارينا"
+              },
+              "rating": 5
+            },
+            {
+              "id": "ee1fb1c2-a511-40f6-b4f8-d840194d630d",
+              "quote": {
+                "en": "The deep clean before we moved in was worth every dirham.",
+                "ar": "التنظيف العميق قبل انتقالنا كان يستحق كل درهم."
+              },
+              "author": {
+                "en": "Omar",
+                "ar": "عمر"
+              },
+              "detail": {
+                "en": "Al Barsha",
+                "ar": "البرشاء"
+              },
+              "rating": 5
+            },
+            {
+              "id": "dff264ca-bb34-43cd-9692-b3a74edcbad8",
+              "quote": {
+                "en": "Same friendly team every two weeks, and they never miss a corner.",
+                "ar": "الفريق اللطيف نفسه كل أسبوعين، ولا يفوتهم أي ركن."
+              },
+              "author": {
+                "en": "Leena",
+                "ar": "لينا"
+              },
+              "detail": {
+                "en": "Jumeirah",
+                "ar": "جميرا"
+              },
+              "rating": 5
             }
           ]
         }

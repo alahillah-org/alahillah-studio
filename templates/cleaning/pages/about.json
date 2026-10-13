@@ -105,7 +105,8 @@
               "body": {
                 "en": "Nothing is missed.",
                 "ar": "لا نغفل عن أي تفصيل."
-              }
+              },
+              "icon": "circle-check"
             },
             {
               "id": "h2",
@@ -116,7 +117,8 @@
               "body": {
                 "en": "People who know your home.",
                 "ar": "فريق يعرف منزلك."
-              }
+              },
+              "icon": "users"
             },
             {
               "id": "h3",
@@ -127,9 +129,12 @@
               "body": {
                 "en": "Careful with your furniture and belongings.",
                 "ar": "نتعامل بحرص مع أثاثك ومقتنياتك."
-              }
+              },
+              "icon": "house"
             }
-          ]
+          ],
+          "grid": "auto",
+          "background": "gradient"
         }
       },
       {

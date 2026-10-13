@@ -80,6 +80,19 @@ describe("siteFromTemplate (plan §14.1)", () => {
     });
     expect(result.pages[0]?.puck.content[0]?.props["id"]).toBe("new-1");
   });
+
+  it("copies the floating contact button setting, and leaves it off when the template has none (P1-19)", () => {
+    expect(siteFromTemplate(template, input, registry, counter()).site).not.toHaveProperty(
+      "floatingContact",
+    );
+    const withButton = {
+      ...template,
+      template: { ...template.template, floatingContact: "both" as const },
+    };
+    expect(siteFromTemplate(withButton, input, registry, counter()).site.floatingContact).toBe(
+      "both",
+    );
+  });
 });
 
 describe("templateFromSite (plan §14.2, acceptance criterion 3)", () => {
@@ -89,6 +102,13 @@ describe("templateFromSite (plan §14.2, acceptance criterion 3)", () => {
     title: { en: "Cleaning", ar: "التنظيف" },
     description: { en: "For cleaning companies", ar: "لشركات التنظيف" },
   };
+
+  it("keeps the floating contact button setting (P1-19)", () => {
+    const withButton = { ...site, site: { ...site.site, floatingContact: "whatsapp" as const } };
+    expect(templateFromSite(withButton, input, registry, counter()).template.floatingContact).toBe(
+      "whatsapp",
+    );
+  });
 
   it("keeps the design but none of the customer: no company, domains, emails or contacts", () => {
     const result = templateFromSite(site, input, registry, counter());

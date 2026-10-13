@@ -1,5 +1,11 @@
 import type { Fields } from "@puckeditor/core";
-import { actionField, textareaField, textField, variantField } from "../core/fields.ts";
+import {
+  actionField,
+  appearanceFields,
+  textareaField,
+  textField,
+  variantField,
+} from "../core/fields.ts";
 import { SERVICES_GRID_VARIANTS } from "./schema.ts";
 
 export const servicesGridFields: Fields = {
@@ -25,4 +31,5 @@ export const servicesGridFields: Fields = {
     ],
   },
   action: actionField("Button"),
+  ...appearanceFields(),
 };

@@ -212,3 +212,28 @@ test("service page matches its baseline", async ({ page, siteLocale }) => {
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot("service.png", { fullPage: true });
 });
+
+test("the floating contact button shows on every page and never covers the footer (P1-19)", async ({
+  page,
+  siteLocale,
+  checkPage,
+}) => {
+  await page.goto(`/${siteLocale}/`);
+  const floating = page.locator("[data-floating-contact]");
+  await expect(floating).toBeVisible();
+  await expect(floating.getByRole("link")).toHaveCount(2); // WhatsApp and call ("both")
+  // At the bottom of the page, the footer's last line sits above the button.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const footerText = page.locator("footer").getByText(/©/);
+  const [button, text] = await Promise.all([floating.boundingBox(), footerText.boundingBox()]);
+  if (!button || !text) throw new Error("not visible");
+  expect(text.y + text.height).toBeLessThanOrEqual(button.y);
+  // It sits at the inline end: right in English, left in Arabic.
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error("no viewport");
+  const centre = button.x + button.width / 2;
+  expect(siteLocale === "ar" ? centre < viewport.width / 2 : centre > viewport.width / 2).toBe(
+    true,
+  );
+  await checkPage();
+});

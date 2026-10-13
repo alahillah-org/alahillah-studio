@@ -91,4 +91,6 @@ export type SectionContext = {
   forms?: FormsConfig | undefined;
   /** True on the editor canvas: links don't navigate and interactive parts stay static. */
   editing?: boolean;
+  /** The site shows the floating contact button (P1-19): the footer leaves room for it. */
+  floatingContact?: boolean;
 };

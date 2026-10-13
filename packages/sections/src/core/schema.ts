@@ -34,6 +34,21 @@ export const photo = z.strictObject({
   focal: focal.optional(),
 });
 
+/*
+ * Optional looks a card section can take (P1-19). Absent, a section keeps the look it had before
+ * these props existed (a minor change, plan §13.3).
+ */
+export const GRID_LAYOUTS = ["fixed", "auto"] as const;
+export const CARD_STYLES = ["outlined", "elevated"] as const;
+export const BACKGROUNDS = ["plain", "tint", "gradient"] as const;
+export const appearance = {
+  /** "auto": the number of columns follows the number of cards (no lone or empty card). */
+  grid: z.enum(GRID_LAYOUTS).optional(),
+  cardStyle: z.enum(CARD_STYLES).optional(),
+  /** From theme colours only: no free colours. */
+  background: z.enum(BACKGROUNDS).optional(),
+};
+
 /** An item id inside an array prop, so translations follow the item when it moves (ADR-0010). */
 export const itemId = z.string().min(1);
 

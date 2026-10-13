@@ -4,6 +4,7 @@ import { findRoute, publishedLocales, routesFor, type Route } from "./routes.ts"
 import {
   languageAlternates,
   pageText,
+  titleWithSiteName,
   robotsFile,
   routeMetadata,
   siteOrigin,
@@ -171,5 +172,18 @@ describe("sitemap and robots", () => {
       rules: { userAgent: "*", allow: "/" },
       sitemap: `${ORIGIN}/sitemap.xml`,
     });
+  });
+});
+
+describe("titleWithSiteName (P1-19)", () => {
+  it("adds the business name once, and leaves titles that already name it", () => {
+    expect(titleWithSiteName("Home and office cleaning", "Palm Cleaning")).toBe(
+      "Home and office cleaning · Palm Cleaning",
+    );
+    expect(titleWithSiteName("Al Ahillah · Mobile apps", "Al Ahillah")).toBe(
+      "Al Ahillah · Mobile apps",
+    );
+    expect(titleWithSiteName("تنظيف المنازل", "بالم للتنظيف")).toBe("تنظيف المنازل · بالم للتنظيف");
+    expect(titleWithSiteName("Anything", "")).toBe("Anything");
   });
 });

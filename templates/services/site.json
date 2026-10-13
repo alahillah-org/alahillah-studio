@@ -26,7 +26,10 @@
       "primary": "#1E4D3A",
       "accent": "#9BBF4D",
       "fontPair": "cairo",
-      "radius": "sharp"
+      "radius": "sharp",
+      "buttonStyle": "square",
+      "density": "compact",
+      "shadow": "raised"
     }
   },
   "modules": {
@@ -50,5 +53,6 @@
       "reviewed": false
     }
   },
-  "pages": ["home", "services", "service", "about", "contact"]
+  "pages": ["home", "services", "service", "about", "contact"],
+  "floatingContact": "both"
 }

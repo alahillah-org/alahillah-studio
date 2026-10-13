@@ -42,6 +42,7 @@ describe("every section (acceptance criterion 1)", () => {
       "ServiceDetail",
       "Gallery",
       "Testimonials",
+      "TrustStrip",
       "FAQ",
       "HoursContactMap",
       "ContactForm",

@@ -1,5 +1,5 @@
 import { isLocale, type Locale } from "@alahillah/i18n";
-import { renderSection, type SectionContext } from "@alahillah/sections";
+import { FloatingContact, renderSection, type SectionContext } from "@alahillah/sections";
 import type { SnapshotSection } from "@alahillah/engine";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -149,6 +149,9 @@ export default async function SitePage(props: Props) {
         )}
       </main>
       {sections(footer, ctx)}
+      {snapshot.site.floatingContact ? (
+        <FloatingContact ctx={ctx} mode={snapshot.site.floatingContact} />
+      ) : null}
       {route.kind === "page" && route.path.length === 0 ? <JsonLd locale={route.locale} /> : null}
     </>
   );

@@ -1,0 +1,80 @@
+[
+  {
+    "file": "gallery-1.jpg",
+    "title": "A room with tables, chairs and a wall",
+    "photographer": "JIRAN FAMILY",
+    "page": "https://unsplash.com/photos/a-room-with-tables-chairs-and-a-wall-cceRffKgi6k",
+    "licence": "Unsplash License (free photo, not Unsplash+)",
+    "downloaded": "2026-10-13",
+    "originalSize": "2400x1600 (Unsplash rendition of photo-1685602729695-0664ea4e5c06)",
+    "noPeopleNoLogos": true,
+    "changes": "cropped 3:2, resized to 2400x1600, re-encoded"
+  },
+  {
+    "file": "gallery-2.jpg",
+    "title": "Empty store",
+    "photographer": "Ian Valerio",
+    "page": "https://unsplash.com/photos/empty-store-m5D5dHWHfSk",
+    "licence": "Unsplash License (free photo, not Unsplash+)",
+    "downloaded": "2026-10-13",
+    "originalSize": "2853x1605 (Unsplash rendition of photo-1522126039546-182129aa0b93)",
+    "noPeopleNoLogos": true,
+    "changes": "cropped 3:2, resized to 2400x1600, re-encoded"
+  },
+  {
+    "file": "gallery-3.jpg",
+    "title": "Empty tables",
+    "photographer": "Aleksander Sadowski",
+    "page": "https://unsplash.com/photos/empty-tables-dlOdly8vh4s",
+    "licence": "Unsplash License (free photo, not Unsplash+)",
+    "downloaded": "2026-10-13",
+    "originalSize": "2400x1800 (Unsplash rendition of photo-1578231177134-f1bbe379b054)",
+    "noPeopleNoLogos": true,
+    "changes": "cropped 3:2, resized to 2400x1600, re-encoded"
+  },
+  {
+    "file": "gallery-4.jpg",
+    "title": "Round brown wooden tables beside black leather sofa",
+    "photographer": "99.films",
+    "page": "https://unsplash.com/photos/round-brown-wooden-tables-beside-black-leather-sofa-yr9l_xQPDL0",
+    "licence": "Unsplash License (free photo, not Unsplash+)",
+    "downloaded": "2026-10-13",
+    "originalSize": "2400x1608 (Unsplash rendition of photo-1565650839149-2c48a094196c)",
+    "noPeopleNoLogos": true,
+    "changes": "cropped 3:2, resized to 2400x1600, re-encoded",
+    "note": "A shop sign across the street shows through the window, out of focus and not legible."
+  },
+  {
+    "file": "gallery-5.jpg",
+    "title": "A restaurant with tables and chairs and a painting on the wall",
+    "photographer": "Daniel",
+    "page": "https://unsplash.com/photos/a-restaurant-with-tables-and-chairs-and-a-painting-on-the-wall-8BilbJReBqc",
+    "licence": "Unsplash License (free photo, not Unsplash+)",
+    "downloaded": "2026-10-13",
+    "originalSize": "2400x1602 (Unsplash rendition of photo-1650338031221-ba71d1178d43)",
+    "noPeopleNoLogos": true,
+    "changes": "cropped 3:2, resized to 2400x1600, re-encoded"
+  },
+  {
+    "file": "gallery-6.jpg",
+    "title": "A room with two chairs and a potted plant",
+    "photographer": "Craig Lovelidge",
+    "page": "https://unsplash.com/photos/a-room-with-two-chairs-and-a-potted-plant-SqgSOjRyjzU",
+    "licence": "Unsplash License (free photo, not Unsplash+)",
+    "downloaded": "2026-10-13",
+    "originalSize": "2400x1600 (Unsplash rendition of photo-1637665759389-41818b867562)",
+    "noPeopleNoLogos": true,
+    "changes": "cropped 3:2, resized to 2400x1600, re-encoded"
+  },
+  {
+    "file": "about.jpg",
+    "title": "Retail store interior with wooden shelves and display table",
+    "photographer": "Declan Sun",
+    "page": "https://unsplash.com/photos/retail-store-interior-with-wooden-shelves-and-display-table-AobPxS0psf0",
+    "licence": "Unsplash License (free photo, not Unsplash+)",
+    "downloaded": "2026-10-13",
+    "originalSize": "2400x1687 (Unsplash rendition of photo-1782177676949-f4af85ae4ff2)",
+    "noPeopleNoLogos": true,
+    "changes": "cropped 3:2, resized to 2400x1600, re-encoded"
+  }
+]

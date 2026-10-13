@@ -247,7 +247,18 @@
     "save": "Save settings",
     "saving": "Saving…",
     "saved": "Saved. Commit the changes when you are ready.",
-    "unchanged": "Nothing changed."
+    "unchanged": "Nothing changed.",
+    "buttonStyle": "Button style",
+    "density": "Spacing",
+    "shadow": "Card shadow",
+    "tokenDefault": "Default",
+    "floatingContact": "Floating contact button",
+    "floatingOff": "Off",
+    "floating": {
+      "whatsapp": "WhatsApp",
+      "call": "Call",
+      "both": "WhatsApp and call"
+    }
   },
   "saveTemplate": {
     "title": "Save as template",
@@ -316,7 +327,8 @@
       "homeMissing": "The {language} site has no home page.",
       "linkInvalid": "A button opens another website, but its address is missing or isn't a safe https:// address (“{detail}”).",
       "photoNotCompany": "A photo was removed or isn't one of this company's photos (“{detail}”). Choose it again with the photo picker.",
-      "linkUnused": "A button that doesn't open another website still has a website address (“{detail}”). Clear the address, or set the button to open a link."
+      "linkUnused": "A button that doesn't open another website still has a website address (“{detail}”). Clear the address, or set the button to open a link.",
+      "placeholderContent": "Template placeholder left in the site: “{detail}”. Replace it with the business’s own text or photo."
     },
     "pagesPanel": {
       "title": "Pages",

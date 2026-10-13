@@ -75,6 +75,9 @@
     "requiredField": "مطلوب",
     "followUs": "تابعنا",
     "allRightsReserved": "جميع الحقوق محفوظة.",
-    "opensExternal": "(يفتح موقعًا آخر في علامة تبويب جديدة)"
+    "opensExternal": "(يفتح موقعًا آخر في علامة تبويب جديدة)",
+    "sampleReviews": "تقييمات نموذجية لتوضيح هذا التصميم.",
+    "sampleFigures": "أرقام نموذجية لتوضيح هذا التصميم.",
+    "trustFacts": "حقائق أساسية"
   }
 }

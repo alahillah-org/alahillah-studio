@@ -1701,6 +1701,7 @@
   "site": {
     "canonicalDomain": "www.brightclean.example",
     "defaultLocale": "en",
+    "floatingContact": "both",
     "modules": [
       "display",
       "quotes",

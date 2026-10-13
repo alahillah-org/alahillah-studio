@@ -123,6 +123,7 @@ export function siteFromTemplate(
     profile,
     theme: source.theme,
     modules: input.modules,
+    ...(source.floatingContact ? { floatingContact: source.floatingContact } : {}),
     // Every language starts as a draft: Arabic publishes only after review (plan §22).
     locales: {
       default: input.defaultLocale,
@@ -162,6 +163,7 @@ export function templateFromSite(
     profile: PLACEHOLDER_PROFILE,
     theme: source.theme,
     modules: source.modules,
+    ...(source.floatingContact ? { floatingContact: source.floatingContact } : {}),
     locales: {
       default: source.locales.default,
       en: { status: "draft" },

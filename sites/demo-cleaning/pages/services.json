@@ -48,6 +48,8 @@
       {
         "props": {
           "_v": 1,
+          "cardStyle": "elevated",
+          "grid": "auto",
           "heading": {
             "ar": "جميع الخدمات",
             "en": "All services"
@@ -114,11 +116,11 @@
   "seo": {
     "ar": {
       "description": "تنظيف دوري وعميق، وتنظيف ما قبل السكن وبعده، والعناية بالكنب والسجاد، وتنظيف المكاتب والنوافذ وما بعد البناء.",
-      "title": "خدمات التنظيف وأسعارها · نشاطك التجاري"
+      "title": "خدمات التنظيف وأسعارها"
     },
     "en": {
       "description": "Regular, deep and move-in or move-out cleaning, sofa and carpet care, offices, windows and post-construction cleaning.",
-      "title": "Cleaning services and prices · Your business"
+      "title": "Cleaning services and prices"
     }
   },
   "slug": {

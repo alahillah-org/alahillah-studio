@@ -31,10 +31,10 @@
           "id": "f9a7b0ec-c9bc-4fae-bbf0-dedfde76f8de",
           "image": {
             "alt": {
-              "ar": "صورة نموذجية تُستبدل بصورتك",
-              "en": "Sample photo, to be replaced with your own"
+              "ar": "غرفة معيشة مرتّبة ومشرقة مع أريكة رمادية بجانب نافذة طويلة",
+              "en": "Bright, tidy living room with a grey sofa by a tall window"
             },
-            "photoId": "placeholder:hero"
+            "photoId": "636f9ca9-3681-4ca8-84cd-3bd7ba81c5b6"
           },
           "primaryAction": {
             "kind": "page",
@@ -66,6 +66,54 @@
       {
         "props": {
           "_v": 1,
+          "background": "tint",
+          "id": "cc1fa521-cf0c-426b-b7aa-472b1bf24adc",
+          "items": [
+            {
+              "icon": "sparkles",
+              "id": "804fb1af-6201-4db3-8d59-b4319357e452",
+              "label": {
+                "ar": "متوسط التقييم",
+                "en": "Average rating"
+              },
+              "value": {
+                "ar": "4.9/5",
+                "en": "4.9/5"
+              }
+            },
+            {
+              "icon": "house",
+              "id": "c81b51d0-3f6f-42d2-8db7-9a0ee9a40197",
+              "label": {
+                "ar": "منزل نظّفناه",
+                "en": "Homes cleaned"
+              },
+              "value": {
+                "ar": "1,200+",
+                "en": "1,200+"
+              }
+            },
+            {
+              "icon": "calendar-check",
+              "id": "13aa6754-2381-43ac-b67d-13fcd40be53c",
+              "label": {
+                "ar": "زيارات متاحة",
+                "en": "Visits available"
+              },
+              "value": {
+                "ar": "في اليوم نفسه",
+                "en": "Same day"
+              }
+            }
+          ],
+          "sample": true,
+          "variant": "row"
+        },
+        "type": "TrustStrip"
+      },
+      {
+        "props": {
+          "_v": 1,
           "action": {
             "kind": "page",
             "label": {
@@ -74,6 +122,8 @@
             },
             "pageId": "services"
           },
+          "cardStyle": "elevated",
+          "grid": "auto",
           "heading": {
             "ar": "خدمات التنظيف لدينا",
             "en": "Our cleaning services"
@@ -93,6 +143,7 @@
       {
         "props": {
           "_v": 1,
+          "background": "gradient",
           "body": {
             "ar": "ما يشمله كل حجز لدينا.",
             "en": "What every booking includes."
@@ -101,6 +152,7 @@
             "ar": "لماذا تختارنا",
             "en": "Why choose us"
           },
+          "grid": "auto",
           "heading": {
             "ar": "تنظيف دون تعقيد",
             "en": "Cleaning made simple"
@@ -111,6 +163,7 @@
                 "ar": "تعرف السعر قبل أن نبدأ، دون مفاجآت يوم التنظيف.",
                 "en": "You get the price before we start, with no surprises on the day."
               },
+              "icon": "badge-check",
               "id": "h1",
               "title": {
                 "ar": "أسعار واضحة",
@@ -122,6 +175,7 @@
                 "ar": "نُحضر المواد والأدوات اللازمة للعمل.",
                 "en": "We bring the supplies and tools for the job."
               },
+              "icon": "spray-can",
               "id": "h2",
               "title": {
                 "ar": "معداتنا الخاصة",
@@ -133,6 +187,7 @@
                 "ar": "نؤكد موعد الزيارة ونبقيك على اطلاع عبر واتساب.",
                 "en": "We confirm the visit time and keep you updated on WhatsApp."
               },
+              "icon": "clock",
               "id": "h3",
               "title": {
                 "ar": "في الموعد",
@@ -144,6 +199,7 @@
                 "ar": "أسبوعيًا أو كل أسبوعين أو لمرة واحدة فقط.",
                 "en": "Weekly, every two weeks or just once."
               },
+              "icon": "calendar-check",
               "id": "h4",
               "title": {
                 "ar": "حجز مرن",
@@ -169,66 +225,130 @@
               "id": "g1",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "غرفة معيشة نظيفة مع أريكة بيضاء ونباتات",
+                  "en": "Clean living room with a white sofa and plants"
                 },
-                "photoId": "placeholder:gallery-1"
+                "photoId": "5255b1e9-fa00-410f-90fc-17a2e5681005"
               }
             },
             {
               "id": "g2",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "غرفة معيشة ومطبخ مفتوحان بعد التنظيف",
+                  "en": "Open-plan living room and kitchen after cleaning"
                 },
-                "photoId": "placeholder:gallery-2"
+                "photoId": "4a52f111-60da-49cc-b30a-7dc6f1272866"
               }
             },
             {
               "id": "g3",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "غرفة معيشة بيضاء نظيفة تمامًا مع مدفأة",
+                  "en": "Spotless white living room with a fireplace"
                 },
-                "photoId": "placeholder:gallery-3"
+                "photoId": "0791c167-d281-44d4-b89c-dcc108b978f6"
               }
             },
             {
               "id": "g4",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "حمّام أبيض مشرق مع حوض استحمام قائم ودُش زجاجي",
+                  "en": "Bright white bathroom with a freestanding tub and glass shower"
                 },
-                "photoId": "placeholder:gallery-4"
+                "photoId": "2adb4dd1-0d03-4726-855c-f59a765c3695"
               }
             },
             {
               "id": "g5",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "غرفة نوم مرتّبة ومشرقة مع سرير مُعدّ حديثًا",
+                  "en": "Tidy, bright bedroom with a freshly made bed"
                 },
-                "photoId": "placeholder:gallery-5"
+                "photoId": "8bc279a1-347f-4e58-9bec-a73bc6d0be39"
               }
             },
             {
               "id": "g6",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "سجادة منقوشة بعد التنظيف عن قرب",
+                  "en": "Close-up of a freshly cleaned patterned rug"
                 },
-                "photoId": "placeholder:gallery-6"
+                "photoId": "306940aa-a4aa-4d75-b132-6499cc5775ce"
               }
             }
           ],
           "variant": "carousel"
         },
         "type": "Gallery"
+      },
+      {
+        "props": {
+          "_v": 1,
+          "grid": "auto",
+          "heading": {
+            "ar": "ماذا يقول عملاؤنا",
+            "en": "What customers say"
+          },
+          "id": "e9c194c8-76d4-42ab-beb4-23657980c041",
+          "items": [
+            {
+              "author": {
+                "ar": "سارة",
+                "en": "Sara"
+              },
+              "detail": {
+                "ar": "دبي مارينا",
+                "en": "Dubai Marina"
+              },
+              "id": "54a6dd78-e010-48e8-8820-f5718852a62d",
+              "quote": {
+                "ar": "وصلوا في الموعد وكانت الشقة نظيفة تمامًا. والحجز عبر واتساب كان سهلًا.",
+                "en": "They arrived on time and the flat was spotless. Booking on WhatsApp was easy."
+              },
+              "rating": 5
+            },
+            {
+              "author": {
+                "ar": "عمر",
+                "en": "Omar"
+              },
+              "detail": {
+                "ar": "البرشاء",
+                "en": "Al Barsha"
+              },
+              "id": "53b52e30-4af7-4cad-b140-7208f15eecbf",
+              "quote": {
+                "ar": "التنظيف العميق قبل انتقالنا كان يستحق كل درهم.",
+                "en": "The deep clean before we moved in was worth every dirham."
+              },
+              "rating": 5
+            },
+            {
+              "author": {
+                "ar": "لينا",
+                "en": "Leena"
+              },
+              "detail": {
+                "ar": "جميرا",
+                "en": "Jumeirah"
+              },
+              "id": "5ff544e1-e897-426d-bd6e-9adc24f9b033",
+              "quote": {
+                "ar": "الفريق اللطيف نفسه كل أسبوعين، ولا يفوتهم أي ركن.",
+                "en": "Same friendly team every two weeks, and they never miss a corner."
+              },
+              "rating": 5
+            }
+          ],
+          "sample": true,
+          "variant": "cards"
+        },
+        "type": "Testimonials"
       },
       {
         "props": {
@@ -351,11 +471,11 @@
   "seo": {
     "ar": {
       "description": "تنظيف دوري وتنظيف عميق للمنازل والمكاتب بمعداتنا الخاصة وبأسعار واضحة. اطلب عرض سعر اليوم.",
-      "title": "تنظيف المنازل والمكاتب · نشاطك التجاري"
+      "title": "تنظيف المنازل والمكاتب"
     },
     "en": {
       "description": "Regular and deep cleaning for homes and offices, with our own equipment and clear prices. Request a quote today.",
-      "title": "Home and office cleaning · Your business"
+      "title": "Home and office cleaning"
     }
   },
   "slug": {

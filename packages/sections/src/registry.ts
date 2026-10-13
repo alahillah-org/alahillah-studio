@@ -21,6 +21,7 @@ import { hoursContactMap } from "./hours-contact-map/index.ts";
 import { serviceDetail } from "./service-detail/index.ts";
 import { servicesGrid } from "./services-grid/index.ts";
 import { testimonials } from "./testimonials/index.ts";
+import { trustStrip } from "./trust-strip/index.ts";
 
 /** Every section, in palette order. Never remove one a site may use: hide it instead. */
 export const SECTIONS: readonly SectionModule[] = [
@@ -31,6 +32,7 @@ export const SECTIONS: readonly SectionModule[] = [
   serviceDetail,
   gallery,
   testimonials,
+  trustStrip,
   faq,
   hoursContactMap,
   contactForm,

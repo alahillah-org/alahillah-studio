@@ -95,7 +95,8 @@
               "body": {
                 "en": "We only say what is true and what we can deliver.",
                 "ar": "لا نقول إلا الصدق، ولا نَعِد إلا بما نستطيع تقديمه."
-              }
+              },
+              "icon": "badge-check"
             },
             {
               "id": "h2",
@@ -106,7 +107,8 @@
               "body": {
                 "en": "Scope, price and timeline are written down, and we keep to them.",
                 "ar": "نكتب نطاق العمل والسعر والمدة، ونلتزم بها."
-              }
+              },
+              "icon": "circle-check"
             },
             {
               "id": "h3",
@@ -117,7 +119,8 @@
               "body": {
                 "en": "No interest, no hidden fees and no pressure. Asking a question commits you to nothing.",
                 "ar": "بلا فوائد ولا رسوم خفية ولا ضغط، والسؤال لا يُلزمك بشيء."
-              }
+              },
+              "icon": "heart-handshake"
             },
             {
               "id": "h4",
@@ -128,9 +131,11 @@
               "body": {
                 "en": "Your data and information belong to you, and we keep them confidential.",
                 "ar": "بياناتك ومعلوماتك ملكك، ونحفظ سريتها."
-              }
+              },
+              "icon": "shield-check"
             }
-          ]
+          ],
+          "grid": "auto"
         }
       },
       {

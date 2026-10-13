@@ -98,7 +98,9 @@
             },
             "kind": "page",
             "pageId": "services"
-          }
+          },
+          "grid": "auto",
+          "cardStyle": "elevated"
         }
       },
       {
@@ -129,7 +131,8 @@
               "body": {
                 "en": "Scope, price and timeline are written down and agreed first. Any change is priced and agreed in writing before we do it.",
                 "ar": "نكتب نطاق العمل والسعر والمدة ونتفق عليها أولًا، ونسعّر أي تغيير ونتفق عليه كتابيًا قبل تنفيذه."
-              }
+              },
+              "icon": "badge-check"
             },
             {
               "id": "h2",
@@ -140,7 +143,8 @@
               "body": {
                 "en": "Your content, domain and data belong to you. For apps and systems we build for you, so does the code.",
                 "ar": "المحتوى واسم النطاق والبيانات ملكك، وكذلك الشيفرة البرمجية للتطبيقات والأنظمة التي نبنيها لك."
-              }
+              },
+              "icon": "key-round"
             },
             {
               "id": "h3",
@@ -151,7 +155,8 @@
               "body": {
                 "en": "If something simpler or smaller serves you better, we say so, even when it means less work for us.",
                 "ar": "إذا كان حل أبسط أو أصغر أنسب لك، أخبرناك بذلك، حتى لو قلّ العمل علينا."
-              }
+              },
+              "icon": "thumbs-up"
             },
             {
               "id": "h4",
@@ -162,9 +167,11 @@
               "body": {
                 "en": "Apart from changes you approve, the price in your quote is what you pay. We never charge interest, even on late payments.",
                 "ar": "السعر المذكور في عرض السعر هو ما تدفعه، باستثناء التعديلات التي توافق عليها. ولا نفرض أي فوائد، حتى على الدفعات المتأخرة."
-              }
+              },
+              "icon": "shield-check"
             }
-          ]
+          ],
+          "grid": "auto"
         }
       },
       {
@@ -289,7 +296,9 @@
                 "ar": "نبقى متاحين لإصلاح المشكلات وتنفيذ التعديلات التي نتفق عليها، لتبقى برمجياتك تعمل كما ينبغي."
               }
             }
-          ]
+          ],
+          "grid": "auto",
+          "numbered": true
         }
       },
       {
