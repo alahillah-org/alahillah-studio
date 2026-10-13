@@ -26,7 +26,10 @@
       "primary": "#5B3A29",
       "accent": "#C8873A",
       "fontPair": "ibm-plex",
-      "radius": "rounded"
+      "radius": "rounded",
+      "buttonStyle": "solid",
+      "density": "airy",
+      "shadow": "none"
     }
   },
   "modules": {
@@ -44,5 +47,6 @@
       "reviewed": false
     }
   },
-  "pages": ["home", "about", "services", "contact"]
+  "pages": ["home", "about", "services", "contact"],
+  "floatingContact": "whatsapp"
 }

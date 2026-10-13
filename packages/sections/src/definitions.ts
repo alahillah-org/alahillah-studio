@@ -28,6 +28,8 @@ import { servicesGridSchema } from "./services-grid/schema.ts";
 import { servicesGridUpgrades } from "./services-grid/upgrades.ts";
 import { testimonialsSchema } from "./testimonials/schema.ts";
 import { testimonialsUpgrades } from "./testimonials/upgrades.ts";
+import { trustStripSchema } from "./trust-strip/schema.ts";
+import { trustStripUpgrades } from "./trust-strip/upgrades.ts";
 
 /** Every section's data, in palette order (the same order as SECTIONS in registry.ts). */
 export const SECTION_DEFINITIONS = [
@@ -43,6 +45,7 @@ export const SECTION_DEFINITIONS = [
   },
   { type: "Gallery", version: 1, schema: gallerySchema, upgrades: galleryUpgrades },
   { type: "Testimonials", version: 1, schema: testimonialsSchema, upgrades: testimonialsUpgrades },
+  { type: "TrustStrip", version: 1, schema: trustStripSchema, upgrades: trustStripUpgrades },
   { type: "FAQ", version: 1, schema: faqSchema, upgrades: faqUpgrades },
   {
     type: "HoursContactMap",

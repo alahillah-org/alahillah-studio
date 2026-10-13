@@ -4,6 +4,7 @@
     "canonical": null,
     "production": []
   },
+  "floatingContact": "whatsapp",
   "locales": {
     "ar": {
       "reviewed": true,
@@ -77,9 +78,12 @@
     "tokenSchemaVersion": 1,
     "values": {
       "accent": "#C8873A",
+      "buttonStyle": "solid",
+      "density": "airy",
       "fontPair": "ibm-plex",
       "primary": "#5B3A29",
-      "radius": "rounded"
+      "radius": "rounded",
+      "shadow": "none"
     }
   }
 }

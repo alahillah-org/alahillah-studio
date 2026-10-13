@@ -10,11 +10,11 @@
   },
   "seo": {
     "en": {
-      "title": "About us · Your business",
+      "title": "About us",
       "description": "Who we are, how we work and what you can expect from our team. A local business that keeps things simple and honest."
     },
     "ar": {
-      "title": "من نحن · نشاطك التجاري",
+      "title": "من نحن",
       "description": "تعرّف على فريقنا وطريقة عملنا وما يمكنك توقعه منا. نشاط تجاري محلي يحرص على البساطة والصدق في التعامل."
     }
   },
@@ -105,7 +105,8 @@
               "body": {
                 "en": "We recommend only what you need.",
                 "ar": "لا ننصحك إلا بما تحتاجه فعلًا."
-              }
+              },
+              "icon": "thumbs-up"
             },
             {
               "id": "h2",
@@ -116,7 +117,8 @@
               "body": {
                 "en": "We confirm times and keep them.",
                 "ar": "نؤكد المواعيد ونلتزم بها."
-              }
+              },
+              "icon": "clock"
             },
             {
               "id": "h3",
@@ -127,9 +129,12 @@
               "body": {
                 "en": "Small things make a big difference.",
                 "ar": "التفاصيل الصغيرة تصنع فرقًا كبيرًا."
-              }
+              },
+              "icon": "sparkles"
             }
-          ]
+          ],
+          "grid": "auto",
+          "cardStyle": "outlined"
         }
       },
       {

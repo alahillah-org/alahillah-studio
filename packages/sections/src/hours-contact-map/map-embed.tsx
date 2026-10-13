@@ -53,7 +53,7 @@ export function MapEmbed({
         onClick={() => {
           if (!editing) setShown(true);
         }}
-        className="inline-flex min-h-11 items-center rounded-(--radius) bg-(--color-primary) px-5 font-semibold text-(--color-on-primary) hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+        className="inline-flex min-h-11 items-center rounded-[var(--btn-radius,var(--radius))] bg-(--color-primary) px-5 font-semibold text-(--color-on-primary) hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
       >
         {showLabel}
       </button>

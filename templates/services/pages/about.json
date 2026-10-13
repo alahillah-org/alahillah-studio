@@ -106,7 +106,8 @@
               "body": {
                 "en": "The price is agreed before we start.",
                 "ar": "نتفق على السعر قبل أن نبدأ."
-              }
+              },
+              "icon": "badge-check"
             },
             {
               "id": "h2",
@@ -117,7 +118,8 @@
               "body": {
                 "en": "We confirm the visit and keep you updated.",
                 "ar": "نؤكد موعد الزيارة ونبقيك على اطلاع."
-              }
+              },
+              "icon": "clock"
             },
             {
               "id": "h3",
@@ -128,7 +130,8 @@
               "body": {
                 "en": "We clean up after every job.",
                 "ar": "نرتب المكان بعد كل مهمة."
-              }
+              },
+              "icon": "sparkles"
             },
             {
               "id": "h4",
@@ -139,9 +142,11 @@
               "body": {
                 "en": "We protect floors and furniture while we work.",
                 "ar": "نحمي الأرضيات والأثاث أثناء العمل."
-              }
+              },
+              "icon": "shield-check"
             }
-          ]
+          ],
+          "grid": "auto"
         }
       },
       {

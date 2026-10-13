@@ -7,7 +7,14 @@
 import { LOCALES, type Locale } from "@alahillah/i18n";
 import { z } from "zod";
 import { canonicalJson } from "./canonical-json.ts";
-import { BUSINESS_TYPES, focalPoint, mapUrl, openingHours, socialLinks } from "./schemas.ts";
+import {
+  BUSINESS_TYPES,
+  FLOATING_CONTACT_MODES,
+  focalPoint,
+  mapUrl,
+  openingHours,
+  socialLinks,
+} from "./schemas.ts";
 import { SNAPSHOT_VERSION, SnapshotError, type Snapshot } from "./snapshot.ts";
 import { hostname, pageSlug, phone, slug } from "./text.ts";
 import { theme, themeToCssVariables } from "./theme.ts";
@@ -78,6 +85,7 @@ export const snapshotSchema = z
       canonicalDomain: hostname.nullable(),
       modules: z.array(slug),
       theme: theme.extend({ cssVariables: z.record(z.string(), z.string()) }),
+      floatingContact: z.enum(FLOATING_CONTACT_MODES).exactOptional(),
     }),
     sections: z.array(z.string().regex(/^[A-Z][A-Za-z0-9]*@[1-9][0-9]*$/, "a type@version")),
     locales: z.partialRecord(z.enum(LOCALES), locale),

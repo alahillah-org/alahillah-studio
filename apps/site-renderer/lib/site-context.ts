@@ -106,10 +106,16 @@ export function sectionContext(input: {
   const services = (snapshot.locales[locale]?.catalog.services ?? []).map((service) =>
     serviceItem(service, hasPages ? hrefFor(locale, [SERVICES_SEGMENT, service.slug]) : null),
   );
+  const site = siteInfo(snapshot, route);
+  // The footer leaves room only when a button will actually show (the profile has that contact).
+  const mode = snapshot.site.floatingContact;
+  const floating =
+    mode !== undefined &&
+    ((mode !== "call" && Boolean(site.whatsapp)) || (mode !== "whatsapp" && Boolean(site.phone)));
   return {
     locale,
     dir: directionOf(locale),
-    site: siteInfo(snapshot, route),
+    site,
     services,
     currentService:
       route.kind === "service"
@@ -119,5 +125,6 @@ export function sectionContext(input: {
     labels: labelsFor(locale),
     year: input.year,
     forms: input.forms,
+    ...(floating ? { floatingContact: true } : {}),
   };
 }

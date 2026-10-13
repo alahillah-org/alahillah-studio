@@ -61,6 +61,7 @@ export const MODULES: Readonly<Record<ModuleKey, ModuleDefinition>> = {
       "About",
       "Gallery",
       "Testimonials",
+      "TrustStrip",
       "FAQ",
       "HoursContactMap",
       "ContactForm",

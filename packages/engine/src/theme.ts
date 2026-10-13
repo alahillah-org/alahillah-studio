@@ -104,6 +104,37 @@ export function fontPairCssVariables(pair: FontPair): Record<string, string> {
 export const RADII = { sharp: "0", rounded: "0.5rem", pill: "9999px" } as const;
 export type Radius = keyof typeof RADII;
 
+/*
+ * Optional tokens (P1-19, plan §15.2: button style and spacing density, plus a shadow level). They
+ * are closed enums, and each one emits its CSS variables only when a site sets it: unset, a site's
+ * snapshot stays byte-identical, and sections fall back to the values they used before these tokens
+ * existed (`var(--token, fallback)` classes in `@alahillah/sections` core/ui.tsx) (ADR-0009: a minor change, no tokenSchemaVersion bump).
+ */
+
+/** Button corners: "solid" follows the theme radius (today's look), or always pill or square. */
+export const BUTTON_STYLES = {
+  solid: "var(--radius)",
+  pill: "9999px",
+  square: "0",
+} as const;
+export type ButtonStyle = keyof typeof BUTTON_STYLES;
+
+/** Vertical space around sections, on phones and from the `sm` breakpoint up. */
+export const DENSITIES = {
+  compact: { phone: "2.5rem", wide: "3.5rem" },
+  comfortable: { phone: "3.5rem", wide: "5rem" },
+  airy: { phone: "5rem", wide: "7rem" },
+} as const;
+export type Density = keyof typeof DENSITIES;
+
+/** Card elevation. "soft" is the shadow cards had before this token (Tailwind's shadow-sm). */
+export const SHADOWS = {
+  none: "none",
+  soft: "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+  raised: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+} as const;
+export type Shadow = keyof typeof SHADOWS;
+
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 const color = z.string().regex(HEX, "a #RRGGBB colour");
 
@@ -138,6 +169,11 @@ export const themeValues = z
     accent: color,
     fontPair: z.enum(FONT_PAIR_IDS),
     radius: z.enum(Object.keys(RADII) as [Radius, ...Radius[]]),
+    buttonStyle: z
+      .enum(Object.keys(BUTTON_STYLES) as [ButtonStyle, ...ButtonStyle[]])
+      .exactOptional(),
+    density: z.enum(Object.keys(DENSITIES) as [Density, ...Density[]]).exactOptional(),
+    shadow: z.enum(Object.keys(SHADOWS) as [Shadow, ...Shadow[]]).exactOptional(),
   })
   .superRefine((values, ctx) => {
     // An invalid colour is already reported by its own field check.
@@ -186,5 +222,14 @@ export function themeToCssVariables(values: ThemeValues): Record<string, string>
     "--radius": RADII[values.radius],
     "--font-pair": values.fontPair,
     ...fontPairCssVariables(values.fontPair),
+    // Optional tokens: only when set (see BUTTON_STYLES), so older snapshots keep their bytes.
+    ...(values.buttonStyle ? { "--btn-radius": BUTTON_STYLES[values.buttonStyle] } : {}),
+    ...(values.density
+      ? {
+          "--section-py": DENSITIES[values.density].phone,
+          "--section-py-sm": DENSITIES[values.density].wide,
+        }
+      : {}),
+    ...(values.shadow ? { "--card-shadow": SHADOWS[values.shadow] } : {}),
   };
 }

@@ -9,13 +9,73 @@ export function cx(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(" ");
 }
 
-export type Tone = "plain" | "tint" | "primary";
+/*
+ * Optional theme tokens (P1-19): sites that don't set them get these fallbacks, which are the
+ * values sections used before the tokens existed, so their look doesn't change.
+ */
+/** Section padding: the `density` token, else today's py-14 / sm:py-20. */
+export const SECTION_PADDING = "py-[var(--section-py,3.5rem)] sm:py-[var(--section-py-sm,5rem)]";
+/** Button corners: the `buttonStyle` token, else the theme radius. */
+export const BUTTON_RADIUS = "rounded-[var(--btn-radius,var(--radius))]";
+/** Card elevation: the `shadow` token, else Tailwind's shadow-sm. */
+export const CARD_SHADOW =
+  "shadow-[var(--card-shadow,0_1px_3px_0_rgb(0_0_0/0.1),0_1px_2px_-1px_rgb(0_0_0/0.1))]";
+
+export type Tone = "plain" | "tint" | "gradient" | "primary";
 
 const TONES: Record<Tone, string> = {
   plain: "bg-white text-slate-900",
   tint: "bg-[color-mix(in_oklab,var(--color-primary)_6%,white)] text-slate-900",
+  gradient:
+    "bg-linear-to-b from-[color-mix(in_oklab,var(--color-primary)_6%,white)] to-white text-slate-900",
   primary: "bg-(--color-primary) text-(--color-on-primary)",
 };
+
+/** A section's background: its `background` prop when set, else the tone it always had. */
+export function toneFor(
+  background: "plain" | "tint" | "gradient" | undefined,
+  fallback: Tone,
+): Tone {
+  return background ?? fallback;
+}
+
+/** Card surfaces: a hairline border, or white with the theme's shadow. */
+export const CARD_SURFACES = {
+  outlined: "border border-slate-200 bg-white",
+  elevated: `bg-white ${CARD_SHADOW}`,
+} as const;
+
+/**
+ * Columns for an automatic card grid: every row full, or the last one centred, never one card
+ * alone after full rows when another count would avoid it (P1-19 acceptance criterion 3).
+ */
+export function autoColumns(count: number): 1 | 2 | 3 | 4 {
+  if (count <= 4) return Math.max(1, count) as 1 | 2 | 3 | 4;
+  if (count % 4 === 0) return 4;
+  if (count % 3 === 0) return 3;
+  return count % 3 === 2 ? 3 : 4;
+}
+
+// Whole class names (Tailwind only sees complete strings). gap-6 is 1.5rem.
+const AUTO_ITEM: Record<1 | 2 | 3 | 4, string> = {
+  1: "basis-full sm:basis-[calc((100%-1.5rem)/2)] lg:basis-[calc((100%-3rem)/3)]",
+  2: "basis-full sm:basis-[calc((100%-1.5rem)/2)]",
+  3: "basis-full sm:basis-[calc((100%-1.5rem)/2)] lg:basis-[calc((100%-3rem)/3)]",
+  4: "basis-full sm:basis-[calc((100%-1.5rem)/2)] lg:basis-[calc((100%-4.5rem)/4)]",
+};
+
+/** Classes for a card list and its items: the section's fixed grid, or the automatic one. */
+export function cardGrid(
+  layout: "fixed" | "auto" | undefined,
+  count: number,
+  fixed: string,
+): { list: string; item: string } {
+  if (layout !== "auto") return { list: cx("grid gap-6", fixed), item: "" };
+  return {
+    list: "flex flex-wrap justify-center gap-6",
+    item: cx("shrink-0 grow-0", AUTO_ITEM[autoColumns(count)]),
+  };
+}
 
 /** A page section landmark, labelled by its heading when it has one. */
 export function SectionShell({
@@ -44,7 +104,7 @@ export function SectionShell({
       data-variant={variant}
       aria-labelledby={labelledBy}
       aria-label={labelledBy ? undefined : label}
-      className={cx(TONES[tone], "py-14 sm:py-20", className)}
+      className={cx(TONES[tone], SECTION_PADDING, className)}
     >
       {children}
     </section>
@@ -147,7 +207,8 @@ export function ActionLink({
       // On the editor canvas a click selects the section instead of leaving the page.
       onClick={editing ? (event) => event.preventDefault() : undefined}
       className={cx(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-(--radius) px-5 py-2.5 font-semibold transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) motion-reduce:transition-none",
+        BUTTON_RADIUS,
+        "inline-flex min-h-11 items-center justify-center gap-2 px-5 py-2.5 font-semibold transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) motion-reduce:transition-none",
         ACTIONS[style],
         className,
       )}

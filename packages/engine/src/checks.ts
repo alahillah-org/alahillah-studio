@@ -7,6 +7,7 @@
 // language (ADR-0007: missing Arabic hides the item, never falls back to English) or SEO is weak.
 import { LOCALES, type Locale } from "@alahillah/i18n";
 import { isSafeLinkUrl } from "./links.ts";
+import { PLACEHOLDER_PROFILE } from "./clone.ts";
 import { SEO_HINTS } from "./pages.ts";
 import type { PageFile, SiteFile } from "./schemas.ts";
 import { localizeSection } from "./snapshot.ts";
@@ -40,7 +41,9 @@ export type CheckCode =
   | "photo-not-company"
   | "pinned-position"
   /** A ready language has no home page (the build would fail). */
-  | "home-missing";
+  | "home-missing"
+  /** Template placeholder text or photos left in a site (P1-19: "Your business" in titles). */
+  | "placeholder-content";
 
 export type Check = {
   level: CheckLevel;
@@ -284,8 +287,86 @@ function pageChecks(input: CheckInput, page: PageFile): Check[] {
   return checks;
 }
 
-function siteChecks(input: CheckInput): Check[] {
+/** Text that only a template should contain: its placeholder business name and photo captions. */
+/** The template's placeholder business name, per language (clone.ts). */
+const PLACEHOLDER_NAMES: Partial<Record<Locale, string>> = PLACEHOLDER_PROFILE.name;
+
+/** The template's caption on its placeholder photos, as the whole alt text. */
+export const PLACEHOLDER_ALT: Readonly<Record<Locale, string>> = {
+  en: "Sample photo, to be replaced with your own",
+  ar: "صورة نموذجية تُستبدل بصورتك",
+};
+
+/**
+ * Whether a title or menu name is, or carries as a " · " segment, the placeholder business name.
+ * Exact matches only: "your business" is ordinary marketing copy in both languages
+ * ("Your business deserves…", «تنمية نشاطك التجاري»), and must never block a real site.
+ */
+function namesPlaceholder(text: string, locale: Locale): boolean {
+  const name = PLACEHOLDER_NAMES[locale];
+  if (!name) return false;
+  return text
+    .split("·")
+    .map((part) => part.trim())
+    .includes(name);
+}
+
+/**
+ * Leftovers from the template (P1-19). The placeholder business name as the site's name or in a
+ * page title or menu blocks once a site is past draft: it would show in every browser tab ("·
+ * Your business"). Placeholder photos (and their template caption) are expected on a demo, and so
+ * are sections marked `sample` (made-up reviews or figures, labelled as such): both only block
+ * from "approved" on.
+ */
+function placeholderChecks(input: CheckInput): Check[] {
+  const { site } = input;
+  if (site.status === "draft") return [];
   const checks: Check[] = [];
+  const seen = new Set<string>();
+  const add = (pageId: string | null, detail: string, level: CheckLevel) => {
+    const key = `${pageId ?? ""}|${detail}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    checks.push({ level, code: "placeholder-content", pageId, detail });
+  };
+  for (const locale of LOCALES) {
+    if (site.profile.name[locale]?.trim() === PLACEHOLDER_NAMES[locale]) {
+      add(null, PLACEHOLDER_NAMES[locale] ?? "", "blocking");
+    }
+  }
+  const photosBlock = site.status !== "demo";
+  const photoLevel: CheckLevel = photosBlock ? "blocking" : "warning";
+  for (const page of input.pages) {
+    for (const locale of LOCALES) {
+      const texts = [page.seo[locale]?.title ?? "", page.nav[locale] ?? ""];
+      if (texts.some((text) => namesPlaceholder(text, locale))) {
+        add(page.id, PLACEHOLDER_NAMES[locale] ?? "", "blocking");
+      }
+    }
+    const visit = (value: unknown) => {
+      if (Array.isArray(value)) value.forEach(visit);
+      else if (isRecord(value)) {
+        // Sample reviews or figures (`sample: true`): fine on a demo, never on a live site.
+        if (isRecord(value["props"]) && value["props"]["sample"] === true) {
+          add(page.id, "sample content", photoLevel);
+        }
+        if (typeof value["photoId"] === "string" && value["photoId"].startsWith("placeholder:")) {
+          add(page.id, "placeholder photo", photoLevel);
+        }
+        const alt = value["alt"];
+        if (isRecord(alt) && LOCALES.some((locale) => alt[locale] === PLACEHOLDER_ALT[locale])) {
+          add(page.id, PLACEHOLDER_ALT.en, photoLevel);
+        }
+        Object.values(value).forEach(visit);
+      }
+    };
+    visit(page.puck.content);
+  }
+  return checks;
+}
+
+function siteChecks(input: CheckInput): Check[] {
+  const checks: Check[] = [...placeholderChecks(input)];
   for (const locale of LOCALES) {
     const owners = new Map<string, string>();
     for (const id of input.site.pages) {

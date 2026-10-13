@@ -413,7 +413,7 @@ export function RequestFormClient({
     return (
       <div
         data-form-state="sent"
-        className="mt-8 rounded-(--radius) border border-slate-200 bg-white p-6 text-start shadow-sm"
+        className="mt-8 rounded-(--radius) border border-slate-200 bg-white p-6 text-start shadow-[var(--card-shadow,0_1px_3px_0_rgb(0_0_0/0.1),0_1px_2px_-1px_rgb(0_0_0/0.1))]"
       >
         <h3
           ref={success}
@@ -434,7 +434,7 @@ export function RequestFormClient({
           <a
             href={followUp}
             rel="noopener"
-            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-(--radius) bg-(--color-primary) px-6 font-semibold text-(--color-on-primary) hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-[var(--btn-radius,var(--radius))] bg-(--color-primary) px-6 font-semibold text-(--color-on-primary) hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
           >
             {labels.formWhatsAppFollowUp}
           </a>
@@ -460,7 +460,7 @@ export function RequestFormClient({
       aria-labelledby={labelledBy}
       aria-describedby={privacyId}
       data-form-state={sending ? "sending" : "idle"}
-      className="mt-8 rounded-(--radius) border border-slate-200 bg-white p-6 text-start shadow-sm"
+      className="mt-8 rounded-(--radius) border border-slate-200 bg-white p-6 text-start shadow-[var(--card-shadow,0_1px_3px_0_rgb(0_0_0/0.1),0_1px_2px_-1px_rgb(0_0_0/0.1))]"
     >
       {hasProblems ? (
         <div
@@ -654,7 +654,7 @@ export function RequestFormClient({
           disabled={!hydrated}
           aria-disabled={sending ? true : undefined}
           className={cx(
-            "inline-flex min-h-11 items-center justify-center rounded-(--radius) bg-(--color-primary) px-6 font-semibold text-(--color-on-primary) hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) disabled:opacity-60",
+            "inline-flex min-h-11 items-center justify-center rounded-[var(--btn-radius,var(--radius))] bg-(--color-primary) px-6 font-semibold text-(--color-on-primary) hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) disabled:opacity-60",
             sending && "cursor-progress opacity-80",
           )}
         >

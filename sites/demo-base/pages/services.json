@@ -44,6 +44,8 @@
             "ar": "نظرة سريعة على خدماتنا. تواصل معنا لمعرفة التفاصيل والأسعار.",
             "en": "A short overview. Contact us for details and prices."
           },
+          "cardStyle": "outlined",
+          "grid": "auto",
           "heading": {
             "ar": "خدماتنا",
             "en": "Our services"
@@ -54,6 +56,7 @@
                 "ar": "محادثة قصيرة لنفهم ما تحتاجه.",
                 "en": "A short conversation to understand what you need."
               },
+              "icon": "message-circle",
               "id": "h1",
               "title": {
                 "ar": "استشارة",
@@ -65,6 +68,7 @@
                 "ar": "خيارات أساسية ومميزة بأسعار واضحة.",
                 "en": "Standard and premium options at clear prices."
               },
+              "icon": "package",
               "id": "h2",
               "title": {
                 "ar": "الباقات",
@@ -76,6 +80,7 @@
                 "ar": "نأتي إليك في الوقت الذي يناسبك.",
                 "en": "We come to you at a time that suits you."
               },
+              "icon": "house",
               "id": "h3",
               "title": {
                 "ar": "زيارات منزلية ومكتبية",
@@ -87,6 +92,7 @@
                 "ar": "أخبرنا بما تريده وسنعمل على تحقيقه.",
                 "en": "Tell us what you have in mind and we will make it happen."
               },
+              "icon": "award",
               "id": "h4",
               "title": {
                 "ar": "طلبات مخصصة",
@@ -149,11 +155,11 @@
   "seo": {
     "ar": {
       "description": "استشارات وباقات وزيارات وطلبات مخصصة. اسألنا عن التفاصيل واحصل على سعر يناسب احتياجاتك.",
-      "title": "ما نقدمه · نشاطك التجاري"
+      "title": "ما نقدمه"
     },
     "en": {
       "description": "Consultations, packages, visits and custom orders. Ask us for the details and a price that fits what you need.",
-      "title": "What we offer · Your business"
+      "title": "What we offer"
     }
   },
   "slug": {

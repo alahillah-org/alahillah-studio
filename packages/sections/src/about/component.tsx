@@ -2,7 +2,19 @@ import type { z } from "zod";
 import { hasContent, Text } from "../core/bidi.tsx";
 import type { Projected, SectionArgs } from "../core/define.ts";
 import { Photo } from "../core/image.tsx";
-import { Container, Eyebrow, headingId, Paragraphs, SectionShell } from "../core/ui.tsx";
+import { formatNumber } from "@alahillah/i18n";
+import { SectionIcon } from "../core/icons.tsx";
+import {
+  CARD_SURFACES,
+  cardGrid,
+  Container,
+  cx,
+  Eyebrow,
+  headingId,
+  Paragraphs,
+  SectionShell,
+  toneFor,
+} from "../core/ui.tsx";
 import type { aboutSchema } from "./schema.ts";
 
 type AboutProps = Projected<z.output<typeof aboutSchema>>;
@@ -23,18 +35,43 @@ export function About({ props, ctx }: SectionArgs<AboutProps>) {
 
   if (variant === "highlights") {
     const highlights = props.highlights ?? [];
+    const grid = cardGrid(props.grid, highlights.length, "sm:grid-cols-2 lg:grid-cols-4");
+    const surface = CARD_SURFACES[props.cardStyle ?? "elevated"];
+    const List = props.numbered ? "ol" : "ul";
     return (
-      <SectionShell id={id} type="About" variant={variant} tone="tint" labelledBy={headingId(id)}>
+      <SectionShell
+        id={id}
+        type="About"
+        variant={variant}
+        tone={toneFor(props.background, "tint")}
+        labelledBy={headingId(id)}
+      >
         <Container>
           <div className="mx-auto max-w-3xl text-center">
             {heading}
             <Paragraphs value={props.body} className="mt-5 text-lg text-slate-700" />
           </div>
           {highlights.length > 0 ? (
-            <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {highlights.map((item) => (
-                <li key={item.id} className="rounded-(--radius) bg-white p-6 text-start shadow-sm">
-                  <span aria-hidden className="block h-1 w-10 rounded-full bg-(--color-accent)" />
+            <List className={cx("mt-12", grid.list)}>
+              {highlights.map((item, index) => (
+                <li
+                  key={item.id}
+                  className={cx("rounded-(--radius) p-6 text-start", surface, grid.item)}
+                >
+                  {props.numbered ? (
+                    <span
+                      aria-hidden
+                      className="font-heading inline-flex size-10 items-center justify-center rounded-full bg-(--color-primary) font-bold text-(--color-on-primary)"
+                    >
+                      {formatNumber(index + 1, ctx.locale)}
+                    </span>
+                  ) : item.icon ? (
+                    <span className="inline-flex size-12 items-center justify-center rounded-(--radius) bg-[color-mix(in_oklab,var(--color-primary)_10%,white)] text-(--color-primary)">
+                      <SectionIcon name={item.icon} />
+                    </span>
+                  ) : (
+                    <span aria-hidden className="block h-1 w-10 rounded-full bg-(--color-accent)" />
+                  )}
                   <h3 className="font-heading mt-4 text-lg font-semibold">
                     <Text value={item.title} />
                   </h3>
@@ -45,7 +82,7 @@ export function About({ props, ctx }: SectionArgs<AboutProps>) {
                   ) : null}
                 </li>
               ))}
-            </ul>
+            </List>
           ) : null}
         </Container>
       </SectionShell>

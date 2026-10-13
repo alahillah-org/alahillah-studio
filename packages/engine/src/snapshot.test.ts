@@ -89,6 +89,23 @@ describe("buildSnapshot", () => {
     expect(serializeSnapshot(buildSnapshot(input()))).toBe(first);
   });
 
+  it("carries the floating contact button and new theme tokens only when a site sets them (P1-19)", () => {
+    const plain = buildSnapshot(input());
+    expect(plain.site).not.toHaveProperty("floatingContact");
+    expect(Object.keys(plain.site.theme.cssVariables)).not.toContain("--section-py");
+    const site = {
+      ...loaded.site,
+      floatingContact: "whatsapp" as const,
+      theme: {
+        ...loaded.site.theme,
+        values: { ...loaded.site.theme.values, density: "airy" as const },
+      },
+    };
+    const set = buildSnapshot(input({ site }));
+    expect(set.site.floatingContact).toBe("whatsapp");
+    expect(set.site.theme.cssVariables["--section-py"]).toBe("5rem");
+  });
+
   it("keeps site.json's page order whatever order the pages are given in", () => {
     const snapshot = buildSnapshot(input({ pages: [...loaded.pages].reverse() }));
     expect(snapshot.locales.en?.pages.map((page) => page.id)).toEqual(["home", "about", "offers"]);

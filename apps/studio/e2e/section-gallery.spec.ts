@@ -25,6 +25,15 @@ const ITEMS = [
   "Gallery/grid",
   "Gallery/carousel",
   "Testimonials/cards",
+  "TrustStrip/row",
+  "TrustStrip/cards",
+  // P1-19 optional looks (appearance props and theme tokens).
+  "About/highlights+icons+gradient",
+  "About/highlights+numbered",
+  "ServicesGrid/cards+auto+elevated",
+  "Testimonials/cards+sample+auto",
+  "Tokens/pill+compact+raised",
+  "Tokens/square+airy+none",
   "FAQ/accordion",
   "HoursContactMap/split",
   "HoursContactMap/stacked",
@@ -55,14 +64,17 @@ test("lists every section and variant, with Western digits and no axe violations
   expect(await page.locator("main").innerText()).not.toMatch(ARABIC_INDIC_DIGITS);
   // Every rule but contrast, on the whole page.
   await expectAccessible(page, { disableRules: ["color-contrast"] });
-  // Contrast: axe can't measure Arabic text (P1-03), nor text over a photo (the background hero),
-  // so those are proven by unit tests instead (theme presets; the overlay's worst case in
+  // Contrast: axe can't measure Arabic text (P1-03), nor text over a photo (the background hero) or
+  // a gradient, so those are proven by unit tests instead (theme presets; the overlay's worst case in
   // packages/sections/src/hero/hero.test.tsx).
   if (siteLocale === "en") {
     await expectAccessible(page, {
-      include: ITEMS.filter((item) => item !== "Hero/background").map(
-        (item) => `[data-gallery-item="${item}"]`,
-      ),
+      // The gradient background: axe can't measure text over a gradient, so its contrast is
+      // proven by a unit test (packages/sections/src/core/appearance.test.tsx: it runs between the
+      // theme's checked tint and white).
+      include: ITEMS.filter(
+        (item) => item !== "Hero/background" && item !== "About/highlights+icons+gradient",
+      ).map((item) => `[data-gallery-item="${item}"]`),
     });
   }
 });

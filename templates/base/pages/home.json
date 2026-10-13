@@ -10,11 +10,11 @@
   },
   "seo": {
     "en": {
-      "title": "Your business · Friendly local service",
+      "title": "Friendly local service",
       "description": "Friendly local service with clear prices and quick replies. Call us or chat on WhatsApp to find out how we can help."
     },
     "ar": {
-      "title": "نشاطك التجاري · خدمة محلية ودودة",
+      "title": "خدمة محلية ودودة",
       "description": "خدمة محلية ودودة بأسعار واضحة وردود سريعة. اتصل بنا أو تواصل معنا عبر واتساب لتعرف كيف يمكننا مساعدتك."
     }
   },
@@ -43,7 +43,7 @@
         "props": {
           "id": "home-hero",
           "_v": 1,
-          "variant": "split",
+          "variant": "centered",
           "eyebrow": {
             "en": "Welcome",
             "ar": "أهلًا بك"
@@ -107,7 +107,8 @@
               "body": {
                 "en": "You know the price before we start.",
                 "ar": "تعرف السعر قبل أن نبدأ."
-              }
+              },
+              "icon": "badge-check"
             },
             {
               "id": "h2",
@@ -118,7 +119,8 @@
               "body": {
                 "en": "Message us any time; we reply during opening hours.",
                 "ar": "راسلنا في أي وقت، ونرد خلال ساعات العمل."
-              }
+              },
+              "icon": "message-circle"
             },
             {
               "id": "h3",
@@ -129,9 +131,12 @@
               "body": {
                 "en": "People who know the area and care about the details.",
                 "ar": "فريق يعرف المنطقة ويهتم بالتفاصيل."
-              }
+              },
+              "icon": "smile"
             }
-          ]
+          ],
+          "grid": "auto",
+          "cardStyle": "outlined"
         }
       },
       {
@@ -241,7 +246,9 @@
                 "ar": "اسم العميل"
               }
             }
-          ]
+          ],
+          "sample": true,
+          "grid": "auto"
         }
       },
       {

@@ -6,7 +6,17 @@ import { hasContent, Text } from "../core/bidi.tsx";
 import type { ServiceItem } from "../core/context.ts";
 import type { Projected, SectionArgs } from "../core/define.ts";
 import { Photo } from "../core/image.tsx";
-import { ActionLink, Container, cx, headingId, Paragraphs, SectionShell } from "../core/ui.tsx";
+import {
+  ActionLink,
+  CARD_SURFACES,
+  cardGrid,
+  Container,
+  cx,
+  headingId,
+  Paragraphs,
+  SectionShell,
+  toneFor,
+} from "../core/ui.tsx";
 import type { servicesGridSchema } from "./schema.ts";
 
 type ServicesGridProps = Projected<z.output<typeof servicesGridSchema>>;
@@ -30,8 +40,17 @@ export function ServicesGrid({ props, ctx }: SectionArgs<ServicesGridProps>) {
       </p>
     ) : null;
 
+  const grid = cardGrid(props.grid, services.length, "sm:grid-cols-2 lg:grid-cols-3");
+  const surface = CARD_SURFACES[props.cardStyle ?? "outlined"];
+
   return (
-    <SectionShell id={id} type="ServicesGrid" variant={variant} labelledBy={headingId(id)}>
+    <SectionShell
+      id={id}
+      type="ServicesGrid"
+      variant={variant}
+      tone={toneFor(props.background, "plain")}
+      labelledBy={headingId(id)}
+    >
       <Container>
         <div className="max-w-3xl text-start">
           <h2
@@ -45,10 +64,15 @@ export function ServicesGrid({ props, ctx }: SectionArgs<ServicesGridProps>) {
           ) : null}
         </div>
         {variant === "cards" ? (
-          <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className={cx("mt-10", grid.list)}>
             {services.map((service) => (
-              <li key={service.id} data-service-id={service.id}>
-                <article className="flex h-full flex-col overflow-hidden rounded-(--radius) border border-slate-200 bg-white text-start">
+              <li key={service.id} data-service-id={service.id} className={grid.item || undefined}>
+                <article
+                  className={cx(
+                    "flex h-full flex-col overflow-hidden rounded-(--radius) text-start",
+                    surface,
+                  )}
+                >
                   {service.photo ? (
                     <div className="aspect-[4/3] bg-slate-100">
                       <Photo

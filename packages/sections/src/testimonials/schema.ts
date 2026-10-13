@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { base, itemId, optionalText, text, variant } from "../core/schema.ts";
+import { appearance, base, itemId, optionalText, text, variant } from "../core/schema.ts";
 
 export const TESTIMONIALS_VARIANTS = ["cards"] as const;
 
@@ -19,4 +19,10 @@ export const testimonialsSchema = z.strictObject({
     )
     .min(1)
     .max(6),
+  /**
+   * P1-19: the reviews are samples (a demo or template), and the section says so. Never shown as
+   * real reviews: honest claims only.
+   */
+  sample: z.boolean().optional(),
+  ...appearance,
 });

@@ -44,6 +44,15 @@ export type PreviewImage = { src: string; width: number; height: number; alt: st
 
 export type PageText = { title: string; description: string };
 
+/**
+ * A page title with the business name (P1-19): appended once, unless the SEO title already names
+ * the business (sites written before this rule, like "Al Ahillah · Mobile apps…", keep theirs).
+ */
+export function titleWithSiteName(title: string, siteName: string): string {
+  if (siteName === "" || title.includes(siteName)) return title;
+  return title === "" ? siteName : `${title} · ${siteName}`;
+}
+
 /** Title and description of a route; the not-found page's come from the UI catalog. */
 export function pageText(snapshot: Snapshot, route: Route, notFound: { title: string }): PageText {
   const siteName = snapshot.locales[route.locale]?.profile.name ?? "";
@@ -55,7 +64,10 @@ export function pageText(snapshot: Snapshot, route: Route, notFound: { title: st
       description: route.service.description ?? route.page.seo.description,
     };
   }
-  return { title: route.page.seo.title, description: route.page.seo.description };
+  return {
+    title: titleWithSiteName(route.page.seo.title, siteName),
+    description: route.page.seo.description,
+  };
 }
 
 export function routeMetadata(input: {

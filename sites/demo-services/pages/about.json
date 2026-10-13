@@ -72,6 +72,7 @@
             "ar": "هكذا نعمل في كل مهمة.",
             "en": "The way we work on every job."
           },
+          "grid": "auto",
           "heading": {
             "ar": "ما يمكنك توقعه منا",
             "en": "What you can expect"
@@ -82,6 +83,7 @@
                 "ar": "نتفق على السعر قبل أن نبدأ.",
                 "en": "The price is agreed before we start."
               },
+              "icon": "badge-check",
               "id": "h1",
               "title": {
                 "ar": "عروض أسعار واضحة",
@@ -93,6 +95,7 @@
                 "ar": "نؤكد موعد الزيارة ونبقيك على اطلاع.",
                 "en": "We confirm the visit and keep you updated."
               },
+              "icon": "clock",
               "id": "h2",
               "title": {
                 "ar": "في الموعد",
@@ -104,6 +107,7 @@
                 "ar": "نرتب المكان بعد كل مهمة.",
                 "en": "We clean up after every job."
               },
+              "icon": "sparkles",
               "id": "h3",
               "title": {
                 "ar": "عمل مرتب",
@@ -115,6 +119,7 @@
                 "ar": "نحمي الأرضيات والأثاث أثناء العمل.",
                 "en": "We protect floors and furniture while we work."
               },
+              "icon": "shield-check",
               "id": "h4",
               "title": {
                 "ar": "عناية بمنزلك",

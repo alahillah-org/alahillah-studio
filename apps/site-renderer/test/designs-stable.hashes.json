@@ -1,30 +1,34 @@
 {
+  "sites/alahillah": {
+    "files": "bff739e2ed8ee4d70dbdf826f41e4867675f4cf36666490fc4cbc94990fe3773",
+    "render": "a0290b9b0d920844cd998b3ecf392671667ea775897371cc77ff0b4563be843d"
+  },
   "sites/demo-base": {
-    "files": "47a97398564702615b8cf8be1d34339fe9f2796d91ec2723eddf3679af87f800",
-    "render": "5b19e5a833a9729602f693d139198172ac2e5171a702bf666d63cbbf63e93bc8"
+    "files": "b40f9642d91b50c0330e852dbda54b6e97ae1f66e67ab819d21b6e39267b15a1",
+    "render": "7ea98e7319bd4a065bc867c38c9158752414c6c5266eabfa64fe19dc2eca6116"
   },
   "sites/demo-cleaning": {
-    "files": "527a281c6d761c29f2ac3032e8b778b8b88b12d2a1d4fd2038e5bde827c3842a",
-    "render": "1e5b82e027e8c722c0a4e98d4214dcc1cf383b327ff30570d6e0f3d1d937b982"
+    "files": "2b6d2fdc64c4e64812993b19f6bbe84aae6ea83a42e80de6d9776ba89ec1a2c9",
+    "render": "3f525618a408633020a5bfea4ddd23c5b64728a7ffdaac11825e594cbafff0cc"
   },
   "sites/demo-services": {
-    "files": "66ab907a3e346a2b492ea13a87d407bc11015a76dbb580f7b623076978b54e95",
-    "render": "13a9a6b7214e00b55969e25d51fdab2dbf8433b8aa35e00b87c11cc66159fcfc"
+    "files": "c720ef33ccb142086b3955b0c2333718a9c422885c3991dc434b768572252bd1",
+    "render": "0c31aae29f78a9c0d5a5b8be32e4dd5cc95cadd1d4f8f2e45e6d7156c82c142e"
   },
   "sites/p0-05-test": {
     "files": "8e4befa1594c6becba59300f99021fcbbc04a1d0b26f129a208685dcf4201dd8",
-    "render": "e664742a996f7fa1e34590235c7508aa956016dd462839fd12acd098ee605ff9"
+    "render": "b15e3435069647276fb095fe46d25c13c6ccb01ac8fe99e113e892da2db6929b"
   },
   "templates/base": {
-    "files": "dfd2fce3c49f203993fba7c0a4ce1efb05cb6643a684cb8824e8b77560a04ef9",
-    "render": "77f267d9b56af45193f7472f3538970e0ca1270ec0031a44982094ec32092bfa"
+    "files": "fcc61da3bd12a5b63e3e6fca98aeba5b496d901f5ed304dc5940840c5d0e189a",
+    "render": "22b164ebd8ffb8663be9182698e639d20cd422eb5bc2dff4accae1aebe459943"
   },
   "templates/cleaning": {
-    "files": "b17bec95d5384f23d5ee97859c0bfbb0f2e963104383e55745adaa3f2216c1a6",
-    "render": "3611351f0723a4edfae1495ecb619d6d32d56a623209eba28f9bea106ed64373"
+    "files": "6814a4feeb1a76aabb05ef4ea8af95a2d4c403279a8dd55589fac2aedc6fdd5d",
+    "render": "595c869e9c9e652837476aee657369aa33a0a4cf6d4dbbb494f3931b78e614ba"
   },
   "templates/services": {
-    "files": "4595f9d26fb75cf2fd9fea74a4727485d0025b55462c6c9626cc89595e7bc393",
-    "render": "f9462705122d875fb8f11335e4bb7683e39f2456db5246f22d9f3e9e4c29de90"
+    "files": "a2d7824d8e8e8d07bc90d88efefecc108bef9f38c93955a155dddd58151699f0",
+    "render": "d7fdc7534bc032e80a7a7e62188680906c5e8246040d65ca329da3e81dbab86d"
   }
 }

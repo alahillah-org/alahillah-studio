@@ -320,4 +320,76 @@ describe("checkDesign (P1-09 Checks panel)", () => {
       false,
     );
   });
+
+  it("blocks template placeholder text past draft, and placeholder photos from approval (P1-19)", () => {
+    const leftover = page("home", {
+      seo: { en: seo("Home · Your business"), ar: seo("الرئيسية · نشاطك التجاري") },
+    });
+    leftover.puck.content[1] = section("Hero", "home-hero", {
+      title: { en: "Hello", ar: "مرحبا" },
+      image: {
+        photoId: "placeholder:hero",
+        alt: {
+          en: "Sample photo, to be replaced with your own",
+          ar: "صورة نموذجية تُستبدل بصورتك",
+        },
+      },
+    });
+    const draft = checkDesign(input([leftover, page("about")]));
+    expect(draft.filter((check) => check.code === "placeholder-content")).toEqual([]);
+
+    const demo = checkDesign(
+      input([leftover, page("about")], { site: { ...site, status: "demo" } }),
+    );
+    const found = demo
+      .filter((check) => check.code === "placeholder-content")
+      .map((check) => `${check.level} ${check.detail}`);
+    expect(found).toEqual([
+      "blocking Your business",
+      "blocking نشاطك التجاري",
+      // On a demo the placeholder photos and their template caption are expected.
+      "warning placeholder photo",
+      "warning Sample photo, to be replaced with your own",
+    ]);
+
+    const approved = checkDesign(
+      input([leftover, page("about")], {
+        site: { ...site, status: "approved", companyId: "0b6f0000-0000-4000-8000-000000000000" },
+      }),
+    );
+    expect(
+      approved.some((check) => check.detail === "placeholder photo" && check.level === "blocking"),
+    ).toBe(true);
+  });
+
+  it("warns about sample reviews or figures on a demo, and blocks them from approval (P1-19)", () => {
+    const home = page("home");
+    home.puck.content.splice(1, 0, section("Testimonials", "reviews", { sample: true }));
+    const level = (status: "demo" | "approved") =>
+      checkDesign(
+        input([home, page("about")], {
+          site: { ...site, status, companyId: "0b6f0000-0000-4000-8000-000000000000" },
+        }),
+      ).find((check) => check.detail === "sample content")?.level;
+    expect(level("demo")).toBe("warning");
+    expect(level("approved")).toBe("blocking");
+  });
+
+  it("never flags ordinary copy that happens to say 'your business' (code review P1-19)", () => {
+    const home = page("home", {
+      seo: { en: seo("Grow your business · Palm"), ar: seo("نساعدك على تنمية نشاطك التجاري") },
+    });
+    home.puck.content[1] = section("Hero", "home-hero", {
+      title: {
+        en: "Your business deserves a spotless office",
+        ar: "نشاطك التجاري يستحق مكتبًا نظيفًا",
+      },
+    });
+    const checks = checkDesign(
+      input([home, page("about")], {
+        site: { ...site, status: "approved", companyId: "0b6f0000-0000-4000-8000-000000000000" },
+      }),
+    );
+    expect(checks.filter((check) => check.code === "placeholder-content")).toEqual([]);
+  });
 });

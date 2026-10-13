@@ -85,11 +85,11 @@
   "seo": {
     "ar": {
       "description": "اتصل بنا أو تواصل معنا عبر واتساب أو أرسل رسالة من خلال النموذج. تجد ساعات العمل وموقعنا في هذه الصفحة.",
-      "title": "تواصل معنا · نشاطك التجاري"
+      "title": "تواصل معنا"
     },
     "en": {
       "description": "Call us, chat on WhatsApp or send a message with the form. Find our opening hours and location on this page.",
-      "title": "Contact us · Your business"
+      "title": "Contact us"
     }
   },
   "slug": {

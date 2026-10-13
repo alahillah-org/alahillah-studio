@@ -16,6 +16,74 @@ import type { CSSProperties } from "react";
 // screenshot target: [data-gallery-item="<Type>/<variant>"]. The theme is the default preset.
 const THEME = themeToCssVariables(THEME_PRESETS["fresh-blue"]) as CSSProperties;
 
+/** Icons for the sample highlights, in order (the defaults have none). */
+const SAMPLE_ICONS = ["badge-check", "clock", "sparkles", "shield-check"] as const;
+
+type Showcase = {
+  key: string;
+  type: string;
+  props: Record<string, unknown>;
+  /** Optional theme tokens on top of the default preset (P1-19). */
+  tokens?: Record<string, string>;
+};
+
+/**
+ * The optional looks of P1-19 (appearance props and theme tokens), each a screenshot target like
+ * the variants above, so their look is under regression protection too.
+ */
+function showcases(): Showcase[] {
+  const about = SECTIONS.find((section) => section.type === "About")?.defaultProps ?? {};
+  const highlights = Array.isArray(about["highlights"]) ? about["highlights"] : [];
+  const withIcons = highlights.map((item, index) => ({
+    ...(item as Record<string, unknown>),
+    icon: SAMPLE_ICONS[index % SAMPLE_ICONS.length],
+  }));
+  return [
+    {
+      key: "About/highlights+icons+gradient",
+      type: "About",
+      props: { variant: "highlights", grid: "auto", background: "gradient", highlights: withIcons },
+    },
+    {
+      key: "About/highlights+numbered",
+      type: "About",
+      props: { variant: "highlights", grid: "auto", numbered: true },
+    },
+    {
+      key: "ServicesGrid/cards+auto+elevated",
+      type: "ServicesGrid",
+      props: { variant: "cards", grid: "auto", cardStyle: "elevated" },
+    },
+    {
+      key: "Testimonials/cards+sample+auto",
+      type: "Testimonials",
+      props: { variant: "cards", grid: "auto", sample: true },
+    },
+    {
+      key: "Tokens/pill+compact+raised",
+      type: "About",
+      props: { variant: "highlights", grid: "auto", highlights: withIcons },
+      tokens: themeToCssVariables({
+        ...THEME_PRESETS["fresh-blue"],
+        buttonStyle: "pill",
+        density: "compact",
+        shadow: "raised",
+      }),
+    },
+    {
+      key: "Tokens/square+airy+none",
+      type: "CTABand",
+      props: { variant: "tint" },
+      tokens: themeToCssVariables({
+        ...THEME_PRESETS["fresh-blue"],
+        buttonStyle: "square",
+        density: "airy",
+        shadow: "none",
+      }),
+    },
+  ];
+}
+
 export default async function SectionGalleryPage({
   params,
 }: {
@@ -66,6 +134,32 @@ export default async function SectionGalleryPage({
           );
         }),
       )}
+      {showcases().map((item) => {
+        const section = SECTIONS.find((candidate) => candidate.type === item.type);
+        const stored = {
+          type: item.type,
+          props: {
+            id: item.key.replace(/[^a-z0-9]+/gi, "-"),
+            ...section?.defaultProps,
+            ...item.props,
+          },
+        };
+        const localized = localize(stored, locale);
+        return (
+          <article key={item.key} aria-label={item.key} className="mx-auto max-w-[1400px]">
+            <p lang="en" dir="ltr" className="px-4 pb-2 font-mono text-sm text-slate-600">
+              {item.key}
+            </p>
+            <div
+              data-gallery-item={item.key}
+              style={item.tokens as CSSProperties | undefined}
+              className="overflow-hidden bg-white shadow-sm"
+            >
+              {localized ? renderSection(localized, ctx) : null}
+            </div>
+          </article>
+        );
+      })}
       <article aria-label="FloatingContact" className="mx-auto max-w-[1400px]">
         <p className="px-4 pb-2 text-sm text-slate-600">{t("floatingContact")}</p>
         {/* A transform makes this box the containing block of the fixed button. */}

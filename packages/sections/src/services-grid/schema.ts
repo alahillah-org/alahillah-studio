@@ -1,6 +1,6 @@
 import { catalogSource } from "@alahillah/engine";
 import { z } from "zod";
-import { action, base, optionalText, text, variant } from "../core/schema.ts";
+import { action, appearance, base, optionalText, text, variant } from "../core/schema.ts";
 
 export const SERVICES_GRID_VARIANTS = ["cards", "list"] as const;
 
@@ -16,4 +16,5 @@ export const servicesGridSchema = z.strictObject({
   showPrices: z.boolean(),
   /** A link to the full services page, for example. */
   action: action.optional(),
+  ...appearance,
 });

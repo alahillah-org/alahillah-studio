@@ -75,5 +75,6 @@
     "production": ["www.brightclean.example", "brightclean.example"],
     "canonical": "www.brightclean.example"
   },
-  "pages": ["home", "services", "service", "about", "gallery", "contact", "offers"]
+  "pages": ["home", "services", "service", "about", "gallery", "contact", "offers"],
+  "floatingContact": "both"
 }

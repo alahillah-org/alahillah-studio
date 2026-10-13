@@ -12,7 +12,7 @@ import { LOCALES, type Locale } from "@alahillah/i18n";
 import { MODULE_KEYS, MODULES } from "@alahillah/modules";
 import { z } from "zod";
 import { canonicalJson } from "./canonical-json.ts";
-import type { CatalogInput, PageFile, SiteFile } from "./schemas.ts";
+import type { CatalogInput, FloatingContactMode, PageFile, SiteFile } from "./schemas.ts";
 import { slug } from "./text.ts";
 import { themeToCssVariables } from "./theme.ts";
 import type { SectionRegistry } from "./upgrades.ts";
@@ -74,6 +74,8 @@ export type Snapshot = {
     canonicalDomain: string | null;
     modules: string[];
     theme: SiteFile["theme"] & { cssVariables: Record<string, string> };
+    /** The floating contact button, when the site turns it on (P1-19). */
+    floatingContact?: FloatingContactMode;
   };
   /** Every `type@_v` rendered in any locale, sorted. */
   sections: string[];
@@ -467,6 +469,8 @@ export function buildSnapshot(input: BuildSnapshotInput): Snapshot {
         (key) => MODULES[key].alwaysOn === true || site.modules[key]?.enabled === true,
       ).sort(),
       theme: { ...site.theme, cssVariables: themeToCssVariables(site.theme.values) },
+      // Only when set, so snapshots of sites without the button keep their bytes (P1-19).
+      ...(site.floatingContact ? { floatingContact: site.floatingContact } : {}),
     },
     sections: [...manifest].sort(),
     locales,

@@ -67,6 +67,65 @@
       {
         "props": {
           "_v": 1,
+          "id": "0f088248-f3cb-4c4f-8c2c-a1a7a9357a1c",
+          "items": [
+            {
+              "icon": "wrench",
+              "id": "18b879b0-a127-4a66-ba50-14108f119ab3",
+              "label": {
+                "ar": "في صيانة المنازل",
+                "en": "Of home repairs"
+              },
+              "value": {
+                "ar": "15 سنة",
+                "en": "15 years"
+              }
+            },
+            {
+              "icon": "star",
+              "id": "b8fd034f-772f-47f2-894c-e2606e18937a",
+              "label": {
+                "ar": "متوسط التقييم",
+                "en": "Average rating"
+              },
+              "value": {
+                "ar": "4.8/5",
+                "en": "4.8/5"
+              }
+            },
+            {
+              "icon": "clock",
+              "id": "ffeaa82a-54b2-415d-a421-41afc3dfcccf",
+              "label": {
+                "ar": "لمعظم الأعمال",
+                "en": "Most jobs booked"
+              },
+              "value": {
+                "ar": "خلال الأسبوع",
+                "en": "Same week"
+              }
+            },
+            {
+              "icon": "shield-check",
+              "id": "49b67188-ba25-4073-900c-93153a4fde1c",
+              "label": {
+                "ar": "ضمان على العمل",
+                "en": "Work guarantee"
+              },
+              "value": {
+                "ar": "90 يومًا",
+                "en": "90 days"
+              }
+            }
+          ],
+          "sample": true,
+          "variant": "cards"
+        },
+        "type": "TrustStrip"
+      },
+      {
+        "props": {
+          "_v": 1,
           "action": {
             "kind": "page",
             "label": {
@@ -75,6 +134,8 @@
             },
             "pageId": "services"
           },
+          "cardStyle": "outlined",
+          "grid": "auto",
           "heading": {
             "ar": "الخدمات الأكثر طلبًا",
             "en": "Popular services"
@@ -101,6 +162,7 @@
             "ar": "كيف نعمل",
             "en": "How it works"
           },
+          "grid": "auto",
           "heading": {
             "ar": "ثلاث خطوات بسيطة",
             "en": "Three simple steps"
@@ -141,6 +203,7 @@
             }
           ],
           "id": "d07af7e1-63e9-422b-b081-e7161891202e",
+          "numbered": true,
           "variant": "highlights"
         },
         "type": "About"
@@ -255,11 +318,11 @@
   "seo": {
     "ar": {
       "description": "أعمال الصيانة العامة وإصلاحات الكهرباء والسباكة والدهان وصيانة المكيفات. أخبرنا بالمهمة واحصل على عرض سعر واضح.",
-      "title": "صيانة وإصلاح المنازل · نشاطك التجاري"
+      "title": "صيانة وإصلاح المنازل"
     },
     "en": {
       "description": "Handyman jobs, electrical and plumbing repairs, painting and AC servicing. Tell us the job and get a clear quote.",
-      "title": "Home repairs and maintenance · Your business"
+      "title": "Home repairs and maintenance"
     }
   },
   "slug": {

@@ -5,7 +5,7 @@ import type { SocialNetwork } from "../core/context.ts";
 import type { Projected, SectionArgs } from "../core/define.ts";
 import { HoursList } from "../core/hours.tsx";
 import { formatPhone, telHref, whatsappHref } from "../core/phone.ts";
-import { Container } from "../core/ui.tsx";
+import { Container, cx } from "../core/ui.tsx";
 import type { footerSchema } from "./schema.ts";
 
 type FooterProps = Projected<z.output<typeof footerSchema>>;
@@ -62,7 +62,11 @@ export function Footer({ props, ctx }: SectionArgs<FooterProps>) {
     <footer
       data-section="Footer"
       data-variant={props.variant}
-      className="bg-slate-900 py-12 text-start text-slate-200"
+      // With the floating contact button (up to two stacked 56px buttons), room at the bottom so it never covers the footer.
+      className={cx(
+        "bg-slate-900 pt-12 text-start text-slate-200",
+        ctx.floatingContact ? "pb-40" : "pb-12",
+      )}
     >
       <Container>
         {props.variant === "columns" ? (

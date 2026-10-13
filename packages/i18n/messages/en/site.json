@@ -75,6 +75,9 @@
     "requiredField": "required",
     "followUs": "Follow us",
     "allRightsReserved": "All rights reserved.",
-    "opensExternal": "(opens another website in a new tab)"
+    "opensExternal": "(opens another website in a new tab)",
+    "sampleReviews": "Sample reviews, shown to illustrate this design.",
+    "sampleFigures": "Sample figures, shown to illustrate this design.",
+    "trustFacts": "Key facts"
   }
 }

@@ -58,7 +58,7 @@
             "ar": "خدمة ودودة بالقرب منك",
             "en": "Friendly service, close to home"
           },
-          "variant": "split"
+          "variant": "centered"
         },
         "type": "Hero"
       },
@@ -69,10 +69,12 @@
             "ar": "نحرص على البساطة: أسعار واضحة وردود سريعة وفريق يهتم بالتفاصيل.",
             "en": "We keep things simple: clear prices, quick answers and a team that cares about the details."
           },
+          "cardStyle": "outlined",
           "eyebrow": {
             "ar": "لماذا نحن",
             "en": "Why us"
           },
+          "grid": "auto",
           "heading": {
             "ar": "خدمة بسيطة وصادقة وقريبة منك",
             "en": "Simple, honest and close by"
@@ -83,6 +85,7 @@
                 "ar": "تعرف السعر قبل أن نبدأ.",
                 "en": "You know the price before we start."
               },
+              "icon": "badge-check",
               "id": "h1",
               "title": {
                 "ar": "أسعار واضحة",
@@ -94,6 +97,7 @@
                 "ar": "راسلنا في أي وقت، ونرد خلال ساعات العمل.",
                 "en": "Message us any time; we reply during opening hours."
               },
+              "icon": "message-circle",
               "id": "h2",
               "title": {
                 "ar": "ردود سريعة",
@@ -105,6 +109,7 @@
                 "ar": "فريق يعرف المنطقة ويهتم بالتفاصيل.",
                 "en": "People who know the area and care about the details."
               },
+              "icon": "smile",
               "id": "h3",
               "title": {
                 "ar": "فريق ودود",
@@ -194,6 +199,7 @@
       {
         "props": {
           "_v": 1,
+          "grid": "auto",
           "heading": {
             "ar": "آراء عملائنا",
             "en": "What customers say"
@@ -223,6 +229,7 @@
               }
             }
           ],
+          "sample": true,
           "variant": "cards"
         },
         "type": "Testimonials"
@@ -336,11 +343,11 @@
   "seo": {
     "ar": {
       "description": "خدمة محلية ودودة بأسعار واضحة وردود سريعة. اتصل بنا أو تواصل معنا عبر واتساب لتعرف كيف يمكننا مساعدتك.",
-      "title": "نشاطك التجاري · خدمة محلية ودودة"
+      "title": "خدمة محلية ودودة"
     },
     "en": {
       "description": "Friendly local service with clear prices and quick replies. Call us or chat on WhatsApp to find out how we can help.",
-      "title": "Your business · Friendly local service"
+      "title": "Friendly local service"
     }
   },
   "slug": {

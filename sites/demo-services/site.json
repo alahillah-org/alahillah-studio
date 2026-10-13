@@ -4,6 +4,7 @@
     "canonical": null,
     "production": []
   },
+  "floatingContact": "both",
   "locales": {
     "ar": {
       "reviewed": true,
@@ -78,9 +79,12 @@
     "tokenSchemaVersion": 1,
     "values": {
       "accent": "#9BBF4D",
+      "buttonStyle": "square",
+      "density": "compact",
       "fontPair": "cairo",
       "primary": "#1E4D3A",
-      "radius": "sharp"
+      "radius": "sharp",
+      "shadow": "raised"
     }
   }
 }

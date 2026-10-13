@@ -71,6 +71,8 @@
             "ar": "ثلاثة وعود نلتزم بها مع كل عميل.",
             "en": "Three promises we keep with every customer."
           },
+          "cardStyle": "outlined",
+          "grid": "auto",
           "heading": {
             "ar": "ما يمكنك توقعه منا",
             "en": "What you can expect"
@@ -81,6 +83,7 @@
                 "ar": "لا ننصحك إلا بما تحتاجه فعلًا.",
                 "en": "We recommend only what you need."
               },
+              "icon": "thumbs-up",
               "id": "h1",
               "title": {
                 "ar": "نصيحة صادقة",
@@ -92,6 +95,7 @@
                 "ar": "نؤكد المواعيد ونلتزم بها.",
                 "en": "We confirm times and keep them."
               },
+              "icon": "clock",
               "id": "h2",
               "title": {
                 "ar": "احترام وقتك",
@@ -103,6 +107,7 @@
                 "ar": "التفاصيل الصغيرة تصنع فرقًا كبيرًا.",
                 "en": "Small things make a big difference."
               },
+              "icon": "sparkles",
               "id": "h3",
               "title": {
                 "ar": "عناية بكل التفاصيل",
@@ -165,11 +170,11 @@
   "seo": {
     "ar": {
       "description": "تعرّف على فريقنا وطريقة عملنا وما يمكنك توقعه منا. نشاط تجاري محلي يحرص على البساطة والصدق في التعامل.",
-      "title": "من نحن · نشاطك التجاري"
+      "title": "من نحن"
     },
     "en": {
       "description": "Who we are, how we work and what you can expect from our team. A local business that keeps things simple and honest.",
-      "title": "About us · Your business"
+      "title": "About us"
     }
   },
   "slug": {

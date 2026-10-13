@@ -1,7 +1,9 @@
 // Delivered designs stay frozen (CLAUDE.md rule 2): a change to section code (or to the labels
 // sections show) must not change how a stored design renders. designs-stable.hashes.json records,
 // per design, a hash of its files and a hash of what they load and render to; the render hashes
-// were recorded with the code before P1-17 (`main` at 6d8e5c6).
+// were recorded with the code before P1-17 (`main` at 6d8e5c6), and re-recorded in P1-19 when the
+// optional theme tokens changed section class names (py-14 → py-[var(--section-py,3.5rem)] and
+// similar) with identical computed styles: the pinned-browser page screenshots stayed unchanged.
 //
 // Only designs whose files are unchanged are compared, so saving a site in the studio or adding a
 // new one never fails this test; a section or label change that alters a recorded render does.

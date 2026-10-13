@@ -26,7 +26,10 @@
       "primary": "#173B57",
       "accent": "#D5A021",
       "fontPair": "alexandria-noto-kufi",
-      "radius": "rounded"
+      "radius": "rounded",
+      "buttonStyle": "pill",
+      "density": "comfortable",
+      "shadow": "soft"
     }
   },
   "modules": {
@@ -50,5 +53,6 @@
       "reviewed": false
     }
   },
-  "pages": ["home", "services", "service", "about", "contact"]
+  "pages": ["home", "services", "service", "about", "contact"],
+  "floatingContact": "whatsapp"
 }

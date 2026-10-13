@@ -4,10 +4,15 @@
 // the engine writer (validated; invalid module combinations are refused with the reason).
 import {
   FONT_PAIR_IDS,
+  BUTTON_STYLES,
+  DENSITIES,
+  FLOATING_CONTACT_MODES,
   RADII,
+  SHADOWS,
   THEME_PRESETS,
   themeContrastProblems,
   themeToCssVariables,
+  themeValues,
   type SiteFile,
   type ThemePreset,
 } from "@alahillah/engine";
@@ -252,6 +257,63 @@ function SettingsForm() {
               {Object.keys(RADII).map((radius) => (
                 <option key={radius} value={radius}>
                   {radius}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {/* Optional tokens (P1-19): "Default" stores nothing, so the site keeps its look. */}
+          {(
+            [
+              ["buttonStyle", Object.keys(BUTTON_STYLES)],
+              ["density", Object.keys(DENSITIES)],
+              ["shadow", Object.keys(SHADOWS)],
+            ] as const
+          ).map(([key, options]) => (
+            <Field key={key}>
+              <FieldLabel htmlFor={key}>{t(key)}</FieldLabel>
+              <select
+                id={key}
+                className={SELECT}
+                value={values[key] ?? ""}
+                onChange={(event) =>
+                  update((draft) => {
+                    const { [key]: _old, ...rest } = draft.theme.values;
+                    const chosen = event.target.value;
+                    // Through the schema: only a listed value is kept, and it stays typed.
+                    const next = themeValues.safeParse(chosen ? { ...rest, [key]: chosen } : rest);
+                    return next.success
+                      ? { ...draft, theme: { ...draft.theme, values: next.data } }
+                      : draft;
+                  })
+                }
+              >
+                <option value="">{t("tokenDefault")}</option>
+                {options.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          ))}
+          <Field>
+            <FieldLabel htmlFor="floatingContact">{t("floatingContact")}</FieldLabel>
+            <select
+              id="floatingContact"
+              className={SELECT}
+              value={site.floatingContact ?? ""}
+              onChange={(event) =>
+                update((draft) => {
+                  const { floatingContact: _old, ...rest } = draft;
+                  const chosen = event.target.value as (typeof FLOATING_CONTACT_MODES)[number] | "";
+                  return chosen ? { ...rest, floatingContact: chosen } : rest;
+                })
+              }
+            >
+              <option value="">{t("floatingOff")}</option>
+              {FLOATING_CONTACT_MODES.map((mode) => (
+                <option key={mode} value={mode}>
+                  {t(`floating.${mode}`)}
                 </option>
               ))}
             </select>

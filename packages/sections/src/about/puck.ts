@@ -1,5 +1,14 @@
 import type { Fields } from "@puckeditor/core";
-import { newItemId, photoField, textareaField, textField, variantField } from "../core/fields.ts";
+import {
+  appearanceFields,
+  iconField,
+  newItemId,
+  photoField,
+  textareaField,
+  textField,
+  variantField,
+  yesNoField,
+} from "../core/fields.ts";
 import { ABOUT_VARIANTS } from "./schema.ts";
 
 export const aboutFields: Fields = {
@@ -13,10 +22,16 @@ export const aboutFields: Fields = {
     label: "Highlights",
     max: 4,
     defaultItemProps: () => ({ id: newItemId() }),
-    arrayFields: { title: textField("Title"), body: textareaField("Text") },
+    arrayFields: {
+      icon: iconField("Icon"),
+      title: textField("Title"),
+      body: textareaField("Text"),
+    },
     getItemSummary: (item, index) =>
       typeof item["title"] === "string" && item["title"]
         ? item["title"]
         : `Highlight ${(index ?? 0) + 1}`,
   },
+  numbered: yesNoField("Number them (steps)"),
+  ...appearanceFields(),
 };

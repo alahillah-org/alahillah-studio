@@ -30,6 +30,7 @@ const MESSAGE = {
   "photo-not-company": "photoNotCompany",
   "pinned-position": "pinnedPosition",
   "home-missing": "homeMissing",
+  "placeholder-content": "placeholderContent",
 } as const satisfies Record<CheckCode, string>;
 
 export function ChecksPanel({

@@ -10,11 +10,11 @@
   },
   "seo": {
     "en": {
-      "title": "What we offer · Your business",
+      "title": "What we offer",
       "description": "Consultations, packages, visits and custom orders. Ask us for the details and a price that fits what you need."
     },
     "ar": {
-      "title": "ما نقدمه · نشاطك التجاري",
+      "title": "ما نقدمه",
       "description": "استشارات وباقات وزيارات وطلبات مخصصة. اسألنا عن التفاصيل واحصل على سعر يناسب احتياجاتك."
     }
   },
@@ -78,7 +78,8 @@
               "body": {
                 "en": "A short conversation to understand what you need.",
                 "ar": "محادثة قصيرة لنفهم ما تحتاجه."
-              }
+              },
+              "icon": "message-circle"
             },
             {
               "id": "h2",
@@ -89,7 +90,8 @@
               "body": {
                 "en": "Standard and premium options at clear prices.",
                 "ar": "خيارات أساسية ومميزة بأسعار واضحة."
-              }
+              },
+              "icon": "package"
             },
             {
               "id": "h3",
@@ -100,7 +102,8 @@
               "body": {
                 "en": "We come to you at a time that suits you.",
                 "ar": "نأتي إليك في الوقت الذي يناسبك."
-              }
+              },
+              "icon": "house"
             },
             {
               "id": "h4",
@@ -111,9 +114,12 @@
               "body": {
                 "en": "Tell us what you have in mind and we will make it happen.",
                 "ar": "أخبرنا بما تريده وسنعمل على تحقيقه."
-              }
+              },
+              "icon": "award"
             }
-          ]
+          ],
+          "grid": "auto",
+          "cardStyle": "outlined"
         }
       },
       {
