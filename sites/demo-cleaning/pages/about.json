@@ -55,10 +55,10 @@
           "id": "1d52c50f-9728-4374-b729-9afa5ab23844",
           "image": {
             "alt": {
-              "ar": "صورة نموذجية تُستبدل بصورتك",
-              "en": "Sample photo, to be replaced with your own"
+              "ar": "غرفة بيضاء فارغة بعد التنظيف تطل على المدينة",
+              "en": "Empty, freshly cleaned white room with a city view"
             },
-            "photoId": "placeholder:about"
+            "photoId": "81cdd74f-286d-4632-a8fb-d8966831c393"
           },
           "variant": "text-image"
         },

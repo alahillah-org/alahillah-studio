@@ -32,10 +32,10 @@
           "id": "099238d3-dc1c-479a-89c1-3ef5c9bc84b3",
           "image": {
             "alt": {
-              "ar": "صورة نموذجية تُستبدل بصورتك",
-              "en": "Sample photo, to be replaced with your own"
+              "ar": "مطرقة وكمّاشة ومفك براغٍ على طاولة عمل خشبية",
+              "en": "Hammer, pliers and a screwdriver on a wooden workbench"
             },
-            "photoId": "placeholder:hero"
+            "photoId": "5ca82628-f048-44e7-9e93-301a2c05d3bd"
           },
           "primaryAction": {
             "kind": "page",

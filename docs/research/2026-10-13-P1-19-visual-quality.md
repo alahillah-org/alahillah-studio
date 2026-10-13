@@ -116,6 +116,21 @@ Then:
 | demo-base           | Gallery (6) and About          | Neutral shop or office interiors                                                                                                                                  | Search "small shop interior", "cafe interior empty"                                                                                                                               |
 | alahillah (company) | Home "Try our sample websites" | Screenshots of the two demos (after photos are in)                                                                                                                | Take them with the studio's screenshot workflow; real screenshots, sample data                                                                                                    |
 
+**Prepared (2026-10-13):** 29 free Unsplash photos were downloaded with the user's approval and checked at full size. 25 passed; their manifests are [cleaning](assets/p1-19/cleaning-photos.json), [services](assets/p1-19/services-photos.json) and [base](assets/p1-19/base-photos.json).
+
+- **Rejected after download (4, all cleaning):**
+  - gallery-4: a wall of framed family portraits;
+  - gallery-5: two people visible through a glass wall;
+  - svc-office: brand logos on the monitors;
+  - svc-windows: a blurred shape behind the glass that may be a person.
+
+- **Replacements:** 4 more were approved and downloaded. Three passed (cleaning gallery-4 bathroom, gallery-5 bedroom, svc-office). The window replacement was rejected too: readable shop signs and possibly people on the street seen through the panes. **Window cleaning still has no photo.**
+- **Uploaded (2026-10-13):** all 28 kept photos were uploaded to the demo companies in the dev project, with English and Arabic descriptions. Section photos were saved into `sites/demo-*/pages/*.json` through the studio editor. Service photos were attached in the catalog: 5 cleaning services and 6 services ones.
+- **Still a placeholder:** the Base home hero. Its centred layout never shows the photo; it only leaves a "placeholder" warning in Checks.
+
+- **Edited:** the sink photo had a small engraved brand mark, retouched out (recorded in the manifest).
+- **Kept with a note:** faint embossing on the AC bracket and an out-of-focus street sign through a café window. Neither can be read.
+
 Manifest, one per site (`docs/research/assets/p1-19/<site>-photos.json`):
 
 ```json
@@ -133,9 +148,11 @@ Manifest, one per site (`docs/research/assets/p1-19/<site>-photos.json`):
 
 ## 6. Open items in this prompt
 
-These wait on the user's photo uploads (§5):
+**Status (2026-10-13):** part 1 is in PR #49. The code review's 3 Major, 5 Minor and 3 Nit findings are all resolved there (§3 "Review decisions"); the one remaining open item is the demo e2e below. `pnpm verify` passes. The prompt stays 🟨 until part 2.
 
-- Demo photos wired into the designs, then a demo rebuild.
+Still open:
+
+- A photo for the Window cleaning service (§5).
 - The company site: a larger My Business image, and preview cards with screenshots for the sample sites.
 - Renderer e2e on the real demo pages (EN/AR × 360/1280) and the Lighthouse budget with photos (acceptance criterion 5).
 

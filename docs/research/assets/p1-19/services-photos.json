@@ -1,0 +1,91 @@
+[
+  {
+    "file": "hero.jpg",
+    "title": "Four handheld tools on board",
+    "photographer": "Hunter Haley",
+    "page": "https://unsplash.com/photos/four-handheld-tools-on-board-s8OO2-t-HmQ",
+    "licence": "Unsplash License (free photo, not Unsplash+)",
+    "downloaded": "2026-10-13",
+    "originalSize": "2400x1600 (Unsplash rendition of photo-1508873535684-277a3cbcc4e8)",
+    "noPeopleNoLogos": true,
+    "changes": "cropped 3:2, resized to 2400x1600, re-encoded"
+  },
+  {
+    "file": "about.jpg",
+    "title": "Two rectangular green and red tool cases on white surface",
+    "photographer": "Susan Holt Simpson",
+    "page": "https://unsplash.com/photos/two-rectangular-green-and-red-tool-cases-on-white-surface-2nSdQEd-Exc",
+    "licence": "Unsplash License (free photo, not Unsplash+)",
+    "downloaded": "2026-10-13",
+    "originalSize": "2400x1615 (Unsplash rendition of photo-1558906050-d6d6aa390fd3)",
+    "noPeopleNoLogos": true,
+    "changes": "cropped 3:2, resized to 2400x1600, re-encoded"
+  },
+  {
+    "file": "svc-handyman.jpg",
+    "title": "Brown wooden handle gray metal tool",
+    "photographer": "Konstantin Evdokimov",
+    "page": "https://unsplash.com/photos/brown-wooden-handle-gray-metal-tool-iUisLzp0F7M",
+    "licence": "Unsplash License (free photo, not Unsplash+)",
+    "downloaded": "2026-10-13",
+    "originalSize": "2416x1605 (Unsplash rendition of photo-1617048530929-0edab8608369)",
+    "noPeopleNoLogos": true,
+    "changes": "cropped 3:2, resized to 2400x1600, re-encoded"
+  },
+  {
+    "file": "svc-furniture.jpg",
+    "title": "A table with a vase of flowers on top of it",
+    "photographer": "dada design",
+    "page": "https://unsplash.com/photos/a-table-with-a-vase-of-flowers-on-top-of-it-76g-UdCbEVU",
+    "licence": "Unsplash License (free photo, not Unsplash+)",
+    "downloaded": "2026-10-13",
+    "originalSize": "2853x1605 (Unsplash rendition of photo-1653971858625-9cb23d0dca80)",
+    "noPeopleNoLogos": true,
+    "changes": "cropped 3:2, resized to 2400x1600, re-encoded"
+  },
+  {
+    "file": "svc-electrical.jpg",
+    "title": "White light switch on white painted wall",
+    "photographer": "Jaye Haych",
+    "page": "https://unsplash.com/photos/white-light-switch-on-white-painted-wall-bPOEB3sy4As",
+    "licence": "Unsplash License (free photo, not Unsplash+)",
+    "downloaded": "2026-10-13",
+    "originalSize": "2400x1606 (Unsplash rendition of photo-1623707430101-9e74cefe05e2)",
+    "noPeopleNoLogos": true,
+    "changes": "cropped 3:2, resized to 2400x1600, re-encoded"
+  },
+  {
+    "file": "svc-plumbing.jpg",
+    "title": "A kitchen with a sink and a window",
+    "photographer": "Point3D Commercial Imaging Ltd.",
+    "page": "https://unsplash.com/photos/a-kitchen-with-a-sink-and-a-window-wpa4PI1DT_A",
+    "licence": "Unsplash License (free photo, not Unsplash+)",
+    "downloaded": "2026-10-13",
+    "originalSize": "2400x1600 (Unsplash rendition of photo-1646592491489-ebdf758b9d11)",
+    "noPeopleNoLogos": true,
+    "changes": "cropped 3:2, resized to 2400x1600, re-encoded; engraved sink brand mark retouched out"
+  },
+  {
+    "file": "svc-painting.jpg",
+    "title": "A close up of a paint roller on a paint roller",
+    "photographer": "Callum Hill",
+    "page": "https://unsplash.com/photos/a-close-up-of-a-paint-roller-on-a-paint-roller-jo4CWjIw4Wc",
+    "licence": "Unsplash License (free photo, not Unsplash+)",
+    "downloaded": "2026-10-13",
+    "originalSize": "2400x1600 (Unsplash rendition of photo-1652829069862-87874e119527)",
+    "noPeopleNoLogos": true,
+    "changes": "cropped 3:2, resized to 2400x1600, re-encoded"
+  },
+  {
+    "file": "svc-ac.jpg",
+    "title": "A black and white photo of a wall mounted air conditioner",
+    "photographer": "Christiaan",
+    "page": "https://unsplash.com/photos/a-black-and-white-photo-of-a-wall-mounted-air-conditioner-zVa9vfYSDFs",
+    "licence": "Unsplash License (free photo, not Unsplash+)",
+    "downloaded": "2026-10-13",
+    "originalSize": "2400x1600 (Unsplash rendition of photo-1702443418982-9aeb9e04b322)",
+    "noPeopleNoLogos": true,
+    "changes": "cropped 3:2, resized to 2400x1600, re-encoded",
+    "note": "Faint embossed text on the mounting bracket, not legible at any display size."
+  }
+]

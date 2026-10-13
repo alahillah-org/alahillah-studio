@@ -31,10 +31,10 @@
           "id": "f9a7b0ec-c9bc-4fae-bbf0-dedfde76f8de",
           "image": {
             "alt": {
-              "ar": "صورة نموذجية تُستبدل بصورتك",
-              "en": "Sample photo, to be replaced with your own"
+              "ar": "غرفة معيشة مرتّبة ومشرقة مع أريكة رمادية بجانب نافذة طويلة",
+              "en": "Bright, tidy living room with a grey sofa by a tall window"
             },
-            "photoId": "placeholder:hero"
+            "photoId": "636f9ca9-3681-4ca8-84cd-3bd7ba81c5b6"
           },
           "primaryAction": {
             "kind": "page",
@@ -225,60 +225,60 @@
               "id": "g1",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "غرفة معيشة نظيفة مع أريكة بيضاء ونباتات",
+                  "en": "Clean living room with a white sofa and plants"
                 },
-                "photoId": "placeholder:gallery-1"
+                "photoId": "5255b1e9-fa00-410f-90fc-17a2e5681005"
               }
             },
             {
               "id": "g2",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "غرفة معيشة ومطبخ مفتوحان بعد التنظيف",
+                  "en": "Open-plan living room and kitchen after cleaning"
                 },
-                "photoId": "placeholder:gallery-2"
+                "photoId": "4a52f111-60da-49cc-b30a-7dc6f1272866"
               }
             },
             {
               "id": "g3",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "غرفة معيشة بيضاء نظيفة تمامًا مع مدفأة",
+                  "en": "Spotless white living room with a fireplace"
                 },
-                "photoId": "placeholder:gallery-3"
+                "photoId": "0791c167-d281-44d4-b89c-dcc108b978f6"
               }
             },
             {
               "id": "g4",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "حمّام أبيض مشرق مع حوض استحمام قائم ودُش زجاجي",
+                  "en": "Bright white bathroom with a freestanding tub and glass shower"
                 },
-                "photoId": "placeholder:gallery-4"
+                "photoId": "2adb4dd1-0d03-4726-855c-f59a765c3695"
               }
             },
             {
               "id": "g5",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "غرفة نوم مرتّبة ومشرقة مع سرير مُعدّ حديثًا",
+                  "en": "Tidy, bright bedroom with a freshly made bed"
                 },
-                "photoId": "placeholder:gallery-5"
+                "photoId": "8bc279a1-347f-4e58-9bec-a73bc6d0be39"
               }
             },
             {
               "id": "g6",
               "photo": {
                 "alt": {
-                  "ar": "صورة نموذجية تُستبدل بصورتك",
-                  "en": "Sample photo, to be replaced with your own"
+                  "ar": "سجادة منقوشة بعد التنظيف عن قرب",
+                  "en": "Close-up of a freshly cleaned patterned rug"
                 },
-                "photoId": "placeholder:gallery-6"
+                "photoId": "306940aa-a4aa-4d75-b132-6499cc5775ce"
               }
             }
           ],
