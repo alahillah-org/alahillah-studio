@@ -45,7 +45,13 @@ async function editHero(page: Page, slug: string) {
   return canvas;
 }
 
-const photoField = (page: Page) => page.getByTestId("photo-field").filter({ visible: true });
+// A photo field by its label: the hero has two since the brand work (its "Image" and the faint
+// "Mark"), so "the visible one" is no longer unique.
+const photoField = (page: Page, label: string) =>
+  page
+    .getByTestId("photo-field")
+    .filter({ visible: true })
+    .filter({ has: page.getByText(label, { exact: true }) });
 
 async function switchTo(page: Page, locale: "en" | "ar") {
   await page.getByTestId(`locale-${locale}`).click();
@@ -63,7 +69,7 @@ test(
   async ({ page, checkPage }) => {
     const slug = await newSite(page);
     const canvas = await editHero(page, slug);
-    const field = photoField(page);
+    const field = photoField(page, "Image");
     await expect(field).toHaveAttribute("data-photo-id", "placeholder:hero");
 
     // Upload: the catalog's checks first (a GIF is refused), then the real photo.
@@ -99,7 +105,7 @@ test(
 
     await switchTo(page, "ar");
     await page.frameLocator(FRAME).locator("h1").first().click();
-    const arabic = photoField(page);
+    const arabic = photoField(page, "Image");
     await expect(arabic.getByTestId("en-reference")).toHaveText("EN: Our team at work");
     await arabic.getByLabel("Photo description (Arabic)").fill("فريقنا أثناء العمل");
 
@@ -112,7 +118,7 @@ test(
       .frameLocator(FRAME)
       .locator(`[data-puck-component="${headerId}"]`)
       .click({ position: { x: 5, y: 5 }, force: true });
-    const logo = photoField(page);
+    const logo = photoField(page, "Logo");
     await logo.getByRole("button", { name: "Choose a photo" }).click();
     await logo.getByRole("button", { name: "Company photo 1" }).click();
     await expect(logo).toHaveAttribute("data-photo-id", uploaded);
@@ -157,7 +163,7 @@ test(
     writeFileSync(homeFile(slug), `${JSON.stringify(stored)}\n`);
 
     await editHero(page, slug);
-    const field = photoField(page);
+    const field = photoField(page, "Image");
     await expect(field.getByRole("alert")).toHaveText(/This photo isn't available/);
     await expect(field.getByRole("button", { name: "Upload a new photo" })).toHaveCount(0);
     await field.getByRole("button", { name: "Choose a photo" }).click();
