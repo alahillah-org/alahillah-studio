@@ -85,6 +85,7 @@ export function SectionShell({
   tone = "plain",
   labelledBy,
   label,
+  padding,
   className,
   children,
 }: {
@@ -94,6 +95,11 @@ export function SectionShell({
   tone?: Tone;
   labelledBy?: string;
   label?: string;
+  /**
+   * Replaces SECTION_PADDING for a section with its own. Never add a py- class through className
+   * instead: the stylesheet puts the arbitrary SECTION_PADDING class after py-24, so it would win.
+   */
+  padding?: string;
   className?: string | undefined;
   children: ReactNode;
 }) {
@@ -104,7 +110,7 @@ export function SectionShell({
       data-variant={variant}
       aria-labelledby={labelledBy}
       aria-label={labelledBy ? undefined : label}
-      className={cx(TONES[tone], SECTION_PADDING, className)}
+      className={cx(TONES[tone], padding ?? SECTION_PADDING, className)}
     >
       {children}
     </section>

@@ -59,7 +59,8 @@ export function Hero({ props, ctx }: SectionArgs<HeroProps>) {
         type="Hero"
         variant={variant}
         labelledBy={headingId(id)}
-        className="relative isolate overflow-hidden py-24 text-white sm:py-32"
+        padding="py-24 sm:py-32"
+        className="relative isolate overflow-hidden text-white"
       >
         <div className="absolute inset-0 -z-10">
           <Photo photo={props.image} ctx={ctx} priority sizes="100vw" />
