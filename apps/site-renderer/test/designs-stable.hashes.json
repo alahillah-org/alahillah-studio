@@ -4,16 +4,16 @@
     "render": "009766e3a8231504ffe5dc1ebe20afa3dcf089227fa6f271699badba39664389"
   },
   "sites/demo-base": {
-    "files": "b40f9642d91b50c0330e852dbda54b6e97ae1f66e67ab819d21b6e39267b15a1",
-    "render": "7ea98e7319bd4a065bc867c38c9158752414c6c5266eabfa64fe19dc2eca6116"
+    "files": "d7d1653bbcb36e5d5b2fab4384a974b23a0cc47dc916cd625b40ffa401ee639c",
+    "render": "347eeccbd18d110c611c45c092076e6211326def44e6bb92c473410ac5a1f561"
   },
   "sites/demo-cleaning": {
-    "files": "2b6d2fdc64c4e64812993b19f6bbe84aae6ea83a42e80de6d9776ba89ec1a2c9",
-    "render": "3f525618a408633020a5bfea4ddd23c5b64728a7ffdaac11825e594cbafff0cc"
+    "files": "c0e835d4723a08ac7305fa4fdf9d840dce4f6f6fc427126efed27aee0c332794",
+    "render": "f28a5ac01bcd0f87c944daf75c3a59a6e27a3a0d318272766d17b33175870cef"
   },
   "sites/demo-services": {
-    "files": "c720ef33ccb142086b3955b0c2333718a9c422885c3991dc434b768572252bd1",
-    "render": "0c31aae29f78a9c0d5a5b8be32e4dd5cc95cadd1d4f8f2e45e6d7156c82c142e"
+    "files": "2987db4873bc6c2703ebc0a2472543fe1ffcf4b8d75d1240e407cbe9a9a988aa",
+    "render": "466206f8133a9bd1c019489ae9f456994d023e9d4d5fc0795e2e4581d1804248"
   },
   "sites/p0-05-test": {
     "files": "8e4befa1594c6becba59300f99021fcbbc04a1d0b26f129a208685dcf4201dd8",
@@ -29,6 +29,6 @@
   },
   "templates/services": {
     "files": "a2d7824d8e8e8d07bc90d88efefecc108bef9f38c93955a155dddd58151699f0",
-    "render": "d7fdc7534bc032e80a7a7e62188680906c5e8246040d65ca329da3e81dbab86d"
+    "render": "091ef737144ac0642da75fbaba2296404e257eb0da66ddc962d691d14d18a65b"
   }
 }

@@ -24,6 +24,15 @@ describe("Hero", () => {
     expect(hero.schema.safeParse(noTitle).success).toBe(false);
   });
 
+  it("keeps the photo hero's own taller padding instead of the shared section padding", () => {
+    // Regression (P1-19): the shared padding became an arbitrary class that the stylesheet puts
+    // after py-24, so both on one element made the photo hero 80-96 px shorter than before.
+    const html = render({ variant: "background" }, "en") ?? "";
+    const section = /<section[^>]*class="([^"]*)"/.exec(html)?.[1] ?? "";
+    expect(section.split(" ")).toEqual(expect.arrayContaining(["py-24", "sm:py-32"]));
+    expect(section).not.toContain("--section-py");
+  });
+
   it("renders one h1 with call and WhatsApp links from the company profile", () => {
     const html = render({}, "en") ?? "";
     expect(html.match(/<h1/g)).toHaveLength(1);
