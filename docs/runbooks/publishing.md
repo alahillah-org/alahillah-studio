@@ -30,7 +30,20 @@ The tools are in `scripts/release/` (one CLI per step, each with `--dry-run` whe
 
 Each changed site is its own matrix leg, with its own release id. A failing `prepare` leg holds back every site's build in that push, because a job waits for all legs of the job before it. Push again once the failing site is fixed. Slugs `www`, `api`, `mail`, `admin`, `portal`, `studio` and the other names in `scripts/release/changed-sites.ts`, and any slug starting with `live-`, are refused: they are, or will be, our own hosts on the preview domain.
 
+**Rebuild or renew a demo by hand.** Use this after a setting changes (for example demo forms turned on), or to start a fresh 14-day link without changing the design.
+
+1. Open **Actions → demo → Run workflow**, or run `gh workflow run demo.yml --ref <branch> -f sites="demo-cleaning demo-services"`.
+2. Choose the branch to build from: `main` for the merged design.
+3. Enter the site slugs, separated by spaces.
+
+Each name gets the same checks as a changed folder. A name that isn't a site folder with a `site.json` fails the run.
+
 Forms on demos stay off (they render disabled) until [workers.md](workers.md) section 3.1 step 0 is recorded. Then set the repository variable: `gh variable set DEMO_FORMS_ENABLED --body true`, and record the preview widget's site key in `scripts/release/turnstile-site-keys.json` (`"preview"`).
+
+**Since 2026-10-14, demo forms are on for internal test demos only** ([secrets-inventory.md](secrets-inventory.md) section 3b). The variable applies to every demo built after it is set, on any branch and for any site, so:
+
+- **Inside the team only:** a demo built or renewed while `DEMO_FORMS_ENABLED=true` has working forms. Keep its link inside the team.
+- **Before sending a demo link to a prospect or customer:** either meet the step 0 precondition properly (the environment move, P1-16), or remove the variable (`gh variable delete DEMO_FORMS_ENABLED`) and rebuild that demo so its forms are off.
 
 ## 3. Publish (by hand, from main)
 

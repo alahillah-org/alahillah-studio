@@ -14,6 +14,14 @@ on:
   push:
     branches-ignore: [main]
     paths: ["sites/**"]
+  # Rebuild chosen demos by hand: after a setting changes (forms on), or to renew the 14-day link.
+  # The names get the same checks as changed folders (changed-sites.ts). Runbook publishing.md.
+  workflow_dispatch:
+    inputs:
+      sites:
+        description: Site slugs to rebuild, separated by spaces (for example demo-cleaning demo-base)
+        required: true
+        type: string
 
 permissions: {}
 
@@ -53,9 +61,38 @@ jobs:
       # rebases alike (research note P1-11 section 2).
       - name: Find the changed sites
         id: changed
+        env:
+          # Typed by a person with write access: passed as data, never expanded into the script.
+          SITES_INPUT: ${{ inputs.sites }}
         run: |
-          git diff --name-only -z origin/main...HEAD -- sites/ |
-            node scripts/release/changed-sites.ts >"$RUNNER_TEMP/sites.json"
+          if [[ $GITHUB_EVENT_NAME == workflow_dispatch ]]; then
+            # One line of plain slugs: no other line is read silently, and nothing raw is echoed.
+            if [[ $SITES_INPUT == *$'\n'* ]]; then
+              echo "::error::Put the site names on one line, separated by spaces."
+              exit 1
+            fi
+            read -r -a requested <<<"$SITES_INPUT"
+            if [[ ${#requested[@]} -eq 0 ]]; then
+              echo "::error::No site names given."
+              exit 1
+            fi
+            for slug in "${requested[@]}"; do
+              if [[ ! $slug =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+                echo "::error::Not a site name (lowercase letters, digits and dashes only)."
+                exit 1
+              fi
+            done
+            for slug in "${requested[@]}"; do printf 'sites/%s/site.json\0' "$slug"; done |
+              node scripts/release/changed-sites.ts >"$RUNNER_TEMP/sites.json"
+            # A misspelt or repeated name: say so instead of building fewer sites than asked.
+            if [[ $(jq length "$RUNNER_TEMP/sites.json") -ne ${#requested[@]} ]]; then
+              echo "::error::Every name must be a different site folder with a site.json."
+              exit 1
+            fi
+          else
+            git diff --name-only -z origin/main...HEAD -- sites/ |
+              node scripts/release/changed-sites.ts >"$RUNNER_TEMP/sites.json"
+          fi
           echo "sites=$(cat "$RUNNER_TEMP/sites.json")" >> "$GITHUB_OUTPUT"
           echo "any=$(jq -r 'length > 0' "$RUNNER_TEMP/sites.json")" >> "$GITHUB_OUTPUT"
           echo "Changed sites: $(cat "$RUNNER_TEMP/sites.json")"
