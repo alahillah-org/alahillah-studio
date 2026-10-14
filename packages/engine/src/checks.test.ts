@@ -392,4 +392,44 @@ describe("checkDesign (P1-09 Checks panel)", () => {
     );
     expect(checks.filter((check) => check.code === "placeholder-content")).toEqual([]);
   });
+
+  it("warns when the text over a primary-colour section's mark would drop below AA", () => {
+    const hero = (props: Record<string, unknown>) =>
+      page("home", {
+        puck: {
+          root: {},
+          content: [
+            section("Header", "home-header"),
+            section("Hero", "home-hero", { title: { en: "Hello", ar: "مرحبا" }, ...props }),
+            section("Footer", "home-footer"),
+          ],
+        },
+      });
+    const mark = { photoId: "placeholder:hero", alt: { en: "", ar: "" } };
+    const findings = (primary: string, props: Record<string, unknown>) =>
+      checkDesign(
+        input([hero(props), page("about")], {
+          site: { ...site, theme: { ...site.theme, values: { ...site.theme.values, primary } } },
+        }),
+      ).filter((check) => check.code === "mark-contrast");
+    // #2563EB passes the theme (5.2:1 on white) but falls to 4.3:1 under a white mark at 10%.
+    expect(findings("#2563EB", { background: "primary", mark })).toEqual([
+      {
+        level: "warning",
+        code: "mark-contrast",
+        pageId: "home",
+        sectionId: "home-hero",
+        sectionType: "Hero",
+        detail: "4.3",
+      },
+    ]);
+    // Al Ahillah's indigo keeps 6.0:1; a mark without the primary background is never drawn.
+    expect(findings("#3D2BFF", { background: "primary", mark })).toEqual([]);
+    expect(findings("#2563EB", { mark })).toEqual([]);
+    // Over a background photo the Hero draws no mark, so nothing to warn about.
+    const image = { photoId: "placeholder:hero", alt: { en: "A flat", ar: "شقة" } };
+    expect(
+      findings("#2563EB", { variant: "background", image, background: "primary", mark }),
+    ).toEqual([]);
+  });
 });
