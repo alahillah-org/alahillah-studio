@@ -8,6 +8,7 @@ import { log } from "../src/log";
 import { contentTypeFor } from "../src/content-type";
 import {
   browserCacheControl,
+  devForcesNoindex,
   formsApiOrigin,
   MAP_EMBED_ORIGIN,
   PAGE_CSP,
@@ -165,6 +166,28 @@ describe("contentTypeFor", () => {
   it("uses the stored type only for unknown extensions, else octet-stream", () => {
     expect(contentTypeFor("a.unknown", "text/csv")).toBe("text/csv");
     expect(contentTypeFor("a.unknown")).toBe("application/octet-stream");
+  });
+});
+
+describe("devForcesNoindex (ADR-0020)", () => {
+  const listed = "www.alahillah.com, www.other.test";
+
+  it("skips only the listed hosts", () => {
+    expect(devForcesNoindex("www.alahillah.com", listed)).toBe(false);
+    expect(devForcesNoindex("www.other.test", listed)).toBe(false);
+  });
+
+  it("forces every other host: preview, workers.dev and unlisted custom hostnames", () => {
+    expect(devForcesNoindex("a-hillah.com", listed)).toBe(true);
+    expect(devForcesNoindex("demo-x.a-hillah.com", listed)).toBe(true);
+    expect(devForcesNoindex("alahillah-router-dev.alahillah-dev.workers.dev", listed)).toBe(true);
+    expect(devForcesNoindex("alahillah.com", listed)).toBe(true);
+    expect(devForcesNoindex("shop.alahillah.com", listed)).toBe(true);
+  });
+
+  it("forces every host when nothing is listed", () => {
+    expect(devForcesNoindex("www.alahillah.com", undefined)).toBe(true);
+    expect(devForcesNoindex("www.alahillah.com", "")).toBe(true);
   });
 });
 

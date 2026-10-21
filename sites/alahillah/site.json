@@ -1,8 +1,9 @@
 {
   "companyId": "cbbc8d46-7c18-41f5-ba63-ab9dbcb2dc42",
   "domains": {
-    "canonical": null,
-    "production": []
+    "canonical": "www.alahillah.com",
+    "production": ["www.alahillah.com", "alahillah.com"],
+    "servedFromDev": true
   },
   "locales": {
     "default": "en",
@@ -62,7 +63,7 @@
   },
   "schemaVersion": 1,
   "slug": "alahillah",
-  "status": "demo",
+  "status": "approved",
   "theme": {
     "preset": "alahillah",
     "tokenSchemaVersion": 1,

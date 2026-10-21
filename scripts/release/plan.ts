@@ -75,6 +75,24 @@ export function devLiveHost(slug: string, t: Target): string {
   return `${RESERVED_PREFIX}${assertSiteSlug(slug)}.${t.previewDomain}`;
 }
 
+/** The canonical domain serves the site; every other domain redirects to it. */
+function domainPointers(domains: SiteFile["domains"], problems: string[]): PointerPlan[] {
+  const hosts = domains.production;
+  const canonical = domains.canonical ?? (hosts.length === 1 ? hosts[0] : undefined);
+  if (hosts.length === 0) problems.push("site.json has no production domains");
+  if (hosts.length > 1 && domains.canonical === null) {
+    problems.push("site.json needs a canonical domain when it has more than one");
+  }
+  return canonical
+    ? [
+        { host: canonical, type: "site", mode: "live" },
+        ...hosts
+          .filter((host) => host !== canonical)
+          .map((host): PointerPlan => ({ host, type: "redirect", to: canonical })),
+      ]
+    : [];
+}
+
 export function planRelease(args: {
   site: SiteFile;
   kind: Kind;
@@ -90,9 +108,13 @@ export function planRelease(args: {
   let turnstileGroup: string | null = site.domains.turnstileGroup ?? null;
 
   if (t.name === "dev") {
-    // Every dev-account host is under the preview domain, covered by the preview widget.
+    // Every dev-account host is under the preview domain, covered by the preview widget, except
+    // a site's own domains when site.json opts in (ADR-0020); live-<slug> stays the check host.
     const host = kind === "demo" ? demoHost(site.slug, t) : devLiveHost(site.slug, t);
     pointers = [{ host, type: "site", mode: kind === "demo" ? "demo" : "live" }];
+    if (kind === "production" && site.domains.servedFromDev === true) {
+      pointers = [...pointers, ...domainPointers(site.domains, problems)];
+    }
     turnstileGroup = "preview";
     const previewKey = siteKeys["preview"] ?? null;
     if (formsWanted && args.devFormsEnabled) {
@@ -102,20 +124,7 @@ export function planRelease(args: {
     }
   } else {
     if (kind === "demo") throw new Error("demos run in the dev account only (ADR-0012)");
-    const hosts = site.domains.production;
-    const canonical = site.domains.canonical ?? (hosts.length === 1 ? hosts[0] : undefined);
-    if (hosts.length === 0) problems.push("site.json has no production domains");
-    if (hosts.length > 1 && site.domains.canonical === null) {
-      problems.push("site.json needs a canonical domain when it has more than one");
-    }
-    pointers = canonical
-      ? [
-          { host: canonical, type: "site", mode: "live" },
-          ...hosts
-            .filter((host) => host !== canonical)
-            .map((host): PointerPlan => ({ host, type: "redirect", to: canonical })),
-        ]
-      : [];
+    pointers = domainPointers(site.domains, problems);
     if (formsWanted) {
       if (turnstileGroup === null) {
         problems.push(
