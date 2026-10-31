@@ -29,6 +29,13 @@
           "id": "how-we-work-header",
           "_v": 1,
           "variant": "inline",
+          "logo": {
+            "photoId": "35034f8a-c4e2-43b7-a7d8-78ff97a7c70b",
+            "alt": {
+              "en": "Al Ahillah",
+              "ar": "الأهلّة"
+            }
+          },
           "action": {
             "label": {
               "en": "Request a quote",

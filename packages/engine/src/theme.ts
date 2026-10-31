@@ -111,11 +111,16 @@ export type Radius = keyof typeof RADII;
  * existed (`var(--token, fallback)` classes in `@alahillah/sections` core/ui.tsx) (ADR-0009: a minor change, no tokenSchemaVersion bump).
  */
 
-/** Button corners: "solid" follows the theme radius (today's look), or always pill or square. */
+/**
+ * Button corners: "solid" follows the theme radius (today's look), or always pill or square.
+ * "bubble" is a pill with its bottom-end corner square, like a chat bubble: `--btn-bubble` comes
+ * from `@alahillah/ui/fonts/typography.css`, which flips the square corner on right-to-left pages.
+ */
 export const BUTTON_STYLES = {
   solid: "var(--radius)",
   pill: "9999px",
   square: "0",
+  bubble: "var(--btn-bubble, 9999px)",
 } as const;
 export type ButtonStyle = keyof typeof BUTTON_STYLES;
 
@@ -163,6 +168,21 @@ export function themeContrastProblems(values: { primary: string; accent: string 
   return problems;
 }
 
+/** A section's decorative mark (a large, faint picture behind the text) is drawn at this opacity. */
+export const MARK_OPACITY = 0.1;
+
+/**
+ * The lowest contrast the text on a primary-colour section keeps over a mark of any colour: the
+ * mark is an uploaded picture, so the worst cases are white and black at MARK_OPACITY.
+ */
+export function markTextContrast(primary: string): number {
+  const text = onColor(primary);
+  return Math.min(
+    contrastRatio(text, mix("#FFFFFF", primary, MARK_OPACITY)),
+    contrastRatio(text, mix("#000000", primary, MARK_OPACITY)),
+  );
+}
+
 export const themeValues = z
   .strictObject({
     primary: color,
@@ -201,6 +221,15 @@ export const THEME_PRESETS = {
   forest: { primary: "#1E4D3A", accent: "#9BBF4D", fontPair: "cairo", radius: "sharp" },
   // Al Ahillah's own palette (P1-18): night navy and crescent gold.
   alahillah: { primary: "#14294B", accent: "#C99A2E", fontPair: "cairo", radius: "rounded" },
+  // Al Ahillah's brand identity (2026-10-14, docs/brand): electric indigo with a lilac accent.
+  // Appended, not edited in place: existing presets never change (P1-18).
+  "alahillah-indigo": {
+    primary: "#3D2BFF",
+    accent: "#DCD8FF",
+    fontPair: "readex-pro",
+    radius: "rounded",
+    buttonStyle: "bubble",
+  },
 } as const satisfies Record<string, ThemeValues>;
 export type ThemePreset = keyof typeof THEME_PRESETS;
 

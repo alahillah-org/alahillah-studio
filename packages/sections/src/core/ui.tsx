@@ -170,7 +170,8 @@ export function Paragraphs({
   );
 }
 
-export type ActionStyle = "primary" | "accent" | "outline" | "light";
+export type ActionStyle =
+  "primary" | "accent" | "outline" | "light" | "onPrimary" | "outlineOnPrimary";
 
 const ACTIONS: Record<ActionStyle, string> = {
   primary: "bg-(--color-primary) text-(--color-on-primary) hover:opacity-90",
@@ -178,6 +179,14 @@ const ACTIONS: Record<ActionStyle, string> = {
   outline:
     "border-2 border-(--color-primary) text-(--color-primary) hover:bg-[color-mix(in_oklab,var(--color-primary)_8%,white)]",
   light: "bg-white text-slate-900 hover:bg-slate-100",
+  /*
+   * On a primary-colour section: the colours swap. The shared focus outline is the primary colour
+   * and would vanish there, so these two add a ring in the text colour.
+   */
+  onPrimary:
+    "bg-(--color-on-primary) text-(--color-primary) hover:opacity-90 focus-visible:ring-2 focus-visible:ring-(--color-on-primary) focus-visible:ring-offset-2 focus-visible:ring-offset-(--color-primary)",
+  outlineOnPrimary:
+    "border-2 border-[color-mix(in_oklab,var(--color-on-primary)_60%,transparent)] text-(--color-on-primary) hover:bg-[color-mix(in_oklab,var(--color-on-primary)_12%,transparent)] focus-visible:ring-2 focus-visible:ring-(--color-on-primary)",
 };
 
 /**

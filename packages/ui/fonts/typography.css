@@ -37,6 +37,20 @@
   --text-6xl: calc(3.75rem * var(--text-scale-ar, 1.1));
 }
 
+/*
+ * The "bubble" button style (theme `buttonStyle`, BUTTON_STYLES in @alahillah/engine): a pill whose
+ * bottom-end corner is square. border-radius corners are physical (top-left, top-right,
+ * bottom-right, bottom-left), so the square corner moves to the bottom left on right-to-left pages.
+ */
+:root,
+[dir="ltr"] {
+  --btn-bubble: 9999px 9999px 0 9999px;
+}
+
+[dir="rtl"] {
+  --btn-bubble: 9999px 9999px 9999px 0;
+}
+
 @layer base {
   html {
     font-family: var(--ah-font-body);
