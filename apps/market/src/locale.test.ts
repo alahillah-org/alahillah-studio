@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyDocumentLocale, homePath, localeFromPath } from "./locale";
+import { applyDocumentLocale, homePath, intlTag, localeFromPath, TIME_ZONE } from "./locale";
 
 describe("localeFromPath", () => {
   it("is Arabic by default", () => {
@@ -32,5 +32,16 @@ describe("applyDocumentLocale", () => {
     expect(documentElement).toEqual({ lang: "ar", dir: "rtl" });
     applyDocumentLocale({ documentElement } as unknown as Document, "en");
     expect(documentElement).toEqual({ lang: "en", dir: "ltr" });
+  });
+});
+
+describe("market-sa formatting (ADR-0025)", () => {
+  it("gives IntlProvider the Saudi tags, not the studio's", () => {
+    expect(intlTag("ar")).toBe("ar-SA-u-nu-latn-ca-gregory");
+    expect(intlTag("en")).toBe("en-001");
+  });
+
+  it("shows times in Riyadh", () => {
+    expect(TIME_ZONE).toBe("Asia/Riyadh");
   });
 });

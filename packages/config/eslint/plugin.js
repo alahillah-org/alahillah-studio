@@ -146,9 +146,139 @@ const noPhysicalDirectionClasses = {
   },
 };
 
+// Rule: pinned-intl-locale
+// Plan §22 and ADR-0025: format only through @alahillah/i18n's pinned tags.
+// 1. `ar-SA…` / `en-SA…` tags are refused, except the exact tags in `allowedTags`, which
+//    eslint.config.js grants only to packages/i18n and the marketplace workspaces. Bare `ar-SA` gives
+//    Arabic-Indic digits everywhere and Hijri dates in Safari; `en-SA` isn't a CLDR locale and
+//    falls back to US month-first dates.
+// 2. The "market-sa" profile name is refused outside those same places: studio code must not
+//    format with Saudi conventions (ADR-0021).
+// 3. An Arabic tag without `nu-latn` passed straight to Intl or toLocale*String() (e.g. "ar") is
+//    refused: it can switch to Arabic-Indic digits.
+// Literals only: tags built at runtime, `globalThis.Intl.X(...)` and `Intl["X"](...)` aren't seen.
+// The rule is a guardrail; formatting through @alahillah/i18n is the actual requirement.
+
+const SAUDI_TAG = /^(?:ar|en)-SA(?:-[a-z0-9]+)*$/i;
+const MARKET_PROFILE = "market-sa";
+const ARABIC_TAG = /^ar(?:-[a-z0-9]+)*$/i;
+const LATIN_DIGITS = /-u(?:-[a-z0-9]+)*-nu-latn(?:-|$)/i;
+const INTL_CONSTRUCTORS = new Set([
+  "Collator",
+  "DateTimeFormat",
+  "DisplayNames",
+  "DurationFormat",
+  "ListFormat",
+  "Locale",
+  "NumberFormat",
+  "PluralRules",
+  "RelativeTimeFormat",
+  "Segmenter",
+]);
+const TO_LOCALE_METHODS = new Set(["toLocaleString", "toLocaleDateString", "toLocaleTimeString"]);
+
+/** True for `Intl.X(...)`, `new Intl.X(...)` and `Intl.X.supportedLocalesOf(...)`. */
+function isIntlCall(callee) {
+  if (callee.type !== "MemberExpression") return false;
+  const isIntlMember = (node) =>
+    node.type === "MemberExpression" &&
+    node.object.type === "Identifier" &&
+    node.object.name === "Intl" &&
+    !node.computed &&
+    INTL_CONSTRUCTORS.has(node.property.name);
+  if (isIntlMember(callee)) return true;
+  return (
+    !callee.computed && callee.property.name === "supportedLocalesOf" && isIntlMember(callee.object)
+  );
+}
+
+function isToLocaleCall(callee) {
+  return (
+    callee.type === "MemberExpression" &&
+    !callee.computed &&
+    TO_LOCALE_METHODS.has(callee.property.name)
+  );
+}
+
+/** The string literals of a locales argument: "ar" or ["ar", "en"]. */
+function localeLiterals(node) {
+  if (!node) return [];
+  if (node.type === "Literal" && typeof node.value === "string") return [node];
+  if (node.type === "ArrayExpression") return node.elements.flatMap((el) => localeLiterals(el));
+  return [];
+}
+
+const pinnedIntlLocale = {
+  meta: {
+    type: "problem",
+    docs: {
+      description:
+        "Format with @alahillah/i18n's pinned locale tags: no ar-SA/en-SA outside the market-sa profile, no Arabic tag without nu-latn in Intl calls.",
+    },
+    messages: {
+      saudiTag:
+        '"{{tag}}" is not allowed here. Format through @alahillah/i18n\'s `intlLocale()` and formatters: bare ar-SA gives Arabic-Indic digits and Hijri dates, and en-SA falls back to US dates. Marketplace code gets the full tag from the market-sa profile (ADR-0025).',
+      marketProfile:
+        'The "market-sa" locale profile is for marketplace workspaces only (ADR-0021, ADR-0025). Studio, site and portal code formats with the default studio-ae profile.',
+      unpinnedArabic:
+        '"{{tag}}" can format with Arabic-Indic digits. Use @alahillah/i18n\'s `intlLocale()` or formatters, which pin `-u-nu-latn` (plan §22).',
+    },
+    schema: [
+      {
+        type: "object",
+        // Exact tags (and the "market-sa" profile name) allowed in these files.
+        properties: { allowedTags: { type: "array", items: { type: "string" } } },
+        additionalProperties: false,
+      },
+    ],
+  },
+  create(context) {
+    const allowed = new Set(context.options[0]?.allowedTags ?? []);
+
+    function checkSaudiTag(node, value) {
+      const tag = value.trim();
+      if (SAUDI_TAG.test(tag) && !allowed.has(tag)) {
+        context.report({ node, messageId: "saudiTag", data: { tag } });
+      }
+      if (tag === MARKET_PROFILE && !allowed.has(tag)) {
+        context.report({ node, messageId: "marketProfile" });
+      }
+    }
+
+    function checkLocalesArgument(argument) {
+      for (const literal of localeLiterals(argument)) {
+        const tag = literal.value.trim();
+        if (ARABIC_TAG.test(tag) && !LATIN_DIGITS.test(tag) && !SAUDI_TAG.test(tag)) {
+          context.report({ node: literal, messageId: "unpinnedArabic", data: { tag } });
+        }
+      }
+    }
+
+    function checkCall(node) {
+      if (isIntlCall(node.callee) || isToLocaleCall(node.callee)) {
+        checkLocalesArgument(node.arguments[0]);
+      }
+    }
+
+    return {
+      Literal(node) {
+        if (typeof node.value === "string") checkSaudiTag(node, node.value);
+      },
+      TemplateElement(node) {
+        checkSaudiTag(node, node.value.cooked ?? "");
+      },
+      CallExpression: checkCall,
+      NewExpression: checkCall,
+    };
+  },
+};
+
 const plugin = {
-  meta: { name: "eslint-plugin-alahillah", version: "0.1.0" },
-  rules: { "no-physical-direction-classes": noPhysicalDirectionClasses },
+  meta: { name: "eslint-plugin-alahillah", version: "0.2.0" },
+  rules: {
+    "no-physical-direction-classes": noPhysicalDirectionClasses,
+    "pinned-intl-locale": pinnedIntlLocale,
+  },
 };
 
 export default plugin;

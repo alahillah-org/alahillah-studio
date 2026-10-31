@@ -20,8 +20,9 @@ paths:
 - **UI strings:**
   - never hard-code them; use i18n messages (next-intl or use-intl) with keys present in both `en` and `ar`;
   - content comes from `{ en, ar }` via `pickLocalized()`, and `null` means hide the item, never fall back to English.
-- Format numbers, prices and dates only with `@alahillah/i18n` formatters (`ar-AE-u-nu-latn`, Asia/Dubai).
-- Wrap phone numbers, emails, prices, SKUs and brand names in `<bdi>` or `dir="ltr"`.
+- Format numbers, prices and dates only with `@alahillah/i18n` formatters (`ar-AE-u-nu-latn`, Asia/Dubai). Marketplace workspaces use the `market-sa` profile instead (`ar-SA-u-nu-latn-ca-gregory` / `en-001`, SAR, Asia/Riyadh; ADR-0025) and the money, slot-time and phone helpers in `@alahillah/market-domain`. Lint (`alahillah/pinned-intl-locale`) refuses other `ar-SA`/`en-SA` tags and Arabic tags without `nu-latn`.
+- Wrap phone numbers, emails, SKUs and brand names in `<bdi>` or `dir="ltr"`. Wrap prices in `<bdi>` only: Arabic prices are RTL (`‏45.00 ر.س.‏`), and `dir="ltr"` would put the currency on the wrong side.
+- Lint only sees string literals: never build a locale tag at runtime or pass `undefined`/`navigator.language` to `Intl`.
 - Fonts come from the approved pairs only. No `tracking-*` on Arabic text. Arabic line-height is about 1.6–1.8.
 - Accessibility:
   - semantic headings;
