@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // TEMPORARY: the M1-01 latency spike page as an assets-only Worker on the development account's
+  // workers.dev, so a phone on a Saudi mobile network can open it (latency/README.md). Deployed by
+  // hand by a developer for the spike only, then deleted with `wrangler delete`. No Worker code, no
+  // bindings, no secrets. Delete this file together with latency/ once the results are recorded.
+  "name": "khidmah-latency-spike",
+  "account_id": "488b79677e487128ef355c3e54b2faed", // Al Ahillah Dev
+  "compatibility_date": "2026-09-29",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist-latency",
+  },
+}

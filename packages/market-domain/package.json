@@ -1,0 +1,21 @@
+{
+  "name": "@alahillah/market-domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Marketplace types, Zod schemas, pricing and status logic (plan: docs/plan/marketplace-plan.md §3). Platform-neutral so the Expo apps can share it later.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

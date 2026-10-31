@@ -40,3 +40,11 @@ jobs:
           pnpm --filter @alahillah/portal check:bundle
         env:
           TURBO_TELEMETRY_DISABLED: "1"
+      # The marketplace apps are public too (M1-01): same check, before they read any setting.
+      - name: Build the marketplace apps and scan their bundles for secrets
+        run: |
+          pnpm exec turbo run build --filter=@alahillah/market --filter=@alahillah/partners
+          pnpm --filter @alahillah/market check:bundle
+          pnpm --filter @alahillah/partners check:bundle
+        env:
+          TURBO_TELEMETRY_DISABLED: "1"
