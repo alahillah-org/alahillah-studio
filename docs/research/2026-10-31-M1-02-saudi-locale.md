@@ -86,7 +86,7 @@ The plan bans `ar-SA` (technical-plan §22, `.claude/rules/ui-rtl.md`), but befo
 
 ## Device checklist (to run on real phones)
 
-**Status 2026-10-31:** waived by Muhammad Basith for M1-02 sign-off. No real device was tested; the engine tests above (WebKit 26.6 for iOS Safari, Chromium 153 for Samsung Internet) stand in. The checklist below remains a follow-up.
+**Status 2026-10-31:** waived by Muhammad Basith for M1-02 sign-off. No real device was tested; the engine tests above (WebKit 26.6 for iOS Safari, Chromium 153 for Samsung Internet) stand in. The checklist below moved to M1-12 (Research first).
 
 Not run: no device or BrowserStack access from this session. The probe page [`probe.html`](2026-10-31-M1-02-saudi-locale/probe.html) runs the exact options of the `market-sa` profile and shows PASS/FAIL per check. It passes all 9 checks in Chromium 153, Firefox 155 and WebKit 26.6 at 390 px.
 

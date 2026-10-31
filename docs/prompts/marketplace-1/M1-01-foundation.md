@@ -26,7 +26,7 @@ Record answers in `docs/research/YYYY-MM-DD-M1-01-foundation.md`.
 - [ ] **`apps/partners`:** confirm it follows the `apps/portal` stack (Vite, React, PWA). List which portal modules can move into shared packages without changing the portal.
 - [ ] **Two Supabase projects in one repo.** Check Supabase CLI support for multiple projects in one repository (separate `config.toml`, `supabase-market/` working directory, local ports that don't clash), and how `pnpm db:test` can run both suites.
 - [ ] **Hosting:** the Cloudflare hosting pattern for the two apps (Workers static assets or Pages; the same approach as the portal).
-- [ ] **Latency spike:** measure round-trip time from Jubail (or the Eastern Province) to a Frankfurt and a Mumbai test project: REST read, RPC and Realtime subscribe, as p50/p95 over at least 50 requests from a phone on STC or Mobily.
+- [ ] **Latency spike** (_measurement moved to M1-12 on 2026-10-31; the spike page and runbook shipped here_): measure round-trip time from Jubail (or the Eastern Province) to a Frankfurt and a Mumbai test project: REST read, RPC and Realtime subscribe, as p50/p95 over at least 50 requests from a phone on STC or Mobily.
 
 ## Requirements
 
@@ -55,7 +55,7 @@ Record answers in `docs/research/YYYY-MM-DD-M1-01-foundation.md`.
 1. `pnpm market:dev` serves both apps locally. Each shows a placeholder in Arabic (RTL) and English (LTR).
 2. `pnpm market:db:test` runs the marketplace pgTAP suite against a local stack, separate from the studio suite.
 3. `pnpm verify` passes, and the studio suites are unchanged.
-4. The research note contains measured p50/p95 latency for Frankfurt and Mumbai and a recommendation.
+4. ~~The research note contains measured p50/p95 latency for Frankfurt and Mumbai and a recommendation.~~ Moved to M1-12 on 2026-10-31 (Muhammad Basith): it needs a phone in Jubail and feeds M1-12's production-region ADR. M1-01 delivers the spike page and runbook (`apps/market/latency/`).
 5. No secret is committed (secrets scan passes).
 
 ## Tests to write
@@ -72,9 +72,9 @@ Record answers in `docs/research/YYYY-MM-DD-M1-01-foundation.md`.
 
 - The framework research favours something not already in the repo.
 - Two Supabase projects can't run locally side by side.
-- Latency from Jubail to Frankfurt p95 is above 400 ms for reads.
+- Latency from Jubail to Frankfurt p95 is above 400 ms for reads. (Moved to M1-12 with the measurement.)
 
 ## Handoff
 
 - Update `docs/prompts/README.md` (status ✅, research note link, follow-ups)
-- Add a dated note to ADR-0022 with the latency results
+- Add a dated note to ADR-0022 with the latency results (moved to M1-12)
