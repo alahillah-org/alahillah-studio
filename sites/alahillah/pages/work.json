@@ -11,11 +11,11 @@
   "seo": {
     "en": {
       "title": "Our work · Al Ahillah",
-      "description": "Real screenshots of the My Business app and our sample websites, in English and Arabic, with links to try the sample websites yourself."
+      "description": "Real screenshots of the My Business app and our sample websites, in English and Arabic."
     },
     "ar": {
       "title": "أعمالنا · الأهلّة",
-      "description": "لقطات حقيقية من تطبيق «أعمالي» ومواقعنا النموذجية بالعربية والإنجليزية، مع روابط لتجربة المواقع النموذجية بنفسك من أي مكان."
+      "description": "لقطات حقيقية من تطبيق «أعمالي» ومواقعنا النموذجية بالعربية والإنجليزية."
     }
   },
   "puck": {
@@ -134,38 +134,6 @@
               }
             }
           ]
-        }
-      },
-      {
-        "type": "CTABand",
-        "props": {
-          "id": "work-demos",
-          "_v": 1,
-          "variant": "tint",
-          "heading": {
-            "en": "Try the sample websites",
-            "ar": "جرّب المواقع النموذجية"
-          },
-          "body": {
-            "en": "Each one works in English and Arabic. The links open in a new tab.",
-            "ar": "يعمل كل منها بالعربية والإنجليزية، وتُفتح الروابط في علامة تبويب جديدة."
-          },
-          "primaryAction": {
-            "label": {
-              "en": "Cleaning company sample",
-              "ar": "موقع نموذجي لشركة تنظيف"
-            },
-            "kind": "link",
-            "url": "https://demo-cleaning.a-hillah.com/"
-          },
-          "secondaryAction": {
-            "label": {
-              "en": "Home maintenance sample",
-              "ar": "موقع نموذجي لصيانة المنازل"
-            },
-            "kind": "link",
-            "url": "https://demo-services.a-hillah.com/"
-          }
         }
       },
       {

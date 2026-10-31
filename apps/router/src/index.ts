@@ -17,6 +17,7 @@ import {
 } from "./demo";
 import {
   browserCacheControl,
+  devForcesNoindex,
   formsApiOrigin,
   HSTS_DEMO,
   NOINDEX,
@@ -406,10 +407,13 @@ async function respond(request: Request, env: Env, ctx: ExecutionContext): Promi
 export default {
   async fetch(request, env, ctx): Promise<Response> {
     const response = await respond(request, env, ctx);
-    // The development deployment only ever serves demos and spikes (ADR-0012): never let a
-    // pointer that says "live" make one of its pages indexable. It serves only the preview
-    // domain, so HTTPS is never pinned there for long either. Error pages included.
-    if (env.FORCE_NOINDEX === "true") {
+    // The development deployment serves demos and spikes (ADR-0012): never let a pointer that
+    // says "live" make a preview-domain page indexable, and never pin HTTPS there for long.
+    // Error pages included. A site's own custom hostname is the one exception (ADR-0020).
+    if (
+      env.FORCE_NOINDEX === "true" &&
+      devForcesNoindex(normalizeHost(new URL(request.url).hostname), env.SERVED_FROM_DEV_HOSTS)
+    ) {
       response.headers.set("X-Robots-Tag", NOINDEX);
       response.headers.set("Strict-Transport-Security", HSTS_DEMO);
     }

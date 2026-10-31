@@ -44,6 +44,7 @@ Forms on demos stay off (they render disabled) until [workers.md](workers.md) se
 
 - **Inside the team only:** a demo built or renewed while `DEMO_FORMS_ENABLED=true` has working forms. Keep its link inside the team.
 - **Before sending a demo link to a prospect or customer:** either meet the step 0 precondition properly (the environment move, P1-16), or remove the variable (`gh variable delete DEMO_FORMS_ENABLED`) and rebuild that demo so its forms are off.
+- **Removing the variable also turns off alahillah.com's forms** at its next publish or catalog update: the site is served from dev until the launch gate ([ADR-0020](../adr/0020-alahillah-com-served-from-dev-before-the-gate.md)). Turn it back on and republish, or accept a site without forms.
 
 ## 3. Publish (by hand, from main)
 
@@ -71,7 +72,7 @@ Steps:
    If the **build** job shows a "pages differ from the latest demo" warning, download **screenshot-report**, open `index.html` and look at each difference. The publish has already gone ahead: roll back (section 4) if the difference is wrong.
 
 5. The **tag** job tags the commit `site/<slug>/v<N>` (dev rehearsals: `site/<slug>-dev/v<N>`).
-6. In dev the site is served at `https://live-<slug>.a-hillah.com/`.
+6. In dev the site is served at `https://live-<slug>.a-hillah.com/`. A site with `domains.servedFromDev: true` (only `sites/alahillah`, [ADR-0020](../adr/0020-alahillah-com-served-from-dev-before-the-gate.md)) is also switched on its own domains; see [alahillah-go-live.md](alahillah-go-live.md).
 
 ## 4. Rollback (by hand, from main)
 

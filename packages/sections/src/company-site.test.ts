@@ -4,6 +4,7 @@
 import { checkDesign, THEME_PRESETS, type SiteFile } from "@alahillah/engine";
 import { loadSite } from "@alahillah/engine/node";
 import { MODULE_KEYS, MODULES } from "@alahillah/modules";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { getSection, sectionRegistry } from "./registry.ts";
@@ -81,14 +82,30 @@ describe("sites/alahillah (P1-18)", () => {
     }
   });
 
-  it("shows only the company's own photos and links only to https demo hosts", () => {
+  // Demo hosts expire after 14 days (plan §19.3), so the live site links to none of them.
+  it("shows only the company's own photos and links to no demo host", () => {
     const json = JSON.stringify(pages);
     const photoIds = json.match(/"photoId":"[^"]*"/g) ?? [];
     expect(photoIds.length).toBeGreaterThan(0);
     // Real screenshots, uploaded as company photos: no template placeholder is left.
     for (const id of photoIds) expect(id).not.toContain("placeholder:");
-    const urls = json.match(/"url":"[^"]*"/g) ?? [];
-    expect(urls.length).toBeGreaterThan(0);
-    for (const url of urls) expect(url).toMatch(/^"url":"https:\/\/demo-[a-z]+\.a-hillah\.com\/"$/);
+    expect(json).not.toContain("a-hillah.com");
   });
+});
+
+// ADR-0020: serving a site's own domains from the dev account is an exception for Al Ahillah's
+// own site only; a customer site needs the launch gate.
+it("lets no site but sites/alahillah opt into servedFromDev", () => {
+  const sitesDir = path.resolve(SITE, "..");
+  const optedIn = readdirSync(sitesDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .filter((entry) => {
+      const file = path.join(sitesDir, entry.name, "site.json");
+      const json = JSON.parse(readFileSync(file, "utf8")) as {
+        domains?: { servedFromDev?: boolean };
+      };
+      return json.domains?.servedFromDev === true;
+    })
+    .map((entry) => entry.name);
+  expect(optedIn).toEqual(["alahillah"]);
 });

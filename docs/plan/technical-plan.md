@@ -605,7 +605,7 @@ export const bookingModule = defineModule({
 | **migrate**        | `db-tests` passes on `main` (dev: whatever is pending); production by hand | Applies database migrations to Supabase                                                                                                                  |
 | **backup**         | Nightly schedule                                                           | `pg_dump` of Supabase to R2, on top of Supabase's daily backups                                                                                          |
 
-All site workflows share one concurrency group per site (`site-<slug>`, queued with `queue: max`), so two builds of the same site never overlap and a catalog update never replaces a pending publish. Until the launch gate, `publish`, `rollback` and `catalog-update` run with `target: dev` (the development account and project; a dev publish is served at `live-<slug>.<preview-domain>`). Their `production` target fails closed until then and gains `environment: production` at the gate (ADR-0016). Procedures: `docs/runbooks/publishing.md`.
+All site workflows share one concurrency group per site (`site-<slug>`, queued with `queue: max`), so two builds of the same site never overlap and a catalog update never replaces a pending publish. Until the launch gate, `publish`, `rollback` and `catalog-update` run with `target: dev` (the development account and project; a dev publish is served at `live-<slug>.<preview-domain>`, and for `sites/alahillah` only also on its own domains, ADR-0020). Their `production` target fails closed until then and gains `environment: production` at the gate (ADR-0016). Procedures: `docs/runbooks/publishing.md`.
 
 ### 18.2 How a version is built
 

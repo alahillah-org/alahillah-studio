@@ -130,6 +130,53 @@ describe("planRelease: publish", () => {
     });
   });
 
+  it("in the dev account, also points the site's own domains when site.json opts in (ADR-0020)", () => {
+    const plan = planRelease({
+      site: site({}, { servedFromDev: true }),
+      kind: "production",
+      target: TARGETS.dev,
+      siteKeys: keys,
+      devFormsEnabled: false,
+    });
+    expect(plan.pointers).toEqual([
+      { host: "live-palm-grooming.a-hillah.com", type: "site", mode: "live" },
+      { host: "www.palm.ae", type: "site", mode: "live" },
+      { host: "palm.ae", type: "redirect", to: "www.palm.ae" },
+    ]);
+    expect(plan.checkHost).toBe("live-palm-grooming.a-hillah.com");
+    expect(plan.settings?.hostnames).toEqual([
+      "live-palm-grooming.a-hillah.com",
+      "www.palm.ae",
+      "palm.ae",
+    ]);
+    expect(plan.settings?.turnstileGroup).toBe("preview");
+    expect(plan.problems).toEqual([]);
+  });
+
+  it("never points a site's own domains from a dev demo, even when site.json opts in", () => {
+    const plan = planRelease({
+      site: site({}, { servedFromDev: true }),
+      kind: "demo",
+      target: TARGETS.dev,
+      siteKeys: keys,
+      devFormsEnabled: false,
+    });
+    expect(plan.pointers).toEqual([
+      { host: "palm-grooming.a-hillah.com", type: "site", mode: "demo" },
+    ]);
+  });
+
+  it("stops a dev publish that opts in without a canonical domain", () => {
+    const plan = planRelease({
+      site: site({}, { servedFromDev: true, canonical: null }),
+      kind: "production",
+      target: TARGETS.dev,
+      siteKeys: keys,
+      devFormsEnabled: false,
+    });
+    expect(plan.problems).toContain("site.json needs a canonical domain when it has more than one");
+  });
+
   it("mirrors the visitor's confirmation and the business address replies go to (P1-13)", () => {
     const plan = planRelease({
       site: site({

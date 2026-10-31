@@ -44,6 +44,10 @@ From the [Phase 0 findings](../../research/2026-10-04-P0-06-phase-0-findings.md)
   - the path A DNS steps, with the Zoho mail records (MX, SPF, DKIM, DMARC, verification) left untouched;
   - replacing the expiring demo links on the site.
 
+## Inherited from the alahillah.com go-live (2026-10-22)
+
+- alahillah.com went live from the **development** account before the gate ([ADR-0020](../../adr/0020-alahillah-com-served-from-dev-before-the-gate.md), [runbook](../../runbooks/alahillah-go-live.md)). Its enquiries are stored as tests in the dev project and deleted after 7 days. Moving it to production is still the first production publish: follow ADR-0020 "Must do at the launch gate".
+
 ## Research first
 
 - [ ] Supabase Pro backups (daily, 7 days) and how to restore. `pg_dump` from GitHub Actions to R2 (connection string handling, encryption at rest, retention).

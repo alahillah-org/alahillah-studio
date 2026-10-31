@@ -213,38 +213,6 @@
         }
       },
       {
-        "type": "CTABand",
-        "props": {
-          "id": "home-demos",
-          "_v": 1,
-          "variant": "tint",
-          "heading": {
-            "en": "Try our sample websites",
-            "ar": "جرّب مواقعنا النموذجية"
-          },
-          "body": {
-            "en": "Working websites built with our own studio, in English and Arabic.",
-            "ar": "مواقع تعمل فعليًا، بنيناها في الاستوديو الخاص بنا، بالعربية والإنجليزية."
-          },
-          "primaryAction": {
-            "label": {
-              "en": "Cleaning company sample",
-              "ar": "موقع نموذجي لشركة تنظيف"
-            },
-            "kind": "link",
-            "url": "https://demo-cleaning.a-hillah.com/"
-          },
-          "secondaryAction": {
-            "label": {
-              "en": "Home maintenance sample",
-              "ar": "موقع نموذجي لصيانة المنازل"
-            },
-            "kind": "link",
-            "url": "https://demo-services.a-hillah.com/"
-          }
-        }
-      },
-      {
         "type": "About",
         "props": {
           "id": "home-steps",
@@ -375,8 +343,8 @@
                 "ar": "هل يمكنني رؤية أعمالكم؟"
               },
               "answer": {
-                "en": "Yes. Our sample websites and the My Business app are on the Work page.",
-                "ar": "نعم. تجد مواقعنا النموذجية وتطبيق «أعمالي» في صفحة أعمالنا."
+                "en": "Yes. Screenshots of our sample websites and the My Business app are on the Work page.",
+                "ar": "نعم. تجد لقطات من مواقعنا النموذجية وتطبيق «أعمالي» في صفحة أعمالنا."
               }
             },
             {

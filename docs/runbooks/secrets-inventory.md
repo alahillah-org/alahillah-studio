@@ -89,6 +89,12 @@ Demo forms post to `alahillah-api-dev` in test mode (ADR-0012), so it needs real
 - **Storage:** submissions are stored with `is_test = true` and deleted after 7 days (`purge_test_requests`).
 - **Before demo links go to prospects or customers:** meet this precondition properly (the environment move above, P1-16).
 
+**Decision (2026-10-22, the user; recorded by Muhammad Basith, [ADR-0020](../adr/0020-alahillah-com-served-from-dev-before-the-gate.md)):** alahillah.com is served from the dev account until the launch gate.
+
+- **What changes:** the public company site's forms post to `alahillah-api-dev`, so the dev project now holds **real enquiries from the public**, stored as tests and deleted after 7 days.
+- **Who can reach them:** any branch push, through `SUPABASE_DEV_SECRET_KEY`. The dev KV, R2 and Workers tokens can also repoint or redeploy www.alahillah.com from a branch.
+- **Accepted until** the launch gate, where the site moves to production first.
+
 Open for P1-05 and P1-11 (tracked in the P0-00 prompt under Follow-ups):
 
 - ~~How long test submissions are kept~~: **7 days**, then the api Worker's daily job deletes them (`purge_test_requests`, P1-05, decision 2026-10-05).

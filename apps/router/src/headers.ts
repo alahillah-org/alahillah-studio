@@ -77,6 +77,23 @@ export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
 
 export const NOINDEX = "noindex, nofollow";
 
+/**
+ * The dev deployment forces noindex and a short HSTS on every host (ADR-0012), except the hosts
+ * listed in SERVED_FROM_DEV_HOSTS (comma-separated): a site's own domains served from dev before
+ * the launch gate (ADR-0020), whose pointer decides, as in production. Fails closed: any other
+ * host, including workers.dev and any unlisted custom hostname, is forced.
+ */
+export function devForcesNoindex(
+  hostname: string,
+  servedFromDevHosts: string | undefined,
+): boolean {
+  const listed = (servedFromDevHosts ?? "")
+    .split(",")
+    .map((host) => host.trim())
+    .filter((host) => host !== "");
+  return !listed.includes(hostname);
+}
+
 /** Browser caching. The edge copy is keyed by release, so only the browser side varies. */
 export function browserCacheControl(key: string): string {
   // Content-hashed build assets and image variants (P1-10: _img/<hash of the original>/…) never

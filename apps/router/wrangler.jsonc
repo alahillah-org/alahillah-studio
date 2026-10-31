@@ -50,9 +50,11 @@
       "workers_dev": true,
       "preview_urls": false,
       // Demos and dev live sites: <slug>.a-hillah.com and live-<slug>.a-hillah.com (P1-11; plan
-      // §19.3). Needs the proxied wildcard record *.a-hillah.com (P0-04) and a deploy token with
-      // Workers Routes Edit on the zone. The apex is not matched; keep hosts one level deep.
-      "routes": [{ "pattern": "*.a-hillah.com/*", "zone_id": "e95945e81fcd66e5e5060fd5828598d0" }],
+      // §19.3), plus custom hostnames on the zone's Cloudflare for SaaS (ADR-0020). `*/*` is the
+      // pattern Cloudflare documents for a Worker as the SaaS fallback origin; it also matches
+      // the apex, which has no pointer. Needs the proxied wildcard record *.a-hillah.com (P0-04)
+      // and a deploy token with Workers Routes Edit on the zone. Keep demo hosts one level deep.
+      "routes": [{ "pattern": "*/*", "zone_id": "e95945e81fcd66e5e5060fd5828598d0" }],
       "observability": {
         "enabled": true,
         "head_sampling_rate": 1,
@@ -71,8 +73,11 @@
       ],
       // Every response of the dev deployment is noindex, whatever mode a pointer claims. Demos
       // and dev live sites post their forms to the dev api Worker (targets.ts `dev`).
+      // SERVED_FROM_DEV_HOSTS: the only hosts FORCE_NOINDEX skips, a site's own domains served
+      // from dev before the launch gate (ADR-0020). Remove at the gate.
       "vars": {
         "FORCE_NOINDEX": "true",
+        "SERVED_FROM_DEV_HOSTS": "www.alahillah.com",
         "FORMS_API_ORIGIN": "https://alahillah-api-dev.alahillah-dev.workers.dev",
       },
       // Signs demo unlock cookies (P0-04). Set by a person in the dashboard; never in git.

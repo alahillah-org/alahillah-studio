@@ -164,6 +164,9 @@ export const siteFile = z
       // The Turnstile widget group whose hostnames include these domains (P1-05, P1-11). Publish
       // mirrors it to sites.turnstile_group and builds the forms with that group's site key.
       turnstileGroup: turnstileGroup.exactOptional(),
+      // Before the launch gate only (ADR-0020): a publish to the dev target also points these
+      // domains, which reach the dev router as custom hostnames on the preview zone. Absent: off.
+      servedFromDev: z.literal(true).exactOptional(),
     }),
     // Page ids in navigation order; each is pages/<id>.json.
     pages: z.array(slug).min(1),
