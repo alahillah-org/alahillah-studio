@@ -459,6 +459,104 @@
         color: var(--muted);
         margin-top: 10px;
       }
+      .badge {
+        display: inline-block;
+        font-size: 11px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        color: var(--muted);
+        border: 1px dashed #cbd5e1;
+        margin-top: 6px;
+      }
+      .mapbox {
+        height: 120px;
+        border-radius: 12px;
+        margin: 10px 0;
+        background: repeating-linear-gradient(45deg, #e2e8f0 0 10px, #f1f5f9 10px 20px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+      }
+      .demand {
+        background: #f0fdfa;
+        border: 1px solid #99f6e4;
+        border-radius: 12px;
+        padding: 10px;
+        margin-top: 10px;
+      }
+      .field {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 10px;
+        margin: 6px 0;
+        color: var(--muted);
+        background: #f8fafc;
+      }
+      .steps {
+        display: flex;
+        gap: 4px;
+        margin: 8px 0 12px;
+      }
+      .steps i {
+        flex: 1;
+        height: 4px;
+        border-radius: 4px;
+        background: #e2e8f0;
+      }
+      .steps i.on {
+        background: var(--brand);
+      }
+      .standees {
+        display: flex;
+        gap: 22px;
+        flex-wrap: wrap;
+      }
+      .standee {
+        width: 240px;
+        background: #fff;
+        border-radius: 18px;
+        border: 2px solid var(--brand);
+        padding: 18px;
+        text-align: center;
+      }
+      .standee .qr {
+        width: 130px;
+        height: 130px;
+        margin: 12px auto;
+        background:
+          conic-gradient(from 90deg at 30% 30%, #0f172a 25%, transparent 0) 0 0/26px 26px,
+          repeating-linear-gradient(90deg, #0f172a 0 6px, #fff 6px 13px);
+        border: 8px solid #fff;
+        outline: 2px solid #0f172a;
+      }
+      .standee b {
+        display: block;
+        font-size: 16px;
+      }
+      .standee small {
+        color: var(--muted);
+        display: block;
+        margin-top: 4px;
+      }
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px;
+      }
+      .flow div {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px;
+        font-size: 12px;
+      }
+      .flow div b {
+        display: block;
+        color: var(--brand);
+        margin-bottom: 4px;
+      }
     </style>
   </head>
   <body>
@@ -915,6 +1013,284 @@
               <span data-en="Collect SAR 64 cash" data-ar="تحصيل ٦٤ ر.س نقداً"></span>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="row">
+      <h2
+        data-en="4 · Supply side: every laundry pre-loaded, owners claim, QR codes in the shops"
+        data-ar="٤ · جانب المزودين: كل المغاسل محمّلة مسبقاً، والملاك يطالبون بها، ورموز QR في المحلات"
+      ></h2>
+      <div class="flow" style="margin-bottom: 16px">
+        <div>
+          <b data-en="1 · Imported" data-ar="١ · مستوردة"></b
+          ><span
+            data-en="From your Jubail list. Visible, no ordering."
+            data-ar="من قائمتك للجبيل. ظاهرة بدون طلب."
+          ></span>
+        </div>
+        <div>
+          <b data-en="2 · Claim pending" data-ar="٢ · طلب ملكية"></b
+          ><span
+            data-en="Owner claims with a visit code, shop phone or documents."
+            data-ar="المالك يطالب برمز الزيارة أو هاتف المحل أو المستندات."
+          ></span>
+        </div>
+        <div>
+          <b data-en="3 · Verified" data-ar="٣ · موثّقة"></b
+          ><span
+            data-en="Admin checked the CR and municipal licence."
+            data-ar="راجعت الإدارة السجل التجاري والرخصة البلدية."
+          ></span>
+        </div>
+        <div>
+          <b data-en="4 · Live" data-ar="٤ · نشطة"></b
+          ><span
+            data-en="Prices and slots set. Takes orders. Customer QR goes up."
+            data-ar="الأسعار والمواعيد جاهزة. تستقبل الطلبات. يُثبَّت رمز العملاء."
+          ></span>
+        </div>
+        <div>
+          <b data-en="Missing shop?" data-ar="محل غير موجود؟"></b
+          ><span
+            data-en="Owner adds it; duplicate check asks “Is this your shop?”"
+            data-ar="يضيفه المالك؛ وفحص التكرار يسأل «هل هذا محلك؟»"
+          ></span>
+        </div>
+      </div>
+      <div class="phones">
+        <div>
+          <div class="phone">
+            <div class="screen">
+              <b style="font-size: 16px" data-en="Al Noor Laundry" data-ar="مغسلة النور"></b>
+              <div
+                class="meta"
+                data-en="Laundry · Jalmudah, Jubail"
+                data-ar="مغسلة · جلمودة، الجبيل"
+              ></div>
+              <span
+                class="badge"
+                data-en="Not on Khidmah yet"
+                data-ar="غير متاحة على خدمة بعد"
+              ></span>
+              <div class="mapbox">📍</div>
+              <div
+                class="meta"
+                data-en="Ordering isn't available because this laundry hasn't joined. Prices and times will appear once it does."
+                data-ar="الطلب غير متاح لأن المغسلة لم تنضم بعد. ستظهر الأسعار والمواعيد بعد انضمامها."
+              ></div>
+              <div class="demand">
+                <b data-en="Want to order from them?" data-ar="تريد الطلب منهم؟"></b>
+                <div
+                  class="meta"
+                  data-en="We'll invite them and tell you when they join. 43 people already asked."
+                  data-ar="سندعوهم ونبلغك عند انضمامهم. طلب ذلك ٤٣ شخصاً حتى الآن."
+                ></div>
+                <div class="btns">
+                  <div class="btn p" data-en="Ask them to join" data-ar="اطلب انضمامهم"></div>
+                </div>
+              </div>
+              <div class="h" data-en="Live laundries nearby" data-ar="مغاسل نشطة قريبة"></div>
+              <div class="vcard">
+                <div class="thumb"></div>
+                <div>
+                  <b data-en="Al Jabr Laundry" data-ar="مغسلة الجبر"></b>
+                  <div class="meta" data-en="★ 4.7 · 1.9 km" data-ar="★ ٤٫٧ · ١٫٩ كم"></div>
+                </div>
+              </div>
+              <div
+                class="meta"
+                style="margin-top: 10px; text-align: center"
+                data-en="Is this your shop? Claim it ›"
+                data-ar="هل هذا محلك؟ طالب به ›"
+              ></div>
+            </div>
+            <div class="tabs">
+              <div class="on" data-en="Home" data-ar="الرئيسية"></div>
+              <div data-en="Orders" data-ar="الطلبات"></div>
+              <div data-en="Account" data-ar="حسابي"></div>
+            </div>
+          </div>
+          <div
+            class="cap"
+            data-en="Unclaimed listing: no ordering, collects demand"
+            data-ar="محل غير مُطالَب به: بلا طلبات، يجمع الطلب"
+          ></div>
+        </div>
+        <div>
+          <div class="phone">
+            <div class="screen">
+              <div class="meta" data-en="partners.khidmah.sa" data-ar="partners.khidmah.sa"></div>
+              <b
+                style="font-size: 16px"
+                data-en="Claim Al Noor Laundry"
+                data-ar="المطالبة بمغسلة النور"
+              ></b>
+              <div class="steps"><i class="on"></i><i></i><i></i></div>
+              <div class="h" data-en="1 · Your mobile number" data-ar="١ · رقم جوالك"></div>
+              <div class="field" style="direction: ltr; text-align: start">+966 5• ••• ••••</div>
+              <div class="h" data-en="2 · Prove it's your shop" data-ar="٢ · أثبت أنه محلك"></div>
+              <div
+                class="opt on"
+                data-en="🔑 I have a claim code from your team's visit"
+                data-ar="🔑 لدي رمز مطالبة من زيارة فريقكم"
+              ></div>
+              <div
+                class="opt"
+                data-en="📞 Send a code to the shop phone (013 ••• ••12)"
+                data-ar="📞 أرسل رمزاً إلى هاتف المحل (013 ••• ••12)"
+              ></div>
+              <div
+                class="opt"
+                data-en="📄 Upload CR + municipal licence"
+                data-ar="📄 ارفع السجل التجاري والرخصة البلدية"
+              ></div>
+              <div class="field" style="direction: ltr; text-align: center; letter-spacing: 4px">
+                K7Q-29X
+              </div>
+              <div
+                class="meta"
+                data-en="Your shop goes live after we check your CR and licence (usually within 1 working day)."
+                data-ar="يصبح محلك نشطاً بعد مراجعة السجل والرخصة (عادة خلال يوم عمل)."
+              ></div>
+            </div>
+            <div class="sticky">
+              <span data-en="Continue" data-ar="متابعة"></span><span>›</span>
+            </div>
+          </div>
+          <div
+            class="cap"
+            data-en="Owner claims with a visit code"
+            data-ar="المالك يطالب برمز الزيارة"
+          ></div>
+        </div>
+        <div>
+          <div class="phone">
+            <div class="screen">
+              <b style="font-size: 16px" data-en="Add your shop" data-ar="أضف محلك"></b>
+              <div
+                class="field"
+                data-en="Shop name: Al Noor Laundry"
+                data-ar="اسم المحل: مغسلة النور"
+              ></div>
+              <div class="mapbox">📍</div>
+              <div class="alert">
+                <b data-en="Is this your shop?" data-ar="هل هذا محلك؟"></b>
+                <div
+                  class="meta"
+                  data-en="“Al Noor Laundry” is already listed 40 m from your pin."
+                  data-ar="«مغسلة النور» مدرجة على بعد ٤٠ م من موقعك."
+                ></div>
+                <div class="btns">
+                  <div class="btn p" data-en="Yes, claim it" data-ar="نعم، طالب به"></div>
+                  <div class="btn" data-en="No, it's a different shop" data-ar="لا، محل آخر"></div>
+                </div>
+              </div>
+            </div>
+            <div class="sticky"><span data-en="Next" data-ar="التالي"></span><span>›</span></div>
+          </div>
+          <div
+            class="cap"
+            data-en="Adding a missing shop, with duplicate check"
+            data-ar="إضافة محل غير موجود مع فحص التكرار"
+          ></div>
+        </div>
+        <div>
+          <div class="phone">
+            <div class="screen">
+              <b
+                style="font-size: 16px"
+                data-en="Welcome, Al Noor Laundry"
+                data-ar="أهلاً، مغسلة النور"
+              ></b>
+              <div
+                class="meta"
+                data-en="Finish these to go live"
+                data-ar="أكمل هذه الخطوات لتصبح نشطاً"
+              ></div>
+              <div
+                class="opt on"
+                data-en="✅ Shop details and location"
+                data-ar="✅ بيانات المحل والموقع"
+              ></div>
+              <div
+                class="opt"
+                data-en="⏳ CR and licence: under review"
+                data-ar="⏳ السجل والرخصة: قيد المراجعة"
+              ></div>
+              <div
+                class="opt"
+                data-en="➕ Price list (start from the laundry template)"
+                data-ar="➕ قائمة الأسعار (ابدأ من قالب المغاسل)"
+              ></div>
+              <div
+                class="opt"
+                data-en="➕ Opening hours and pickup slots"
+                data-ar="➕ ساعات العمل ومواعيد الاستلام"
+              ></div>
+              <div
+                class="opt"
+                data-en="➕ Delivery area and fee"
+                data-ar="➕ نطاق التوصيل والرسوم"
+              ></div>
+              <div
+                class="opt"
+                data-en="➕ Add staff / drivers"
+                data-ar="➕ أضف الموظفين / السائقين"
+              ></div>
+              <div class="demand">
+                <b data-en="43 customers are waiting" data-ar="٤٣ عميلاً بانتظارك"></b>
+                <div
+                  class="meta"
+                  data-en="We'll notify them the moment you go live."
+                  data-ar="سنبلغهم فور أن تصبح نشطاً."
+                ></div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="cap"
+            data-en="Setup checklist after claiming"
+            data-ar="قائمة الإعداد بعد المطالبة"
+          ></div>
+        </div>
+      </div>
+      <h2
+        style="margin-top: 22px"
+        data-en="Printed in-shop QR (customer QR, shown once the shop is live)"
+        data-ar="رمز QR المطبوع في المحل (رمز العملاء، بعد أن يصبح المحل نشطاً)"
+      ></h2>
+      <div class="standees">
+        <div class="standee">
+          <b data-en="Order from Al Noor Laundry online" data-ar="اطلب من مغسلة النور أونلاين"></b>
+          <small
+            data-en="Pickup & delivery to your door · Track your order"
+            data-ar="استلام وتوصيل حتى بابك · تتبّع طلبك"
+          ></small>
+          <div class="qr"></div>
+          <small
+            style="direction: ltr"
+            data-en="khidmah.sa/l/alnoor"
+            data-ar="khidmah.sa/l/alnoor"
+          ></small>
+          <small
+            data-en="Counter standee · window sticker · card in every bag"
+            data-ar="لوحة على الكاونتر · ملصق واجهة · بطاقة في كل كيس"
+          ></small>
+        </div>
+        <div class="standee" style="border-style: dashed">
+          <b data-en="Owner's claim flyer" data-ar="نشرة المطالبة للمالك"></b>
+          <small
+            data-en="Handed over during the visit. One-time code, expires in 30 days."
+            data-ar="تُسلَّم أثناء الزيارة. رمز لمرة واحدة، ينتهي خلال ٣٠ يوماً."
+          ></small>
+          <div class="qr"></div>
+          <small style="direction: ltr">K7Q-29X</small>
+          <small
+            data-en="Arabic · English · (Urdu / Malayalam for staff)"
+            data-ar="عربي · إنجليزي · (أردو / مالايالام للموظفين)"
+          ></small>
         </div>
       </div>
     </section>
