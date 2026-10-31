@@ -1,0 +1,42 @@
+{
+  "name": "@alahillah/market",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Khidmah customer web app (React + Vite, pre-rendered SEO pages; marketplace plan §2). Publishable Supabase key only; RLS decides.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 3400 --strictPort",
+    "build": "vite build",
+    "check:bundle": "node ../../scripts/check-no-secrets.mjs -- dist",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "clean": "rm -rf dist dist-latency",
+    "latency": "vite --config vite.latency.config.ts --host 127.0.0.1 --port 3420 --strictPort",
+    "latency:build": "vite build --config vite.latency.config.ts",
+    "latency:deploy": "vite build --config vite.latency.config.ts && wrangler deploy --config wrangler.latency.jsonc",
+    "latency:delete": "wrangler delete --config wrangler.latency.jsonc"
+  },
+  "dependencies": {
+    "@alahillah/i18n": "workspace:*",
+    "@alahillah/ui": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "use-intl": "catalog:"
+  },
+  "devDependencies": {
+    "@alahillah/config": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@supabase/supabase-js": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

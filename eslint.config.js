@@ -18,6 +18,7 @@ export default defineConfig([
     "**/out/**",
     "**/dist/**",
     "**/dist-harness/**",
+    "**/dist-latency/**",
     "**/.turbo/**",
     "**/.wrangler/**",
     "**/coverage/**",

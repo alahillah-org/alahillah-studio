@@ -1,0 +1,67 @@
+-- Shared pgTAP helpers. Every test file includes this with `\ir _helpers.psql` right after
+-- `begin;`, so the helpers are created inside the test's transaction and rolled back with it.
+-- The file is named *.psql so `supabase test db` (which runs *.sql and *.pg) doesn't run it.
+
+create schema tests;
+
+-- Tables (plain and partitioned) in the given schemas that do not have row level security
+-- enabled. The RLS guard (00-guards.test.sql) expects none in the exposed schemas.
+create function tests.tables_without_rls(p_schemas text[])
+returns setof text
+language sql
+stable
+as $$
+  select c.oid::regclass::text
+  from pg_catalog.pg_class c
+  join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = any (p_schemas)
+    and c.relkind in ('r', 'p')
+    and not c.relrowsecurity
+  order by 1;
+$$;
+
+-- Tables (plain and partitioned) in the given schemas on which `anon` holds any table or column
+-- privilege. ADR-0024: base tables stay closed to anon, which reads public data only through
+-- curated views or security definer RPCs. Views are not listed here: each public view gets its own
+-- leak test when it is added (M1-07).
+create function tests.anon_privileged_tables(p_schemas text[])
+returns setof text
+language sql
+stable
+as $$
+  select c.oid::regclass::text
+  from pg_catalog.pg_class c
+  join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = any (p_schemas)
+    and c.relkind in ('r', 'p')
+    and (
+      pg_catalog.has_table_privilege('anon', c.oid, 'select, insert, update, delete, truncate, references, trigger')
+      or pg_catalog.has_any_column_privilege('anon', c.oid, 'select, insert, update, references')
+    )
+  order by 1;
+$$;
+
+-- Functions in the given schemas that `anon` can execute, with their argument types. Functions
+-- that belong to an extension are skipped (their grants are the extension's). New functions are
+-- executable by PUBLIC unless they revoke it (foundation migration), so this lists every one that
+-- forgot. Public RPCs that anon may call (ADR-0024) are passed in p_allowed, by signature.
+create function tests.anon_executable_functions(p_schemas text[], p_allowed text[] default '{}')
+returns setof text
+language sql
+stable
+as $$
+  select p.oid::regprocedure::text
+  from pg_catalog.pg_proc p
+  join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = any (p_schemas)
+    and pg_catalog.has_function_privilege('anon', p.oid, 'execute')
+    and not exists (
+      select 1
+      from pg_catalog.pg_depend d
+      where d.classid = 'pg_catalog.pg_proc'::regclass
+        and d.objid = p.oid
+        and d.deptype = 'e'
+    )
+    and p.oid::regprocedure::text <> all (p_allowed)
+  order by 1;
+$$;

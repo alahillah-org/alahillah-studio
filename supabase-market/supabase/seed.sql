@@ -1,0 +1,2 @@
+-- Local test data for the marketplace stack, applied by `pnpm market:db:reset` only. Empty until
+-- the first tables arrive (M1-04).

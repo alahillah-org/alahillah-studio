@@ -1,0 +1,36 @@
+{
+  "name": "@alahillah/partners",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Khidmah partner app for laundry owners, staff and admins (React + Vite PWA; marketplace plan §2). Publishable Supabase key only; RLS decides.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 3500 --strictPort",
+    "build": "vite build",
+    "check:bundle": "node ../../scripts/check-no-secrets.mjs -- dist",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@alahillah/i18n": "workspace:*",
+    "@alahillah/ui": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "use-intl": "catalog:"
+  },
+  "devDependencies": {
+    "@alahillah/config": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

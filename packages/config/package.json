@@ -3,11 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Shared tooling config: ESLint plugin (RTL rules), Playwright preset and runner, secrets scanner rules.",
+  "description": "Shared tooling config: ESLint plugin (RTL rules), Playwright preset and runner, secrets scanner rules, Vite public-env guard.",
   "exports": {
     "./eslint/plugin": "./eslint/plugin.js",
     "./playwright": "./playwright/index.ts",
-    "./playwright/static-server": "./playwright/static-server.ts"
+    "./playwright/static-server": "./playwright/static-server.ts",
+    "./vite/public-env": "./vite/public-env.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
