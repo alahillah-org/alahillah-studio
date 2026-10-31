@@ -1,0 +1,1314 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Platform UX mockup</title>
+    <style>
+      :root {
+        --brand: #0f766e;
+        --brand-soft: #ccfbf1;
+        --ink: #0f172a;
+        --muted: #64748b;
+        --line: #e2e8f0;
+        --bg: #f1f5f9;
+        --card: #fff;
+        --warn: #b45309;
+        --warn-soft: #fef3c7;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      header.top {
+        padding: 20px 28px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      header.top h1 {
+        margin: 0;
+        font-size: 22px;
+      }
+      header.top p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        flex-basis: 100%;
+      }
+      .toggle {
+        margin-inline-start: auto;
+        border: 1px solid var(--brand);
+        color: var(--brand);
+        background: #fff;
+        border-radius: 999px;
+        padding: 8px 16px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      section.row {
+        padding: 8px 28px 28px;
+      }
+      section.row > h2 {
+        font-size: 16px;
+        color: var(--muted);
+        margin: 8px 0 14px;
+        font-weight: 600;
+      }
+      .phones {
+        display: flex;
+        gap: 22px;
+        overflow-x: auto;
+        padding-bottom: 12px;
+      }
+      .phones > div {
+        flex: 0 0 300px;
+      }
+      .phone {
+        height: 620px;
+        background: var(--card);
+        border: 10px solid #111827;
+        border-radius: 36px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+      .cap {
+        text-align: center;
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .screen {
+        flex: 1;
+        overflow: hidden;
+        padding: 14px;
+        font-size: 13px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .loc {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .loc b {
+        color: var(--ink);
+        font-size: 14px;
+        display: block;
+      }
+      .search {
+        margin: 12px 0;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 12px;
+        color: var(--muted);
+        background: #f8fafc;
+      }
+      .cats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .cat {
+        border-radius: 14px;
+        padding: 12px 6px;
+        text-align: center;
+        background: var(--brand-soft);
+        font-weight: 600;
+        font-size: 12px;
+      }
+      .cat .ic {
+        font-size: 24px;
+        display: block;
+        margin-bottom: 4px;
+      }
+      .cat.soon {
+        background: #f1f5f9;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .cat.soon small {
+        display: block;
+        font-size: 10px;
+      }
+      .h {
+        font-weight: 700;
+        margin: 16px 0 8px;
+        font-size: 14px;
+      }
+      .vcard {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 10px;
+        display: flex;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+      .thumb {
+        width: 54px;
+        height: 54px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #99f6e4, #0f766e);
+        flex: 0 0 auto;
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 3px;
+      }
+      .chip {
+        display: inline-block;
+        font-size: 10px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        margin-top: 4px;
+      }
+      .tabs {
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
+        display: flex;
+        border-top: 1px solid var(--line);
+        background: #fff;
+      }
+      .tabs div {
+        flex: 1;
+        text-align: center;
+        padding: 8px 0 10px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .tabs div.on {
+        color: var(--brand);
+        font-weight: 700;
+      }
+      .seg {
+        display: flex;
+        gap: 6px;
+        margin: 10px 0;
+        overflow: hidden;
+      }
+      .seg span {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 5px 10px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      .seg span.on {
+        background: var(--ink);
+        color: #fff;
+        border-color: var(--ink);
+      }
+      .item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .qty {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .qty button {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 1px solid var(--brand);
+        background: #fff;
+        color: var(--brand);
+        font-weight: 700;
+      }
+      .sticky {
+        position: absolute;
+        inset-inline: 12px;
+        bottom: 12px;
+        background: var(--brand);
+        color: #fff;
+        border-radius: 14px;
+        padding: 12px 14px;
+        display: flex;
+        justify-content: space-between;
+        font-weight: 700;
+      }
+      .opt {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px;
+        margin-bottom: 8px;
+      }
+      .opt.on {
+        border-color: var(--brand);
+        background: #f0fdfa;
+      }
+      .slots {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .slots span {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 7px;
+        text-align: center;
+        font-size: 11px;
+      }
+      .slots span.on {
+        border-color: var(--brand);
+        background: #f0fdfa;
+        color: var(--brand);
+        font-weight: 700;
+      }
+      .slots span.full {
+        color: #cbd5e1;
+        text-decoration: line-through;
+      }
+      .sum {
+        display: flex;
+        justify-content: space-between;
+        padding: 3px 0;
+        color: var(--muted);
+      }
+      .sum.t {
+        color: var(--ink);
+        font-weight: 700;
+        border-top: 1px solid var(--line);
+        margin-top: 4px;
+        padding-top: 6px;
+      }
+      .tl {
+        list-style: none;
+        margin: 10px 0;
+        padding: 0;
+      }
+      .tl li {
+        position: relative;
+        padding-inline-start: 22px;
+        padding-bottom: 12px;
+        color: var(--muted);
+      }
+      .tl li::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: 4px;
+        top: 4px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #cbd5e1;
+      }
+      .tl li::after {
+        content: "";
+        position: absolute;
+        inset-inline-start: 8px;
+        top: 16px;
+        bottom: 0;
+        width: 2px;
+        background: #e2e8f0;
+      }
+      .tl li:last-child::after {
+        display: none;
+      }
+      .tl li.done {
+        color: var(--ink);
+      }
+      .tl li.done::before {
+        background: var(--brand);
+      }
+      .tl li.now {
+        color: var(--warn);
+        font-weight: 700;
+      }
+      .tl li.now::before {
+        background: var(--warn);
+      }
+      .alert {
+        background: var(--warn-soft);
+        border-radius: 12px;
+        padding: 10px;
+        margin: 8px 0;
+      }
+      .btns {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .btn {
+        flex: 1;
+        text-align: center;
+        border-radius: 10px;
+        padding: 8px;
+        font-weight: 700;
+        font-size: 12px;
+        border: 1px solid var(--brand);
+        color: var(--brand);
+        background: #fff;
+      }
+      .btn.p {
+        background: var(--brand);
+        color: #fff;
+      }
+      .driver {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 8px;
+      }
+      .av {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #cbd5e1;
+      }
+      /* vendor board */
+      .desk {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        padding: 16px;
+        overflow-x: auto;
+      }
+      .desk .bar {
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(170px, 1fr));
+        gap: 10px;
+        min-width: 900px;
+      }
+      .col {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 8px;
+      }
+      .col h4 {
+        margin: 2px 4px 8px;
+        font-size: 13px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .col h4 span {
+        background: var(--ink);
+        color: #fff;
+        border-radius: 999px;
+        padding: 0 8px;
+        font-size: 11px;
+      }
+      .oc {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px;
+        margin-bottom: 8px;
+        font-size: 12px;
+      }
+      .oc.new {
+        border-color: var(--warn);
+        box-shadow: 0 0 0 2px var(--warn-soft);
+      }
+      /* domain map */
+      .map {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 12px;
+      }
+      .node {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px;
+      }
+      .node b {
+        display: block;
+        font-size: 14px;
+      }
+      .node code {
+        color: var(--brand);
+        font-size: 12px;
+        direction: ltr;
+        unicode-bidi: embed;
+      }
+      .node p {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .node.core {
+        border: 2px solid var(--brand);
+      }
+      .note {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 10px;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 11px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        color: var(--muted);
+        border: 1px dashed #cbd5e1;
+        margin-top: 6px;
+      }
+      .mapbox {
+        height: 120px;
+        border-radius: 12px;
+        margin: 10px 0;
+        background: repeating-linear-gradient(45deg, #e2e8f0 0 10px, #f1f5f9 10px 20px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+      }
+      .demand {
+        background: #f0fdfa;
+        border: 1px solid #99f6e4;
+        border-radius: 12px;
+        padding: 10px;
+        margin-top: 10px;
+      }
+      .field {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 10px;
+        margin: 6px 0;
+        color: var(--muted);
+        background: #f8fafc;
+      }
+      .steps {
+        display: flex;
+        gap: 4px;
+        margin: 8px 0 12px;
+      }
+      .steps i {
+        flex: 1;
+        height: 4px;
+        border-radius: 4px;
+        background: #e2e8f0;
+      }
+      .steps i.on {
+        background: var(--brand);
+      }
+      .standees {
+        display: flex;
+        gap: 22px;
+        flex-wrap: wrap;
+      }
+      .standee {
+        width: 240px;
+        background: #fff;
+        border-radius: 18px;
+        border: 2px solid var(--brand);
+        padding: 18px;
+        text-align: center;
+      }
+      .standee .qr {
+        width: 130px;
+        height: 130px;
+        margin: 12px auto;
+        background:
+          conic-gradient(from 90deg at 30% 30%, #0f172a 25%, transparent 0) 0 0/26px 26px,
+          repeating-linear-gradient(90deg, #0f172a 0 6px, #fff 6px 13px);
+        border: 8px solid #fff;
+        outline: 2px solid #0f172a;
+      }
+      .standee b {
+        display: block;
+        font-size: 16px;
+      }
+      .standee small {
+        color: var(--muted);
+        display: block;
+        margin-top: 4px;
+      }
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px;
+      }
+      .flow div {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px;
+        font-size: 12px;
+      }
+      .flow div b {
+        display: block;
+        color: var(--brand);
+        margin-bottom: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <h1
+        data-en="Platform UX mockup (placeholder brand: “Khidmah”)"
+        data-ar="نموذج تجربة المنصة (اسم مؤقت: «خدمة»)"
+      ></h1>
+      <button class="toggle" onclick="toggleLang()" data-en="العربية" data-ar="English"></button>
+      <p
+        data-en="Low-fidelity sketch of the intended look and flow. Arabic/RTL is the default for Saudi users; English is one tap away. Names, prices and laundries are illustrative only."
+        data-ar="رسم مبدئي للشكل والتدفق المقصود. العربية هي الافتراضية للمستخدمين في السعودية، والإنجليزية بنقرة واحدة. الأسماء والأسعار والمغاسل للتوضيح فقط."
+      ></p>
+    </header>
+
+    <section class="row">
+      <h2
+        data-en="1 · How the brands and websites fit together"
+        data-ar="١ · كيف تترابط العلامات والمواقع"
+      ></h2>
+      <div class="map">
+        <div class="node core">
+          <b data-en="Customer marketplace (all categories)" data-ar="سوق العملاء (كل الفئات)"></b
+          ><code>khidmah.sa · iOS · Android</code>
+          <p
+            data-en="One brand, one account, one app. Laundry first; new categories appear as tiles on the same home screen."
+            data-ar="علامة واحدة، حساب واحد، تطبيق واحد. المغاسل أولاً، والفئات الجديدة تظهر كمربعات في نفس الشاشة الرئيسية."
+          ></p>
+        </div>
+        <div class="node">
+          <b
+            data-en="Partner portal (vendors + drivers)"
+            data-ar="بوابة الشركاء (المزودون والسائقون)"
+          ></b
+          ><code>partners.khidmah.sa</code>
+          <p
+            data-en="Your existing portal, extended: order board, price list, slots, staff, statements."
+            data-ar="البوابة الحالية بعد توسيعها: لوحة الطلبات، قائمة الأسعار، المواعيد، الموظفون، الكشوفات."
+          ></p>
+        </div>
+        <div class="node">
+          <b data-en="Admin (you)" data-ar="الإدارة (أنتم)"></b
+          ><code>partners.khidmah.sa/admin</code>
+          <p
+            data-en="Approve vendors, disputes, billing. 2FA-only."
+            data-ar="اعتماد المزودين، النزاعات، الفوترة. بالتحقق الثنائي فقط."
+          ></p>
+        </div>
+        <div class="node">
+          <b data-en="SEO landing pages" data-ar="صفحات الهبوط لمحركات البحث"></b
+          ><code>khidmah.sa/jubail/laundry</code>
+          <p
+            data-en="Static pages built with your studio + release pipeline; they link into the live app."
+            data-ar="صفحات ثابتة تُبنى بالاستوديو وخط النشر الحالي، وتحيل إلى التطبيق المباشر."
+          ></p>
+        </div>
+        <div class="node">
+          <b
+            data-en="Optional laundry website (upsell)"
+            data-ar="موقع خاص للمغسلة (خدمة إضافية)"
+          ></b
+          ><code>aljabr-laundry.com</code>
+          <p
+            data-en="Built from a studio template; its “Order” button opens that laundry inside the marketplace."
+            data-ar="يُبنى من قالب في الاستوديو؛ زر «اطلب» يفتح المغسلة داخل السوق."
+          ></p>
+        </div>
+        <div class="node">
+          <b data-en="Al Ahillah (the company)" data-ar="الأهلّة (الشركة)"></b
+          ><code>alahillah.com</code>
+          <p
+            data-en="Stays the studio/tech company site. Footer: “Built by Al Ahillah”."
+            data-ar="يبقى موقع الشركة التقنية والاستوديو. في التذييل: «من تطوير الأهلّة»."
+          ></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="row">
+      <h2
+        data-en="2 · Customer app: find → choose → book → track"
+        data-ar="٢ · تطبيق العميل: ابحث ← اختر ← احجز ← تابع"
+      ></h2>
+      <div class="phones">
+        <!-- Home -->
+        <div>
+          <div class="phone">
+            <div class="screen">
+              <div class="bar">
+                <div class="loc">
+                  <span data-en="Deliver to" data-ar="التوصيل إلى"></span
+                  ><b data-en="Al Fanateer, Jubail ▾" data-ar="الفناتير، الجبيل ▾"></b>
+                </div>
+              </div>
+              <div
+                class="search"
+                data-en="Search laundries or services…"
+                data-ar="ابحث عن مغسلة أو خدمة…"
+              ></div>
+              <div class="cats">
+                <div class="cat">
+                  <span class="ic">🧺</span><span data-en="Laundry" data-ar="مغاسل"></span>
+                </div>
+                <div class="cat soon">
+                  <span class="ic">🛋️</span><span data-en="Carpet & sofa" data-ar="سجاد وكنب"></span
+                  ><small data-en="soon" data-ar="قريباً"></small>
+                </div>
+                <div class="cat soon">
+                  <span class="ic">🚗</span><span data-en="Car wash" data-ar="غسيل سيارات"></span
+                  ><small data-en="soon" data-ar="قريباً"></small>
+                </div>
+              </div>
+              <div class="h" data-en="Nearby laundries" data-ar="مغاسل قريبة"></div>
+              <div class="vcard">
+                <div class="thumb"></div>
+                <div>
+                  <b data-en="Al Jabr Laundry" data-ar="مغسلة الجبر"></b>
+                  <div
+                    class="meta"
+                    data-en="★ 4.7 · 1.2 km · Delivery SAR 8"
+                    data-ar="★ ٤٫٧ · ١٫٢ كم · التوصيل ٨ ر.س"
+                  ></div>
+                  <span class="chip" data-en="Ready in 24h" data-ar="جاهز خلال ٢٤ ساعة"></span>
+                </div>
+              </div>
+              <div class="vcard">
+                <div class="thumb"></div>
+                <div>
+                  <b data-en="Clean Touch" data-ar="لمسة نظافة"></b>
+                  <div
+                    class="meta"
+                    data-en="★ 4.5 · 2.8 km · Free delivery over SAR 60"
+                    data-ar="★ ٤٫٥ · ٢٫٨ كم · توصيل مجاني فوق ٦٠ ر.س"
+                  ></div>
+                  <span class="chip" data-en="Express available" data-ar="خدمة مستعجلة"></span>
+                </div>
+              </div>
+            </div>
+            <div class="tabs">
+              <div class="on" data-en="Home" data-ar="الرئيسية"></div>
+              <div data-en="Orders" data-ar="الطلبات"></div>
+              <div data-en="Account" data-ar="حسابي"></div>
+            </div>
+          </div>
+          <div
+            class="cap"
+            data-en="Home: categories + nearby vendors"
+            data-ar="الرئيسية: الفئات والمزودون القريبون"
+          ></div>
+        </div>
+
+        <!-- Menu -->
+        <div>
+          <div class="phone">
+            <div class="screen">
+              <b style="font-size: 16px" data-en="Al Jabr Laundry" data-ar="مغسلة الجبر"></b>
+              <div
+                class="meta"
+                data-en="★ 4.7 (312) · Open until 11 pm"
+                data-ar="★ ٤٫٧ (٣١٢) · مفتوح حتى ١١ م"
+              ></div>
+              <div class="seg">
+                <span class="on" data-en="Wash & iron" data-ar="غسيل وكوي"></span
+                ><span data-en="Iron only" data-ar="كوي فقط"></span
+                ><span data-en="Dry clean" data-ar="تنظيف جاف"></span>
+              </div>
+              <div class="seg">
+                <span class="on" data-en="Men" data-ar="رجالي"></span
+                ><span data-en="Women" data-ar="نسائي"></span
+                ><span data-en="Kids" data-ar="أطفال"></span
+                ><span data-en="Household" data-ar="مفروشات"></span>
+              </div>
+              <div class="item">
+                <div>
+                  <b data-en="Thobe" data-ar="ثوب"></b>
+                  <div class="meta" data-en="SAR 7" data-ar="٧ ر.س"></div>
+                </div>
+                <div class="qty"><button>−</button><b>5</b><button>+</button></div>
+              </div>
+              <div class="item">
+                <div>
+                  <b data-en="Shemagh / ghutra" data-ar="شماغ / غترة"></b>
+                  <div class="meta" data-en="SAR 5" data-ar="٥ ر.س"></div>
+                </div>
+                <div class="qty"><button>−</button><b>2</b><button>+</button></div>
+              </div>
+              <div class="item">
+                <div>
+                  <b data-en="Shirt" data-ar="قميص"></b>
+                  <div class="meta" data-en="SAR 6" data-ar="٦ ر.س"></div>
+                </div>
+                <div class="qty"><button>+</button></div>
+              </div>
+              <div class="item">
+                <div>
+                  <b data-en="Trousers" data-ar="بنطلون"></b>
+                  <div class="meta" data-en="SAR 6" data-ar="٦ ر.س"></div>
+                </div>
+                <div class="qty"><button>+</button></div>
+              </div>
+              <div
+                class="opt"
+                style="margin-top: 10px"
+                data-en="⚡ Express (same day) +50%"
+                data-ar="⚡ مستعجل (نفس اليوم) ‎+٥٠٪"
+              ></div>
+            </div>
+            <div class="sticky">
+              <span data-en="View basket · 7 items" data-ar="عرض السلة · ٧ قطع"></span
+              ><span data-en="SAR 45" data-ar="٤٥ ر.س"></span>
+            </div>
+          </div>
+          <div
+            class="cap"
+            data-en="Laundry menu: item counters"
+            data-ar="قائمة المغسلة: عدّاد القطع"
+          ></div>
+        </div>
+
+        <!-- Checkout -->
+        <div>
+          <div class="phone">
+            <div class="screen">
+              <b style="font-size: 16px" data-en="Checkout" data-ar="إتمام الطلب"></b>
+              <div class="h" data-en="How?" data-ar="الطريقة"></div>
+              <div
+                class="opt on"
+                data-en="🚚 Pickup & delivery (laundry's driver)"
+                data-ar="🚚 استلام وتوصيل (سائق المغسلة)"
+              ></div>
+              <div
+                class="opt"
+                data-en="🏪 I'll drop off and collect"
+                data-ar="🏪 سأوصلها وأستلمها بنفسي"
+              ></div>
+              <div class="h" data-en="Pickup time" data-ar="وقت الاستلام"></div>
+              <div class="slots">
+                <span class="full" data-en="Today 2–4 pm" data-ar="اليوم ٢–٤ م"></span
+                ><span class="on" data-en="Today 4–6 pm" data-ar="اليوم ٤–٦ م"></span
+                ><span data-en="Today 8–10 pm" data-ar="اليوم ٨–١٠ م"></span
+                ><span data-en="Tomorrow 9–11 am" data-ar="غداً ٩–١١ ص"></span>
+              </div>
+              <div class="h" data-en="Payment" data-ar="الدفع"></div>
+              <div
+                class="opt on"
+                data-en="💵 Cash or card on delivery"
+                data-ar="💵 نقداً أو بالبطاقة عند التوصيل"
+              ></div>
+              <div class="sum">
+                <span data-en="Items" data-ar="القطع"></span
+                ><span data-en="SAR 45" data-ar="٤٥ ر.س"></span>
+              </div>
+              <div class="sum">
+                <span data-en="Delivery" data-ar="التوصيل"></span
+                ><span data-en="SAR 8" data-ar="٨ ر.س"></span>
+              </div>
+              <div class="sum t">
+                <span data-en="Estimated total" data-ar="الإجمالي التقديري"></span
+                ><span data-en="SAR 53" data-ar="٥٣ ر.س"></span>
+              </div>
+              <div
+                class="meta"
+                data-en="Final total is confirmed after the laundry counts your items."
+                data-ar="يُؤكَّد الإجمالي النهائي بعد عدّ القطع في المغسلة."
+              ></div>
+            </div>
+            <div class="sticky">
+              <span data-en="Place order" data-ar="تأكيد الطلب"></span><span>›</span>
+            </div>
+          </div>
+          <div
+            class="cap"
+            data-en="Checkout: method, slot, pay later"
+            data-ar="الإتمام: الطريقة، الموعد، الدفع لاحقاً"
+          ></div>
+        </div>
+
+        <!-- Tracking -->
+        <div>
+          <div class="phone">
+            <div class="screen">
+              <b style="font-size: 16px" data-en="Order #1042" data-ar="الطلب ‎#1042"></b>
+              <div class="alert">
+                <b data-en="Count updated: 7 → 8 items" data-ar="تم تحديث العدد: ٧ ← ٨ قطع"></b>
+                <div
+                  class="meta"
+                  data-en="+1 Shirt (SAR 6). New total SAR 59."
+                  data-ar="‎+١ قميص (٦ ر.س). الإجمالي الجديد ٥٩ ر.س."
+                ></div>
+                <div class="btns">
+                  <div class="btn p" data-en="Approve" data-ar="موافقة"></div>
+                  <div class="btn" data-en="See photos" data-ar="عرض الصور"></div>
+                </div>
+              </div>
+              <ul class="tl">
+                <li class="done" data-en="Order placed · 3:12 pm" data-ar="تم الطلب · ٣:١٢ م"></li>
+                <li
+                  class="done"
+                  data-en="Accepted by Al Jabr Laundry"
+                  data-ar="قبلته مغسلة الجبر"
+                ></li>
+                <li
+                  class="done"
+                  data-en="Picked up · 4:35 pm (2 photos)"
+                  data-ar="تم الاستلام · ٤:٣٥ م (صورتان)"
+                ></li>
+                <li class="now" data-en="Waiting for your approval" data-ar="بانتظار موافقتك"></li>
+                <li data-en="Washing & ironing" data-ar="غسيل وكوي"></li>
+                <li data-en="Out for delivery" data-ar="في الطريق إليك"></li>
+                <li data-en="Delivered" data-ar="تم التسليم"></li>
+              </ul>
+              <div class="driver">
+                <div class="av"></div>
+                <div style="flex: 1">
+                  <b data-en="Rashid (laundry staff)" data-ar="راشد (موظف المغسلة)"></b>
+                  <div
+                    class="meta"
+                    data-en="Toyota Hiace · white"
+                    data-ar="تويوتا هايس · أبيض"
+                  ></div>
+                </div>
+                <div class="btn" style="flex: 0 0 auto" data-en="Call" data-ar="اتصال"></div>
+              </div>
+            </div>
+            <div class="tabs">
+              <div data-en="Home" data-ar="الرئيسية"></div>
+              <div class="on" data-en="Orders" data-ar="الطلبات"></div>
+              <div data-en="Account" data-ar="حسابي"></div>
+            </div>
+          </div>
+          <div
+            class="cap"
+            data-en="Tracking + recount approval"
+            data-ar="التتبع والموافقة على إعادة العد"
+          ></div>
+        </div>
+
+        <!-- Car wash later -->
+        <div>
+          <div class="phone">
+            <div class="screen">
+              <span
+                class="chip"
+                data-en="Later: same app, new category"
+                data-ar="لاحقاً: نفس التطبيق، فئة جديدة"
+              ></span>
+              <b
+                style="font-size: 16px; display: block; margin-top: 6px"
+                data-en="Shine Car Wash"
+                data-ar="لمعان لغسيل السيارات"
+              ></b>
+              <div class="meta" data-en="★ 4.6 · comes to you" data-ar="★ ٤٫٦ · يأتي إليك"></div>
+              <div class="h" data-en="Vehicle" data-ar="المركبة"></div>
+              <div class="seg">
+                <span data-en="Sedan" data-ar="سيدان"></span
+                ><span class="on" data-en="SUV" data-ar="دفع رباعي"></span
+                ><span data-en="Pickup" data-ar="بيك أب"></span>
+              </div>
+              <div class="h" data-en="Package" data-ar="الباقة"></div>
+              <div class="opt" data-en="Exterior wash · SAR 35" data-ar="غسيل خارجي · ٣٥ ر.س"></div>
+              <div
+                class="opt on"
+                data-en="Full wash inside & out · SAR 60"
+                data-ar="غسيل كامل داخلي وخارجي · ٦٠ ر.س"
+              ></div>
+              <div
+                class="opt"
+                data-en="+ Engine cleaning · SAR 25"
+                data-ar="‎+ تنظيف المحرك · ٢٥ ر.س"
+              ></div>
+              <div class="h" data-en="Time" data-ar="الموعد"></div>
+              <div class="slots">
+                <span class="on" data-en="Today 5:00 pm" data-ar="اليوم ٥:٠٠ م"></span
+                ><span data-en="Today 7:00 pm" data-ar="اليوم ٧:٠٠ م"></span>
+              </div>
+              <div
+                class="note"
+                data-en="Different form blocks (vehicle + package instead of item counters), same checkout, same tracking, same account."
+                data-ar="مكوّنات نموذج مختلفة (مركبة وباقة بدل عدّاد القطع)، ونفس الإتمام والتتبع والحساب."
+              ></div>
+            </div>
+            <div class="sticky">
+              <span data-en="Continue" data-ar="متابعة"></span
+              ><span data-en="SAR 60" data-ar="٦٠ ر.س"></span>
+            </div>
+          </div>
+          <div
+            class="cap"
+            data-en="Second category reuses everything"
+            data-ar="الفئة الثانية تعيد استخدام كل شيء"
+          ></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="row">
+      <h2
+        data-en="3 · Partner portal: the laundry's order board (tablet/desktop; stacks on phone)"
+        data-ar="٣ · بوابة الشركاء: لوحة طلبات المغسلة (جهاز لوحي/مكتبي؛ تتراص على الجوال)"
+      ></h2>
+      <div class="desk">
+        <div class="bar">
+          <b data-en="Al Jabr Laundry · Today" data-ar="مغسلة الجبر · اليوم"></b
+          ><span
+            class="meta"
+            data-en="Orders · Price list · Slots · Staff · Statements"
+            data-ar="الطلبات · قائمة الأسعار · المواعيد · الموظفون · الكشوفات"
+          ></span>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <h4><b data-en="New" data-ar="جديد"></b><span>2</span></h4>
+            <div class="oc new">
+              <b>#1047</b> ·
+              <span data-en="Al Fanateer · 9 items" data-ar="الفناتير · ٩ قطع"></span>
+              <div class="meta" data-en="Pickup today 6–8 pm" data-ar="الاستلام اليوم ٦–٨ م"></div>
+              <div class="btns">
+                <div class="btn p" data-en="Accept" data-ar="قبول"></div>
+                <div class="btn" data-en="Reject" data-ar="رفض"></div>
+              </div>
+            </div>
+            <div class="oc">
+              <b>#1046</b> · <span data-en="Drop-off · 4 items" data-ar="توصيل ذاتي · ٤ قطع"></span>
+            </div>
+          </div>
+          <div class="col">
+            <h4><b data-en="To pick up" data-ar="للاستلام"></b><span>3</span></h4>
+            <div class="oc">
+              <b>#1044</b> · <span data-en="Driver: Rashid" data-ar="السائق: راشد"></span>
+              <div class="meta" data-en="Deffi · 4–6 pm" data-ar="الدفي · ٤–٦ م"></div>
+            </div>
+          </div>
+          <div class="col">
+            <h4><b data-en="Processing" data-ar="قيد المعالجة"></b><span>11</span></h4>
+            <div class="oc">
+              <b>#1042</b> ·
+              <span data-en="Awaiting customer approval" data-ar="بانتظار موافقة العميل"></span>
+            </div>
+            <div class="oc">
+              <b>#1039</b> ·
+              <span data-en="Express ⚡ due 9 pm" data-ar="مستعجل ⚡ موعده ٩ م"></span>
+            </div>
+          </div>
+          <div class="col">
+            <h4><b data-en="Ready" data-ar="جاهز"></b><span>5</span></h4>
+            <div class="oc">
+              <b>#1031</b> · <span data-en="Customer collects" data-ar="العميل سيستلم"></span>
+            </div>
+          </div>
+          <div class="col">
+            <h4><b data-en="Out for delivery" data-ar="في الطريق"></b><span>2</span></h4>
+            <div class="oc">
+              <b>#1028</b> ·
+              <span data-en="Collect SAR 64 cash" data-ar="تحصيل ٦٤ ر.س نقداً"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="row">
+      <h2
+        data-en="4 · Supply side: every laundry pre-loaded, owners claim, QR codes in the shops"
+        data-ar="٤ · جانب المزودين: كل المغاسل محمّلة مسبقاً، والملاك يطالبون بها، ورموز QR في المحلات"
+      ></h2>
+      <div class="flow" style="margin-bottom: 16px">
+        <div>
+          <b data-en="1 · Imported" data-ar="١ · مستوردة"></b
+          ><span
+            data-en="From your Jubail list. Visible, no ordering."
+            data-ar="من قائمتك للجبيل. ظاهرة بدون طلب."
+          ></span>
+        </div>
+        <div>
+          <b data-en="2 · Claim pending" data-ar="٢ · طلب ملكية"></b
+          ><span
+            data-en="Owner claims with a visit code, shop phone or documents."
+            data-ar="المالك يطالب برمز الزيارة أو هاتف المحل أو المستندات."
+          ></span>
+        </div>
+        <div>
+          <b data-en="3 · Verified" data-ar="٣ · موثّقة"></b
+          ><span
+            data-en="Admin checked the CR and municipal licence."
+            data-ar="راجعت الإدارة السجل التجاري والرخصة البلدية."
+          ></span>
+        </div>
+        <div>
+          <b data-en="4 · Live" data-ar="٤ · نشطة"></b
+          ><span
+            data-en="Prices and slots set. Takes orders. Customer QR goes up."
+            data-ar="الأسعار والمواعيد جاهزة. تستقبل الطلبات. يُثبَّت رمز العملاء."
+          ></span>
+        </div>
+        <div>
+          <b data-en="Missing shop?" data-ar="محل غير موجود؟"></b
+          ><span
+            data-en="Owner adds it; duplicate check asks “Is this your shop?”"
+            data-ar="يضيفه المالك؛ وفحص التكرار يسأل «هل هذا محلك؟»"
+          ></span>
+        </div>
+      </div>
+      <div class="phones">
+        <div>
+          <div class="phone">
+            <div class="screen">
+              <b style="font-size: 16px" data-en="Al Noor Laundry" data-ar="مغسلة النور"></b>
+              <div
+                class="meta"
+                data-en="Laundry · Jalmudah, Jubail"
+                data-ar="مغسلة · جلمودة، الجبيل"
+              ></div>
+              <span
+                class="badge"
+                data-en="Not on Khidmah yet"
+                data-ar="غير متاحة على خدمة بعد"
+              ></span>
+              <div class="mapbox">📍</div>
+              <div
+                class="meta"
+                data-en="Ordering isn't available because this laundry hasn't joined. Prices and times will appear once it does."
+                data-ar="الطلب غير متاح لأن المغسلة لم تنضم بعد. ستظهر الأسعار والمواعيد بعد انضمامها."
+              ></div>
+              <div class="demand">
+                <b data-en="Want to order from them?" data-ar="تريد الطلب منهم؟"></b>
+                <div
+                  class="meta"
+                  data-en="We'll invite them and tell you when they join. 43 people already asked."
+                  data-ar="سندعوهم ونبلغك عند انضمامهم. طلب ذلك ٤٣ شخصاً حتى الآن."
+                ></div>
+                <div class="btns">
+                  <div class="btn p" data-en="Ask them to join" data-ar="اطلب انضمامهم"></div>
+                </div>
+              </div>
+              <div class="h" data-en="Live laundries nearby" data-ar="مغاسل نشطة قريبة"></div>
+              <div class="vcard">
+                <div class="thumb"></div>
+                <div>
+                  <b data-en="Al Jabr Laundry" data-ar="مغسلة الجبر"></b>
+                  <div class="meta" data-en="★ 4.7 · 1.9 km" data-ar="★ ٤٫٧ · ١٫٩ كم"></div>
+                </div>
+              </div>
+              <div
+                class="meta"
+                style="margin-top: 10px; text-align: center"
+                data-en="Is this your shop? Claim it ›"
+                data-ar="هل هذا محلك؟ طالب به ›"
+              ></div>
+            </div>
+            <div class="tabs">
+              <div class="on" data-en="Home" data-ar="الرئيسية"></div>
+              <div data-en="Orders" data-ar="الطلبات"></div>
+              <div data-en="Account" data-ar="حسابي"></div>
+            </div>
+          </div>
+          <div
+            class="cap"
+            data-en="Unclaimed listing: no ordering, collects demand"
+            data-ar="محل غير مُطالَب به: بلا طلبات، يجمع الطلب"
+          ></div>
+        </div>
+        <div>
+          <div class="phone">
+            <div class="screen">
+              <div class="meta" data-en="partners.khidmah.sa" data-ar="partners.khidmah.sa"></div>
+              <b
+                style="font-size: 16px"
+                data-en="Claim Al Noor Laundry"
+                data-ar="المطالبة بمغسلة النور"
+              ></b>
+              <div class="steps"><i class="on"></i><i></i><i></i></div>
+              <div class="h" data-en="1 · Your mobile number" data-ar="١ · رقم جوالك"></div>
+              <div class="field" style="direction: ltr; text-align: start">+966 5• ••• ••••</div>
+              <div class="h" data-en="2 · Prove it's your shop" data-ar="٢ · أثبت أنه محلك"></div>
+              <div
+                class="opt on"
+                data-en="🔑 I have a claim code from your team's visit"
+                data-ar="🔑 لدي رمز مطالبة من زيارة فريقكم"
+              ></div>
+              <div
+                class="opt"
+                data-en="📞 Send a code to the shop phone (013 ••• ••12)"
+                data-ar="📞 أرسل رمزاً إلى هاتف المحل (013 ••• ••12)"
+              ></div>
+              <div
+                class="opt"
+                data-en="📄 Upload CR + municipal licence"
+                data-ar="📄 ارفع السجل التجاري والرخصة البلدية"
+              ></div>
+              <div class="field" style="direction: ltr; text-align: center; letter-spacing: 4px">
+                K7Q-29X
+              </div>
+              <div
+                class="meta"
+                data-en="Your shop goes live after we check your CR and licence (usually within 1 working day)."
+                data-ar="يصبح محلك نشطاً بعد مراجعة السجل والرخصة (عادة خلال يوم عمل)."
+              ></div>
+            </div>
+            <div class="sticky">
+              <span data-en="Continue" data-ar="متابعة"></span><span>›</span>
+            </div>
+          </div>
+          <div
+            class="cap"
+            data-en="Owner claims with a visit code"
+            data-ar="المالك يطالب برمز الزيارة"
+          ></div>
+        </div>
+        <div>
+          <div class="phone">
+            <div class="screen">
+              <b style="font-size: 16px" data-en="Add your shop" data-ar="أضف محلك"></b>
+              <div
+                class="field"
+                data-en="Shop name: Al Noor Laundry"
+                data-ar="اسم المحل: مغسلة النور"
+              ></div>
+              <div class="mapbox">📍</div>
+              <div class="alert">
+                <b data-en="Is this your shop?" data-ar="هل هذا محلك؟"></b>
+                <div
+                  class="meta"
+                  data-en="“Al Noor Laundry” is already listed 40 m from your pin."
+                  data-ar="«مغسلة النور» مدرجة على بعد ٤٠ م من موقعك."
+                ></div>
+                <div class="btns">
+                  <div class="btn p" data-en="Yes, claim it" data-ar="نعم، طالب به"></div>
+                  <div class="btn" data-en="No, it's a different shop" data-ar="لا، محل آخر"></div>
+                </div>
+              </div>
+            </div>
+            <div class="sticky"><span data-en="Next" data-ar="التالي"></span><span>›</span></div>
+          </div>
+          <div
+            class="cap"
+            data-en="Adding a missing shop, with duplicate check"
+            data-ar="إضافة محل غير موجود مع فحص التكرار"
+          ></div>
+        </div>
+        <div>
+          <div class="phone">
+            <div class="screen">
+              <b
+                style="font-size: 16px"
+                data-en="Welcome, Al Noor Laundry"
+                data-ar="أهلاً، مغسلة النور"
+              ></b>
+              <div
+                class="meta"
+                data-en="Finish these to go live"
+                data-ar="أكمل هذه الخطوات لتصبح نشطاً"
+              ></div>
+              <div
+                class="opt on"
+                data-en="✅ Shop details and location"
+                data-ar="✅ بيانات المحل والموقع"
+              ></div>
+              <div
+                class="opt"
+                data-en="⏳ CR and licence: under review"
+                data-ar="⏳ السجل والرخصة: قيد المراجعة"
+              ></div>
+              <div
+                class="opt"
+                data-en="➕ Price list (start from the laundry template)"
+                data-ar="➕ قائمة الأسعار (ابدأ من قالب المغاسل)"
+              ></div>
+              <div
+                class="opt"
+                data-en="➕ Opening hours and pickup slots"
+                data-ar="➕ ساعات العمل ومواعيد الاستلام"
+              ></div>
+              <div
+                class="opt"
+                data-en="➕ Delivery area and fee"
+                data-ar="➕ نطاق التوصيل والرسوم"
+              ></div>
+              <div
+                class="opt"
+                data-en="➕ Add staff / drivers"
+                data-ar="➕ أضف الموظفين / السائقين"
+              ></div>
+              <div class="demand">
+                <b data-en="43 customers are waiting" data-ar="٤٣ عميلاً بانتظارك"></b>
+                <div
+                  class="meta"
+                  data-en="We'll notify them the moment you go live."
+                  data-ar="سنبلغهم فور أن تصبح نشطاً."
+                ></div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="cap"
+            data-en="Setup checklist after claiming"
+            data-ar="قائمة الإعداد بعد المطالبة"
+          ></div>
+        </div>
+      </div>
+      <h2
+        style="margin-top: 22px"
+        data-en="Printed in-shop QR (customer QR, shown once the shop is live)"
+        data-ar="رمز QR المطبوع في المحل (رمز العملاء، بعد أن يصبح المحل نشطاً)"
+      ></h2>
+      <div class="standees">
+        <div class="standee">
+          <b data-en="Order from Al Noor Laundry online" data-ar="اطلب من مغسلة النور أونلاين"></b>
+          <small
+            data-en="Pickup & delivery to your door · Track your order"
+            data-ar="استلام وتوصيل حتى بابك · تتبّع طلبك"
+          ></small>
+          <div class="qr"></div>
+          <small
+            style="direction: ltr"
+            data-en="khidmah.sa/l/alnoor"
+            data-ar="khidmah.sa/l/alnoor"
+          ></small>
+          <small
+            data-en="Counter standee · window sticker · card in every bag"
+            data-ar="لوحة على الكاونتر · ملصق واجهة · بطاقة في كل كيس"
+          ></small>
+        </div>
+        <div class="standee" style="border-style: dashed">
+          <b data-en="Owner's claim flyer" data-ar="نشرة المطالبة للمالك"></b>
+          <small
+            data-en="Handed over during the visit. One-time code, expires in 30 days."
+            data-ar="تُسلَّم أثناء الزيارة. رمز لمرة واحدة، ينتهي خلال ٣٠ يوماً."
+          ></small>
+          <div class="qr"></div>
+          <small style="direction: ltr">K7Q-29X</small>
+          <small
+            data-en="Arabic · English · (Urdu / Malayalam for staff)"
+            data-ar="عربي · إنجليزي · (أردو / مالايالام للموظفين)"
+          ></small>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      let lang = "ar";
+      function render() {
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        document.querySelectorAll("[data-en]").forEach((el) => {
+          el.textContent = el.dataset[lang];
+        });
+      }
+      function toggleLang() {
+        lang = lang === "ar" ? "en" : "ar";
+        render();
+      }
+      render();
+    </script>
+  </body>
+</html>

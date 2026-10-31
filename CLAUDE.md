@@ -89,6 +89,10 @@ The full specification is `docs/plan/technical-plan.md`. Read the sections a tas
 - [ ] Docs are updated: prompt status in `docs/prompts/README.md`, research note, ADR or plan if decisions changed
 - [ ] The summary lists what changed, how it was verified, and any follow-ups
 
+## Marketplace (separate product)
+
+The Jubail service marketplace (placeholder brand Khidmah) lives in this monorepo as a separate product: `apps/market`, `apps/partners`, `packages/market-*`, `supabase-market/`. Its plan is `docs/plan/marketplace-plan.md` and its prompts are `docs/prompts/marketplace-*/`. ADR-0021 lists which rules above apply to it unchanged and which ADRs replace them there (payments 0023, sign-up and public reads 0024, locale 0025, hosted admin 0027). Never change studio apps, `sites/` or `templates/` for a marketplace need.
+
 ## Glossary
 
 - **Company**: an Al Ahillah customer (a business).

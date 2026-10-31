@@ -88,27 +88,28 @@ What each module contains:
 
 ## 5. Decision Log
 
-| Area                  | Decision                                                                                                                                                       |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Architecture          | Own studio built on an embeddable editor; site designs are JSON documents                                                                                      |
-| Where the studio runs | **Locally on each developer's laptop**; not hosted                                                                                                             |
-| Designs and templates | **GitHub repository**, together with the code                                                                                                                  |
-| Business data         | **Supabase Pro, Frankfurt (eu-central-1)**: companies, services, products, categories, requests, logins, photos                                                |
-| Websites and domains  | **Cloudflare**: Workers, KV, R2, Cloudflare for SaaS, Turnstile                                                                                                |
-| Build and publish     | **GitHub Actions**: validate, demo, publish, rollback, catalog update, rebuild                                                                                 |
-| Visual editor         | Puck (`@puckeditor/core`, MIT), exact version pinned (0.23.x)                                                                                                  |
-| Publishing            | Static build for every demo or production version; rollback by switching pointers                                                                              |
-| Login                 | **Supabase Auth**: owners use email one-time codes; staff use password + authenticator-app 2FA                                                                 |
-| Owner access          | **My Business portal**: requests inbox + services, products and categories editing (data only, not design)                                                     |
-| Owner changes         | Saved to Supabase, then the site **rebuilds automatically** with the same design version (live in minutes)                                                     |
-| Forms                 | Cloudflare Worker (spam checks) → one Supabase database function (single transaction)                                                                          |
-| Template model        | Folder copy in git + catalog seed copied into Supabase; template history = git history                                                                         |
-| Component versioning  | Version number per section, upgrade functions, side-by-side redesigns, explicit per-site upgrade                                                               |
-| Regression gate       | Playwright screenshots of live sites × EN/AR × mobile/desktop                                                                                                  |
-| Modules               | Code registry + per-site module list (no feature-flag service)                                                                                                 |
-| Notifications         | Email first; Web Push in Phase 2; WhatsApp click-to-chat (`wa.me`) buttons throughout                                                                          |
-| Arabic                | Logical Tailwind classes, next-intl, shared layout with `{en, ar}` text, missing Arabic hides the item or page; Arabic written by people in Phase 1 (ADR-0015) |
-| Roadmap               | **Sell first**: Phase 1 targets the first 3–5 paying customers; later modules are built when customers pay for them                                            |
+| Area                  | Decision                                                                                                                                                                            |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Architecture          | Own studio built on an embeddable editor; site designs are JSON documents                                                                                                           |
+| Where the studio runs | **Locally on each developer's laptop**; not hosted                                                                                                                                  |
+| Designs and templates | **GitHub repository**, together with the code                                                                                                                                       |
+| Business data         | **Supabase Pro, Frankfurt (eu-central-1)**: companies, services, products, categories, requests, logins, photos                                                                     |
+| Websites and domains  | **Cloudflare**: Workers, KV, R2, Cloudflare for SaaS, Turnstile                                                                                                                     |
+| Build and publish     | **GitHub Actions**: validate, demo, publish, rollback, catalog update, rebuild                                                                                                      |
+| Visual editor         | Puck (`@puckeditor/core`, MIT), exact version pinned (0.23.x)                                                                                                                       |
+| Publishing            | Static build for every demo or production version; rollback by switching pointers                                                                                                   |
+| Login                 | **Supabase Auth**: owners use email one-time codes; staff use password + authenticator-app 2FA                                                                                      |
+| Owner access          | **My Business portal**: requests inbox + services, products and categories editing (data only, not design)                                                                          |
+| Owner changes         | Saved to Supabase, then the site **rebuilds automatically** with the same design version (live in minutes)                                                                          |
+| Forms                 | Cloudflare Worker (spam checks) → one Supabase database function (single transaction)                                                                                               |
+| Template model        | Folder copy in git + catalog seed copied into Supabase; template history = git history                                                                                              |
+| Component versioning  | Version number per section, upgrade functions, side-by-side redesigns, explicit per-site upgrade                                                                                    |
+| Regression gate       | Playwright screenshots of live sites × EN/AR × mobile/desktop                                                                                                                       |
+| Modules               | Code registry + per-site module list (no feature-flag service)                                                                                                                      |
+| Notifications         | Email first; Web Push in Phase 2; WhatsApp click-to-chat (`wa.me`) buttons throughout                                                                                               |
+| Arabic                | Logical Tailwind classes, next-intl, shared layout with `{en, ar}` text, missing Arabic hides the item or page; Arabic written by people in Phase 1 (ADR-0015)                      |
+| Marketplace           | The Jubail service marketplace is a **separate product** with its own plan, `docs/plan/marketplace-plan.md` (ADR-0021 to ADR-0027); this plan and its rules still govern the studio |
+| Roadmap               | **Sell first**: Phase 1 targets the first 3–5 paying customers; later modules are built when customers pay for them                                                                 |
 
 ## 6. System Architecture
 
@@ -1084,7 +1085,7 @@ Phase 1 is complete when:
 - Real-time availability and guaranteed booking; calendar sync
 - Real-time inventory
 - WhatsApp Business Cloud API and SMS
-- Native mobile app (the portal is an installable web app)
+- Native mobile app (the portal is an installable web app). The separate marketplace product plans its own apps (`docs/plan/marketplace-plan.md`)
 - Advanced CRM and accounting integrations
 - Email hosting
 - AI chatbot and AI page generation
