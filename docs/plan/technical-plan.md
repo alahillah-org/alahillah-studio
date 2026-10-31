@@ -836,7 +836,7 @@ Rules:
 - `rtl:` variants only for icons, transforms, gradients and background positions. Directional icons flip with `rtl:rotate-180`.
 - Carousels get an explicit direction (Embla `direction: 'rtl'`).
 - Phone numbers, prices, brand names and mixed-direction text are wrapped in `<bdi>` or `dir="ltr"`.
-- Numbers and dates use `ar-AE-u-nu-latn` for Western digits and Gregorian dates. Never use bare `ar` or `ar-SA`, which can switch to Arabic-Indic digits and the Hijri calendar.
+- Numbers and dates use `ar-AE-u-nu-latn` for Western digits and Gregorian dates. Never use bare `ar` or `ar-SA`, which can switch to Arabic-Indic digits and the Hijri calendar. Lint enforces this (`alahillah/pinned-intl-locale`); the marketplace's `market-sa` profile is the only exception (ADR-0025).
 - Currency displays as "AED" or "د.إ". The new Dirham sign (U+20C3, Unicode 18.0) waits until fonts support it.
 
 **Content**

@@ -109,7 +109,7 @@ The outbox gains WhatsApp utility templates and SMS. Every message has an Englis
 
 ## 10. Locale and bilingual (ADR-0025)
 
-`market-sa` profile: `ar-SA-u-nu-latn-ca-gregory` / `en-SA`, SAR, `Asia/Riyadh`. Arabic is the default language. Every user-facing string has EN and AR; missing Arabic hides the item. Studio rule 4's logical RTL classes apply.
+`market-sa` profile: `ar-SA-u-nu-latn-ca-gregory` / `en-001`, SAR, `Asia/Riyadh` (`en-001`, not `en-SA`, which engines treat as US English; ADR-0025 note 2026-10-31). Money is integer halalas, shown with two decimals; phones are E.164 Saudi mobiles. Helpers live in `@alahillah/market-domain`. Arabic is the default language. Every user-facing string has EN and AR; missing Arabic hides the item. Studio rule 4's logical RTL classes apply.
 
 ## 11. Security and privacy
 

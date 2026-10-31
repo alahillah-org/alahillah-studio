@@ -843,6 +843,9 @@ importers:
 
   packages/market-domain:
     dependencies:
+      '@alahillah/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       zod:
         specifier: 'catalog:'
         version: 4.6.5

@@ -67,6 +67,32 @@ export default defineConfig([
     },
   },
   {
+    // Plan §22 / ADR-0025: format only with @alahillah/i18n's pinned tags. No ar-SA / en-SA, and no
+    // Arabic tag without nu-latn in Intl calls, and no "market-sa" profile outside marketplace code.
+    files: ["**/*.{ts,tsx,js,jsx,mjs,cjs}"],
+    plugins: { alahillah },
+    rules: { "alahillah/pinned-intl-locale": "error" },
+  },
+  {
+    // The market-sa profile's Arabic tag lives in @alahillah/i18n and may be used by marketplace
+    // workspaces only (ADR-0021, ADR-0025). One block: flat config doesn't merge rule options.
+    files: [
+      "packages/i18n/src/**/*.{ts,tsx}",
+      "apps/market/**/*.{ts,tsx,js,jsx,mjs,cjs}",
+      "apps/partners/**/*.{ts,tsx,js,jsx,mjs,cjs}",
+      "packages/market-*/**/*.{ts,tsx,js,jsx,mjs,cjs}",
+      // The rule's own configuration and tests name the tag.
+      "eslint.config.js",
+      "packages/config/eslint/**/*.js",
+    ],
+    rules: {
+      "alahillah/pinned-intl-locale": [
+        "error",
+        { allowedTags: ["ar-SA-u-nu-latn-ca-gregory", "market-sa"] },
+      ],
+    },
+  },
+  {
     // CLAUDE.md rule 5: the secret-key client is for the api Worker and CI only. Refused everywhere
     // else, including shared packages the portal, the studio or the site renderer import (whose
     // server-side builds would get the real module). Browser bundles also get a stub that throws

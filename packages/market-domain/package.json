@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@alahillah/i18n": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {

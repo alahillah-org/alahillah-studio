@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Locales, text direction, EN/AR message catalogs and formatters (ar-AE-u-nu-latn).",
+  "description": "Locales, text direction, EN/AR message catalogs and formatters per locale profile (studio-ae: ar-AE-u-nu-latn; market-sa: ar-SA-u-nu-latn-ca-gregory).",
   "exports": {
     ".": "./src/index.ts",
     "./messages/*": "./messages/*"

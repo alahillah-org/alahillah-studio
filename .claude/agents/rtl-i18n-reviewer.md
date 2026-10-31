@@ -24,8 +24,8 @@ You review bilingual (English/Arabic) quality for the Al Ahillah Website Studio.
    - content uses `{ en, ar }`;
    - missing Arabic hides the item or page and never falls back to English.
 4. **Formatting.**
-   - numbers, prices and dates go through `@alahillah/i18n` (`ar-AE-u-nu-latn`, Asia/Dubai);
-   - currency shows "AED" / "د.إ";
+   - numbers, prices and dates go through `@alahillah/i18n` (`ar-AE-u-nu-latn`, Asia/Dubai); marketplace code (`apps/market`, `apps/partners`, `packages/market-*`) uses the `market-sa` profile (`ar-SA-u-nu-latn-ca-gregory` / `en-001`, Asia/Riyadh) and `@alahillah/market-domain` helpers instead (ADR-0025);
+   - currency shows "AED" / "د.إ" (marketplace: `SAR 45.00` / `45.00 ر.س.` via `formatMoneyHalalas`, wrapped in `<bdi>`, never `dir="ltr"`);
    - no manual digit conversion.
 5. **Mixed-direction text.** Phone numbers, emails, prices, SKUs and brand names are wrapped in `<bdi>` or `dir="ltr"`. `<title>` and meta tags are correct in Arabic.
 6. **Typography.**

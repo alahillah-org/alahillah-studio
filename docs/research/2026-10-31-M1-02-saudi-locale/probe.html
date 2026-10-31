@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>M1-02 market-sa locale probe</title>
+    <style>
+      body {
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        margin: 16px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      td,
+      th {
+        border: 1px solid #ccc;
+        padding: 6px;
+        text-align: start;
+        vertical-align: top;
+      }
+      .pass {
+        color: #0a6b2d;
+        font-weight: 700;
+      }
+      .fail {
+        color: #b00020;
+        font-weight: 700;
+      }
+      #summary {
+        font-size: 22px;
+        margin-block: 12px;
+      }
+      code {
+        word-break: break-all;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>M1-02 · market-sa locale probe</h1>
+    <p>Docs: docs/research/2026-10-31-M1-02-saudi-locale.md. Screenshot this whole page.</p>
+    <p id="ua"></p>
+    <p id="summary"></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Check</th>
+          <th>Got</th>
+          <th>Expected</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <script>
+      // Same options as @alahillah/i18n's market-sa profile and @alahillah/market-domain helpers.
+      const AR = "ar-SA-u-nu-latn-ca-gregory";
+      const EN = "en-001";
+      const TZ = "Asia/Riyadh";
+      const SLOT = new Date("2026-11-01T13:00:00Z");
+      const LATE = new Date("2026-11-01T21:30:00Z");
+      const BIDI = new RegExp("[" + String.fromCharCode(0x200e, 0x200f, 0x061c) + "]", "g");
+      const SPACES = new RegExp("[" + String.fromCharCode(0x00a0, 0x202f) + "]", "g");
+      const clean = (text) => text.replace(BIDI, "").replace(SPACES, " ");
+      const date = (tag, d) =>
+        new Intl.DateTimeFormat(tag, { dateStyle: "full", timeZone: TZ }).format(d);
+      const time = (tag, d) =>
+        new Intl.DateTimeFormat(tag, {
+          hour: "numeric",
+          minute: "2-digit",
+          hourCycle: "h12",
+          timeZone: TZ,
+        }).format(d);
+      const money = (tag) =>
+        new Intl.NumberFormat(tag, {
+          style: "currency",
+          currency: "SAR",
+          currencyDisplay: "symbol",
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }).format("45.50");
+      const resolved = new Intl.DateTimeFormat(AR).resolvedOptions();
+      const checks = [
+        ["Arabic calendar", resolved.calendar, "gregory"],
+        ["Arabic digits", resolved.numberingSystem, "latn"],
+        ["Arabic date", clean(date(AR, SLOT)), "الأحد، 1 نوفمبر 2026"],
+        ["Arabic time", clean(time(AR, SLOT)), "4:00 م"],
+        ["Arabic money", clean(money(AR)), "45.50 ر.س."],
+        [
+          "Arabic after midnight",
+          clean(date(AR, LATE)) + " · " + clean(time(AR, LATE)),
+          "الاثنين، 2 نوفمبر 2026 · 12:30 ص",
+        ],
+        ["English date", clean(date(EN, SLOT)), "Sunday, 1 November 2026"],
+        ["English time", clean(time(EN, SLOT)), "4:00 pm"],
+        ["English money", clean(money(EN)), "SAR 45.50"],
+      ];
+      document.getElementById("ua").textContent = navigator.userAgent;
+      const rows = document.getElementById("rows");
+      let failures = 0;
+      for (const [name, got, expected] of checks) {
+        const ok = got === expected;
+        if (!ok) failures += 1;
+        const tr = document.createElement("tr");
+        for (const [text, dir] of [
+          [name],
+          [got, "auto"],
+          [expected, "auto"],
+          [ok ? "PASS" : "FAIL"],
+        ]) {
+          const td = document.createElement("td");
+          td.textContent = text;
+          if (dir) td.dir = dir;
+          if (text === "PASS") td.className = "pass";
+          if (text === "FAIL") td.className = "fail";
+          tr.append(td);
+        }
+        rows.append(tr);
+      }
+      const summary = document.getElementById("summary");
+      summary.textContent =
+        failures === 0 ? "All " + checks.length + " checks PASS" : failures + " check(s) FAIL";
+      summary.className = failures === 0 ? "pass" : "fail";
+    </script>
+  </body>
+</html>
