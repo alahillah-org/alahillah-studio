@@ -81,7 +81,11 @@ export function actionField(label: string): Field {
 }
 
 /** A choice whose empty option keeps the section's own default (nothing stored). */
-function optionalSelect(label: string, defaultLabel: string, values: readonly string[]): Field {
+export function optionalSelect(
+  label: string,
+  defaultLabel: string,
+  values: readonly string[],
+): Field {
   return {
     type: "select",
     label,

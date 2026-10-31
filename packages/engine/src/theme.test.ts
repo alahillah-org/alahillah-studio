@@ -6,6 +6,8 @@ import {
   FONT_PAIRS,
   fontPairCssVariables,
   theme,
+  MARK_OPACITY,
+  markTextContrast,
   THEME_PRESETS,
   themeToCssVariables,
   themeValues,
@@ -14,7 +16,13 @@ import {
 describe("theme tokens", () => {
   it("has the starter presets and the Al Ahillah preset, each a valid theme", () => {
     // Append-only: a site stores its preset id.
-    expect(Object.keys(THEME_PRESETS)).toEqual(["fresh-blue", "warm-sand", "forest", "alahillah"]);
+    expect(Object.keys(THEME_PRESETS)).toEqual([
+      "fresh-blue",
+      "warm-sand",
+      "forest",
+      "alahillah",
+      "alahillah-indigo",
+    ]);
     for (const [preset, values] of Object.entries(THEME_PRESETS)) {
       expect(theme.safeParse({ tokenSchemaVersion: 1, preset, values }).success, preset).toBe(true);
     }
@@ -156,5 +164,18 @@ describe("text identifiers", () => {
       puck: { root: {}, content: [] },
     };
     expect(pageFile.safeParse(page).success).toBe(true);
+  });
+
+  it("offers a bubble button whose square corner the shared CSS flips in Arabic (brand identity)", () => {
+    const values = { ...THEME_PRESETS["fresh-blue"], buttonStyle: "bubble" as const };
+    expect(themeValues.safeParse(values).success).toBe(true);
+    expect(themeToCssVariables(values)["--btn-radius"]).toBe("var(--btn-bubble, 9999px)");
+    expect(THEME_PRESETS["alahillah-indigo"].buttonStyle).toBe("bubble");
+  });
+
+  it("measures text contrast over a mark at its worst (white or black at MARK_OPACITY)", () => {
+    expect(MARK_OPACITY).toBe(0.1);
+    expect(markTextContrast("#3D2BFF")).toBeCloseTo(5.97, 2);
+    expect(markTextContrast("#2563EB")).toBeLessThan(4.5);
   });
 });

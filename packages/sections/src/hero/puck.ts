@@ -1,6 +1,13 @@
 import type { Fields } from "@puckeditor/core";
-import { actionField, photoField, textareaField, textField, variantField } from "../core/fields.ts";
-import { HERO_VARIANTS } from "./schema.ts";
+import {
+  actionField,
+  optionalSelect,
+  photoField,
+  textareaField,
+  textField,
+  variantField,
+} from "../core/fields.ts";
+import { HERO_BACKGROUNDS, HERO_VARIANTS } from "./schema.ts";
 
 export const heroFields: Fields = {
   variant: variantField("Layout", HERO_VARIANTS),
@@ -10,4 +17,10 @@ export const heroFields: Fields = {
   image: photoField("Image"),
   primaryAction: actionField("Main button"),
   secondaryAction: actionField("Second button"),
+  background: optionalSelect(
+    "Background (not with a background photo)",
+    "Layout default",
+    HERO_BACKGROUNDS,
+  ),
+  mark: photoField("Mark (large, faint, on a primary background)"),
 };

@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { contrastRatio } from "@alahillah/engine";
+import { contrastRatio, MARK_OPACITY } from "@alahillah/engine";
 import { describe, expect, it } from "vitest";
 import { localize, renderSection } from "../registry.ts";
 import { sampleContext } from "../sample.ts";
@@ -58,6 +58,8 @@ describe("Hero", () => {
       "image",
       "primaryAction",
       "secondaryAction",
+      "background",
+      "mark",
     ]);
   });
 
@@ -77,5 +79,41 @@ describe("Hero", () => {
     expect(ar).not.toContain("hero.svg");
     expect(ar).not.toContain("text-white");
     expect(render({ variant: "background", image }, "en")).toContain("text-white");
+  });
+
+  it("keeps each layout's own background when none is set", () => {
+    expect(render({}, "en")).toMatch(/<section [^>]*class="bg-white text-slate-900 /);
+    expect(render({ variant: "centered" }, "en")).toMatch(
+      /<section [^>]*class="bg-\[color-mix\(in_oklab,var\(--color-primary\)_6%,white\)\]/,
+    );
+    expect(render({}, "en")).not.toContain("ring-(--color-on-primary)");
+  });
+
+  it("fills with the primary colour, swaps the buttons and keeps a visible focus ring", () => {
+    const html = render({ background: "primary" }, "en") ?? "";
+    expect(html).toMatch(/<section [^>]*class="bg-\(--color-primary\) text-\(--color-on-primary\)/);
+    // Main button: the theme's text colour as fill; second: an outline in that colour.
+    expect(html).toContain("bg-(--color-on-primary) text-(--color-primary)");
+    expect(html).toContain("border-[color-mix(in_oklab,var(--color-on-primary)_60%,transparent)]");
+    expect(html.match(/focus-visible:ring-\(--color-on-primary\)/g)).toHaveLength(2);
+    expect(html).not.toContain("text-slate-700");
+  });
+
+  it("draws the whole mark large and faint at the end edge, hidden from screen readers", () => {
+    const mark = { photoId: "placeholder:hero", alt: { en: "A logo", ar: "شعار" } };
+    for (const locale of ["en", "ar"] as const) {
+      const html = render({ background: "primary", mark }, locale) ?? "";
+      // Logical inset: the right edge in English, the left in Arabic; the picture is not flipped.
+      expect(html).toMatch(
+        /<div aria-hidden="true" class="inset-e-3 sm:inset-e-12 [^"]*opacity-10/,
+      );
+      expect(html).not.toMatch(/aria-hidden="true" class="[^"]*(left-|right-)/);
+      expect(html).toContain('alt=""');
+      expect(html).not.toContain("scale-x");
+    }
+    // opacity-10 is MARK_OPACITY, the value the Checks panel measures contrast at.
+    expect(MARK_OPACITY).toBe(0.1);
+    // Only on a primary background.
+    expect(render({ mark }, "en")).not.toContain("opacity-10");
   });
 });

@@ -18,10 +18,19 @@ export function Hero({ props, ctx }: SectionArgs<HeroProps>) {
   // White text only over the photo: a background hero whose photo is hidden (e.g. no Arabic alt
   // text) falls back to the plain layout, with dark text.
   const onImage = variant === "background" && hasImage;
+  // The theme's main colour behind the text: its text colour (white or dark) and swapped buttons.
+  const onPrimary = !onImage && props.background === "primary";
+  const buttonStyle = (style: "primary" | "outline") => {
+    if (onPrimary) return style === "primary" ? "onPrimary" : "outlineOnPrimary";
+    return onImage && style === "outline" ? "light" : style;
+  };
 
   const copy = (
     <div className={cx(variant === "centered" ? "mx-auto max-w-3xl text-center" : "text-start")}>
-      <Eyebrow value={props.eyebrow} className={onImage ? "text-white" : undefined} />
+      <Eyebrow
+        value={props.eyebrow}
+        className={onImage ? "text-white" : onPrimary ? "text-(--color-on-primary)!" : undefined}
+      />
       <h1
         id={headingId(id)}
         className="font-heading mt-2 text-4xl leading-tight font-bold text-balance sm:text-5xl"
@@ -29,7 +38,12 @@ export function Hero({ props, ctx }: SectionArgs<HeroProps>) {
         <Text value={props.title} />
       </h1>
       {hasContent(props.subtitle) ? (
-        <p className={cx("mt-5 text-lg sm:text-xl", onImage ? "text-white" : "text-slate-700")}>
+        <p
+          className={cx(
+            "mt-5 text-lg sm:text-xl",
+            onImage ? "text-white" : onPrimary ? "text-(--color-on-primary)" : "text-slate-700",
+          )}
+        >
           <Text value={props.subtitle} />
         </p>
       ) : null}
@@ -42,7 +56,7 @@ export function Hero({ props, ctx }: SectionArgs<HeroProps>) {
               icon={action.icon}
               editing={ctx.editing}
               external={action.external}
-              style={onImage && style === "outline" ? "light" : style}
+              style={buttonStyle(style)}
             >
               <Text value={action.label} />
             </ActionLink>
@@ -74,14 +88,32 @@ export function Hero({ props, ctx }: SectionArgs<HeroProps>) {
     );
   }
 
+  const mark = onPrimary ? props.mark : undefined;
   return (
     <SectionShell
       id={id}
       type="Hero"
       variant={variant}
-      tone={variant === "centered" ? "tint" : "plain"}
+      tone={onPrimary ? "primary" : variant === "centered" ? "tint" : "plain"}
       labelledBy={headingId(id)}
+      className={mark ? "relative isolate overflow-hidden" : undefined}
     >
+      {mark ? (
+        // Decorative and faint (MARK_OPACITY in @alahillah/engine), whole, at the end edge: small in
+        // the top corner on phones, large from sm up. Never mirrored; its empty alt hides it from
+        // screen readers.
+        <div
+          aria-hidden
+          className="inset-e-3 sm:inset-e-12 pointer-events-none absolute top-3 -z-10 h-14 opacity-10 sm:top-1/2 sm:h-3/4 sm:-translate-y-1/2"
+        >
+          <Photo
+            photo={{ ...mark, alt: "" }}
+            ctx={ctx}
+            fit="contain"
+            sizes="(min-width: 640px) 50vw, 90vw"
+          />
+        </div>
+      ) : null}
       <Container
         className={cx(hasImage && variant === "split" && "grid items-center gap-10 md:grid-cols-2")}
       >

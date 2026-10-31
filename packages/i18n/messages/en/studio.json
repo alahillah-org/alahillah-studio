@@ -328,7 +328,8 @@
       "linkInvalid": "A button opens another website, but its address is missing or isn't a safe https:// address (“{detail}”).",
       "photoNotCompany": "A photo was removed or isn't one of this company's photos (“{detail}”). Choose it again with the photo picker.",
       "linkUnused": "A button that doesn't open another website still has a website address (“{detail}”). Clear the address, or set the button to open a link.",
-      "placeholderContent": "Template placeholder left in the site: “{detail}”. Replace it with the business’s own text or photo."
+      "placeholderContent": "Template placeholder left in the site: “{detail}”. Replace it with the business’s own text or photo.",
+      "markContrast": "The text over this section’s mark would be only {detail}:1 against the theme’s main colour (4.5:1 needed). Remove the mark or choose a darker main colour."
     },
     "pagesPanel": {
       "title": "Pages",

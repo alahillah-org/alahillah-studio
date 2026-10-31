@@ -136,4 +136,10 @@ describe("typography.css", () => {
       expect(css).toMatch(new RegExp(`var\\(${name}[,)]`));
     }
   });
+
+  it("defines the bubble button corner per reading direction (BUTTON_STYLES.bubble)", () => {
+    // border-radius is top-left, top-right, bottom-right, bottom-left: square at the bottom end.
+    expect(css).toMatch(/:root,\s*\[dir="ltr"\]\s*\{\s*--btn-bubble: 9999px 9999px 0 9999px;/);
+    expect(css).toMatch(/\[dir="rtl"\]\s*\{\s*--btn-bubble: 9999px 9999px 9999px 0;/);
+  });
 });

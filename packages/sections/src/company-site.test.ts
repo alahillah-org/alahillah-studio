@@ -1,7 +1,7 @@
 // Al Ahillah's own site (P1-18): sites/alahillah loads through the full pipeline with the real
 // section registry and passes the studio's Checks panel with both languages ready. It is built from
 // the same sections and variants as any customer site: nothing in the code knows about it.
-import { checkDesign, type SiteFile } from "@alahillah/engine";
+import { checkDesign, THEME_PRESETS, type SiteFile } from "@alahillah/engine";
 import { loadSite } from "@alahillah/engine/node";
 import { MODULE_KEYS, MODULES } from "@alahillah/modules";
 import { readdirSync, readFileSync } from "node:fs";
@@ -39,8 +39,16 @@ describe("sites/alahillah (P1-18)", () => {
     expect(site.slug).toBe("alahillah");
     expect(site.companyId).toMatch(/^[0-9a-f-]{36}$/);
     expect(site.profile.businessType).toBe("ProfessionalService");
-    expect(site.theme.preset).toBe("alahillah");
-    expect(site.theme.values.fontPair).toBe("cairo");
+    expect(site.theme.preset).toBe("alahillah-indigo");
+    // The brand identity (docs/brand), pinned literally; the site matches the preset it names.
+    expect(site.theme.values).toEqual({
+      primary: "#3D2BFF",
+      accent: "#DCD8FF",
+      fontPair: "readex-pro",
+      radius: "rounded",
+      buttonStyle: "bubble",
+    });
+    expect(site.theme.values).toEqual(THEME_PRESETS["alahillah-indigo"]);
     expect(site.locales.en.status).toBe("ready");
     expect(site.locales.ar).toEqual({ status: "ready", reviewed: true });
   });
@@ -57,6 +65,21 @@ describe("sites/alahillah (P1-18)", () => {
     ]);
     const service = pages.find((page) => page.id === "service");
     expect(service?.nav).toEqual({});
+  });
+
+  it("shows the same brand logo in every page's header, described in both languages", () => {
+    const logos = pages.map((page) => {
+      const header = page.puck.content.find((item) => item.type === "Header");
+      return { page: page.id, logo: header?.props["logo"] };
+    });
+    expect(logos).toHaveLength(7);
+    for (const { page, logo } of logos) {
+      // docs/brand/png/logo-header.png, uploaded as an Al Ahillah company photo.
+      expect(logo, page).toEqual({
+        photoId: "35034f8a-c4e2-43b7-a7d8-78ff97a7c70b",
+        alt: { en: "Al Ahillah", ar: "الأهلّة" },
+      });
+    }
   });
 
   // Demo hosts expire after 14 days (plan §19.3), so the live site links to none of them.

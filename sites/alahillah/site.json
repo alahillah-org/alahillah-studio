@@ -65,12 +65,13 @@
   "slug": "alahillah",
   "status": "approved",
   "theme": {
-    "preset": "alahillah",
+    "preset": "alahillah-indigo",
     "tokenSchemaVersion": 1,
     "values": {
-      "accent": "#C99A2E",
-      "fontPair": "cairo",
-      "primary": "#14294B",
+      "accent": "#DCD8FF",
+      "buttonStyle": "bubble",
+      "fontPair": "readex-pro",
+      "primary": "#3D2BFF",
       "radius": "rounded"
     }
   },

@@ -11,6 +11,7 @@ import { PLACEHOLDER_PROFILE } from "./clone.ts";
 import { SEO_HINTS } from "./pages.ts";
 import type { PageFile, SiteFile } from "./schemas.ts";
 import { localizeSection } from "./snapshot.ts";
+import { MIN_TEXT_CONTRAST, markTextContrast } from "./theme.ts";
 import type { SectionRegistry } from "./upgrades.ts";
 
 export type CheckLevel = "blocking" | "warning";
@@ -43,7 +44,12 @@ export type CheckCode =
   /** A ready language has no home page (the build would fail). */
   | "home-missing"
   /** Template placeholder text or photos left in a site (P1-19: "Your business" in titles). */
-  | "placeholder-content";
+  | "placeholder-content"
+  /**
+   * A primary-colour section with a decorative mark, on a theme whose text would drop below AA
+   * over the mark (`markTextContrast`). The detail is the contrast ratio.
+   */
+  | "mark-contrast";
 
 export type Check = {
   level: CheckLevel;
@@ -155,6 +161,24 @@ function sectionChecks(input: CheckInput, page: PageFile): Check[] {
       .filter((key) => !input.enabledModules.has(key));
     for (const key of missingModules) {
       checks.push({ level: "blocking", code: "module-required", ...at(section), detail: key });
+    }
+    // Not drawn over a background photo (the Hero "background" layout with an image).
+    const onPhoto =
+      section.props["variant"] === "background" && section.props["image"] !== undefined;
+    if (
+      section.props["background"] === "primary" &&
+      section.props["mark"] !== undefined &&
+      !onPhoto
+    ) {
+      const ratio = markTextContrast(site.theme.values.primary);
+      if (ratio < MIN_TEXT_CONTRAST) {
+        checks.push({
+          level: "warning",
+          code: "mark-contrast",
+          ...at(section),
+          detail: ratio.toFixed(1),
+        });
+      }
     }
 
     // Each section on its own: slot children are checked as sections in their own right.

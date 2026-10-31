@@ -216,6 +216,8 @@ The other P1-15 glossary terms (`Home` «الرئيسية», `About` «من نح
 
 ## 6. Brand palettes (no logo yet; one accent colour)
 
+> **Superseded 2026-10-14:** the brand identity in [docs/brand](../brand/README.md) replaced palette A with Electric Indigo `#3D2BFF` / Lilac `#DCD8FF` and the `readex-pro` font pair.
+
 Checked with the engine's `themeContrastProblems` (primary as text on white and on its tint; text on the accent, 4.5:1):
 
 | Option        | Primary   | Accent    | Primary on white | Text on accent    | Feel                                                                               |
@@ -231,14 +233,14 @@ Checked with the engine's `themeContrastProblems` (primary as text on white and 
 
 | Question                | Answer                                                                                                                                                      |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Brand                   | A logo needs building. For this prompt: a text wordmark; the logo is a follow-up                                                                            |
+| Brand                   | A logo needs building. For this prompt: a text wordmark; the logo is a follow-up. **Done 2026-10-14: [docs/brand](../brand/README.md)**                     |
 | Services                | Mobile apps; web apps and customer portals; booking and ordering systems; bilingual business websites                                                       |
 | Mobile technologies     | React Native / Expo, Flutter, native Swift / Kotlin                                                                                                         |
 | Prices                  | "Price on request" everywhere                                                                                                                               |
 | Payment terms           | Not stated yet; the site says the terms are written in the quote, with no interest and no hidden fees                                                       |
 | Values                  | Conduct only, no religious words; no list of declined work                                                                                                  |
 | Phone and WhatsApp      | +971 56 303 2557, confirmed as Al Ahillah's real number (user, 2026-10-13)                                                                                  |
-| Palette and fonts       | A. Night gold (`#14294B` / `#C99A2E`) as a new `alahillah` preset; font pair `cairo`                                                                        |
+| Palette and fonts       | A. Night gold (`#14294B` / `#C99A2E`) as a new `alahillah` preset; font pair `cairo`. **Superseded 2026-10-14 by [docs/brand](../brand/README.md)**         |
 | Proof the site may show | Portal screenshots (sample data), the template demos with their screenshots, measured Lighthouse scores. Not the studio editor                              |
 | Email                   | `hello@alahillah.com`. **Precondition:** the user creates it in Zoho Mail before approving the demo                                                         |
 | Location and licence    | "United Arab Emirates" only; no trade licence number on the site                                                                                            |
@@ -373,7 +375,7 @@ Every claim on the site, with its evidence. Anything without evidence was remove
 - **Tall phone screenshots crop badly in 4:3 tiles.** The site uses real screenshots composed in EN/AR pairs on a plain background (no device frames).
 - **Six single screenshots uploaded first are unused company photos** in the dev project (superseded by the pairs).
 - **The demo sites show Al Ahillah's real phone number** on fictional businesses (P1-15). Calls from a demo reach us, which is acceptable for sales demos.
-- **No logo yet:** the header shows the name as text. Designing the logo is a follow-up.
+- **No logo yet:** the header shows the name as text. Designing the logo is a follow-up. **Done 2026-10-14: [docs/brand](../brand/README.md).**
 - **The Header "inline" variant hides its button on phones.** The quote action is still in the hero and the closing band on every page.
 
 ## Sources
