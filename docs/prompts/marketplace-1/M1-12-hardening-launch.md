@@ -22,6 +22,8 @@ Plan §14 lists the Phase 1 completion criteria. ADR-0022 requires a production-
 
 Record answers in `docs/research/YYYY-MM-DD-M1-12-launch.md`.
 
+- [ ] **Latency from Jubail** (moved from M1-01 on 2026-10-31; manual, Muhammad Basith): run the spike in `apps/market/latency/README.md` from a phone on STC or Mobily against throwaway Frankfurt and Mumbai projects. Record p50/p95 for REST read, RPC and Realtime subscribe (≥ 50 requests each) in the M1-01 research note §5.4 and a dated note in ADR-0022, then delete the throwaway projects and the spike Worker. Feeds the production-region ADR below.
+- [ ] **Real-device locale check** (moved from M1-02 on 2026-10-31; manual, Muhammad Basith): open `docs/research/2026-10-31-M1-02-saudi-locale/probe.html` in iOS Safari and Samsung Internet. Every check must PASS; add both screenshots to that folder. Hijri dates or Arabic-Indic digits trigger the ADR-0025 fallback.
 - [ ] The SDAIA consultation outcome (closed 5 Nov 2026) and the lawyer's opinion → write the production-region ADR.
 - [ ] PDPL obligations for this launch: privacy notice content, consent records, data subject requests, records of processing, registration on the national data governance platform, breach notice within 72 hours.
 - [ ] E-commerce law pages: seller identity, terms, cancellation and complaints. Laundry damage and loss policy.
@@ -72,9 +74,12 @@ Record answers in `docs/research/YYYY-MM-DD-M1-12-launch.md`.
 
 ## Stop and ask if
 
+- Latency from Jubail to Frankfurt p95 is above 400 ms for reads (moved from M1-01).
+
 - The lawyer or accountant output conflicts with ADR-0023 or ADR-0026.
 - The required region isn't available on Supabase (that triggers the self-host decision).
 
 ## Handoff
 
 - Update `docs/prompts/README.md`, plan §13 status, and write the M2 prompts
+- Remove the M1-01 latency spike files once results are recorded (`apps/market/latency/README.md` lists them)

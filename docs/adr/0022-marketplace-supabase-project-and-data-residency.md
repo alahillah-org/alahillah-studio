@@ -24,6 +24,6 @@ The studio's Supabase project is in Frankfurt (ADR-0002), and a project's region
 
 ## Consequences
 
-- Prompt M1-01 creates the project and a latency spike from Jubail; M1-12 (launch hardening) cannot finish until the region ADR exists.
+- Prompt M1-01 creates the project and the latency spike page; M1-12 (launch hardening) runs the measurement from Jubail (moved from M1-01 on 2026-10-31) and cannot finish until the region ADR exists.
 - If localisation is adopted, the fallback is self-hosted Supabase or managed Postgres in a Saudi region; budget a migration spike.
 - Privacy policy, records of processing and SDAIA registration are tracked in M1-12 and need a lawyer.
