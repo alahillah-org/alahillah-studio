@@ -11,43 +11,43 @@ packages:
 catalog:
   # Language and tooling
   typescript: 6.0.3 # typescript-eslint 8.71 supports TypeScript <6.1; do not move to 7.x yet
-  "@types/node": 24.19.1 # must match the Node major in .nvmrc (24); Dependabot ignores its majors
-  turbo: 2.11.7
-  eslint: 10.12.0
+  "@types/node": 24.19.2 # must match the Node major in .nvmrc (24); Dependabot ignores its majors
+  turbo: 2.11.13
+  eslint: 10.15.0
   "@eslint/js": 10.0.1
-  typescript-eslint: 8.71.0
+  typescript-eslint: 8.73.0
   eslint-plugin-react-hooks: 7.1.1
-  globals: 17.13.0
-  prettier: 3.9.9
+  globals: 17.14.0
+  prettier: 3.10.1
   prettier-plugin-tailwindcss: 0.8.1
-  lefthook: 2.1.16
-  vitest: 5.0.3
-  "@playwright/test": 1.63.0
+  lefthook: 2.2.2
+  vitest: 5.1.1
+  "@playwright/test": 1.65.1
   # Web
-  next: 16.3.8 # security release (P1-10; docs/research/2026-10-06-P1-10-nextjs-export-seo.md section 1)
-  react: 19.3.0
-  react-dom: 19.3.0
+  next: 16.4.6 # security release (P1-10; docs/research/2026-10-06-P1-10-nextjs-export-seo.md section 1)
+  react: 19.3.1
+  react-dom: 19.3.1
   "@types/react": 19.3.0
   "@types/react-dom": 19.3.0
-  tailwindcss: 4.3.3
-  "@tailwindcss/postcss": 4.3.3
-  "@tailwindcss/vite": 4.3.3
-  vite: 8.3.2
-  "@vitejs/plugin-react": 6.1.1
-  zod: 4.6.5
-  "@puckeditor/core": 0.23.0 # visual editor (ADR-0004); MIT; see docs/research/2026-09-30-P0-01-puck-arabic-editing.md
+  tailwindcss: 4.3.5
+  "@tailwindcss/postcss": 4.3.5
+  "@tailwindcss/vite": 4.3.5
+  vite: 8.3.8
+  "@vitejs/plugin-react": 6.3.0
+  zod: 4.6.7
+  "@puckeditor/core": 0.24.1 # visual editor (ADR-0004); MIT; see docs/research/2026-09-30-P0-01-puck-arabic-editing.md
   # i18n (P1-03; docs/research/2026-10-04-P1-03-next-intl.md)
-  next-intl: 4.14.9 # studio and site renderer; MIT
-  use-intl: 4.14.9 # portal, packages/ui hooks, AppConfig typing; MIT; keep equal to next-intl (one shared context)
+  next-intl: 4.15.3 # studio and site renderer; MIT
+  use-intl: 4.15.1 # portal, packages/ui hooks, AppConfig typing; MIT; keep equal to next-intl (one shared context)
   # UI kit (P1-03; docs/research/2026-10-04-P1-03-shadcn-rtl.md). shadcn/ui on Radix (plan §7).
-  shadcn: 4.21.1 # CLI for `shadcn add` and shadcn/tailwind.css; MIT; dev only
-  radix-ui: 1.6.7 # primitives; MIT
+  shadcn: 4.23.0 # CLI for `shadcn add` and shadcn/tailwind.css; MIT; dev only
+  radix-ui: 1.8.1 # primitives; MIT
   sonner: 2.0.8 # toasts; MIT
   class-variance-authority: 0.7.1 # Apache-2.0; no release since 2024-11, used by every shadcn variant
   clsx: 2.1.1 # MIT; with tailwind-merge for cn(), instead of the pre-1.0 `cn` package
-  tailwind-merge: 3.7.0 # MIT
+  tailwind-merge: 3.7.1 # MIT
   tw-animate-css: 1.4.0 # MIT; enter/exit animations
-  lucide-react: 1.50.0 # icons; ISC (permissive; exception approved 2026-10-04)
+  lucide-react: 1.77.0 # icons; ISC (permissive; exception approved 2026-10-04)
   # Fonts (P1-03; docs/research/2026-10-04-P1-03-fonts.md). OFL-1.1, approved 2026-10-04.
   "@fontsource-variable/inter": 5.3.0
   "@fontsource-variable/alexandria": 5.3.0
@@ -57,18 +57,18 @@ catalog:
   "@fontsource/ibm-plex-sans-arabic": 5.3.0 # static weights only; no variable build exists
   # Accessibility checks in browser tests (P1-03; docs/research/2026-10-04-P1-03-a11y-testing.md).
   # MPL-2.0 (with its axe-core dependency), test-only and never shipped; exception approved 2026-10-04.
-  "@axe-core/playwright": 4.13.0
+  "@axe-core/playwright": 4.14.0
   # Site renderer build (P1-10; docs/research/2026-10-06-P1-10-images-lighthouse.md).
   sharp: 0.35.5 # Apache-2.0; build-time image variants only. Its libvips binaries (optional @img/sharp-* deps, LGPL-3.0-or-later) run in CI and are never shipped. No install script since 0.35.0, so no allowBuilds entry
-  lighthouse: 13.5.0 # Apache-2.0; CI performance check only; bundles axe-core (MPL-2.0, test-only, as for @axe-core/playwright)
+  lighthouse: 13.6.0 # Apache-2.0; CI performance check only; bundles axe-core (MPL-2.0, test-only, as for @axe-core/playwright)
   # Cloudflare
-  wrangler: 4.147.0
-  hono: 4.13.12
+  wrangler: 4.166.0
+  hono: 4.13.19
   # Supabase
   # Portal data cache (P1-14; docs/research/2026-10-12-P1-14-routing-and-data.md). MIT, one dependency.
   # 5.104.1, not 5.104.2: the latest was under a day old (minimumReleaseAge).
-  "@tanstack/react-query": 5.104.1
-  "@supabase/supabase-js": 2.117.2 # browser client for the portal (publishable key + RLS); MIT; see docs/research/2026-10-01-P0-05-owner-change-loop.md section 6
+  "@tanstack/react-query": 5.108.2
+  "@supabase/supabase-js": 2.119.2 # browser client for the portal (publishable key + RLS); MIT; see docs/research/2026-10-01-P0-05-owner-change-loop.md section 6
   supabase: 2.119.0 # CLI for the local stack, migrations, pgTAP and type generation; MIT; no install script (binary via optionalDependencies); see docs/research/2026-09-30-P0-02-supabase-security.md
 
 # Supply-chain safety: only these packages may run install scripts.
