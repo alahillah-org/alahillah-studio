@@ -63,7 +63,7 @@ catalog:
   lighthouse: 13.5.0 # Apache-2.0; CI performance check only; bundles axe-core (MPL-2.0, test-only, as for @axe-core/playwright)
   # Cloudflare
   wrangler: 4.147.0
-  hono: 4.13.12
+  hono: 4.13.26
   # Supabase
   # Portal data cache (P1-14; docs/research/2026-10-12-P1-14-routing-and-data.md). MIT, one dependency.
   # 5.104.1, not 5.104.2: the latest was under a day old (minimumReleaseAge).
