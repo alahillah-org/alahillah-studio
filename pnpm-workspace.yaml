@@ -24,7 +24,7 @@ catalog:
   vitest: 5.0.3
   "@playwright/test": 1.63.0
   # Web
-  next: 16.3.8 # security release (P1-10; docs/research/2026-10-06-P1-10-nextjs-export-seo.md section 1)
+  next: 16.4.5 # security release (P1-10; docs/research/2026-10-06-P1-10-nextjs-export-seo.md section 1)
   react: 19.3.0
   react-dom: 19.3.0
   "@types/react": 19.3.0
